@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,7 +11,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/providers.dart';
 import '../../core/analytics/analytics.dart';
 import '../../core/design_system/iqro_animated_logo.dart';
-import '../../core/design_system/iqro_icon.dart';
 import '../../core/design_system/iqro_widgets.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/share/content_share.dart';
@@ -426,39 +427,65 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
+      // Every step opens with a photo under the status bar.
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          backgroundColor: _hero(step) ? _heroNight : null,
+          body: Column(
             children: <Widget>[
-              _Header(
-                index: _index,
-                total: _steps.length,
-                onBack: _index == 0 ? null : _back,
-                onSkipTour: step == OnboardingStep.tour ? _advance : null,
-              ),
               Expanded(
-                child: AnimatedSwitcher(
-                  duration: _motion(context),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  // The default centres a short step; steps start at the top.
-                  layoutBuilder: (current, previous) => Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[...previous, ?current],
-                  ),
-                  child: KeyedSubtree(
-                    key: ValueKey<OnboardingStep>(step),
-                    child: _body(step),
-                  ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    AnimatedSwitcher(
+                      duration: _motion(context),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      // The default centres a short step; steps start at the
+                      // top.
+                      layoutBuilder: (current, previous) => Stack(
+                        fit: StackFit.expand,
+                        children: <Widget>[...previous, ?current],
+                      ),
+                      child: KeyedSubtree(
+                        key: ValueKey<OnboardingStep>(step),
+                        child: _body(step),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: SafeArea(
+                        bottom: false,
+                        child: _Header(
+                          index: _index,
+                          total: _steps.length,
+                          onBack: _index == 0 ? null : _back,
+                          onSkipTour: step == OnboardingStep.tour
+                              ? _advance
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              _Footer(children: _actions(step, l10n)),
+              SafeArea(
+                top: false,
+                child: _Footer(children: _actions(step, l10n)),
+              ),
             ],
           ),
         ),
       ),
     );
   }
+
+  /// Photo pages: the picture fills the screen and the text sits on its dark.
+  bool _hero(OnboardingStep step) =>
+      step == OnboardingStep.language ||
+      step == OnboardingStep.tour ||
+      step == OnboardingStep.done;
 
   Widget _body(OnboardingStep step) => switch (step) {
     OnboardingStep.language => _LanguageStep(
@@ -524,10 +551,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   };
 
   List<Widget> _actions(OnboardingStep step, AppLocalizations l10n) {
+    final hero = _hero(step);
     Widget primary(String label, VoidCallback? onPressed, {Key? key}) =>
         FilledButton(
           key: key,
           onPressed: _busy ? null : onPressed,
+          style: hero
+              ? FilledButton.styleFrom(
+                  backgroundColor: _heroGold,
+                  foregroundColor: const Color(0xFF2A1E00),
+                  disabledBackgroundColor: _heroGold.withValues(alpha: .5),
+                )
+              : null,
           // A greyed-out button alone read as a frozen app while reminders
           // were being set up.
           child: _busy

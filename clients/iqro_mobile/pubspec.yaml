@@ -122,6 +122,8 @@ flutter:
     - assets/brand/startup.mp4
     - assets/player_backgrounds/
     - assets/plan/
+    # First-launch photos (docs/design/onboarding-options/photos).
+    - assets/onboarding/
     - assets/fonts/AmiriQuran-OFL.txt
     # PT Serif (SIL OFL 1.1, unmodified): the meaning on the share card.
     - assets/fonts/PTSerif-OFL.txt
