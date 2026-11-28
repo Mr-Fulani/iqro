@@ -110,7 +110,6 @@
   "namesSeenCount": "{seen} / {total}",
   "namesWheelLabel": "İsimler çarkı: sol ve sağ ok tuşları",
   "namesNext": "Sonraki isim",
-  "namesOfTotal": "/ {total}",
   "namesOpenCard": "Kartı aç",
   "namesHint": "Çarkı parmağınızla çevirin. Ortaya dokunmak sonraki isme geçer. Kartı açmak için çarkın altındaki isme dokunun.",
   "namesCardNumber": "İsim {number} / {total}",

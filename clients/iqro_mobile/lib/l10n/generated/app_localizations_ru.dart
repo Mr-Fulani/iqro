@@ -384,11 +384,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get namesNext => 'Следующее имя';
 
   @override
-  String namesOfTotal(int total) {
-    return 'из $total';
-  }
-
-  @override
   String get namesOpenCard => 'Открыть карточку';
 
   @override

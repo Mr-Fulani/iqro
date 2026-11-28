@@ -83,7 +83,6 @@ const ar: Messages = {
   "names.seenCount": "{seen} من {total}",
   "names.wheelLabel": "عجلة الأسماء: السهمان الأيمن والأيسر",
   "names.next": "الاسم التالي",
-  "names.ofTotal": "من {total}",
   "names.openCard": "افتح البطاقة",
   "names.hint": "أدر العجلة بإصبعك. اللمس في الوسط ينتقل إلى الاسم التالي. المس الاسم تحت العجلة لفتح بطاقته.",
   "names.cardNumber": "الاسم {number} من {total}",

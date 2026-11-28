@@ -69,6 +69,8 @@ export function NamesWheel({ document: list }: { document: NamesDocument }) {
   const arabicLabels = arabicChosen || locale === "ar";
   const [soundOn, setSoundOn] = useState(true);
   const [card, setCard] = useState<number | null>(null);
+  // Counts taps on the centre: each one starts the wave again.
+  const [wave, setWave] = useState(0);
   const voice = useNameVoice();
   // «Статистика курсов»: the section, an opened card and «Выучено», once per page view each.
   const [counter] = useState(() => namesCounter(list.collection.slug));
@@ -179,7 +181,7 @@ export function NamesWheel({ document: list }: { document: NamesDocument }) {
     // Labels are placed by hand; Arabic still shapes right to left.
     context.direction = "ltr";
 
-    // Latin and Cyrillic labels start at the inner radius; Arabic ones are short and end at the rim.
+    // Labels in every script end at the rim, on the big circle.
     const label = (index: number, measureOnly = false): number => {
       let distance = Math.abs(index - at);
       distance = Math.min(distance, total - distance);
@@ -197,7 +199,7 @@ export function NamesWheel({ document: list }: { document: NamesDocument }) {
         width = context.measureText(text).width;
       }
       const pad = Math.max(4, fontSize * 0.45);
-      const start = arabic ? outer - width : inner;
+      const start = outer - width;
       if (measureOnly) return start - pad;
       const angle = angleOf(index);
       context.save();
@@ -228,7 +230,7 @@ export function NamesWheel({ document: list }: { document: NamesDocument }) {
     context.save();
     context.rotate(-Math.PI / 2 + direction * state.position * step);
     const from = coreRadius + 8;
-    const to = arabic ? Math.max(inner - 12, label(near, true) - 9) : inner - 12;
+    const to = Math.max(inner - 12, label(near, true) - 9);
     context.strokeStyle = theme.gold;
     context.lineWidth = 2.2;
     context.lineCap = "round";
@@ -385,6 +387,12 @@ export function NamesWheel({ document: list }: { document: NamesDocument }) {
     goTo(Math.round(wheel.current.position) + 1);
   }, [goTo, unlockAudio]);
 
+  /** A tap on the centre, the count of a tasbih: a wave from the centre to the rim and the next name. */
+  const tapNext = useCallback(() => {
+    setWave((value) => value + 1);
+    next();
+  }, [next]);
+
   // Size and redraws ----------------------------------------------------------
 
   useEffect(() => {
@@ -488,7 +496,7 @@ export function NamesWheel({ document: list }: { document: NamesDocument }) {
     // A tap on the centre: the next name.
     if (drag.inCore && drag.travelled < 8) {
       state.motion = "idle";
-      next();
+      tapNext();
       return;
     }
     const first = drag.samples[0];
@@ -586,10 +594,11 @@ export function NamesWheel({ document: list }: { document: NamesDocument }) {
           data-testid="names-dial"
         >
           <canvas ref={canvas} />
+          {/* One ring for all taps: a new key starts its animation again from the centre. */}
+          {wave > 0 && !reducedMotion && <span key={wave} className="names-wave" aria-hidden="true" data-testid="names-wave" />}
           {/* Pointer taps reach the dial under it; the button itself serves the keyboard and screen readers. */}
-          <button type="button" className="names-core" aria-label={t("names.next")} onClick={next} data-testid="names-next">
+          <button type="button" className="names-core" aria-label={t("names.next")} onClick={tapNext} data-testid="names-next">
             <span className="names-core-number">{name.position}</span>
-            <span className="names-core-total">{t("names.ofTotal", { total: count })}</span>
           </button>
         </div>
       </div>

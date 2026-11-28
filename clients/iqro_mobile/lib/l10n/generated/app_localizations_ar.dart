@@ -373,11 +373,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get namesNext => 'الاسم التالي';
 
   @override
-  String namesOfTotal(int total) {
-    return 'من $total';
-  }
-
-  @override
   String get namesOpenCard => 'افتح البطاقة';
 
   @override

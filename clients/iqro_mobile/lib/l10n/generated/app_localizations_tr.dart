@@ -375,11 +375,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get namesNext => 'Sonraki isim';
 
   @override
-  String namesOfTotal(int total) {
-    return '/ $total';
-  }
-
-  @override
   String get namesOpenCard => 'Kartı aç';
 
   @override

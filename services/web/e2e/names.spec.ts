@@ -123,6 +123,50 @@ test("the wheel turns by keys and by a tap on its centre; the name under it open
   await expect(page.getByTestId("names-seen")).toHaveText("4 из 4");
 });
 
+test("the centre shows the number alone; in every language the names end at the rim of the big circle", async ({ page }) => {
+  for (const locale of ["ru", "en", "tr", "ar"]) {
+    await openWheel(page, locale);
+    await expect(page.getByTestId("names-next")).toHaveText("1");
+    // The chosen name's plate, in the site's main colour, reaches the rim: look just past the radius where labels end.
+    const plateAtRim = await page.getByTestId("names-dial").locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+      const ratio = canvas.width / canvas.clientWidth;
+      const size = canvas.clientWidth;
+      const rim = size / 2 - 3 - 19;
+      const pixel = (source: HTMLCanvasElement, x: number, y: number) =>
+        Array.from(source.getContext("2d")!.getImageData(Math.round(x), Math.round(y), 1, 1).data);
+      const sample = document.createElement("canvas");
+      sample.width = sample.height = 1;
+      const context = sample.getContext("2d")!;
+      context.fillStyle = getComputedStyle(canvas).getPropertyValue("--primary").trim();
+      context.fillRect(0, 0, 1, 1);
+      const primary = pixel(sample, 0, 0);
+      // The first name stands at twelve o'clock.
+      const found = pixel(canvas, (size / 2) * ratio, (size / 2 - rim - 2) * ratio);
+      return found.every((channel, index) => Math.abs(channel - primary[index]) <= 2);
+    });
+    expect(plateAtRim, locale).toBe(true);
+  }
+});
+
+test("a tap on the centre sends one wave from the centre; with reduced motion there is none", async ({ page }) => {
+  await openWheel(page);
+  const dial = page.getByTestId("names-dial");
+  const box = await dial.boundingBox();
+  if (!box) throw new Error("The dial has no box.");
+  const tap = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await tap();
+  await expect(page.getByTestId("names-readout")).toContainText("Ар-Рахим");
+  await expect(page.getByTestId("names-wave")).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  // Quick taps restart the one ring; nothing piles up.
+  await tap();
+  await tap();
+  await tap();
+  await expect(page.getByTestId("names-wave")).toHaveCount(1);
+  await expect(page.getByTestId("names-wave")).toHaveCSS("animation-name", "names-wave");
+});
+
 test("a drag turns the wheel", async ({ page }) => {
   await openWheel(page);
   const dial = page.getByTestId("names-dial");

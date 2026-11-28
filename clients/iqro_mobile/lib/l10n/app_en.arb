@@ -113,8 +113,6 @@
   "@namesSeenCount": {"placeholders": {"seen": {"type": "int"}, "total": {"type": "int"}}},
   "namesWheelLabel": "Wheel of names: left and right arrows",
   "namesNext": "Next name",
-  "namesOfTotal": "of {total}",
-  "@namesOfTotal": {"placeholders": {"total": {"type": "int"}}},
   "namesOpenCard": "Open the card",
   "namesHint": "Turn the wheel with a finger. A tap on the centre moves to the next name. Tap the name under the wheel to open its card.",
   "namesCardNumber": "Name {number} of {total}",

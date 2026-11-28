@@ -732,12 +732,6 @@ abstract class AppLocalizations {
   /// **'Next name'**
   String get namesNext;
 
-  /// No description provided for @namesOfTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'of {total}'**
-  String namesOfTotal(int total);
-
   /// No description provided for @namesOpenCard.
   ///
   /// In en, this message translates to:
