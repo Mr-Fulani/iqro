@@ -119,6 +119,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // The owner's iPhone, 29.11.2026: the moon opened another page. The colour
+  // filter came and went around the pages, which were then built anew and
+  // opened where the Mushaf had first been opened.
+  testWidgets('the moon keeps the page that is open', (tester) async {
+    await _pump(tester);
+    PageController controller() =>
+        tester.widget<PageView>(find.byType(PageView)).controller!;
+    controller().jumpToPage(129);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final page = tester.state(
+      find.byWidgetPredicate(
+        (widget) => widget is NativeMushafPage && widget.page == 130,
+      ),
+    );
+
+    for (final night in <bool>[true, false]) {
+      // Shown again each time: the page turn above hid the bars.
+      if (find
+          .byKey(const ValueKey('mushaf-night'))
+          .hitTestable()
+          .evaluate()
+          .isEmpty) {
+        await _tapAyah(tester, .35);
+      }
+      await tester.tap(find.byKey(const ValueKey('mushaf-night')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getBool('mushaf_night'), night);
+      expect(controller().page, 129);
+      expect(find.text('Страница 130'), findsOneWidget);
+      // The same page, not one built anew: its zoom and picture stay.
+      expect(
+        tester.state(
+          find.byWidgetPredicate(
+            (widget) => widget is NativeMushafPage && widget.page == 130,
+          ),
+        ),
+        same(page),
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a Mushaf opened after the night choice is dark at once', (
     tester,
   ) async {

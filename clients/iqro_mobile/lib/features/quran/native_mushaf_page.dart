@@ -133,8 +133,23 @@ class NativeMushafPage extends ConsumerStatefulWidget {
   ConsumerState<NativeMushafPage> createState() => _NativeMushafPageState();
 }
 
-class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
+class _NativeMushafPageState extends ConsumerState<NativeMushafPage>
+    with SingleTickerProviderStateMixin {
   final _transformationController = TransformationController();
+
+  // On its side the page is taller than the screen: it scrolls to the ayah
+  // being recited. Told once per ayah and layout, so a page scrolled away by
+  // hand is left alone until the reciter moves on.
+  late final _follow = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 350),
+  );
+  var _followPath = Tween<double>(begin: 0, end: 0);
+  Object? _followed;
+  var _touching = false;
+  var _scrollsDown = false;
+  var _pageHeight = 0.0;
+
   final _viewportOrientation = MushafViewportOrientation();
   var _scale = 1.0;
   var _orientationRevision = 0;
@@ -148,6 +163,11 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
   void initState() {
     super.initState();
     widget.controller._setZoom = _applyZoom;
+    _follow.addListener(
+      () => _scrollPage(
+        _followPath.transform(Curves.easeOutCubic.transform(_follow.value)),
+      ),
+    );
   }
 
   @override
@@ -159,6 +179,7 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
     // Reusing that matrix after rotation can move the portrait page completely
     // outside its viewport, so every orientation change starts from its own
     // canonical fit.
+    _follow.stop();
     _transformationController.value = Matrix4.identity();
     _scale = 1;
     final revision = ++_orientationRevision;
@@ -180,6 +201,7 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
   @override
   void dispose() {
     widget.controller._setZoom = null;
+    _follow.dispose();
     _transformationController.dispose();
     super.dispose();
   }
@@ -192,6 +214,31 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
       if (mounted) widget.onPainted?.call();
     });
   }
+
+  /// Scrolls the page until [bounds], the ayah being recited in the page's
+  /// own coordinates, is in sight.
+  void _showPlaying(Rect bounds) {
+    final key = (widget.playingAyah, bounds, _viewportSize);
+    if (!mounted || _followed == key) return;
+    _followed = key;
+    if (!_scrollsDown || _scale > 1.01 || _touching) return;
+    final view = _viewportSize.height;
+    final from = -_transformationController.value.getTranslation().y;
+    if (bounds.top >= from && bounds.bottom <= from + view) return;
+    // A little of the lines above it stays in sight.
+    final to = (bounds.top - view * .15)
+        .clamp(0.0, math.max(0.0, _pageHeight - view))
+        .toDouble();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scrollPage(to);
+      return;
+    }
+    _followPath = Tween<double>(begin: from, end: to);
+    unawaited(_follow.forward(from: 0));
+  }
+
+  void _scrollPage(double offset) => _transformationController.value =
+      Matrix4.translationValues(0, -offset, 0);
 
   void _applyZoom(double value) {
     final scale = value.clamp(1.0, 3.0);
@@ -479,6 +526,8 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
             pageData.imageHeight.toDouble(),
           ),
         );
+        _scrollsDown = layout.fillsLandscapeWidth;
+        _pageHeight = layout.height;
         final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
         if (pageData.foundation != null) {
           return ClipRect(
@@ -496,7 +545,12 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
                 panAxis: layout.fillsLandscapeWidth && _scale <= 1.01
                     ? PanAxis.vertical
                     : PanAxis.free,
+                onInteractionStart: (_) {
+                  _touching = true;
+                  _follow.stop();
+                },
                 onInteractionEnd: (_) {
+                  _touching = false;
                   final scale = _transformationController.value
                       .getMaxScaleOnAxis();
                   setState(() => _scale = scale);
@@ -536,6 +590,7 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
                             onWordRange: widget.onWordRange,
                             surahs: widget.surahs,
                             onPainted: widget.onPainted,
+                            onPlayingBounds: _showPlaying,
                           ),
                         ),
                       ),
@@ -576,6 +631,18 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
               : _viewportSize,
           portrait: !layout.fillsLandscapeWidth,
         );
+        final playing = pageData.regions
+            .where((region) => region.ayah == widget.playingAyah)
+            .map((region) => rasterLayout.regionPath(region).getBounds())
+            .fold<Rect?>(
+              null,
+              (all, rect) => all == null ? rect : all.expandToInclude(rect),
+            );
+        if (playing != null) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _showPlaying(playing),
+          );
+        }
 
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -597,7 +664,12 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
                     : PanAxis.free,
                 scaleEnabled: true,
                 clipBehavior: Clip.none,
+                onInteractionStart: (_) {
+                  _touching = true;
+                  _follow.stop();
+                },
                 onInteractionEnd: (_) {
+                  _touching = false;
                   final scale = _transformationController.value
                       .getMaxScaleOnAxis();
                   setState(() => _scale = scale);
