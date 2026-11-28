@@ -2640,9 +2640,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get apiErrorUnknown => 'Повторите попытку позже.';
 
   @override
-  String get tajweedLegendPage => 'Правила таджвида на странице';
-
-  @override
   String get tajweedLegendAyah => 'Правила таджвида в аяте';
 
   @override
@@ -2659,9 +2656,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tajweedHowToRead => 'Как читать';
-
-  @override
-  String get tajweedOccurrencesPage => 'Где на этой странице';
 
   @override
   String get tajweedOccurrencesAyah => 'Где в этом аяте';

@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/design_system/iqro_widgets.dart';
 import '../../core/text/arabic_digits.dart';
-import '../../core/theme/iqro_theme.dart';
 import '../tajweed/tajweed_models.dart';
 import '../tajweed/tajweed_sheet.dart';
 import 'ayah_annotations.dart';
@@ -110,9 +109,9 @@ class NativeMushafPage extends ConsumerStatefulWidget {
   /// space so the page does not reflow.
   final bool showPageLabels;
 
-  /// Turns on tajweed for QF Mushaf 19 pages: the legend of the page's rules
-  /// under it and the card of a tapped coloured word. Such a tap selects its
-  /// ayah through this callback instead of [onSelectAyah].
+  /// Turns on tajweed for QF Mushaf 19 pages: the card of a tapped coloured
+  /// word. Such a tap selects its ayah through this callback instead of
+  /// [onSelectAyah].
   final ValueChanged<QuranAyahReference>? onTajweedWord;
 
   /// The reciter whose timings play a word from a tajweed card.
@@ -296,7 +295,6 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
         context,
         reference: tajweed.reference,
         ayahs: tajweed.page.ayahs,
-        wholePage: true,
         selection: TajweedWordSelection(ayah.key, position),
         recitation: widget.tajweedRecitation,
         onSelectWord: _selectFrom,
@@ -320,9 +318,6 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
       );
     };
   }
-
-  // The legend sits on the light paper in both app themes.
-  static final _paperTheme = IqroTheme.light();
 
   Widget _buildPage(MushafPageData pageData) {
     final viewport = MediaQuery.sizeOf(context);
@@ -383,31 +378,6 @@ class _NativeMushafPageState extends ConsumerState<NativeMushafPage> {
             key: const ValueKey('native-mushaf-raster'),
             child: _buildRaster(pageData, tajweed),
           ),
-          if (portrait && tajweed != null && tajweed.page.rules.isNotEmpty)
-            _pageLabel(
-              key: const ValueKey('mushaf-tajweed-legend'),
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 12, 0),
-              child: IgnorePointer(
-                ignoring: !widget.showPageLabels,
-                child: Theme(
-                  data: _paperTheme,
-                  child: TajweedLegend(
-                    title: context.l10n.tajweedLegendPage,
-                    rules: tajweed.reference.present(tajweed.page.rules),
-                    singleLine: true,
-                    onSelected: (code) => showTajweedSheet(
-                      context,
-                      reference: tajweed.reference,
-                      ayahs: tajweed.page.ayahs,
-                      wholePage: true,
-                      selection: TajweedRuleSelection(code),
-                      recitation: widget.tajweedRecitation,
-                      onSelectWord: _selectFrom,
-                    ),
-                  ),
-                ),
-              ),
-            ),
           if (portrait)
             _pageLabel(
               key: const ValueKey('mushaf-page-footer'),

@@ -66,10 +66,6 @@ void main() {
         what: 'the Mushaf editions',
       );
       await _mushafPage(harness, 3);
-      await harness.waitFor(
-        find.byKey(const ValueKey('mushaf-tajweed-legend')),
-        what: 'the tajweed legend',
-      );
       await harness.settle(const Duration(seconds: 2));
       await harness.screenshot('mushaf-tajweed');
       harness.back();

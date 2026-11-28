@@ -22,18 +22,22 @@ import 'package:just_audio/just_audio.dart';
 import 'tajweed_test_data.dart';
 
 void main() {
-  testWidgets('the legend lists only the page rules, in reference order', (
-    tester,
-  ) async {
-    await _pumpMushaf(tester);
-    expect(find.text('Правила таджвида на странице'), findsOneWidget);
-    expect(
+  testWidgets('the page has no rule chips; a tap under its lines is the '
+      'background', (tester) async {
+    final harness = await _pumpMushaf(tester);
+    expect(find.byKey(const ValueKey('mushaf-tajweed-legend')), findsNothing);
+    expect(find.byType(ActionChip), findsNothing);
+    // Where the chips used to be: just above the page number.
+    await tester.tapAt(
       tester
-          .widgetList<ActionChip>(find.byType(ActionChip))
-          .map((chip) => (chip.label as Text).data),
-      ['Идгам без гунны', 'Калькаля', 'Мадд табии'],
+              .getRect(find.byKey(const ValueKey('mushaf-page-footer')))
+              .topCenter -
+          const Offset(0, 24),
     );
-    expect(find.text('Ихфа'), findsNothing);
+    await _settle(tester);
+    expect(harness.backgroundTaps, [1]);
+    expect(harness.selected, isEmpty);
+    expect(harness.tajweedWords, isEmpty);
     expect(tester.takeException(), isNull);
   });
 
@@ -127,36 +131,6 @@ void main() {
     expect(harness.selected.map((ayah) => ayah.key), ['112:4', '112:4']);
     expect(harness.tajweedWords, isEmpty);
     expect(find.text('Таджвид в слове'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('a legend chip opens the rule and its occurrences on the page', (
-    tester,
-  ) async {
-    await _pumpMushaf(tester);
-    await tester.tap(find.text('Идгам без гунны'));
-    await _settle(tester);
-
-    expect(find.text('Правило таджвида'), findsOneWidget);
-    expect(find.text('Когда действует'), findsOneWidget);
-    expect(find.text('Где на этой странице'), findsOneWidget);
-    final occurrence = find.ancestor(
-      of: find.text('112:4'),
-      matching: find.byType(ListTile),
-    );
-    expect(occurrence, findsOneWidget);
-    expect(
-      find.descendant(
-        of: occurrence,
-        matching: find.text('يَكُن لَّهُۥ', findRichText: true),
-      ),
-      findsOneWidget,
-    );
-
-    await tester.tap(occurrence);
-    await _settle(tester);
-    expect(find.text('Таджвид в слове'), findsOneWidget);
-    expect(find.text('Правило таджвида'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -416,6 +390,7 @@ typedef _Harness = ({
   _Engine engine,
   _AudioRepository repository,
   List<QuranWordRange> ranges,
+  List<int> backgroundTaps,
 });
 
 Future<_Harness> _pumpMushaf(
@@ -446,6 +421,7 @@ Future<_Harness> _pumpMushaf(
     standIns: standIns,
   );
   final ranges = <QuranWordRange>[];
+  final backgroundTaps = <int>[];
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -474,7 +450,7 @@ Future<_Harness> _pumpMushaf(
             playingAyah: null,
             onSelectAyah: selected.add,
             onOpenAyah: (_) {},
-            onBackgroundTap: () {},
+            onBackgroundTap: () => backgroundTaps.add(1),
             onScale: (_) {},
             onTajweedWord: tajweedWords.add,
             tajweedRecitation: () async => 'recitation-1',
@@ -492,6 +468,7 @@ Future<_Harness> _pumpMushaf(
     engine: engine,
     repository: repository,
     ranges: ranges,
+    backgroundTaps: backgroundTaps,
   );
 }
 
