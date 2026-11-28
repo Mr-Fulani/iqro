@@ -22,7 +22,7 @@ with `flutter drive`; the workflows call it.
 2. Home. An active announcement bubble is only noted, not opened (that would count in the
    production statistics).
 3. The Quran tab.
-4. Mushaf page 3 with the tajweed legend. The test counts strong colours on the page: the
+4. Mushaf page 3 with tajweed colours. The test counts strong colours on the page: the
    QCF V4 font draws tajweed with its own colour layers, so a page without them fails.
 5. Al-Fatiha with its translation.
 6. Reading aloud: the test tries the real swipe; if the screen does not open within 10 s it

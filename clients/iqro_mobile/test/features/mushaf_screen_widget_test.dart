@@ -676,7 +676,6 @@ void main() {
     expect(find.text('Таджвид в слове'), findsOneWidget);
     expect(find.text('Аят 112:4'), findsOneWidget);
     expect(find.byType(FloatingActionButton).hitTestable(), findsNothing);
-    expect(find.text('Правила таджвида на странице'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Закрыть'));
     await _settleFoundation(tester);
@@ -684,6 +683,31 @@ void main() {
     await _tapTajweedWord(tester, 1);
     expect(find.text('Таджвид в слове'), findsNothing);
     expect(find.byType(FloatingActionButton).hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a tap under the lines of a tajweed page toggles the controls', (
+    tester,
+  ) async {
+    await _pump(tester, tajweed: true);
+    expect(find.byKey(const ValueKey('mushaf-tajweed-legend')), findsNothing);
+    expect(find.byType(ActionChip), findsNothing);
+    // Where the rule chips used to be: just above the page number.
+    final footer = find
+        .byKey(const ValueKey('mushaf-page-footer'))
+        .evaluate()
+        .map((element) => tester.getRect(find.byWidget(element.widget)))
+        .singleWhere((rect) => rect.left == 0);
+    final spot = footer.topCenter - const Offset(0, 24);
+
+    await tester.tapAt(spot);
+    await _settleFoundation(tester);
+    expect(find.byType(FloatingActionButton).hitTestable(), findsOneWidget);
+    expect(find.text('Таджвид в слове'), findsNothing);
+
+    await tester.tapAt(spot);
+    await _settleFoundation(tester);
+    expect(find.byType(FloatingActionButton).hitTestable(), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

@@ -116,10 +116,6 @@ Future<void> _mushaf(IqroHarness harness) async {
     what: 'Mushaf page 3',
     timeout: const Duration(seconds: 90),
   );
-  await harness.waitFor(
-    find.byKey(const ValueKey('mushaf-tajweed-legend')),
-    what: 'the tajweed legend',
-  );
   await harness.waitForLoaded(scope: page, what: 'Mushaf page 3');
   await harness.settle(const Duration(seconds: 2));
   final edition = (page.evaluate().first.widget.key! as ValueKey<String>).value;

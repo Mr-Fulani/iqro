@@ -4674,12 +4674,6 @@ abstract class AppLocalizations {
   /// **'Try again later.'**
   String get apiErrorUnknown;
 
-  /// No description provided for @tajweedLegendPage.
-  ///
-  /// In en, this message translates to:
-  /// **'Tajweed rules on this page'**
-  String get tajweedLegendPage;
-
   /// No description provided for @tajweedLegendAyah.
   ///
   /// In en, this message translates to:
@@ -4715,12 +4709,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How to read'**
   String get tajweedHowToRead;
-
-  /// No description provided for @tajweedOccurrencesPage.
-  ///
-  /// In en, this message translates to:
-  /// **'Where on this page'**
-  String get tajweedOccurrencesPage;
 
   /// No description provided for @tajweedOccurrencesAyah.
   ///

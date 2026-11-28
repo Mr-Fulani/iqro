@@ -30,12 +30,11 @@ final class TajweedRuleSelection extends TajweedSelection {
   final String code;
 }
 
-/// Opens the card of a word or a rule over a page ([wholePage]) or an ayah.
+/// Opens the card of a word or a rule over a page or an ayah.
 Future<void> showTajweedSheet(
   BuildContext context, {
   required TajweedReference reference,
   required List<TajweedAyah> ayahs,
-  required bool wholePage,
   required TajweedSelection selection,
   TajweedRecitation? recitation,
   ValueChanged<TajweedWordSelection>? onSelectWord,
@@ -52,7 +51,6 @@ Future<void> showTajweedSheet(
     child: TajweedSheet(
       reference: reference,
       ayahs: ayahs,
-      wholePage: wholePage,
       selection: selection,
       recitation: recitation,
       onSelectWord: onSelectWord,
@@ -60,22 +58,18 @@ Future<void> showTajweedSheet(
   ),
 );
 
-/// The rules present on a page or in an ayah, as chips in reference order.
+/// The rules present in an ayah, as chips in reference order.
 class TajweedLegend extends StatelessWidget {
   const TajweedLegend({
     required this.title,
     required this.rules,
     required this.onSelected,
-    this.singleLine = false,
     super.key,
   });
 
   final String title;
   final List<TajweedRule> rules;
   final ValueChanged<String> onSelected;
-
-  /// One scrolling row, for the little room under a Mushaf page.
-  final bool singleLine;
 
   @override
   Widget build(BuildContext context) {
@@ -99,20 +93,7 @@ class TajweedLegend extends StatelessWidget {
           child: Text(title, style: Theme.of(context).textTheme.labelLarge),
         ),
         const SizedBox(height: 6),
-        if (singleLine)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: <Widget>[
-                for (final (index, chip) in chips.indexed) ...<Widget>[
-                  if (index > 0) const SizedBox(width: 8),
-                  chip,
-                ],
-              ],
-            ),
-          )
-        else
-          Wrap(spacing: 8, runSpacing: 8, children: chips),
+        Wrap(spacing: 8, runSpacing: 8, children: chips),
       ],
     );
   }
@@ -122,7 +103,6 @@ class TajweedSheet extends ConsumerStatefulWidget {
   const TajweedSheet({
     required this.reference,
     required this.ayahs,
-    required this.wholePage,
     required this.selection,
     this.recitation,
     this.onSelectWord,
@@ -131,7 +111,6 @@ class TajweedSheet extends ConsumerStatefulWidget {
 
   final TajweedReference reference;
   final List<TajweedAyah> ayahs;
-  final bool wholePage;
   final TajweedSelection selection;
 
   /// The chosen reciter of the listen button; without one the voices that
@@ -467,12 +446,7 @@ class _TajweedSheetState extends ConsumerState<TajweedSheet> {
       _label(context, context.l10n.tajweedHowToRead),
       Text(tajweedText(rule.how, locale), style: _body(context)),
       const SizedBox(height: 14),
-      _label(
-        context,
-        widget.wholePage
-            ? context.l10n.tajweedOccurrencesPage
-            : context.l10n.tajweedOccurrencesAyah,
-      ),
+      _label(context, context.l10n.tajweedOccurrencesAyah),
       for (final parts in tajweedOccurrences(widget.ayahs, code))
         ListTile(
           contentPadding: EdgeInsets.zero,
