@@ -800,6 +800,7 @@ class PlanRepository {
 
   static const _cacheKey = 'reading:plan-dashboard';
   static const _pendingSessionsKey = 'reading:pending-automatic-sessions';
+  static const _pendingGoalKey = 'reading:pending-goal';
   final LocalDatabase _database;
   final PlanRemoteGateway? _remote;
   final Future<String> Function() _timezoneLoader;
@@ -829,20 +830,13 @@ class PlanRepository {
     await _storeLocal(plan, scope);
     final remote = _remote;
     if (remote == null) return plan;
+    // Kept until the server has it: a failed request must not lose the choice.
+    await _database.writeState(_pendingGoalKey, <String, Object?>{
+      'metric': metric.wireValue,
+      'target': target,
+    }, accountScope: scope);
     try {
-      await _setRemoteGoal(
-        remote,
-        metric: metric,
-        target: target.toDouble(),
-        baseRevision: 0,
-        timezoneName: await _safeTimezone(),
-        scope: scope,
-      );
-      return _loadRemote(
-        scope,
-        preferredMetric: metric,
-        preferredTarget: target,
-      );
+      return await _loadRemote(scope);
     } on Object {
       _database.ensureCurrent(scope);
       return plan.copyWith(fromCache: true);
@@ -926,15 +920,44 @@ class PlanRepository {
     _database.ensureCurrent(scope);
     await _flushAutomaticSessions(remote, scope);
     var snapshot = await _fetchSnapshot(remote, timezoneName, scope);
-    if (jsonMap(snapshot['today'])['goal'] == null && preferredTarget != null) {
-      await _setRemoteGoal(
-        remote,
-        metric: preferredMetric ?? ReadingGoalMetric.pages,
-        target: preferredTarget.toDouble(),
-        baseRevision: 0,
-        timezoneName: timezoneName,
-        scope: scope,
+    // A write can lose a race with another load or device; the fresh snapshot
+    // then shows whether anything is still left to send.
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final hasGoal = jsonMap(snapshot['today'])['goal'] != null;
+      final current = DailyPlan.fromRemote(snapshot);
+      final pending = await _database.readState(
+        _pendingGoalKey,
+        accountScope: scope,
       );
+      final metric = pending == null
+          ? preferredMetric ?? ReadingGoalMetric.pages
+          : ReadingGoalMetric.fromWire(pending['metric']);
+      final target = pending == null
+          ? preferredTarget?.toDouble()
+          : (pending['target']! as num).toDouble();
+      final saved = pending == null
+          ? hasGoal
+          : hasGoal && current.metric == metric && current.target == target;
+      if (target == null || saved) {
+        if (pending != null) {
+          await _database.deleteState(_pendingGoalKey, accountScope: scope);
+        }
+        break;
+      }
+      try {
+        await _setRemoteGoal(
+          remote,
+          metric: metric,
+          target: target,
+          baseRevision: hasGoal ? current.goalRevision : 0,
+          timezoneName: timezoneName,
+          scope: scope,
+        );
+      } on AccountScopeChanged {
+        rethrow;
+      } on Object {
+        if (attempt > 0) rethrow;
+      }
       snapshot = await _fetchSnapshot(remote, timezoneName, scope);
     }
     final plan = DailyPlan.fromRemote(snapshot);
@@ -987,6 +1010,8 @@ class PlanRepository {
       return next;
     }
     final timezoneName = await _safeTimezone();
+    // A goal set by hand replaces an onboarding choice still waiting to go.
+    await _database.deleteState(_pendingGoalKey, accountScope: scope);
     await _setRemoteGoal(
       remote,
       metric: metric,

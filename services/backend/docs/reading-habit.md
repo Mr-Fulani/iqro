@@ -17,6 +17,13 @@ obligatory prayers.
 - `POST /api/v1/me/prayer-reading-check-ins`
 - `PATCH|DELETE /api/v1/me/prayer-reading-check-ins/{id}`
 
+The mobile app creates the first goal only after first-launch onboarding ends, with the value
+chosen there; before that it sends no goal, so the built-in default never reaches the server as
+a choice. The onboarding choice is kept on the device until the server has it and is written
+with the current goal revision, so a failed or conflicting request does not lose it. The site
+creates a goal only from its own form. On sign-in into an existing account the account's goal
+wins over the guest's (see [email-auth-and-guest-merge.md](email-auth-and-guest-merge.md)).
+
 Writes use client-generated UUIDv7 identifiers and revision checks. A prayer check-in is
 unique for `(user, local_date, prayer)`, so retries and repeated clicks cannot credit the same
 slot twice. The create request may include the actual number of pages read; without it, the

@@ -1786,17 +1786,22 @@ final planProvider =
           : null;
       // Only the daily goal matters here: a theme or reciter change must not
       // send the plan back to a spinner.
-      final (preferredTarget, dailyUnit) = ref.watch(
+      final (onboardingComplete, preferredTarget, dailyUnit) = ref.watch(
         appPreferencesProvider.select(
-          (value) => (value.dailyTarget, value.dailyUnit),
+          (value) =>
+              (value.onboardingComplete, value.dailyTarget, value.dailyUnit),
         ),
       );
+      // Until onboarding ends the goal is only the built-in default: it must
+      // not reach the server as if the reader had chosen it.
       final controller = PlanController(
         ref.watch(planRepositoryProvider),
         database: database,
         accountScope: boundScope,
-        preferredTarget: preferredTarget,
-        preferredMetric: readingMetricForDailyUnit(dailyUnit),
+        preferredTarget: onboardingComplete ? preferredTarget : null,
+        preferredMetric: onboardingComplete
+            ? readingMetricForDailyUnit(dailyUnit)
+            : null,
       );
       // New reading refreshes the plan in place; the old numbers stay on
       // screen until the new ones arrive.

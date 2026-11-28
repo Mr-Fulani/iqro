@@ -515,6 +515,146 @@ void main() {
     },
   );
 
+  test('no server goal is created before onboarding gives a target', () async {
+    final remote = _FakePlanRemote()..hasGoal = false;
+    final repository = PlanRepository(
+      _FakeLocalDatabase(),
+      remote: remote,
+      timezoneLoader: () async => 'UTC',
+    );
+
+    await repository.load();
+
+    expect(remote.savedGoal, isNull);
+    expect(remote.hasGoal, isFalse);
+  });
+
+  test('the plan is not given a default goal until onboarding ends', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final store = PreferencesStore(await SharedPreferences.getInstance());
+    final database = _FakeLocalDatabase();
+    final remote = _FakePlanRemote()..hasGoal = false;
+    final repository = PlanRepository(
+      database,
+      remote: remote,
+      timezoneLoader: () async => 'UTC',
+    );
+    final container = ProviderContainer(
+      overrides: [
+        preferencesStoreProvider.overrideWithValue(store),
+        localDatabaseProvider.overrideWithValue(database),
+        planRepositoryProvider.overrideWithValue(repository),
+        activeAccountScopeKeyProvider.overrideWithValue(
+          accountScopeKey(await database.captureAccount()),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(planProvider.notifier).reload();
+    expect(remote.savedGoal, isNull);
+
+    await container
+        .read(appPreferencesProvider.notifier)
+        .completeOnboarding(
+          locale: 'ru',
+          goal: 'read',
+          unit: DailyUnit.pages,
+          target: 3,
+        );
+    await container.read(planProvider.notifier).reload();
+
+    expect(remote.hasGoal, isTrue);
+    expect(remote.target, 3);
+  });
+
+  test('onboarding target replaces a goal the server already has', () async {
+    final database = _FakeLocalDatabase();
+    final remote = _FakePlanRemote()..goalRevision = 4;
+    final repository = PlanRepository(
+      database,
+      remote: remote,
+      timezoneLoader: () async => 'UTC',
+    );
+    await repository.load(preferredTarget: 6);
+
+    final plan = await repository.initialize(
+      target: 2,
+      metric: ReadingGoalMetric.minutes,
+    );
+
+    expect(remote.savedGoal?['base_revision'], 4);
+    expect(remote.target, 2);
+    expect(remote.metric, ReadingGoalMetric.minutes);
+    expect(plan.target, 2);
+    expect(plan.fromCache, isFalse);
+    expect(database.states['reading:pending-goal'], isNull);
+  });
+
+  test(
+    'onboarding target that failed to send goes with the next load',
+    () async {
+      final database = _FakeLocalDatabase();
+      final remote = _FakePlanRemote()..goalWritesFail = true;
+      final repository = PlanRepository(
+        database,
+        remote: remote,
+        timezoneLoader: () async => 'UTC',
+      );
+
+      final offline = await repository.initialize(target: 2);
+      expect(offline.target, 2);
+      expect(offline.fromCache, isTrue);
+      expect(remote.target, 6);
+
+      remote.goalWritesFail = false;
+      final plan = await repository.load(preferredTarget: 2);
+
+      expect(remote.target, 2);
+      expect(plan.target, 2);
+      expect(database.states['reading:pending-goal'], isNull);
+    },
+  );
+
+  test('a goal write that lost a race is checked again, not lost', () async {
+    final database = _FakeLocalDatabase();
+    final remote = _FakePlanRemote()..hasGoal = false;
+    final repository = PlanRepository(
+      database,
+      remote: remote,
+      timezoneLoader: () async => 'UTC',
+    );
+
+    // The plan screen's load and onboarding both send the same new goal.
+    final plans = await Future.wait(<Future<DailyPlan>>[
+      repository.load(preferredTarget: 4),
+      repository.initialize(target: 4),
+    ]);
+
+    expect(remote.target, 4);
+    expect(plans.map((plan) => plan.target), everyElement(4));
+    expect(plans.map((plan) => plan.fromCache), everyElement(isFalse));
+    expect(database.states['reading:pending-goal'], isNull);
+  });
+
+  test('a goal set by hand drops a waiting onboarding target', () async {
+    final database = _FakeLocalDatabase();
+    final remote = _FakePlanRemote()..goalWritesFail = true;
+    final repository = PlanRepository(
+      database,
+      remote: remote,
+      timezoneLoader: () async => 'UTC',
+    );
+    await repository.initialize(target: 2);
+    remote.goalWritesFail = false;
+
+    await repository.setGoal(ReadingGoalMetric.pages, 9, baseRevision: 1);
+    final plan = await repository.load(preferredTarget: 9);
+
+    expect(plan.target, 9);
+    expect(remote.target, 9);
+  });
+
   test(
     'an action captured by A cannot update the plan after switching to B',
     () async {
@@ -686,6 +826,15 @@ class _FakeLocalDatabase implements LocalDatabase {
   }
 
   @override
+  Future<void> deleteState(
+    String key, {
+    AccountScopeSnapshot? accountScope,
+  }) async {
+    if (accountScope != null) ensureCurrent(accountScope);
+    states.remove(key);
+  }
+
+  @override
   Future<CachedValue?> readAccountCache(
     String key, {
     AccountScopeSnapshot? accountScope,
@@ -727,7 +876,9 @@ class _FakePlanRemote implements PlanRemoteGateway {
   int target;
   int achieved;
   int goalRevision = 1;
+  bool hasGoal = true;
   bool offline = false;
+  bool goalWritesFail = false;
   String? prayerTimezone;
   String prayerDate = '2026-08-29';
   Completer<void>? writeGate;
@@ -760,12 +911,14 @@ class _FakePlanRemote implements PlanRemoteGateway {
       'local_date': '2026-08-29',
       'timezone_name': timezoneName,
       'continue_reading': null,
-      'goal': <String, Object?>{
-        'id': 'goal-1',
-        'metric': metric.wireValue,
-        'target_amount': '$target.00',
-        'revision': goalRevision,
-      },
+      'goal': !hasGoal
+          ? null
+          : <String, Object?>{
+              'id': 'goal-1',
+              'metric': metric.wireValue,
+              'target_amount': '$target.00',
+              'revision': goalRevision,
+            },
       'progress': <String, Object?>{
         'achieved_amount': '$achieved.00',
         'remaining_amount': '${(target - achieved).clamp(0, target)}.00',
@@ -853,11 +1006,16 @@ class _FakePlanRemote implements PlanRemoteGateway {
     Map<String, Object?> payload, {
     AccountScopeSnapshot? accountScope,
   }) async {
-    if (offline) throw StateError('offline');
+    if (offline || goalWritesFail) throw StateError('offline');
+    // Like the server: a write based on a stale revision is refused.
+    if (payload['base_revision'] != (hasGoal ? goalRevision : 0)) {
+      throw StateError('revision conflict');
+    }
     savedGoal = payload;
     metric = ReadingGoalMetric.fromWire(payload['metric']);
     target = (payload['target_amount'] as num).toInt();
-    goalRevision++;
+    goalRevision = hasGoal ? goalRevision + 1 : 1;
+    hasGoal = true;
     achieved = 0;
     return <String, Object?>{'revision': goalRevision};
   }
