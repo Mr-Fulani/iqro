@@ -525,7 +525,7 @@ function bWelcome(){const L=T.ru;
   <div class="b-body"><h4 class="b-ttl">${L.welT}</h4><p class="b-lead">${L.welB}</p><div class="b-lbl">${L.lang}</div>
    <div class="grid2" data-pick="lang">${LANGS.map((l,i)=>`<button type="button" data-opt="${i}" class="b-chip glass ${i===0?'on':''}">${ic('check',18)}${l[1]}</button>`).join('')}</div></div>
   ${foot(L.go,'btn-gold')}</div>`}
-const GIMG=['tajweed','names','salah','medina'];
+const GIMG=['tajweed','goal-memo','salah','goal-dua'];
 function bGoal(sm){const L=T.ru;
   return `<div class="app bq" dir="ltr" lang="ru">${sb(sm,'light-sb')}
   <div class="b-top">${GIMG.map((g,i)=>`<img data-g="${i}" class="${i===0?'on':''}" src="assets/${g}.webp" alt="">`).join('')}${bars(3)}<div class="b-nav"><button type="button" class="navbtn glass" aria-label="${L.back}">${ic('back',22,'flip')}</button></div></div>
