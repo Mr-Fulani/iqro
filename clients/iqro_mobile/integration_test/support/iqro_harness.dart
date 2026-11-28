@@ -86,7 +86,6 @@ class IqroHarness {
   Future<void> prepare({
     String locale = 'ru',
     bool onboardingComplete = true,
-    bool playIntro = false,
     bool quiet = false,
   }) async {
     try {
@@ -106,7 +105,6 @@ class IqroHarness {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('locale', locale);
     await preferences.setBool('onboarding_complete', onboardingComplete);
-    await preferences.setBool('startup_intro_seen_v1', !playIntro);
     await preferences.setString('theme_mode', 'light');
     await preferences.setBool('mushaf_night', false);
     // Never asks the store-run apps to send analytics (no consent card).

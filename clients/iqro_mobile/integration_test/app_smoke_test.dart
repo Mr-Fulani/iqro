@@ -26,8 +26,7 @@ void main() {
     'IQRO opens its main screens',
     (tester) => harness.run(tester, () async {
       debugPrint('IQRO DEVICE $platformName');
-      // A fresh install, except the intro video: in debug builds it trips
-      // video_player (README.md, "Known"), so it counts as seen.
+      // A fresh install.
       await harness.prepare(onboardingComplete: false);
       final l10n = harness.l10n;
       app.main();
