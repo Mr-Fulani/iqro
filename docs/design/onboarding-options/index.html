@@ -289,12 +289,36 @@ td:first-child{font-weight:700;white-space:nowrap}
 .sm .c-hint{display:none}
 
 @media (prefers-reduced-motion: reduce){ .b-photo img,.b-top img,.c-hero svg,.c-word.go{animation:none} .a-tile .chk,.b-top img{transition:none} }
+
+/* ───────── photo list ───────── */
+.ph{display:grid;grid-template-columns:128px minmax(0,1fr);gap:22px;padding:22px 0;border-top:1px solid var(--line)}
+.mini{width:128px;aspect-ratio:9/19;border-radius:22px;border:4px solid var(--bezel);overflow:hidden;position:relative;background:#06130F}
+.mini img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.mini .tz{position:absolute;left:0;right:0;bottom:0;height:54%;background:linear-gradient(rgba(4,18,15,0),rgba(4,18,15,.92) 55%);color:#fff;font-size:10px;line-height:1.25;display:flex;align-items:flex-end;justify-content:center;padding:0 8px 12px;text-align:center}
+.mini.hd img{height:29%}
+.mini.hd .tz{top:26%;height:auto;background:#F7F4EC;color:#4B5750;border-radius:10px 10px 0 0;align-items:flex-start;padding-top:12px}
+.ph h3{font-size:18px;margin:0 0 4px}
+.ph .inf{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ph .inf p{font-size:15px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:600}
+.tags .need{color:var(--warn)}
+.tags .have{color:var(--accent)}
+.tags span:first-child{color:var(--muted)}
+.refrow{display:flex;gap:12px;align-items:flex-start}
+.refrow img{width:104px;height:auto;border-radius:10px;border:1px solid var(--line);flex:none}
+.refrow p b{color:var(--fg);font-weight:600}
+.pr{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.pr pre{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg)}
+.cp{font:600 14px var(--ui);min-height:40px;padding:0 16px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-fg);cursor:pointer}
+.jump{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--accent);text-underline-offset:3px}
+@media (max-width:520px){.ph{grid-template-columns:1fr}}
 </style>
 
 <div class="wrap">
   <header class="top">
     <h1>Знакомство с IQRO: как сейчас и три варианта</h1>
     <p>Одни и те же страницы в трёх стилях. Это макеты, приложение не менялось. В телефонах можно нажимать: язык, цель, ползунок нормы.</p>
+    <p><b>Выбран вариант B.</b> <a class="jump" href="#photos">Фото для каждого экрана: запросы и референсы</a></p>
   </header>
 
   <div class="bar">
@@ -354,23 +378,10 @@ td:first-child{font-weight:700;white-space:nowrap}
         <div class="frames" data-opt="b"></div>
         <div class="facts">
           <div><h3>Движение</h3><p>Фото очень медленно приближается, как в документальном кино. При смене страницы и при выборе цели одно фото мягко перетекает в другое.</p></div>
-          <div><h3>Что нужно подготовить</h3><ul><li>От вас: 8–10 вертикальных фото по готовым запросам (список ниже).</li><li>Дальше мы подрезаем и сжимаем их сами.</li></ul></div>
+          <div><h3>Что нужно подготовить</h3><ul><li>От вас: 10 фото по готовым запросам (список ниже на странице).</li><li>Дальше мы подрезаем и сжимаем их сами.</li></ul></div>
           <div><h3>Риски</h3><ul><li>Приложение станет тяжелее примерно на 1–1,5 МБ.</li><li>Всё зависит от качества фото: слабое фото видно сразу.</li><li>Длинные заголовки на турецком и русском могут закрывать главное на снимке, каждое фото придётся проверять на четырёх языках.</li><li>На страницах с настройками намаза фото остаётся только узкой полосой сверху.</li></ul></div>
         </div>
-        <details>
-          <summary>Запросы для фотографий (на английском, для генерации)</summary>
-          <p>Общее для всех: вертикально 9:16, не меньше 1080×1920. Без текста и надписей, без лиц, страницы Мусхафа не читаются. Нижняя половина кадра спокойная и тёмная, туда ляжет текст.</p>
-          <ol>
-            <li><b>Приветствие, светлая тема.</b> Photorealistic vertical photo, white mosque with two minarets at dawn, soft golden light, pale blue sky with thin clouds, quiet empty courtyard and low garden in the dark lower half of the frame, no people, no text, calm premium travel-magazine look, 9:16.</li>
-            <li><b>Приветствие, тёмная тема.</b> Photorealistic vertical photo, desert dunes at night under a deep blue starry sky, thin crescent moon in the upper third, soft moonlight on the dune ridges, dark lower half, no people, no text, 9:16.</li>
-            <li><b>Коран и Мусхаф, цель «Чтение».</b> Photorealistic vertical photo, over-the-shoulder view of a man's hands holding an open Mushaf on a wooden stand inside a mosque, warm sun rays through arched windows, page text blurred and unreadable, no face, no text overlay, shallow depth of field, 9:16.</li>
-            <li><b>Аудио и чтецы.</b> Photorealistic vertical photo, closed Mushaf with green and gold cover on a wooden table next to wireless headphones, morning window light, soft shadows, dark lower half, no people, no text, 9:16.</li>
-            <li><b>Учёба, цель «Заучивание».</b> Photorealistic vertical photo, student seen from behind sitting on a carpet at a low wooden desk with an open Mushaf and a notebook, quiet mosque hall, warm side light, no face, page text unreadable, no text overlay, 9:16.</li>
-            <li><b>На каждый день, цель «Намаз».</b> Photorealistic vertical photo, man in light clothes standing in prayer on a rug seen from behind, mosque interior with a mihrab, sun rays through tall windows, dark carpet in the lower half, no face, no text, 9:16.</li>
-            <li><b>Цель «Ду’а».</b> Photorealistic vertical photo, open raised hands in supplication seen from behind the shoulder at dusk, blurred warm sky and palm silhouettes, no face, no text, dark lower half, 9:16.</li>
-            <li><b>«Всё готово».</b> Photorealistic vertical photo, sunrise over a calm sea, soft pastel sky, a single date palm silhouette at the edge, wide quiet horizon in the upper third, dark water in the lower half, no people, no text, 9:16.</li>
-          </ol>
-        </details>
+        <a class="jump" href="#photos">Запросы и референсы для каждого экрана: ниже на странице</a>
       </section>
 
       <section id="opt-c">
@@ -389,6 +400,12 @@ td:first-child{font-weight:700;white-space:nowrap}
     </div>
   </main>
 
+
+  <section id="photos">
+    <div class="head"><h2>Фото для варианта B, по экранам</h2>
+    <p>Сгенерировать нужно 10 фото. Ещё четыре экрана берут фото, которые уже есть в проекте. К каждому запросу приложите его референс как образец стиля и света: файлы лежат в папке проекта <b>docs/design/onboarding-options/photos/refs</b>.</p></div>
+    <div id="phlist"></div>
+  </section>
   <section>
     <div class="head"><h2>Сравнение</h2><p>Переделать нужно все девять страниц знакомства для iPhone и Android, на четырёх языках и в двух темах. Сроки ниже: моя оценка, с проверкой на телефонах и новыми картинками-инструкциями.</p></div>
     <div class="tbl">
@@ -396,7 +413,7 @@ td:first-child{font-weight:700;white-space:nowrap}
         <thead><tr><th>Вариант</th><th>Что нужно от вас</th><th>Срок работы</th><th>Вес приложения</th><th>Главный риск</th></tr></thead>
         <tbody>
           <tr><td>A. Как главная</td><td>Ничего</td><td>3–4 дня</td><td>Не меняется</td><td>Небольшой: почти всё уже есть на главной</td></tr>
-          <tr><td>B. Фотографии</td><td>8–10 фото по запросам</td><td>4–5 дней и время на фото</td><td>+1–1,5 МБ</td><td>Качество фото и текст поверх них на четырёх языках</td></tr>
+          <tr><td>B. Фотографии</td><td>10 фото по запросам</td><td>4–5 дней и время на фото</td><td>+1–1,5 МБ</td><td>Качество фото и текст поверх них на четырёх языках</td></tr>
           <tr><td>C. Строгий</td><td>Ничего</td><td>2–3 дня</td><td>+0,3 МБ (шрифт)</td><td>Может снова показаться «неживым»</td></tr>
         </tbody>
       </table>
@@ -577,5 +594,19 @@ const rootTheme=document.documentElement.dataset.theme;
 if(rootTheme==='dark'||(!rootTheme&&matchMedia('(prefers-color-scheme: dark)').matches))setApp('dark');
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){play(e.target);io.unobserve(e.target)}}),{threshold:.25});
   stage.querySelectorAll('section').forEach(s=>io.observe(s))}
+
+/* ── photo list ── */
+const PH=[{"n": 1, "t": "Приветствие, светлая тема", "k": "v", "gen": 1, "img": "quba-portrait", "ref": "01-privetstvie-svetlaya-ref.jpg", "where": "Первый экран: «Добро пожаловать в IQRO» и выбор языка. Фото во весь экран.", "refnote": "Взять свет, небо и белую мечеть. Нужен вертикальный кадр, где мечеть стоит в верхней половине.", "p": "Photorealistic vertical photo, 9:16, at least 1080x1920. A white mosque with two slender minarets at dawn, seen from a quiet empty courtyard, pale blue sky with thin golden clouds, the mosque fills the upper half of the frame, low garden and stone floor in shadow below, no people. The lower half of the frame is calm, dark and uncluttered, because white text will be placed there. No text, no letters, no logos, no watermarks, no faces. Soft natural light, premium travel-magazine look, same warm emerald-and-gold mood as the reference image."}, {"n": 2, "t": "Приветствие, тёмная тема", "k": "v", "gen": 0, "img": "desert-night", "ref": "02-privetstvie-tyomnaya-ref.jpg", "where": "Тот же первый экран в тёмной теме. Фото во весь экран.", "refnote": "Это фото уже есть в приложении (фон плеера) и подходит как есть. Запрос ниже на случай, если захотите резче и крупнее.", "p": "Photorealistic vertical photo, 9:16, at least 1080x1920. Desert dunes at night under a deep blue starry sky, a thin crescent moon in the upper third, soft moonlight along the dune ridges, no people. The lower half of the frame is calm, dark and uncluttered, because white text will be placed there. No text, no letters, no logos, no watermarks, no faces. Soft natural light, premium travel-magazine look, same warm emerald-and-gold mood as the reference image."}, {"n": 3, "t": "Тур: «Коран и Мусхаф»", "k": "v", "gen": 1, "img": "mushaf-portrait", "ref": "03-tur-koran-ref.jpg", "where": "Первый слайд тура. Фото во весь экран, заголовок и три строки текста внизу.", "refnote": "Та же сцена, что на обложке курса таджвида, но вертикально: Мусхаф и руки в верхней половине кадра.", "p": "Photorealistic vertical photo, 9:16, at least 1080x1920. Over-the-shoulder view of a man's hands holding an open Mushaf on a carved wooden stand inside a mosque, warm sun rays through arched windows, the book is in the upper half of the frame, the page text is blurred and unreadable, dark red carpet below, shallow depth of field. The lower half of the frame is calm, dark and uncluttered, because white text will be placed there. No text, no letters, no logos, no watermarks, no faces. Soft natural light, premium travel-magazine look, same warm emerald-and-gold mood as the reference image."}, {"n": 4, "t": "Тур: «Аудио и чтецы»", "k": "v", "gen": 1, "img": "tajweed", "ref": "04-tur-audio-ref.jpg", "where": "Второй слайд тура. Фото во весь экран.", "refnote": "Взять только свет и настроение мечети. Сам сюжет другой: закрытый Мусхаф и наушники.", "p": "Photorealistic vertical photo, 9:16, at least 1080x1920. A closed Mushaf with a dark green and gold cover lying on a low wooden table next to wireless headphones, morning light from an arched window, soft long shadows, the objects are in the upper half of the frame, dark wooden surface and carpet below, no people. The lower half of the frame is calm, dark and uncluttered, because white text will be placed there. No text, no letters, no logos, no watermarks, no faces. Soft natural light, premium travel-magazine look, same warm emerald-and-gold mood as the reference image."}, {"n": 5, "t": "Тур: «Учёба шаг за шагом»", "k": "v", "gen": 1, "img": "salah", "ref": "05-tur-uchyoba-ref.jpg", "where": "Третий слайд тура. Фото во весь экран.", "refnote": "Взять зал, свет из окон и вид со спины. Вместо намаза человек сидит за низким столиком.", "p": "Photorealistic vertical photo, 9:16, at least 1080x1920. A student seen from behind sitting on a carpet at a low wooden desk with an open Mushaf and a notebook, quiet mosque hall with arches, warm side light from tall windows, the figure is in the upper half of the frame, dark carpet below, the page text is unreadable. The lower half of the frame is calm, dark and uncluttered, because white text will be placed there. No text, no letters, no logos, no watermarks, no faces. Soft natural light, premium travel-magazine look, same warm emerald-and-gold mood as the reference image."}, {"n": 6, "t": "Тур: «На каждый день»", "k": "v", "gen": 1, "img": "salah", "ref": "06-tur-na-kazhdyj-den-ref.jpg", "where": "Четвёртый слайд тура: время намаза, кибла, ду‘а. Фото во весь экран.", "refnote": "Та же сцена, что на обложке курса намаза, но вертикально: человек и михраб в верхней половине.", "p": "Photorealistic vertical photo, 9:16, at least 1080x1920. A man in light clothes standing in prayer on a prayer rug, seen from behind, mosque interior with a softly lit mihrab, sun rays through tall arched windows, the figure is in the upper half of the frame, dark green carpet below. The lower half of the frame is calm, dark and uncluttered, because white text will be placed there. No text, no letters, no logos, no watermarks, no faces. Soft natural light, premium travel-magazine look, same warm emerald-and-gold mood as the reference image."}, {"n": 7, "t": "Цель: «Ежедневное чтение»", "k": "h", "gen": 0, "img": "tajweed", "ref": "", "where": "Экран «Ваша цель». Фото полосой сверху, меняется при выборе цели.", "refnote": "Подходит обложка курса таджвида как есть. Генерировать не нужно.", "p": ""}, {"n": 8, "t": "Цель: «Заучивание»", "k": "h", "gen": 1, "img": "names", "ref": "08-cel-zauchivanie-ref.jpg", "where": "Экран «Ваша цель», когда выбрано «Заучивание». Фото полосой сверху.", "refnote": "Взять крупный план рук и тёплый свет. Вместо чёток закрытый Мусхаф, прижатый к груди.", "p": "Photorealistic horizontal photo, 16:9, at least 1920x1080. Close-up of a man's hands holding a closed Mushaf against his chest, eyes not visible, he is reciting from memory in a quiet mosque, warm sun rays through arched windows in the blurred background, shallow depth of field. The main subject sits in the middle horizontal band of the frame, the top and bottom edges are calm and can be cropped. No text, no letters, no logos, no watermarks, no faces. Soft natural light, premium look, same warm mood as the reference image."}, {"n": 9, "t": "Цель: «Поддержка намаза»", "k": "h", "gen": 0, "img": "salah", "ref": "", "where": "Экран «Ваша цель», когда выбран намаз. Фото полосой сверху.", "refnote": "Подходит обложка курса намаза как есть. Генерировать не нужно.", "p": ""}, {"n": 10, "t": "Цель: «Ду’а»", "k": "h", "gen": 1, "img": "names", "ref": "10-cel-dua-ref.jpg", "where": "Экран «Ваша цель», когда выбрано «Ду’а». Фото полосой сверху.", "refnote": "Взять тот же ракурс из-за плеча и свет. Вместо чёток раскрытые ладони, поднятые в ду‘а.", "p": "Photorealistic horizontal photo, 16:9, at least 1920x1080. Open raised hands in supplication seen from behind the shoulder, sleeves of light clothes, quiet mosque interior at dusk with warm lamps in the blurred background, shallow depth of field. The main subject sits in the middle horizontal band of the frame, the top and bottom edges are calm and can be cropped. No text, no letters, no logos, no watermarks, no faces. Soft natural light, premium look, same warm mood as the reference image."}, {"n": 11, "t": "Время намаза", "k": "h", "gen": 1, "img": "medina", "ref": "11-vremya-namaza-ref.jpg", "where": "Экран выбора города и расчёта времени намаза. Фото полосой сверху.", "refnote": "Взять небо и свет заката. Нужна одна мечеть без узнаваемых святынь и без людей.", "p": "Photorealistic horizontal photo, 16:9, at least 1920x1080. A mosque with a dome and a single minaret against a wide sunset sky, soft pink and gold clouds, the sun low near the horizon, empty stone courtyard, no people. The main subject sits in the middle horizontal band of the frame, the top and bottom edges are calm and can be cropped. No text, no letters, no logos, no watermarks, no faces. Soft natural light, premium look, same warm mood as the reference image."}, {"n": 12, "t": "Напоминания (и экраны «Минута в минуту», «Звук азана»)", "k": "h", "gen": 1, "img": "palm-oasis", "ref": "12-napominaniya-ref.jpg", "where": "Три экрана про уведомления используют одно фото полосой сверху.", "refnote": "Взять цвета неба: бирюзовый верх и тёплый горизонт. Сюжет: силуэт минарета в час азана.", "p": "Photorealistic horizontal photo, 16:9, at least 1920x1080. Silhouette of a minaret with a small balcony against a teal and orange twilight sky, a few early stars, palm tree silhouettes at the sides, calm evening at the time of the call to prayer, no people. The main subject sits in the middle horizontal band of the frame, the top and bottom edges are calm and can be cropped. No text, no letters, no logos, no watermarks, no faces. Soft natural light, premium look, same warm mood as the reference image."}, {"n": 13, "t": "Статистика", "k": "h", "gen": 0, "img": "sea-dawn", "ref": "", "where": "Экран согласия на обезличенную статистику. Фото полосой сверху.", "refnote": "Подходит спокойное фото моря на рассвете, оно уже есть в приложении. Генерировать не нужно.", "p": ""}, {"n": 14, "t": "«Всё готово»", "k": "v", "gen": 1, "img": "sea-dawn", "ref": "14-vsyo-gotovo-ref.jpg", "where": "Последний экран с итогом и кнопкой «Начать». Фото во весь экран.", "refnote": "Взять мягкие цвета и спокойный горизонт. Добавить восходящее солнце и одну пальму сбоку.", "p": "Photorealistic vertical photo, 9:16, at least 1080x1920. Sunrise over a calm sea, the sun just above the horizon in the upper third of the frame, soft pastel sky, a single date palm silhouette at the right edge, wide quiet water, no people, no boats. The lower half of the frame is calm, dark and uncluttered, because white text will be placed there. No text, no letters, no logos, no watermarks, no faces. Soft natural light, premium travel-magazine look, same warm emerald-and-gold mood as the reference image."}];
+document.getElementById('phlist').innerHTML=PH.map(s=>`<article class="ph">
+  <div class="mini ${s.k==='h'?'hd':''}"><img src="assets/${s.img}.webp" alt=""><div class="tz">${s.k==='h'?'здесь вопросы и кнопки':'здесь будет заголовок и текст'}</div></div>
+  <div class="inf"><div><h3>${s.n}. ${s.t}</h3><p>${s.where}</p></div>
+   <div class="tags"><span>${s.k==='v'?'Вертикально 9:16, от 1080×1920':'Горизонтально 16:9, от 1920×1080'}</span><span class="${s.gen?'need':'have'}">${s.gen?'Нужно сгенерировать':'Уже есть в проекте'}</span></div>
+   <div class="refrow"><img src="assets/${s.img}.webp" alt="Референс"><p><b>Референс${s.ref?': '+s.ref:''}.</b> ${s.refnote}</p></div>
+   ${s.p?`<div class="pr"><pre id="pr${s.n}">${s.p}</pre><button type="button" class="cp" data-cp="pr${s.n}">Скопировать запрос</button></div>`:''}
+  </div></article>`).join('');
+document.getElementById('phlist').addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const el=document.getElementById(b.dataset.cp);
+  const done=()=>{b.textContent='Скопировано';setTimeout(()=>b.textContent='Скопировать запрос',1600)};
+  const sel=()=>{const r=document.createRange();r.selectNodeContents(el);const x=getSelection();x.removeAllRanges();x.addRange(r);b.textContent='Выделено, скопируйте'};
+  try{navigator.clipboard.writeText(el.textContent).then(done,sel)}catch(_){sel()}});
 })();
 </script>
