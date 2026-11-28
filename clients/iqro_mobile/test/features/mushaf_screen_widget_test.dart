@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +22,7 @@ import 'package:iqro_mobile/features/audio/audio_repository.dart';
 import 'package:iqro_mobile/features/plan/plan_repository.dart';
 import 'package:iqro_mobile/features/quran/ayah_action_sheet.dart';
 import 'package:iqro_mobile/features/quran/foundation_mushaf_page.dart';
+import 'package:iqro_mobile/features/quran/mushaf_ayah_excerpt.dart';
 import 'package:iqro_mobile/features/quran/mushaf_edition.dart';
 import 'package:iqro_mobile/features/quran/mushaf_paper.dart';
 import 'package:iqro_mobile/features/quran/mushaf_raster_layout.dart';
@@ -713,77 +713,115 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // The owner's iPhone, 28.11.2026: the menu "jumped" under a finger moving
-  // down. An iOS list stretches past its top and springs back.
-  testWidgets('the ayah menu does not stretch under a finger on an iPhone', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    try {
-      tester.view.padding = const FakeViewPadding(bottom: 34);
-      addTearDown(tester.view.resetPadding);
-      final harness = await _pump(tester, signedIn: true);
-      harness.quran.surahAyahs = const <QuranAyah>[
-        QuranAyah(
-          id: 'ayah-5-85',
-          surahNumber: 5,
-          number: 85,
-          textUthmani: 'فَأَثَٰبَهُمُ',
-          pages: <int>[122],
-        ),
-      ];
-      await _openAyahMenu(tester);
-      for (var frame = 0; frame < 5; frame++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      final sheet = find.byType(AyahActionSheet);
-      final list = find.descendant(
-        of: sheet,
-        matching: find.byType(CustomScrollView),
-      );
-      expect(list, findsOneWidget);
-      final position = tester
-          .state<ScrollableState>(
-            find.descendant(of: list, matching: find.byType(Scrollable)).first,
-          )
-          .position;
-      final listen = find.text('Слушать');
-      final rest = tester.getTopLeft(listen);
+  // The owner's iPhone, 28.11.2026: on the way back to its top the menu was
+  // thrown down again and again. Its list was lazy: the ayah picture, dropped
+  // once far above, came back as a taller placeholder every time.
+  testWidgets('the ayah menu scrolls back to its top without being thrown '
+      'back', (tester) async {
+    final harness = await _pump(tester, tajweed: true, signedIn: true);
+    harness.quran.surahAyahs = const <QuranAyah>[
+      QuranAyah(
+        id: 'ayah-112-4',
+        surahNumber: 112,
+        number: 4,
+        textUthmani: 'وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ',
+        pages: <int>[1],
+      ),
+    ];
+    await _settleFoundation(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    // The ayah's number opens its menu.
+    final canvas = find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is CustomPaint && widget.painter is FoundationPagePainter,
+        )
+        .evaluate()
+        .where((element) {
+          final box = element.renderObject! as RenderBox;
+          final left = box.localToGlobal(Offset.zero).dx;
+          return left >= 0 && left < box.size.width;
+        })
+        .single;
+    final number =
+        ((canvas.widget as CustomPaint).painter! as FoundationPagePainter)
+            .layout
+            .words
+            .firstWhere((word) => word.position == null);
+    await tester.tapAt(
+      (canvas.renderObject! as RenderBox).localToGlobal(number.rect.center),
+    );
+    await _settleFoundation(tester);
+    await _settleFoundation(tester);
 
-      final finger = await tester.startGesture(tester.getCenter(sheet));
-      for (var move = 0; move < 12; move++) {
-        await finger.moveBy(const Offset(0, 10));
+    final sheet = find.byType(AyahActionSheet);
+    final list = find.descendant(
+      of: sheet,
+      matching: find.byType(CustomScrollView),
+    );
+    expect(list, findsOneWidget);
+    final picture = find.byType(MushafAyahExcerpt);
+    final pictureHeight = tester.getSize(picture).height;
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(of: list, matching: find.byType(Scrollable)).first,
+        )
+        .position;
+    for (var drag = 0; drag < 3; drag++) {
+      await tester.dragFrom(const Offset(180, 600), const Offset(0, -420));
+      await _settleFoundation(tester);
+    }
+    expect(position.pixels, greaterThan(500));
+
+    var before = position.pixels;
+    for (var drag = 0; drag < 3; drag++) {
+      final finger = await tester.startGesture(const Offset(180, 260));
+      for (var move = 0; move < 25; move++) {
+        await finger.moveBy(const Offset(0, 14));
         await tester.pump(const Duration(milliseconds: 16));
-        expect(position.pixels, 0);
-        expect(tester.getTopLeft(listen), rest);
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        expect(position.pixels, lessThanOrEqualTo(before));
+        before = position.pixels;
       }
       await finger.up();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(sheet, findsOneWidget);
-
-      // The window's own colour reaches the bottom of the screen: no strip
-      // of the page under it beside the Home indicator.
-      final window = tester.getRect(
-        find.ancestor(of: sheet, matching: find.byType(BottomSheet)).first,
-      );
-      expect(window.bottom, 800);
-      expect(
-        tester
-            .widget<Material>(
-              find
-                  .descendant(
-                    of: find.byType(BottomSheet),
-                    matching: find.byType(Material),
-                  )
-                  .first,
-            )
-            .color,
-        Theme.of(tester.element(sheet)).colorScheme.surface,
-      );
-      expect(tester.takeException(), isNull);
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
+      await _settleFoundation(tester);
+      before = position.pixels;
     }
+    expect(position.pixels, 0);
+    expect(tester.getSize(picture).height, pictureHeight);
+    expect(tester.takeException(), isNull);
+  });
+
+  // The window stood on a transparent sheet: beside an iPhone's Home
+  // indicator a strip of the page showed under its straight bottom edge.
+  testWidgets('the ayah menu window reaches the bottom of the screen', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    addTearDown(tester.view.resetPadding);
+    await _pump(tester);
+    await _openAyahMenu(tester);
+    final sheet = find.byType(AyahActionSheet);
+    final window = find.ancestor(of: sheet, matching: find.byType(BottomSheet));
+    expect(tester.getRect(window.first).bottom, 800);
+    expect(
+      tester
+          .widget<Material>(
+            find.descendant(of: window, matching: find.byType(Material)).first,
+          )
+          .color,
+      Theme.of(tester.element(sheet)).colorScheme.surface,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('page labels give way to the reader controls', (tester) async {
@@ -1198,11 +1236,26 @@ class _Quran implements QuranRepository {
   @override
   Future<File> foundationAsset(Uri uri, String version) => _font(uri, version);
 
-  /// The ayah menu shows its list only once the surah's ayahs are read.
+  /// The ayah menu shows its list only once the surah's ayahs are read, and
+  /// then draws the ayah from its page.
   List<QuranAyah>? surahAyahs;
   @override
   Future<List<QuranAyah>> ayahs(int surah, {bool forceRefresh = false}) async =>
       surahAyahs ?? (throw StateError('no ayahs'));
+  @override
+  String get foundationVersion => '2';
+  @override
+  Future<Map<String, List<int>>> foundationPageIndex() async => {
+    for (final ayah in surahAyahs ?? (throw StateError('no ayahs')))
+      '${ayah.surahNumber}:${ayah.number}': ayah.pages,
+  };
+  @override
+  Future<MushafPageData> mushafPage(
+    int page, {
+    bool forceRefresh = false,
+  }) async => surahAyahs == null
+      ? throw StateError('no page')
+      : MushafPageData.fromFoundation(_foundationPage(page));
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

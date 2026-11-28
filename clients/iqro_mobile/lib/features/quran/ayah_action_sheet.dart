@@ -186,9 +186,6 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
   }) {
     final details = _details!;
     return CustomScrollView(
-      // On an iPhone the list would stretch after a finger pulling down from
-      // its top and spring back; it stays put there, as on Android.
-      physics: const ClampingScrollPhysics(),
       slivers: <Widget>[
         SliverAppBar(
           pinned: true,
@@ -216,31 +213,37 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
         ),
         SliverPadding(
           padding: const EdgeInsetsDirectional.fromSTEB(18, 10, 18, 28),
-          sliver: SliverList.list(
-            children: <Widget>[
-              if (details.ayah != null)
-                MushafAyahExcerpt(ayah: details.ayah!, page: widget.page)
-              else
-                const MushafAyahText(text: ''),
-              const SizedBox(height: 12),
-              _actionRow(playingThis, loadedThis),
-              const SizedBox(height: 12),
-              _quickActions(
-                repeatEnabled: repeatEnabled,
-                canCopyOrShare: details.ayah != null,
-              ),
-              if (widget.readerZoom != null ||
-                  widget.readerActions.isNotEmpty) ...<Widget>[
+          // All built at once, not a lazy list: that would drop the ayah
+          // picture once it is far above and build it again on the way back,
+          // first as a taller placeholder, which threw the scroll back.
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (details.ayah != null)
+                  MushafAyahExcerpt(ayah: details.ayah!, page: widget.page)
+                else
+                  const MushafAyahText(text: ''),
                 const SizedBox(height: 12),
-                _readerSection(),
+                _actionRow(playingThis, loadedThis),
+                const SizedBox(height: 12),
+                _quickActions(
+                  repeatEnabled: repeatEnabled,
+                  canCopyOrShare: details.ayah != null,
+                ),
+                if (widget.readerZoom != null ||
+                    widget.readerActions.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 12),
+                  _readerSection(),
+                ],
+                const SizedBox(height: 20),
+                _reciterSelector(details),
+                const SizedBox(height: 22),
+                _translationSection(details),
+                const SizedBox(height: 22),
+                _tafsirSection(details),
               ],
-              const SizedBox(height: 20),
-              _reciterSelector(details),
-              const SizedBox(height: 22),
-              _translationSection(details),
-              const SizedBox(height: 22),
-              _tafsirSection(details),
-            ],
+            ),
           ),
         ),
       ],
@@ -288,7 +291,6 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
       return state;
     }
     return ListView(
-      physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(18, 24, 18, 28),
       children: <Widget>[
         SizedBox(height: 200, child: state),
