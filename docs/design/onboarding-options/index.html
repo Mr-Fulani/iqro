@@ -1,0 +1,581 @@
+<title>Варианты знакомства IQRO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600&family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=PT+Serif:wght@400;700&display=swap">
+<style>
+/* Layout: a review sheet. Each option is one row of four phones (same two pages + Arabic + small Android), facts under it. */
+:root{
+  --bg:#ECEFEA; --panel:#F7F9F5; --fg:#14201B; --muted:#55635C; --line:#D2D9D2;
+  --accent:#0B5D4A; --accent-fg:#FFFFFF; --gold:#8A6420; --bezel:#18211D; --warn:#8A4B12;
+  --ui:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:"PT Serif",Georgia,"Times New Roman",serif;
+  --display:"Cormorant Garamond","PT Serif",Georgia,serif;
+  --arabic:"Amiri","Noto Naskh Arabic","Geeza Pro",serif;
+  --z:.66;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0B120F; --panel:#121B17; --fg:#E8EEE8; --muted:#9BA9A1; --line:#25322C;
+  --accent:#91D7C3; --accent-fg:#00382C; --gold:#E2B665; --bezel:#2B3732; --warn:#F0B27A; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0B120F; --panel:#121B17; --fg:#E8EEE8; --muted:#9BA9A1; --line:#25322C;
+  --accent:#91D7C3; --accent-fg:#00382C; --gold:#E2B665; --bezel:#2B3732; --warn:#F0B27A; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--ui);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+::selection{background:var(--accent);color:var(--accent-fg)}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+.wrap,.wrap > *,section > *{min-width:0}
+h1{font:700 clamp(28px,4.4vw,44px)/1.08 var(--ui);letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font:700 26px/1.15 var(--ui);letter-spacing:-.015em;margin:0;text-wrap:balance}
+h3{font:700 15px/1.3 var(--ui);margin:0 0 6px}
+p{margin:0;max-width:68ch}
+.top{display:flex;flex-direction:column;gap:14px}
+.top p{color:var(--muted);font-size:17px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:10px 0;border-bottom:1px solid var(--line)}
+.bar span{color:var(--muted);font-size:14px}
+.tg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.tg button,.replay{font:600 14px var(--ui);color:var(--fg);background:none;border:0;border-radius:9px;min-height:40px;padding:0 16px;cursor:pointer}
+.tg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.replay{border:1px solid var(--line);background:var(--panel)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:20px}
+.head{display:flex;flex-direction:column;gap:8px}
+.head p{color:var(--muted)}
+.letter{font:700 14px var(--ui);color:var(--gold);letter-spacing:.02em}
+.frames{display:flex;gap:18px;overflow-x:auto;padding:6px 2px 14px;align-items:flex-start;scrollbar-color:var(--line) transparent}
+figure{margin:0;flex:none;display:flex;flex-direction:column;gap:10px}
+figcaption{font-size:13px;color:var(--muted);max-width:270px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px 32px;border-top:1px solid var(--line);padding-top:18px}
+.facts > div{min-width:0}
+.facts p,.facts li{font-size:15px;color:var(--muted)}
+.facts ul,.now ul{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:6px}
+.now{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.now .shots{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px}
+.now .shots img{width:168px;height:auto;border-radius:18px;border:1px solid var(--line);flex:none;display:block}
+.now li{color:var(--fg);font-size:16px}
+.now li b{font-weight:600}
+@media (max-width:820px){ .now{grid-template-columns:1fr} }
+details{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:0 16px}
+summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
+details ol{margin:0 0 16px;padding-inline-start:20px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--muted)}
+details ol b{color:var(--fg);font-weight:600}
+details p{font-size:14px;color:var(--muted);margin-bottom:12px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:15px}
+th,td{text-align:start;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:13px}
+td:first-child{font-weight:700;white-space:nowrap}
+.pick{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:10px}
+.pick p{color:var(--fg)}
+.pick .sub{color:var(--muted);font-size:15px}
+
+/* ───────── phone shell ───────── */
+.phone{zoom:var(--z);width:390px;height:844px;border-radius:56px;border:11px solid var(--bezel);background:var(--bezel);overflow:hidden;position:relative;
+  box-shadow:0 30px 50px -28px rgba(10,30,24,.55),0 2px 0 rgba(255,255,255,.08) inset;box-sizing:content-box}
+.phone.sm{width:360px;height:640px;border-radius:30px;border-width:9px}
+.stage{--a-bg:#F7F4EC;--a-surface:#FFFDF8;--a-on:#17201D;--a-onv:#4B5750;--a-primary:#0B5D4A;--a-onp:#FFFFFF;--a-pc:#D9EEE7;
+  --a-gold:#C49647;--a-sand:#F5EAD5;--a-line:#DCD8CE;--a-panel:#EDEBE3;--a-btn1:#0F7059;--a-btn2:#0A5443;--a-sh:23,32,29;
+  --c-bg:#F3EDDD;--c-ink:#0A2B24;--c-mut:#4F5B52;--c-gold:#B88A3A;--c-goldtx:#76530F;--c-line:rgba(10,43,36,.17);--c-btn:#0A3A30;--c-btntx:#F7F1E1;
+  --c-glow:rgba(255,255,255,.6);--c-sheen:#E9C777}
+.stage[data-app="dark"]{--a-bg:#071A16;--a-surface:#10221D;--a-on:#F2F2EA;--a-onv:#B4C1BA;--a-primary:#91D7C3;--a-onp:#00382C;--a-pc:#0C5847;
+  --a-gold:#E2B665;--a-sand:#2C2A1F;--a-line:#30443D;--a-panel:#0C241E;--a-btn1:#A2E2D0;--a-btn2:#84CDB8;--a-sh:0,0,0;
+  --c-bg:#06130F;--c-ink:#EFE6CF;--c-mut:#A9B5AC;--c-gold:#E2B665;--c-goldtx:#E2B665;--c-line:rgba(239,230,207,.17);--c-btn:#E2B665;--c-btntx:#2A1E00;
+  --c-glow:rgba(226,182,101,.13);--c-sheen:#FFF2C9}
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-on);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:start;overflow:hidden}
+.app[lang="ar"]{font-family:"Noto Sans Arabic",system-ui,sans-serif}
+:where(.app) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+.app p{max-width:none}
+.sb{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:center;justify-content:space-between;color:var(--sbc,var(--a-on));font-weight:600}
+.sb.ios{height:54px;padding:6px 30px 0 38px;font-size:16px}
+.sb.and{height:24px;padding:0 14px;font-size:12px}
+.isl{position:absolute;left:50%;top:12px;width:118px;height:34px;margin-left:-59px;border-radius:20px;background:#000}
+.light-sb{--sbc:#fff}
+.foot{flex:none;padding:10px 20px 8px;display:flex;flex-direction:column;gap:6px;position:relative;z-index:2}
+.hi{display:block;width:134px;height:5px;border-radius:5px;background:currentColor;opacity:.32;margin:14px auto 0}
+.sm .hi{display:none}
+.sm .foot{padding:8px 16px 14px}
+.btn{height:56px;border-radius:16px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;width:100%;text-align:center !important}
+.sm .btn{height:52px}
+.btn-em{background:linear-gradient(180deg,var(--a-btn1),var(--a-btn2));color:var(--a-onp) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 12px 22px -12px rgba(11,93,74,.7)}
+.btn-gold{background:linear-gradient(180deg,#EDC878,#CFA250);color:#2A1E00 !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 26px -12px rgba(0,0,0,.6)}
+.ttl{font:700 30px/1.12 var(--serif);letter-spacing:-.01em;margin:0;text-wrap:balance}
+[lang="ar"] .ttl{font-family:var(--arabic);font-size:34px;line-height:1.25;letter-spacing:0}
+.lead{margin-top:8px;color:var(--a-onv)}
+.lbl{font-size:13px;font-weight:700;color:var(--a-onv);margin:18px 0 10px}
+.hint{font-size:13px;line-height:1.4;color:var(--a-onv);margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ic{flex:none;display:block}
+[dir="rtl"] .flip{transform:scaleX(-1)}
+.glass{background:rgba(6,28,38,.34);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(255,255,255,.38);color:#fff}
+.navbtn{width:44px;height:44px;border-radius:50%;display:grid !important;place-items:center}
+.skip{height:40px;padding:0 16px !important;border-radius:20px;font-weight:600;font-size:14px}
+.pts{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.pts li{display:flex;gap:12px;align-items:flex-start;line-height:1.5}
+.pts li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--a-gold);margin-top:.55em}
+.dots{display:flex;gap:6px;justify-content:center;padding:6px 0 4px}
+.dots i{width:8px;height:8px;border-radius:8px;background:var(--a-line)}
+.dots i.on{width:24px;background:var(--a-primary)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--a-panel);border-radius:15px;padding:4px;gap:4px}
+.seg button{height:40px;border-radius:11px;font-weight:700;font-size:14px;color:var(--a-onv);text-align:center}
+.seg button.on{background:var(--a-surface);color:var(--a-primary);box-shadow:0 1px 3px rgba(var(--a-sh),.18)}
+.stage[data-app="dark"] .seg button.on{background:var(--a-pc);color:#C4F4E4}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;margin:0;--p:18%;display:block}
+.rng::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--rt,var(--a-primary)) var(--p),var(--rb,rgba(var(--a-sh),.16)) var(--p))}
+[dir="rtl"] .rng::-webkit-slider-runnable-track{background:linear-gradient(270deg,var(--rt,var(--a-primary)) var(--p),var(--rb,rgba(var(--a-sh),.16)) var(--p))}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;margin-top:-10px;background:var(--rk,var(--a-surface));border:2px solid var(--rt,var(--a-primary));box-shadow:0 4px 10px -3px rgba(0,0,0,.35)}
+.rng::-moz-range-track{height:5px;border-radius:5px;background:var(--rb,rgba(var(--a-sh),.16))}
+.rng::-moz-range-progress{height:5px;border-radius:5px;background:var(--rt,var(--a-primary))}
+.rng::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--rk,var(--a-surface));border:2px solid var(--rt,var(--a-primary))}
+.only-dark{display:none !important}
+.stage[data-app="dark"] .only-dark{display:block !important}
+.stage[data-app="dark"] .only-light{display:none !important}
+
+/* ───────── A · sky ───────── */
+.a-sky{position:relative;flex:none;overflow:hidden;--gl:rgba(8,41,58,.3);--mk:#5E7C90;--sun:#F3C454}
+.a-sky.dawn{--st:#3A79BC;--smid:#8FBBDF;--sl:#F5DAB4;--sg:#F4EEE2}
+.a-sky.day{--st:#2C78C4;--smid:#7CB5E5;--sl:#DDEEF6;--sg:#EDF3F1}
+.stage[data-app="dark"] .a-sky{--gl:rgba(255,255,255,.26);--mk:#8FA3B8;--sun:#F4EBD0}
+.stage[data-app="dark"] .a-sky.dawn{--st:#050F20;--smid:#14294A;--sl:#51465F;--sg:#0B1C21}
+.stage[data-app="dark"] .a-sky.day{--st:#040C19;--smid:#0E223F;--sl:#1E3A5E;--sg:#0A1A20}
+.a-sky svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+[dir="rtl"] .a-sky svg{transform:scaleX(-1)}
+.a-sky .stars{display:none}
+.stage[data-app="dark"] .a-sky .stars{display:block}
+.a-brand{position:absolute;top:62px;inset-inline-start:20px;display:flex;gap:10px;align-items:center;color:#fff;font:700 20px/1 system-ui,sans-serif;letter-spacing:.14em;text-shadow:0 1px 8px rgba(8,41,58,.35)}
+.a-brand img{width:36px;height:36px;border-radius:50%;box-shadow:0 4px 10px -2px rgba(8,41,58,.5)}
+.a-nav{position:absolute;top:58px;inset-inline:14px;display:flex;justify-content:space-between;align-items:center}
+.a-step{position:absolute;inset-inline-start:20px;font-size:12px;font-weight:600;color:var(--a-onv)}
+.a-sheet{flex:1;min-height:0;margin-top:-28px;border-radius:28px 28px 0 0;background:var(--a-bg);padding:24px 20px 0;position:relative;z-index:1;
+  box-shadow:0 -14px 30px -16px rgba(8,41,58,.45)}
+.a-tile{display:flex !important;align-items:center;gap:10px;min-height:66px;padding:10px 12px !important;border-radius:20px;background:var(--a-surface) !important;
+  border:1px solid var(--a-line) !important;position:relative;font-weight:700;font-size:15.5px;line-height:1.2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 22px -16px rgba(var(--a-sh),.5);transition:background .25s,border-color .25s}
+.stage[data-app="dark"] .a-tile{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 22px -14px rgba(0,0,0,.8)}
+.a-tile small{display:block;font-weight:400;font-size:11.5px;color:var(--a-onv);margin-top:2px}
+.a-ic{flex:none;width:42px;height:42px;border-radius:14px;background:var(--a-pc);color:var(--a-primary);display:grid;place-items:center;font-size:13px;font-weight:700;transition:background .25s,color .25s}
+.a-tile.on{background:var(--a-pc) !important;border-color:var(--a-primary) !important;box-shadow:0 0 0 1px var(--a-primary),0 12px 22px -16px rgba(11,93,74,.7)}
+.a-tile.on .a-ic{background:var(--a-primary);color:var(--a-onp)}
+.a-tile .chk{position:absolute;top:-6px;inset-inline-end:-6px;width:22px;height:22px;border-radius:50%;background:var(--a-primary);color:var(--a-onp);display:grid;place-items:center;transform:scale(0);transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.a-tile.on .chk{transform:scale(1)}
+.a-norm{margin-top:12px;background:var(--a-sand);border-radius:22px;padding:12px 16px 8px}
+.a-norm .row{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.a-norm img{width:50px;height:50px;border-radius:14px;flex:none;box-shadow:0 6px 12px -6px rgba(var(--a-sh),.5)}
+.nv{font:700 22px/1.2 var(--serif)}
+.a-card{background:var(--a-surface);border:1px solid var(--a-line);border-radius:22px;padding:14px 18px 12px;box-shadow:0 18px 30px -20px rgba(var(--a-sh),.55);margin-bottom:20px}
+.a-card .ay{font:400 25px/2 var(--arabic);direction:rtl;text-align:center;color:var(--a-on)}
+.stage[data-app="dark"] .a-card .ay{color:#EFE6CF}
+.a-card .meta{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--a-onv);border-top:1px solid var(--a-line);padding-top:10px;margin-top:6px}
+.a-card .meta span{display:flex;gap:6px;align-items:center;color:var(--a-gold);font-weight:600}
+.sm .a-sheet{padding:16px 16px 0;margin-top:-22px;border-radius:22px 22px 0 0}
+.sm .ttl{font-size:25px}
+.sm .lead{font-size:14px;margin-top:4px}
+.sm .lbl{margin:12px 0 8px}
+.sm .grid2{gap:8px}
+.sm .a-tile{min-height:54px;padding:6px 10px !important;border-radius:16px;font-size:14px}
+.sm .a-ic{width:36px;height:36px;border-radius:12px}
+.sm .a-nav{top:28px;inset-inline:10px}
+.sm .navbtn{width:40px;height:40px}
+.sm .a-norm{padding:8px 14px 4px;margin-top:8px;border-radius:18px}
+.sm .a-norm img{width:40px;height:40px;border-radius:12px}
+.sm .nv{font-size:19px}
+.sm .hint{display:none}
+
+/* ───────── B · photo ───────── */
+.b{background:#06130F}
+.b-photo{position:absolute;inset:0;overflow:hidden}
+.b-photo img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;animation:kb 26s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09) translateY(-1.5%)}}
+.b-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,18,15,.5) 0,rgba(4,18,15,.05) 20%,rgba(4,18,15,0) 30%,rgba(4,18,15,.7) 54%,rgba(4,18,15,.95) 100%)}
+.b-bars{position:absolute;top:60px;inset-inline:16px;display:flex;gap:4px;z-index:3}
+.b-bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.36)}
+.b-bars i.on{background:#fff}
+.b-brand{position:absolute;top:78px;inset-inline-start:18px;display:flex;gap:9px;align-items:center;color:#fff;font:700 18px/1 system-ui,sans-serif;letter-spacing:.14em;z-index:3}
+.b-brand img{width:32px;height:32px;border-radius:50%}
+.b-nav{position:absolute;top:76px;inset-inline:14px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.b-body{position:relative;margin-top:auto;padding:0 20px 6px;color:#fff;z-index:2}
+.b-ttl{font:700 38px/1.06 var(--serif);letter-spacing:-.015em;margin:0;text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+[lang="ar"] .b-ttl{font-family:var(--arabic);font-size:44px;line-height:1.2;letter-spacing:0}
+.b-lead{margin-top:10px;color:rgba(255,255,255,.88)}
+.b-lbl{font-size:13px;font-weight:700;color:rgba(255,255,255,.8);margin:16px 0 10px}
+.b-chip{height:52px;border-radius:16px;font-weight:700;font-size:16px;display:flex !important;align-items:center;justify-content:center;gap:8px;text-align:center !important;transition:background .25s,color .25s}
+.b-chip.on{background:#FFFDF8 !important;color:#0A2B24 !important;border-color:#fff !important}
+.b-chip svg{display:none}
+.b-chip.on svg{display:block}
+.b .pts li{color:rgba(255,255,255,.93)}
+.b .pts li::before{background:#EDC878}
+.b .dots i{background:rgba(255,255,255,.34)}
+.b .dots i.on{background:#fff}
+.b .foot{color:#fff}
+.b-top{position:relative;flex:none;height:236px;overflow:hidden}
+.b-top img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:0;transition:opacity .6s ease;animation:kb 26s ease-in-out infinite alternate}
+.b-top img.on{opacity:1}
+.b-top::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,18,15,.55) 0,rgba(4,18,15,0) 45%,rgba(4,18,15,.25) 100%)}
+.b-top .b-bars{top:60px}
+.b-top .b-nav{top:76px}
+.bq{background:var(--a-bg)}
+.bq .foot{color:var(--a-on)}
+.b-tile{display:flex !important;align-items:center;gap:10px;min-height:64px;padding:8px 10px !important;border-radius:18px;background:var(--a-surface) !important;border:1px solid var(--a-line) !important;font-weight:700;font-size:15px;line-height:1.2;
+  box-shadow:0 12px 22px -16px rgba(var(--a-sh),.5);transition:background .25s,border-color .25s}
+.b-tile img{width:46px;height:46px;border-radius:13px;object-fit:cover;flex:none}
+.b-tile.on{background:var(--a-pc) !important;border-color:var(--a-primary) !important;box-shadow:0 0 0 1px var(--a-primary)}
+.b-norm{margin-top:12px}
+.b-norm .nv{margin-bottom:4px}
+.sm .b-top{height:128px}
+.sm .b-top .b-bars{top:30px}
+.sm .b-top .b-nav{top:42px;inset-inline:10px}
+.sm .b-tile{min-height:52px;padding:5px 8px !important;border-radius:15px;font-size:14px}
+.sm .b-tile img{width:38px;height:38px;border-radius:11px}
+
+/* ───────── C · type ───────── */
+.c{background:var(--c-bg);color:var(--c-ink);--rt:var(--c-gold);--rb:var(--c-line);--rk:var(--c-bg);--sbc:var(--c-ink)}
+.c::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 46% at 50% 0,var(--c-glow),transparent 70%);pointer-events:none}
+.c::after{content:"";position:absolute;inset:0;opacity:.22;mix-blend-mode:multiply;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .15 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.stage[data-app="dark"] .c::after{mix-blend-mode:screen;opacity:.1}
+.c > *{position:relative;z-index:1}
+.c-prog{display:flex;gap:6px;margin:62px 24px 0;flex:none}
+.c-prog i{flex:1;height:2px;background:var(--c-line)}
+.c-prog i.on{background:var(--c-gold)}
+.c-nav{display:flex;justify-content:space-between;align-items:center;margin:6px 12px 0;flex:none;min-height:44px}
+.c-nav .skip{color:var(--c-goldtx)}
+.c-pad{padding:0 24px;flex:1;min-height:0}
+.c-hero{position:relative;height:164px;display:grid;place-items:center;flex:none}
+.c-hero svg{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;color:var(--c-gold);opacity:.34;animation:spin 180s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.c-word{position:relative;font:400 96px/1.3 var(--arabic);direction:rtl;
+  background:linear-gradient(100deg,var(--c-goldtx) 42%,var(--c-sheen) 50%,var(--c-goldtx) 58%) 0 0/320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.c-word.go{animation:sheen 2.6s cubic-bezier(.16,1,.3,1) 1}
+@keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
+.c-ttl{font:600 42px/1 var(--display);letter-spacing:-.012em;margin:0;text-wrap:balance}
+[lang="ar"] .c-ttl{font:700 44px/1.25 var(--arabic);letter-spacing:0}
+.c-lead{margin-top:10px;color:var(--c-mut)}
+.c-rows{margin-top:14px;border-top:1px solid var(--c-line)}
+.c-rows button{display:flex !important;align-items:center;gap:14px;width:100%;height:50px;border-bottom:1px solid var(--c-line) !important;font-size:17px}
+.c-dot{flex:none;width:9px;height:9px;border-radius:50%;border:1px solid var(--c-gold);transition:background .25s}
+.on > .c-dot{background:var(--c-gold)}
+.c-rows .on,.c-grid .on{font-weight:700}
+.c-cd{margin-inline-start:auto;font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--c-mut)}
+.c-hint{font-size:13px;line-height:1.4;color:var(--c-mut);margin-top:12px}
+.c-btn{background:var(--c-btn);color:var(--c-btntx) !important;border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 24px -14px rgba(0,0,0,.6)}
+.c-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--c-line);margin-top:16px}
+.c-grid button{display:flex !important;align-items:center;gap:10px;min-height:68px;border-bottom:1px solid var(--c-line) !important;font-size:16px;line-height:1.2;padding:0 8px !important}
+.c-grid button:nth-child(odd){border-inline-end:1px solid var(--c-line) !important;padding-inline-start:2px !important}
+.c-tabs{display:flex;gap:24px;margin-top:20px}
+.c-tabs button{height:44px;font-size:15px;color:var(--c-mut);border-bottom:2px solid transparent !important}
+.c-tabs button.on{color:var(--c-ink);border-color:var(--c-gold) !important;font-weight:700}
+.c-num{display:flex;align-items:baseline;gap:14px;margin-top:10px}
+.c-num .nv-num{font:600 132px/.95 var(--display);color:var(--c-goldtx);font-variant-numeric:lining-nums tabular-nums;min-width:1.05ch}
+.c-num .nv-unit{font:500 27px/1.1 var(--display)}
+.c-ayah{font:400 30px/2.1 var(--arabic);direction:rtl;text-align:center;color:var(--c-goldtx);position:relative}
+.c-pts{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--c-line)}
+.c-pts li{padding:13px 0;border-bottom:1px solid var(--c-line);line-height:1.5;font-size:16px}
+.c .dots i{background:var(--c-line)}
+.c .dots i.on{background:var(--c-gold)}
+.sm .c-prog{margin:34px 18px 0}
+.sm .c-nav{margin:0 8px;min-height:40px}
+.sm .c-pad{padding:0 18px}
+.sm .c-ttl{font-size:34px}
+.sm .c-lead{font-size:14px;margin-top:6px}
+.sm .c-grid{margin-top:10px}
+.sm .c-grid button{min-height:48px;font-size:14.5px}
+.sm .c-tabs{margin-top:6px}
+.sm .c-num{margin-top:2px}
+.sm .c-tabs button{height:40px}
+.sm .c-num .nv-num{font-size:84px}
+.sm .c-num .nv-unit{font-size:23px}
+.sm .c-hint{display:none}
+
+@media (prefers-reduced-motion: reduce){ .b-photo img,.b-top img,.c-hero svg,.c-word.go{animation:none} .a-tile .chk,.b-top img{transition:none} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Знакомство с IQRO: как сейчас и три варианта</h1>
+    <p>Одни и те же страницы в трёх стилях. Это макеты, приложение не менялось. В телефонах можно нажимать: язык, цель, ползунок нормы.</p>
+  </header>
+
+  <div class="bar">
+    <span>Тема в макетах:</span>
+    <div class="tg" role="group" aria-label="Тема в макетах">
+      <button type="button" data-app-set="light" aria-pressed="true">Светлая</button>
+      <button type="button" data-app-set="dark" aria-pressed="false">Тёмная</button>
+    </div>
+    <button type="button" class="replay" id="replay">Показать движение ещё раз</button>
+  </div>
+
+  <section>
+    <div class="head">
+      <h2>Как сейчас</h2>
+      <p>Снимки сняты с сегодняшнего кода приложения: приветствие, слайд тура, выбор цели, приветствие в тёмной теме.</p>
+    </div>
+    <div class="now">
+      <div class="shots">
+        <img src="assets/now-ru-01-language.webp" width="540" height="1170" alt="Сейчас: приветствие и выбор языка">
+        <img src="assets/now-ru-02-tour-quran.webp" width="540" height="1170" alt="Сейчас: слайд тура «Коран и Мусхаф»">
+        <img src="assets/now-ru-06-plan.webp" width="540" height="1170" alt="Сейчас: выбор цели и дневной нормы">
+        <img src="assets/now-ru-dark-01-language.webp" width="540" height="1170" alt="Сейчас: приветствие в тёмной теме">
+      </div>
+      <ul>
+        <li><b>Вместо картинок стоят стандартные значки.</b> Мелкие контурные значки из общего набора в цветных кружках. На слайде тура это пустой мятный прямоугольник с четырьмя значками. Отсюда ощущение наброска.</li>
+        <li><b>Всё плоское.</b> Один ровный фон, нет теней, света и объёма. Карточки отличаются только тонкой рамкой.</li>
+        <li><b>Ничего не движется.</b> Меняется только страница целиком.</li>
+        <li><b>Не похоже на новую главную.</b> Там небо, солнце и плитки, а здесь будто другое приложение.</li>
+        <li><b>Случайные детали.</b> Коричневая кнопка «страниц» спорит с зелёным. У цели «Ежедневное чтение» вместо значка книги стоит печать с логотипом.</li>
+        <li><b>Цель не помещается на небольшом телефоне.</b> Четыре длинные строки и ползунок уходят под кнопку, приходится листать.</li>
+      </ul>
+    </div>
+  </section>
+
+  <main class="stage" id="stage" data-app="light">
+    <div class="wrap">
+      <section id="opt-a">
+        <div class="head">
+          <span class="letter">Вариант A</span>
+          <h2>Как новая главная</h2>
+          <p>То же небо, что на главной. Солнце идёт по дуге от шага к шагу и показывает, сколько осталось. В тёмной теме по небу идёт луна. Слайды тура показывают настоящие кусочки приложения, а не значки.</p>
+        </div>
+        <div class="frames" data-opt="a"></div>
+        <div class="facts">
+          <div><h3>Движение</h3><p>При нажатии «Продолжить» солнце плавно переходит к следующей отметке, небо меняется от рассвета к вечеру. Галочка у выбранной плитки появляется с лёгким «прыжком».</p></div>
+          <div><h3>Что нужно подготовить</h3><ul><li>От вас ничего.</li><li>Небо, плитки и пальма уже есть в приложении.</li><li>Четыре мини-карточки для тура собираются из готовых частей.</li></ul></div>
+          <div><h3>Риски</h3><ul><li>Низкие: небо уже работает на главной, в том числе на Redmi.</li><li>Вес приложения не растёт.</li><li>Для арабского дуга зеркалится, это уже сделано на главной.</li></ul></div>
+        </div>
+      </section>
+
+      <section id="opt-b">
+        <div class="head">
+          <span class="letter">Вариант B</span>
+          <h2>Фотографии</h2>
+          <p>Фото во весь экран, как на обложках курсов, поверх крупный заголовок. На вопросах фото сверху, а при выборе цели оно меняется. Сейчас в макете стоят фото, которые уже есть в проекте, как временные.</p>
+        </div>
+        <div class="frames" data-opt="b"></div>
+        <div class="facts">
+          <div><h3>Движение</h3><p>Фото очень медленно приближается, как в документальном кино. При смене страницы и при выборе цели одно фото мягко перетекает в другое.</p></div>
+          <div><h3>Что нужно подготовить</h3><ul><li>От вас: 8–10 вертикальных фото по готовым запросам (список ниже).</li><li>Дальше мы подрезаем и сжимаем их сами.</li></ul></div>
+          <div><h3>Риски</h3><ul><li>Приложение станет тяжелее примерно на 1–1,5 МБ.</li><li>Всё зависит от качества фото: слабое фото видно сразу.</li><li>Длинные заголовки на турецком и русском могут закрывать главное на снимке, каждое фото придётся проверять на четырёх языках.</li><li>На страницах с настройками намаза фото остаётся только узкой полосой сверху.</li></ul></div>
+        </div>
+        <details>
+          <summary>Запросы для фотографий (на английском, для генерации)</summary>
+          <p>Общее для всех: вертикально 9:16, не меньше 1080×1920. Без текста и надписей, без лиц, страницы Мусхафа не читаются. Нижняя половина кадра спокойная и тёмная, туда ляжет текст.</p>
+          <ol>
+            <li><b>Приветствие, светлая тема.</b> Photorealistic vertical photo, white mosque with two minarets at dawn, soft golden light, pale blue sky with thin clouds, quiet empty courtyard and low garden in the dark lower half of the frame, no people, no text, calm premium travel-magazine look, 9:16.</li>
+            <li><b>Приветствие, тёмная тема.</b> Photorealistic vertical photo, desert dunes at night under a deep blue starry sky, thin crescent moon in the upper third, soft moonlight on the dune ridges, dark lower half, no people, no text, 9:16.</li>
+            <li><b>Коран и Мусхаф, цель «Чтение».</b> Photorealistic vertical photo, over-the-shoulder view of a man's hands holding an open Mushaf on a wooden stand inside a mosque, warm sun rays through arched windows, page text blurred and unreadable, no face, no text overlay, shallow depth of field, 9:16.</li>
+            <li><b>Аудио и чтецы.</b> Photorealistic vertical photo, closed Mushaf with green and gold cover on a wooden table next to wireless headphones, morning window light, soft shadows, dark lower half, no people, no text, 9:16.</li>
+            <li><b>Учёба, цель «Заучивание».</b> Photorealistic vertical photo, student seen from behind sitting on a carpet at a low wooden desk with an open Mushaf and a notebook, quiet mosque hall, warm side light, no face, page text unreadable, no text overlay, 9:16.</li>
+            <li><b>На каждый день, цель «Намаз».</b> Photorealistic vertical photo, man in light clothes standing in prayer on a rug seen from behind, mosque interior with a mihrab, sun rays through tall windows, dark carpet in the lower half, no face, no text, 9:16.</li>
+            <li><b>Цель «Ду’а».</b> Photorealistic vertical photo, open raised hands in supplication seen from behind the shoulder at dusk, blurred warm sky and palm silhouettes, no face, no text, dark lower half, 9:16.</li>
+            <li><b>«Всё готово».</b> Photorealistic vertical photo, sunrise over a calm sea, soft pastel sky, a single date palm silhouette at the edge, wide quiet horizon in the upper third, dark water in the lower half, no people, no text, 9:16.</li>
+          </ol>
+        </details>
+      </section>
+
+      <section id="opt-c">
+        <div class="head">
+          <span class="letter">Вариант C</span>
+          <h2>Строгий, без картинок</h2>
+          <p>Тёплая бумага днём и глубокий зелёный ночью. Крупные буквы, золотые линии, вместо картинки само слово «Икра» и аят арабским шрифтом Корана. Норма чтения показана большой цифрой.</p>
+        </div>
+        <div class="frames" data-opt="c"></div>
+        <div class="facts">
+          <div><h3>Движение</h3><p>По золотому слову один раз проходит блик. Узор за ним поворачивается очень медленно, почти незаметно. Цифра нормы сменяется при движении ползунка.</p></div>
+          <div><h3>Что нужно подготовить</h3><ul><li>От вас ничего.</li><li>Добавляем один шрифт для заголовков (бесплатный, около 0,3 МБ).</li></ul></div>
+          <div><h3>Риски</h3><ul><li>Самый «тихий» вариант: живости меньше, чем в A и B.</li><li>Раньше вам не понравились обложки курсов с узором и каллиграфией, нарисованными кодом. Здесь узор совсем бледный, но это тот же приём.</li><li>Меньше связи с новой главной.</li></ul></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <section>
+    <div class="head"><h2>Сравнение</h2><p>Переделать нужно все девять страниц знакомства для iPhone и Android, на четырёх языках и в двух темах. Сроки ниже: моя оценка, с проверкой на телефонах и новыми картинками-инструкциями.</p></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Вариант</th><th>Что нужно от вас</th><th>Срок работы</th><th>Вес приложения</th><th>Главный риск</th></tr></thead>
+        <tbody>
+          <tr><td>A. Как главная</td><td>Ничего</td><td>3–4 дня</td><td>Не меняется</td><td>Небольшой: почти всё уже есть на главной</td></tr>
+          <tr><td>B. Фотографии</td><td>8–10 фото по запросам</td><td>4–5 дней и время на фото</td><td>+1–1,5 МБ</td><td>Качество фото и текст поверх них на четырёх языках</td></tr>
+          <tr><td>C. Строгий</td><td>Ничего</td><td>2–3 дня</td><td>+0,3 МБ (шрифт)</td><td>Может снова показаться «неживым»</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pick">
+      <h2>Советую вариант A</h2>
+      <p>Знакомство и главная становятся одним приложением: человек видит небо на первом экране и то же небо встречает его после «Начать». Движение здесь со смыслом: солнце показывает путь по шагам. От вас ничего не нужно, приложение не тяжелеет, риск самый маленький.</p>
+      <p class="sub">Если хочется фотографий, их можно добавить к варианту A позже одним экраном приветствия, не переделывая остальное.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+const T={
+ ru:{dir:'ltr',welT:'Добро пожаловать в IQRO',welB:'Коран, ду‘а, намаз и учёба в одном приложении. Выберите язык: интерфейс сменится сразу.',lang:'Выберите язык',
+  langHint:'Заранее выбран язык телефона. Поменять его можно в любой момент в «Настройках».',rtl:'справа налево',go:'Продолжить',back:'Назад',
+  goalT:'Ваша цель',goalB:'Подстроим главный экран и дневной план. Изменить можно потом в «Плане».',
+  goals:[['book','Ежедневное чтение'],['repeat','Заучивание'],['prayer','Поддержка намаза'],['dua','Ду’а']],
+  norm:'Дневная норма',units:['минут','страниц','аятов'],note:'Прогресс начнёт сохраняться на этом устройстве. Аккаунт можно подключить позже.',
+  step:(a,b)=>`Шаг ${a} из ${b}`},
+ ar:{dir:'rtl',skip:'تخطَّ الجولة',next:'التالي',back:'رجوع',tourT:'القرآن والمصحف',
+  tour:['نص القرآن مع الترجمات والتفاسير بأربع لغات.','المصحف صفحةً صفحة كالنسخة المطبوعة.','تجويد ملوّن وعلامات وملاحظات على الآيات.'],
+  step:(a,b)=>`الخطوة ${a} من ${b}`,surah:'الفاتحة',saved:'محفوظة'}
+};
+const LANGS=[['RU','Русский'],['EN','English'],['عر','العربية'],['TR','Türkçe']];
+const IC={
+ book:'<path d="M12 6.6C10.4 5.2 8 4.6 4 4.6v13c4 0 6.4.6 8 2 1.6-1.4 4-2 8-2v-13c-4 0-6.4.6-8 2z"/><path d="M12 6.6v13"/>',
+ repeat:'<path d="M17 3l3 3-3 3"/><path d="M20 6H8a4 4 0 0 0-4 4v1"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h12a4 4 0 0 0 4-4v-1"/>',
+ prayer:'<path d="M5 21V11.5C5 7.5 8 5.2 12 3c4 2.2 7 4.5 7 8.5V21"/><path d="M3 21h18"/><path d="M9.5 21v-5.5a2.5 2.5 0 0 1 5 0V21"/>',
+ dua:'<path d="M20 14.2A8.3 8.3 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"/><path d="M16.5 4.5v3M15 6h3"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ back:'<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>',
+ mark:'<path d="M7 4h10v16l-5-3.6L7 20z"/>'
+};
+const ic=(n,s=24,c='')=>`<svg class="ic ${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const BAT='<svg width="46" height="12" viewBox="0 0 46 12" fill="currentColor" aria-hidden="true"><rect y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" width="3" height="12" rx="1"/><rect x="24.5" y=".5" width="18" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="26.5" y="2.5" width="12" height="7" rx="1.5"/><rect x="44" y="4" width="2" height="4" rx="1"/></svg>';
+const sb=(sm,cls='')=>sm?`<div class="sb and ${cls}" dir="ltr"><span>9:41</span>${BAT}</div>`:`<div class="sb ios ${cls}" dir="ltr"><span>9:41</span><i class="isl"></i>${BAT}</div>`;
+const foot=(label,cls)=>`<div class="foot"><button type="button" class="btn ${cls}">${label}</button><i class="hi"></i></div>`;
+const AY1='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۝١', AY2='ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ۝٢';
+const STEPS=7;
+
+/* ── sky (A) ── */
+let uid=0;
+const tOf=i=>0.07+0.86*i/(STEPS-1);
+function geo(o){const x0=46,x1=o.w-46,cx=o.w/2,cy=2*o.peak-o.g;
+  const B=t=>({x:(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1,y:(1-t)*(1-t)*o.g+2*(1-t)*t*cy+t*t*o.g});
+  const pass=t=>{const p=B(t),qx=x0+(cx-x0)*t,qy=o.g+(cy-o.g)*t;return `M${x0},${o.g} Q${qx.toFixed(1)},${qy.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)}`};
+  return {x0,x1,cx,cy,B,pass}}
+function sky(o){ // w,h,g,peak,cur(0-based),r
+  const id='k'+(++uid),G=geo(o),t=tOf(o.cur),p=G.B(t),r=o.r||13;
+  let stars='',seed=o.cur*7+3;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  for(let i=0;i<26;i++){stars+=`<circle cx="${(rnd()*o.w).toFixed(0)}" cy="${(rnd()*(o.g-24)).toFixed(0)}" r="${(0.5+rnd()*0.9).toFixed(1)}" fill="#fff" opacity="${(0.35+rnd()*0.55).toFixed(2)}"/>`}
+  let marks='';for(let i=0;i<STEPS;i++){const m=G.B(tOf(i));
+    marks+=`<circle class="mk" data-i="${i}" cx="${m.x.toFixed(1)}" cy="${o.g}" r="${i===o.cur?5.5:3.6}" fill="${i<o.cur?'var(--mk)':i===o.cur?'var(--sun)':'var(--sg)'}" stroke="${i===o.cur?'#fff':'var(--mk)'}" stroke-width="1.4"/>`}
+  return `<svg viewBox="0 0 ${o.w} ${o.h}" preserveAspectRatio="none" data-sky='${JSON.stringify(o)}' aria-hidden="true">
+   <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--st)"/><stop offset=".62" style="stop-color:var(--smid)"/><stop offset="1" style="stop-color:var(--sl)"/></linearGradient>
+   <radialGradient id="${id}h"><stop offset="0" style="stop-color:var(--sun)" stop-opacity=".6"/><stop offset="1" style="stop-color:var(--sun)" stop-opacity="0"/></radialGradient></defs>
+   <rect width="${o.w}" height="${o.g}" fill="url(#${id})"/><g class="stars">${stars}</g>
+   <rect y="${o.g}" width="${o.w}" height="${o.h-o.g}" style="fill:var(--sg)"/>
+   <path d="M${G.x0},${o.g} Q${G.cx},${G.cy} ${G.x1},${o.g}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round"/>
+   <path class="pass" d="${G.pass(t)}" fill="none" style="stroke:var(--sun)" stroke-width="2.4" stroke-linecap="round"/>
+   <g class="sun" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"><circle r="${r*2.5}" fill="url(#${id}h)"/><circle r="${r}" style="fill:var(--sun)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></g>
+   <line x1="0" x2="${o.w}" y1="${o.g}" y2="${o.g}" style="stroke:var(--gl)" stroke-width="1"/>${marks}</svg>`}
+function playSky(svg){const o=JSON.parse(svg.dataset.sky),G=geo(o),sun=svg.querySelector('.sun'),pass=svg.querySelector('.pass');
+  const t1=tOf(o.cur),t0=o.cur===0?0:tOf(o.cur-1),dur=1500,st=performance.now();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  cancelAnimationFrame(svg._raf);
+  const tick=now=>{const k=Math.min(1,(now-st)/dur),e=1-Math.pow(2,-9*k),t=t0+(t1-t0)*(k===1?1:e),p=G.B(t);
+    sun.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);pass.setAttribute('d',G.pass(t));
+    if(k<1)svg._raf=requestAnimationFrame(tick)};
+  svg._raf=requestAnimationFrame(tick)}
+
+/* ── shared pieces ── */
+const normBlock=(L,kind)=>{
+  const seg=`<div class="${kind==='c'?'c-tabs':'seg'}" data-pick="unit">${L.units.map((u,i)=>`<button type="button" data-opt="${i}" class="${i===1?'on':''}">${u}</button>`).join('')}</div>`;
+  const rng=`<input class="rng" type="range" min="1" max="30" value="6" aria-label="${L.norm}">`;
+  const nv=`<span class="nv-num">6</span> <span class="nv-unit">страниц в день</span>`;
+  if(kind==='a')return `<div class="lbl">${L.norm}</div>${seg}<div class="a-norm"><div class="row"><img class="palm" src="assets/palm-1.webp" alt="" width="192" height="192"><div class="nv">${nv}</div></div>${rng}</div>`;
+  if(kind==='b')return `<div class="lbl">${L.norm}</div>${seg}<div class="b-norm"><div class="nv">${nv}</div>${rng}</div>`;
+  return `${seg}<div class="c-num">${nv}</div>${rng}`};
+
+/* ── A ── */
+function aWelcome(){const L=T.ru,o={w:390,h:330,g:258,peak:132,cur:0};
+  return `<div class="app" dir="ltr" lang="ru">${sb(false,'light-sb')}
+  <div class="a-sky dawn" style="height:330px">${sky(o)}<div class="a-brand"><img src="assets/seal.webp" alt="" width="96" height="96">IQRO</div><div class="a-step" style="top:270px">${L.step(1,STEPS)}</div></div>
+  <div class="a-sheet"><h4 class="ttl">${L.welT}</h4><p class="lead">${L.welB}</p><div class="lbl">${L.lang}</div>
+   <div class="grid2" data-pick="lang">${LANGS.map((l,i)=>`<button type="button" data-opt="${i}" class="a-tile ${i===0?'on':''}"><span class="a-ic">${l[0]}</span><span>${l[1]}${i===2?`<small>${L.rtl}</small>`:''}</span><i class="chk">${ic('check',14)}</i></button>`).join('')}</div>
+   <p class="hint">${L.langHint}</p></div>${foot(L.go,'btn-em')}</div>`}
+function aGoal(sm){const L=T.ru,o=sm?{w:360,h:124,g:96,peak:46,cur:2,r:10}:{w:390,h:196,g:150,peak:94,cur:2};
+  return `<div class="app" dir="ltr" lang="ru">${sb(sm,'light-sb')}
+  <div class="a-sky day" style="height:${o.h}px">${sky(o)}<div class="a-nav"><button type="button" class="navbtn glass" aria-label="${L.back}">${ic('back',22,'flip')}</button></div></div>
+  <div class="a-sheet"><h4 class="ttl">${L.goalT}</h4><p class="lead">${L.goalB}</p>
+   <div class="grid2" data-pick="goal" style="margin-top:${sm?12:16}px">${L.goals.map((g,i)=>`<button type="button" data-opt="${i}" class="a-tile ${i===0?'on':''}"><span class="a-ic">${ic(g[0],22)}</span><span>${g[1]}</span><i class="chk">${ic('check',14)}</i></button>`).join('')}</div>
+   ${normBlock(L,'a')}<p class="hint">${L.note}</p></div>${foot(L.go,'btn-em')}</div>`}
+function aTour(){const L=T.ar,o={w:390,h:236,g:186,peak:104,cur:1};
+  return `<div class="app" dir="rtl" lang="ar">${sb(false,'light-sb')}
+  <div class="a-sky dawn" style="height:236px">${sky(o)}<div class="a-nav"><button type="button" class="navbtn glass" aria-label="${L.back}">${ic('back',22,'flip')}</button><button type="button" class="skip glass">${L.skip}</button></div></div>
+  <div class="a-sheet"><div class="a-card"><div class="ay">${AY1}<br>${AY2}</div><div class="meta">${L.surah}<span>${ic('mark',16)}${L.saved}</span></div></div>
+   <h4 class="ttl">${L.tourT}</h4><ul class="pts">${L.tour.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+  <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>${foot(L.next,'btn-em')}</div>`}
+
+/* ── B ── */
+const bars=n=>`<div class="b-bars">${Array.from({length:STEPS},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+function bWelcome(){const L=T.ru;
+  return `<div class="app b" dir="ltr" lang="ru">${sb(false,'light-sb')}
+  <div class="b-photo"><img class="only-light" src="assets/quba-portrait.webp" alt=""><img class="only-dark" src="assets/desert-night.webp" alt=""></div><div class="b-scrim"></div>
+  ${bars(1)}<div class="b-brand"><img src="assets/seal.webp" alt="" width="96" height="96">IQRO</div>
+  <div class="b-body"><h4 class="b-ttl">${L.welT}</h4><p class="b-lead">${L.welB}</p><div class="b-lbl">${L.lang}</div>
+   <div class="grid2" data-pick="lang">${LANGS.map((l,i)=>`<button type="button" data-opt="${i}" class="b-chip glass ${i===0?'on':''}">${ic('check',18)}${l[1]}</button>`).join('')}</div></div>
+  ${foot(L.go,'btn-gold')}</div>`}
+const GIMG=['tajweed','names','salah','medina'];
+function bGoal(sm){const L=T.ru;
+  return `<div class="app bq" dir="ltr" lang="ru">${sb(sm,'light-sb')}
+  <div class="b-top">${GIMG.map((g,i)=>`<img data-g="${i}" class="${i===0?'on':''}" src="assets/${g}.webp" alt="">`).join('')}${bars(3)}<div class="b-nav"><button type="button" class="navbtn glass" aria-label="${L.back}">${ic('back',22,'flip')}</button></div></div>
+  <div class="a-sheet"><h4 class="ttl">${L.goalT}</h4><p class="lead">${L.goalB}</p>
+   <div class="grid2" data-pick="goal" style="margin-top:${sm?12:16}px">${L.goals.map((g,i)=>`<button type="button" data-opt="${i}" class="b-tile ${i===0?'on':''}"><img src="assets/${GIMG[i]}.webp" alt=""><span>${g[1]}</span></button>`).join('')}</div>
+   ${normBlock(L,'b')}<p class="hint">${L.note}</p></div>${foot(L.go,'btn-em')}</div>`}
+function bTour(){const L=T.ar;
+  return `<div class="app b" dir="rtl" lang="ar">${sb(false,'light-sb')}
+  <div class="b-photo"><img src="assets/mushaf-portrait.webp" alt=""></div><div class="b-scrim"></div>
+  ${bars(2)}<div class="b-nav"><button type="button" class="navbtn glass" aria-label="${L.back}">${ic('back',22,'flip')}</button><button type="button" class="skip glass">${L.skip}</button></div>
+  <div class="b-body"><h4 class="b-ttl">${L.tourT}</h4><ul class="pts">${L.tour.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+  <div class="dots" style="position:relative;z-index:2;padding-top:14px"><i class="on"></i><i></i><i></i><i></i></div>${foot(L.next,'btn-gold')}</div>`}
+
+/* ── C ── */
+function rosette(){let s='';const P=(n,k,r,rot)=>{let d='';for(let i=0;i<n;i++){const a=(rot+i*k*360/n)*Math.PI/180;d+=(i?'L':'M')+(150+r*Math.cos(a)).toFixed(1)+','+(150+r*Math.sin(a)).toFixed(1)}return `<path d="${d}Z"/>`};
+  for(const r of [140,104,70]){s+=P(4,1,r,0)+P(4,1,r,45)}
+  s+=P(8,3,140,0)+P(8,3,140,22.5)+P(8,3,88,0);
+  s+=`<circle cx="150" cy="150" r="146"/><circle cx="150" cy="150" r="122"/><circle cx="150" cy="150" r="44"/>`;
+  return `<svg viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true">${s}</svg>`}
+const prog=n=>`<div class="c-prog">${Array.from({length:STEPS},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+function cWelcome(){const L=T.ru;
+  return `<div class="app c" dir="ltr" lang="ru">${sb(false)}${prog(1)}
+  <div class="c-hero">${rosette()}<div class="c-word" lang="ar">ٱقْرَأْ</div></div>
+  <div class="c-pad"><h4 class="c-ttl">${L.welT}</h4><p class="c-lead">${L.welB}</p>
+   <div class="c-rows" data-pick="lang">${LANGS.map((l,i)=>`<button type="button" data-opt="${i}" class="${i===0?'on':''}"><i class="c-dot"></i>${l[1]}<span class="c-cd">${l[0]}</span></button>`).join('')}</div>
+   <p class="c-hint">${L.langHint}</p></div>${foot(L.go,'c-btn')}</div>`}
+function cGoal(sm){const L=T.ru;
+  return `<div class="app c" dir="ltr" lang="ru">${sb(sm)}${prog(3)}
+  <div class="c-nav"><button type="button" class="navbtn" aria-label="${L.back}">${ic('back',22,'flip')}</button></div>
+  <div class="c-pad"><h4 class="c-ttl">${L.goalT}</h4><p class="c-lead">${L.goalB}</p>
+   <div class="c-grid" data-pick="goal">${L.goals.map((g,i)=>`<button type="button" data-opt="${i}" class="${i===0?'on':''}"><i class="c-dot"></i>${g[1]}</button>`).join('')}</div>
+   ${normBlock(L,'c')}<p class="c-hint">${L.note}</p></div>${foot(L.go,'c-btn')}</div>`}
+function cTour(){const L=T.ar;
+  return `<div class="app c" dir="rtl" lang="ar">${sb(false)}${prog(2)}
+  <div class="c-nav"><button type="button" class="navbtn" aria-label="${L.back}">${ic('back',22,'flip')}</button><button type="button" class="skip">${L.skip}</button></div>
+  <div class="c-hero" style="height:170px">${rosette()}<div class="c-ayah">${AY1}<br>${AY2}</div></div>
+  <div class="c-pad"><h4 class="c-ttl" style="margin-top:14px">${L.tourT}</h4><ul class="c-pts">${L.tour.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+  <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>${foot(L.next,'c-btn')}</div>`}
+
+const SET={a:[aWelcome,aGoal,aTour],b:[bWelcome,bGoal,bTour],c:[cWelcome,cGoal,cTour]};
+const CAP=['iPhone. Приветствие и язык','iPhone. Вопрос о цели','iPhone. Арабский, справа налево, с «Пропустить тур»','Небольшой Android. Тот же вопрос помещается без прокрутки'];
+document.querySelectorAll('.frames').forEach(row=>{const f=SET[row.dataset.opt];
+  row.innerHTML=[f[0](),f[1](false),f[2](),f[1](true)].map((h,i)=>`<figure><div class="phone ${i===3?'sm':''}">${h}</div><figcaption>${CAP[i]}</figcaption></figure>`).join('')});
+
+/* ── interactions ── */
+const DEF=[10,6,10],MAX=[60,30,50],W=[['минута','минуты','минут'],['страница','страницы','страниц'],['аят','аята','аятов']];
+const plural=(n,f)=>{const a=n%10,b=n%100;return a===1&&b!==11?f[0]:a>=2&&a<=4&&(b<10||b>=20)?f[1]:f[2]};
+function setNorm(app){const r=app.querySelector('.rng');if(!r)return;const u=+(app.dataset.unit||1),n=+r.value;
+  app.querySelector('.nv-num').textContent=n;app.querySelector('.nv-unit').textContent=plural(n,W[u])+' в день';
+  r.style.setProperty('--p',((n-1)/(MAX[u]-1)*100)+'%');
+  const palm=app.querySelector('.palm');if(palm)palm.src=`assets/palm-${Math.min(5,Math.floor((n-1)/MAX[u]*6))}.webp`}
+const stage=document.getElementById('stage');
+stage.addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b)return;const g=b.closest('[data-pick]'),app=b.closest('.app');
+  g.querySelectorAll('[data-opt]').forEach(x=>x.classList.toggle('on',x===b));
+  if(g.dataset.pick==='unit'){app.dataset.unit=b.dataset.opt;const r=app.querySelector('.rng');r.max=MAX[b.dataset.opt];r.value=DEF[b.dataset.opt];setNorm(app)}
+  if(g.dataset.pick==='goal'){app.querySelectorAll('.b-top img').forEach(i=>i.classList.toggle('on',i.dataset.g===b.dataset.opt))}});
+stage.addEventListener('input',e=>{if(e.target.classList.contains('rng'))setNorm(e.target.closest('.app'))});
+stage.querySelectorAll('.app').forEach(setNorm);
+
+function play(root){root.querySelectorAll('svg[data-sky]').forEach(playSky);
+  root.querySelectorAll('.c-word').forEach(w=>{w.classList.remove('go');void w.offsetWidth;w.classList.add('go')})}
+const setApp=m=>{stage.dataset.app=m;document.querySelectorAll('[data-app-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.appSet===m))};
+document.querySelectorAll('[data-app-set]').forEach(b=>b.addEventListener('click',()=>{setApp(b.dataset.appSet);play(stage)}));
+document.getElementById('replay').addEventListener('click',()=>play(stage));
+const rootTheme=document.documentElement.dataset.theme;
+if(rootTheme==='dark'||(!rootTheme&&matchMedia('(prefers-color-scheme: dark)').matches))setApp('dark');
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){play(e.target);io.unobserve(e.target)}}),{threshold:.25});
+  stage.querySelectorAll('section').forEach(s=>io.observe(s))}
+})();
+</script>
