@@ -186,6 +186,9 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
   }) {
     final details = _details!;
     return CustomScrollView(
+      // On an iPhone the list would stretch after a finger pulling down from
+      // its top and spring back; it stays put there, as on Android.
+      physics: const ClampingScrollPhysics(),
       slivers: <Widget>[
         SliverAppBar(
           pinned: true,
@@ -285,6 +288,7 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
       return state;
     }
     return ListView(
+      physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(18, 24, 18, 28),
       children: <Widget>[
         SizedBox(height: 200, child: state),

@@ -1595,7 +1595,6 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
         context: context,
         isScrollControlled: true,
         useSafeArea: false,
-        backgroundColor: Colors.transparent,
         builder: (context) => AyahActionSheet(
           reference: reference,
           page: page,

@@ -855,7 +855,6 @@ class _FlowPageState extends ConsumerState<_FlowPage>
       context: context,
       isScrollControlled: true,
       useSafeArea: false,
-      backgroundColor: Colors.transparent,
       builder: (context) => AyahActionSheet(
         reference: QuranAyahReference(
           id: ayah.id,

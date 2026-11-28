@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -20,6 +21,7 @@ import 'package:iqro_mobile/features/audio/audio_models.dart';
 import 'package:iqro_mobile/features/audio/mini_player.dart';
 import 'package:iqro_mobile/features/audio/audio_repository.dart';
 import 'package:iqro_mobile/features/plan/plan_repository.dart';
+import 'package:iqro_mobile/features/quran/ayah_action_sheet.dart';
 import 'package:iqro_mobile/features/quran/foundation_mushaf_page.dart';
 import 'package:iqro_mobile/features/quran/mushaf_edition.dart';
 import 'package:iqro_mobile/features/quran/mushaf_paper.dart';
@@ -711,6 +713,79 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // The owner's iPhone, 28.11.2026: the menu "jumped" under a finger moving
+  // down. An iOS list stretches past its top and springs back.
+  testWidgets('the ayah menu does not stretch under a finger on an iPhone', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.resetPadding);
+      final harness = await _pump(tester, signedIn: true);
+      harness.quran.surahAyahs = const <QuranAyah>[
+        QuranAyah(
+          id: 'ayah-5-85',
+          surahNumber: 5,
+          number: 85,
+          textUthmani: 'فَأَثَٰبَهُمُ',
+          pages: <int>[122],
+        ),
+      ];
+      await _openAyahMenu(tester);
+      for (var frame = 0; frame < 5; frame++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final sheet = find.byType(AyahActionSheet);
+      final list = find.descendant(
+        of: sheet,
+        matching: find.byType(CustomScrollView),
+      );
+      expect(list, findsOneWidget);
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(of: list, matching: find.byType(Scrollable)).first,
+          )
+          .position;
+      final listen = find.text('Слушать');
+      final rest = tester.getTopLeft(listen);
+
+      final finger = await tester.startGesture(tester.getCenter(sheet));
+      for (var move = 0; move < 12; move++) {
+        await finger.moveBy(const Offset(0, 10));
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(position.pixels, 0);
+        expect(tester.getTopLeft(listen), rest);
+      }
+      await finger.up();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(sheet, findsOneWidget);
+
+      // The window's own colour reaches the bottom of the screen: no strip
+      // of the page under it beside the Home indicator.
+      final window = tester.getRect(
+        find.ancestor(of: sheet, matching: find.byType(BottomSheet)).first,
+      );
+      expect(window.bottom, 800);
+      expect(
+        tester
+            .widget<Material>(
+              find
+                  .descendant(
+                    of: find.byType(BottomSheet),
+                    matching: find.byType(Material),
+                  )
+                  .first,
+            )
+            .color,
+        Theme.of(tester.element(sheet)).colorScheme.surface,
+      );
+      expect(tester.takeException(), isNull);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
   testWidgets('page labels give way to the reader controls', (tester) async {
     await _pump(tester);
     // Every built page (the current one and its neighbours) follows suit.
@@ -871,6 +946,7 @@ Future<({_Audio controller, _AudioRepository audio, _Quran quran})> _pump(
   List<QuranDivision> rubs = const <QuranDivision>[],
   Map<String, Object> stored = const <String, Object>{},
   Size size = const Size(360, 800),
+  bool signedIn = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -913,7 +989,9 @@ Future<({_Audio controller, _AudioRepository audio, _Quran quran})> _pump(
             }, page),
           ),
         ],
-        sessionProvider.overrideWith((ref) => _SignedOut()),
+        sessionProvider.overrideWith(
+          (ref) => signedIn ? _SignedIn() : _SignedOut(),
+        ),
         localDatabaseProvider.overrideWithValue(database),
         activeAccountScopeKeyProvider.overrideWith(
           (ref) => accountScopeKey(database.accountScope.current!),
@@ -1119,6 +1197,12 @@ class _Quran implements QuranRepository {
       pendingImage.future;
   @override
   Future<File> foundationAsset(Uri uri, String version) => _font(uri, version);
+
+  /// The ayah menu shows its list only once the surah's ayahs are read.
+  List<QuranAyah>? surahAyahs;
+  @override
+  Future<List<QuranAyah>> ayahs(int surah, {bool forceRefresh = false}) async =>
+      surahAyahs ?? (throw StateError('no ayahs'));
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -1271,6 +1355,28 @@ class _Engine implements IqroAudioEngine {
   Stream<PlayerException> get errorStream => const Stream.empty();
   @override
   Future<void> dispose() async {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The owner of the test database: the ayah menu loads only for its account.
+class _SignedIn extends StateNotifier<AsyncValue<AuthSession?>>
+    implements SessionController {
+  _SignedIn()
+    : super(
+        AsyncData(
+          AuthSession(
+            accessToken: 'access',
+            refreshToken: 'refresh',
+            accessExpiresAt: DateTime.utc(2100),
+            refreshExpiresAt: DateTime.utc(2100),
+            bootstrapGeneration: 1,
+            userId: 'reader',
+            userStatus: 'guest',
+            deviceId: 'device',
+          ),
+        ),
+      );
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

@@ -934,7 +934,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       context: context,
       isScrollControlled: true,
       useSafeArea: false,
-      backgroundColor: Colors.transparent,
       builder: (context) => AyahActionSheet(
         reference: QuranAyahReference(
           id: ayah.id,
