@@ -10,6 +10,7 @@ import 'package:iqro_mobile/core/theme/iqro_theme.dart';
 import 'package:iqro_mobile/features/audio/audio_models.dart';
 import 'package:iqro_mobile/features/audio/audio_repository.dart';
 import 'package:iqro_mobile/features/memorization/memorization_tajweed_text.dart';
+import 'package:iqro_mobile/features/quran/mushaf_paper.dart';
 import 'package:iqro_mobile/features/quran/quran_models.dart';
 import 'package:iqro_mobile/features/tajweed/tajweed_breakdown.dart';
 import 'package:iqro_mobile/features/tajweed/tajweed_models.dart';
@@ -235,6 +236,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the dark theme turns the page font\'s black ink light', (
+    tester,
+  ) async {
+    Finder night(String key) => find.ancestor(
+      of: find.byKey(ValueKey(key)),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is ColorFiltered && widget.colorFilter == mushafNightFilter,
+      ),
+    );
+    Finder glyph(String key) => find.descendant(
+      of: find.byKey(ValueKey(key)),
+      matching: find.byType(ColorFiltered),
+    );
+    await _pumpMemorization(tester);
+    expect(night('tajweed-word-4-2'), findsNothing);
+    await _pumpBreakdown(tester);
+    expect(glyph('tajweed-glyph-2'), findsNothing);
+
+    await _pumpMemorization(tester, theme: IqroTheme.dark());
+    expect(night('tajweed-word-4-2'), findsOneWidget);
+    await _pumpBreakdown(tester, theme: IqroTheme.dark());
+    expect(
+      tester.widget<ColorFiltered>(glyph('tajweed-glyph-2')).colorFilter,
+      mushafNightFilter,
+    );
+
+    // The ink of the QCF V4 palette on the card of the dark theme.
+    double luminance(Color color) => mushafNightColor(color).computeLuminance();
+    final card = IqroTheme.dark().colorScheme.surface.computeLuminance();
+    expect(
+      (luminance(const Color(0xFF000000)) + .05) / (card + .05),
+      greaterThan(7),
+    );
+  });
+
   test('steps keep reading order and split the rules of one word', () {
     final reference = TajweedReference.fromJson(tajweedRulesJson);
     final ayah = TajweedAyah.fromJson(tajweedAyah1124Json);
@@ -363,8 +400,8 @@ List<Override> _overrides(
   audioControllerProvider.overrideWith((ref) => audio),
 ];
 
-Widget _app(Locale locale, Widget home) => MaterialApp(
-  theme: IqroTheme.light(),
+Widget _app(Locale locale, Widget home, {ThemeData? theme}) => MaterialApp(
+  theme: theme ?? IqroTheme.light(),
   locale: locale,
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -375,6 +412,7 @@ Future<_Harness> _pumpBreakdown(
   WidgetTester tester, {
   Locale locale = const Locale('ru'),
   bool recitation = true,
+  ThemeData? theme,
   Size size = const Size(400, 900),
   Map<String, Object?>? ayah,
   List<TajweedGlyph>? glyphs,
@@ -399,6 +437,7 @@ Future<_Harness> _pumpBreakdown(
           ayah: TajweedAyah.fromJson(ayah ?? tajweedAyah1124Json),
           recitation: recitation ? () async => 'recitation-1' : null,
         ),
+        theme: theme,
       ),
     ),
   );
@@ -406,7 +445,7 @@ Future<_Harness> _pumpBreakdown(
   return (audio: audio, engine: engine);
 }
 
-Future<void> _pumpMemorization(WidgetTester tester) async {
+Future<void> _pumpMemorization(WidgetTester tester, {ThemeData? theme}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(400, 900);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -416,6 +455,8 @@ Future<void> _pumpMemorization(WidgetTester tester) async {
   addTearDown(audio.dispose);
   await tester.pumpWidget(
     ProviderScope(
+      // A new scope for each pump: a test may pump the ayah twice.
+      key: UniqueKey(),
       overrides: [
         ..._overrides(audio),
         memorizationTajweedTextProvider(range).overrideWith(
@@ -439,6 +480,7 @@ Future<void> _pumpMemorization(WidgetTester tester) async {
             fallback: Text('plain'),
           ),
         ),
+        theme: theme,
       ),
     ),
   );

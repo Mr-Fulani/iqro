@@ -6,6 +6,7 @@ import '../../core/design_system/iqro_widgets.dart';
 import '../../core/theme/iqro_theme.dart';
 import '../quran/foundation_mushaf_page.dart';
 import '../quran/mushaf_edition.dart';
+import '../quran/mushaf_paper.dart';
 import '../quran/quran_models.dart';
 import '../tajweed/tajweed_breakdown.dart';
 import '../tajweed/tajweed_models.dart';
@@ -132,21 +133,26 @@ class MemorizationTajweedAyah extends ConsumerWidget {
         Semantics(
           container: true,
           label: ayah.textUthmani,
-          child: Wrap(
-            textDirection: TextDirection.rtl,
-            spacing: 2,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              for (final glyph in glyphs)
-                _glyph(
-                  glyph,
-                  style.copyWith(fontFamily: glyph.fontFamily),
-                  glyph.position == null
-                      ? null
-                      : tajweed?.word(glyph.position!),
-                  open,
-                ),
-            ],
+          // The page font carries its own colours, black ink among them, so
+          // the dark theme turns them over as the night Mushaf does.
+          child: MushafNight(
+            night: Theme.of(context).brightness == Brightness.dark,
+            child: Wrap(
+              textDirection: TextDirection.rtl,
+              spacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                for (final glyph in glyphs)
+                  _glyph(
+                    glyph,
+                    style.copyWith(fontFamily: glyph.fontFamily),
+                    glyph.position == null
+                        ? null
+                        : tajweed?.word(glyph.position!),
+                    open,
+                  ),
+              ],
+            ),
           ),
         ),
         if (tajweed != null && tajweed.rules.isNotEmpty)
