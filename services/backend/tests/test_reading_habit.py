@@ -608,7 +608,7 @@ def test_prayer_reading_plan_rejects_invalid_pages_and_mismatched_timezone() -> 
     )
 
 
-def test_guest_merge_keeps_newer_goal_sessions_progress_and_is_idempotent() -> None:
+def test_guest_merge_keeps_account_goal_sessions_progress_and_is_idempotent() -> None:
     now = timezone.now()
     guest = User.objects.create_user()
     target = User.objects.create_user(
@@ -702,9 +702,10 @@ def test_guest_merge_keeps_newer_goal_sessions_progress_and_is_idempotent() -> N
     assert result.moved_counts["prayer_reading_plans"] == 1
     assert result.moved_counts["prayer_reading_check_ins"] == 1
     assert result.moved_counts["goal_progress"] == 1
+    # The guest's goal is newer, yet the account keeps its own.
     assert guest_goal.user_id == target.id
-    assert guest_goal.status == ReadingGoalStatus.ACTIVE
-    assert target_goal.status == ReadingGoalStatus.ARCHIVED
+    assert guest_goal.status == ReadingGoalStatus.ARCHIVED
+    assert target_goal.status == ReadingGoalStatus.ACTIVE
     assert guest_session.user_id == target.id
     assert guest_prayer_plan.user_id == target.id
     assert guest_prayer_check_in.user_id == target.id
@@ -720,6 +721,41 @@ def test_guest_merge_keeps_newer_goal_sessions_progress_and_is_idempotent() -> N
         ).count()
         == 1
     )
+
+
+def test_guest_merge_moves_guest_goal_to_an_account_without_one() -> None:
+    guest = User.objects.create_user()
+    target = User.objects.create_user(
+        email="reader@example.com",
+        status=UserStatus.ACTIVE,
+    )
+    identity = AuthIdentity.objects.create(
+        user=target,
+        provider=IdentityProvider.EMAIL,
+        provider_subject="reader@example.com",
+        email_at_provider="reader@example.com",
+        email_verified=True,
+    )
+    guest_goal, _created = set_reading_goal(
+        user=guest,
+        metric=ReadingGoalMetric.PAGES,
+        target_amount=Decimal("3"),
+        timezone_name="UTC",
+        base_revision=0,
+        client_updated_at=timezone.now(),
+        device_id=None,
+    )
+
+    merge_guest_into_account(
+        source_user=guest,
+        target_user=target,
+        trigger_identity=identity,
+        idempotency_key=uuid.uuid4(),
+    )
+
+    guest_goal.refresh_from_db()
+    assert guest_goal.user_id == target.id
+    assert guest_goal.status == ReadingGoalStatus.ACTIVE
 
 
 @pytest.mark.parametrize(

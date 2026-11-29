@@ -43,7 +43,7 @@
 | [Мусхаф: подписи по-арабски](mushaf-arabic-labels/README.md) | сайт и приложение | 2 |
 | [Коран: сура и аят двумя списками](quran-surah-ayah-picker/README.md) | приложение | 2 |
 | [Поделиться аятом](ayah-share/README.md) | сайт и приложение | 3 |
-| [Таджвид: правило по нажатию](tajweed-rules/README.md) | сайт и приложение | 3 |
+| [Таджвид: правило по нажатию](tajweed-rules/README.md) | сайт и приложение | 2 |
 | [Меню аята и тафсир](ayah-menu-tafsir/README.md) | приложение | 3 + 5 кадров 9:16 + 1 видео |
 | [Заметки и цветные выделения](ayah-notes-highlights/README.md) | сайт и приложение | 2 |
 | [Заучивание: «Выучить» из Мусхафа](memorization-list/README.md) | сайт и приложение | 2 |

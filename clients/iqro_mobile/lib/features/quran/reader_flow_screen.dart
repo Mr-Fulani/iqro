@@ -180,6 +180,7 @@ class _FlowPageState extends ConsumerState<_FlowPage>
   RecitationListener? _listener;
   RecitationMatcher? _matcher;
   var _followWords = const <QuranWord>[];
+  var _followTexts = const <String>[];
   QuranWord? _followWord;
 
   /// The place waits, in red, on a word the reader left out or said as another.
@@ -652,6 +653,7 @@ class _FlowPageState extends ConsumerState<_FlowPage>
     }
     final start = words.indexWhere((word) => word.ayah >= _ayah);
     _followWords = words;
+    _followTexts = texts;
     _matcher = RecitationMatcher(texts)..moveTo(start < 0 ? 0 : start);
     // On Android a model on the phone listens: the sound stays there and
     // no network is needed. Elsewhere, and where the model cannot (it did
@@ -855,7 +857,6 @@ class _FlowPageState extends ConsumerState<_FlowPage>
       context: context,
       isScrollControlled: true,
       useSafeArea: false,
-      backgroundColor: Colors.transparent,
       builder: (context) => AyahActionSheet(
         reference: QuranAyahReference(
           id: ayah.id,
@@ -1025,6 +1026,14 @@ class _FlowPageState extends ConsumerState<_FlowPage>
                               _ => null,
                             },
                             onDevice: _listener is ModelRecitationListener,
+                            waited:
+                                _followWrong &&
+                                    _followWord != null &&
+                                    _listener is! ModelRecitationListener
+                                ? _followTexts[_followWords.indexOf(
+                                    _followWord!,
+                                  )]
+                                : null,
                           )
                         : page == null
                         ? null
@@ -1469,7 +1478,12 @@ String recitationWhyText(AppLocalizations l10n, RecitationWhy why) {
 /// heard; that it listens, before any; that none have come for a while;
 /// or what is wrong.
 class _FollowEar extends StatelessWidget {
-  const _FollowEar({required this.ear, required this.onDevice, this.hint});
+  const _FollowEar({
+    required this.ear,
+    required this.onDevice,
+    this.hint,
+    this.waited,
+  });
 
   final ValueNotifier<RecitationEar> ear;
 
@@ -1479,6 +1493,11 @@ class _FollowEar extends StatelessWidget {
 
   /// The model on the phone listens: no network is to be checked.
   final bool onDevice;
+
+  /// The word waited on in red where the phone's speech recognition
+  /// listens: the line says, in the reader's language, what was heard in
+  /// its place, not the words heard alone.
+  final String? waited;
 
   @override
   Widget build(BuildContext context) => hint == null
@@ -1496,7 +1515,13 @@ class _FollowEar extends StatelessWidget {
           final heard = value.heard.trim().split(RegExp(r'\s+'));
           // Why the word is waited on, while it is: more to the point than
           // that the reader is heard, or is not.
-          final reason = why == null ? null : recitationWhyText(l10n, why);
+          final reason = why != null
+              ? recitationWhyText(l10n, why)
+              : waited == null
+              ? null
+              : heard.last.isEmpty
+              ? l10n.recitationHintUnknown
+              : l10n.recitationHintLetter(heard.last, waited!);
           final message = switch (value.trouble) {
             RecitationTrouble.network => l10n.recitationNoNetwork,
             RecitationTrouble.language => l10n.recitationNoArabic,

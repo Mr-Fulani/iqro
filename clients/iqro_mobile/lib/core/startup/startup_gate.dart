@@ -1,31 +1,17 @@
 import 'package:flutter/material.dart';
 
 import 'startup_trace.dart';
-import 'startup_video.dart';
 
-typedef StartupIntroBuilder = Widget Function(VoidCallback onFinished);
-
-/// Readiness and the intro run concurrently; both finish before the app opens.
+/// Holds the logo with the loading indicator until the app is ready.
 class StartupGate<T extends Object> extends StatefulWidget {
   const StartupGate({
     required this.initialize,
     required this.readyBuilder,
-    this.introBuilder,
-    this.shouldPlayIntro,
-    this.onIntroFinished,
     super.key,
   });
 
   final Future<T> Function() initialize;
   final Widget Function(T dependencies) readyBuilder;
-  final StartupIntroBuilder? introBuilder;
-
-  /// Decides whether the intro plays; without it the intro always plays.
-  /// A failed decision skips the intro rather than delaying startup.
-  final Future<bool> Function()? shouldPlayIntro;
-
-  /// Called once after the intro has played or the user skipped it.
-  final VoidCallback? onIntroFinished;
 
   @override
   State<StartupGate<T>> createState() => _StartupGateState<T>();
@@ -33,8 +19,6 @@ class StartupGate<T extends Object> extends StatefulWidget {
 
 class _StartupGateState<T extends Object> extends State<StartupGate<T>> {
   late Future<T> _dependencies = widget.initialize();
-  late bool? _playIntro = widget.shouldPlayIntro == null ? true : null;
-  var _introFinished = false;
 
   @override
   void initState() {
@@ -50,31 +34,10 @@ class _StartupGateState<T extends Object> extends State<StartupGate<T>> {
         );
       }).ignore();
     }
-    final shouldPlayIntro = widget.shouldPlayIntro;
-    if (shouldPlayIntro == null) return;
-    shouldPlayIntro().then(
-      _decideIntro,
-      onError: (Object _) => _decideIntro(false),
-    );
-  }
-
-  void _decideIntro(bool play) {
-    if (!mounted) return;
-    setState(() {
-      _playIntro = play;
-      if (!play) _introFinished = true;
-    });
-  }
-
-  void _finishIntro() {
-    if (!mounted || _introFinished) return;
-    setState(() => _introFinished = true);
-    widget.onIntroFinished?.call();
   }
 
   void _retry() {
     setState(() {
-      _introFinished = true;
       _dependencies = widget.initialize();
     });
   }
@@ -84,35 +47,17 @@ class _StartupGateState<T extends Object> extends State<StartupGate<T>> {
     future: _dependencies,
     builder: (context, snapshot) {
       final dependencies = snapshot.data;
-      if (dependencies != null && _introFinished) {
-        return widget.readyBuilder(dependencies);
-      }
-      return _StartupScreen(
-        hasError: snapshot.hasError,
-        onRetry: _retry,
-        intro: _introFinished || snapshot.hasError
-            ? null
-            // Undecided for a few milliseconds: keep the splash without a
-            // spinner flash.
-            : _playIntro == null
-            ? const SizedBox.shrink()
-            : widget.introBuilder?.call(_finishIntro) ??
-                  StartupVideo(onFinished: _finishIntro),
-      );
+      if (dependencies != null) return widget.readyBuilder(dependencies);
+      return _StartupScreen(hasError: snapshot.hasError, onRetry: _retry);
     },
   );
 }
 
 class _StartupScreen extends StatelessWidget {
-  const _StartupScreen({
-    required this.hasError,
-    required this.onRetry,
-    this.intro,
-  });
+  const _StartupScreen({required this.hasError, required this.onRetry});
 
   final bool hasError;
   final VoidCallback onRetry;
-  final Widget? intro;
 
   @override
   Widget build(BuildContext context) {
@@ -170,20 +115,18 @@ class _StartupScreen extends StatelessWidget {
                   excludeFromSemantics: true,
                 ),
               ),
-              if (intro == null)
-                Align(
-                  alignment: const Alignment(0, .28),
-                  child: SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      color: accent,
-                      strokeWidth: 2.5,
-                    ),
+              Align(
+                alignment: const Alignment(0, .28),
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    color: accent,
+                    strokeWidth: 2.5,
                   ),
                 ),
+              ),
             ],
-            ?intro,
           ],
         ),
       ),

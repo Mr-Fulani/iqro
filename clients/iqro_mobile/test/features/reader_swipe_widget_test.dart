@@ -316,15 +316,20 @@ void main() {
     expect(on(), isNull);
     expect(plates(), hasLength(1));
     expect(buzzes, 1);
+    // Why it waits is said in the reader's language, Russian here; only
+    // the words quoted are Arabic.
+    expect(line(), startsWith('Слышно «نور» вместо «'));
     hear('الذين يؤمنون بالغيب كتاب نور ظلام');
     await tester.pumpAndSettle();
     expect(buzzes, 1);
+    expect(line(), startsWith('Слышно «ظلام» вместо «'));
     // Read rightly: the plate under it is gold again.
     hear('');
     hear('ويقيمون');
     await tester.pumpAndSettle();
     expect(waited(), isNull);
     expect(on(), expected);
+    expect(line(), 'ويقيمون');
 
     // One word that is not the next one, and then nothing: a mistake
     // after a moment.
