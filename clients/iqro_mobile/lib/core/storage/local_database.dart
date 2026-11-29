@@ -153,11 +153,17 @@ class LocalDatabase {
       );
       await _transferAccountCache(transaction, sourceOwnerId, targetOwnerId);
       // Sync cursors are issued per server-side user and are never portable,
-      // even when the server confirms a guest-to-account data merge.
+      // even when the server confirms a guest-to-account data merge. Nor is a
+      // guest's unsent onboarding goal: the server has already decided which
+      // goal the merged account keeps.
       await transaction.delete(
         'app_state',
-        where: 'owner_id = ? AND state_key = ?',
-        whereArgs: <Object?>[targetOwnerId, 'sync_cursor'],
+        where: 'owner_id = ? AND state_key IN (?, ?)',
+        whereArgs: <Object?>[
+          targetOwnerId,
+          'sync_cursor',
+          'reading:pending-goal',
+        ],
       );
     });
   }

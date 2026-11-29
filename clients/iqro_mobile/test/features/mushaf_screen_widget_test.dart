@@ -20,7 +20,9 @@ import 'package:iqro_mobile/features/audio/audio_models.dart';
 import 'package:iqro_mobile/features/audio/mini_player.dart';
 import 'package:iqro_mobile/features/audio/audio_repository.dart';
 import 'package:iqro_mobile/features/plan/plan_repository.dart';
+import 'package:iqro_mobile/features/quran/ayah_action_sheet.dart';
 import 'package:iqro_mobile/features/quran/foundation_mushaf_page.dart';
+import 'package:iqro_mobile/features/quran/mushaf_ayah_excerpt.dart';
 import 'package:iqro_mobile/features/quran/mushaf_edition.dart';
 import 'package:iqro_mobile/features/quran/mushaf_paper.dart';
 import 'package:iqro_mobile/features/quran/mushaf_raster_layout.dart';
@@ -114,6 +116,51 @@ void main() {
     expect(paper(), mushafPaperColor);
     expect(filtered(), findsNothing);
     expect(preferences.getBool('mushaf_night'), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  // The owner's iPhone, 29.11.2026: the moon opened another page. The colour
+  // filter came and went around the pages, which were then built anew and
+  // opened where the Mushaf had first been opened.
+  testWidgets('the moon keeps the page that is open', (tester) async {
+    await _pump(tester);
+    PageController controller() =>
+        tester.widget<PageView>(find.byType(PageView)).controller!;
+    controller().jumpToPage(129);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final page = tester.state(
+      find.byWidgetPredicate(
+        (widget) => widget is NativeMushafPage && widget.page == 130,
+      ),
+    );
+
+    for (final night in <bool>[true, false]) {
+      // Shown again each time: the page turn above hid the bars.
+      if (find
+          .byKey(const ValueKey('mushaf-night'))
+          .hitTestable()
+          .evaluate()
+          .isEmpty) {
+        await _tapAyah(tester, .35);
+      }
+      await tester.tap(find.byKey(const ValueKey('mushaf-night')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getBool('mushaf_night'), night);
+      expect(controller().page, 129);
+      expect(find.text('Страница 130'), findsOneWidget);
+      // The same page, not one built anew: its zoom and picture stay.
+      expect(
+        tester.state(
+          find.byWidgetPredicate(
+            (widget) => widget is NativeMushafPage && widget.page == 130,
+          ),
+        ),
+        same(page),
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -676,7 +723,6 @@ void main() {
     expect(find.text('Таджвид в слове'), findsOneWidget);
     expect(find.text('Аят 112:4'), findsOneWidget);
     expect(find.byType(FloatingActionButton).hitTestable(), findsNothing);
-    expect(find.text('Правила таджвида на странице'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Закрыть'));
     await _settleFoundation(tester);
@@ -684,6 +730,142 @@ void main() {
     await _tapTajweedWord(tester, 1);
     expect(find.text('Таджвид в слове'), findsNothing);
     expect(find.byType(FloatingActionButton).hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a tap under the lines of a tajweed page toggles the controls', (
+    tester,
+  ) async {
+    await _pump(tester, tajweed: true);
+    expect(find.byKey(const ValueKey('mushaf-tajweed-legend')), findsNothing);
+    expect(find.byType(ActionChip), findsNothing);
+    // Where the rule chips used to be: just above the page number.
+    final footer = find
+        .byKey(const ValueKey('mushaf-page-footer'))
+        .evaluate()
+        .map((element) => tester.getRect(find.byWidget(element.widget)))
+        .singleWhere((rect) => rect.left == 0);
+    final spot = footer.topCenter - const Offset(0, 24);
+
+    await tester.tapAt(spot);
+    await _settleFoundation(tester);
+    expect(find.byType(FloatingActionButton).hitTestable(), findsOneWidget);
+    expect(find.text('Таджвид в слове'), findsNothing);
+
+    await tester.tapAt(spot);
+    await _settleFoundation(tester);
+    expect(find.byType(FloatingActionButton).hitTestable(), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  // The owner's iPhone, 28.11.2026: on the way back to its top the menu was
+  // thrown down again and again. Its list was lazy: the ayah picture, dropped
+  // once far above, came back as a taller placeholder every time.
+  testWidgets('the ayah menu scrolls back to its top without being thrown '
+      'back', (tester) async {
+    final harness = await _pump(tester, tajweed: true, signedIn: true);
+    harness.quran.surahAyahs = const <QuranAyah>[
+      QuranAyah(
+        id: 'ayah-112-4',
+        surahNumber: 112,
+        number: 4,
+        textUthmani: 'وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ',
+        pages: <int>[1],
+      ),
+    ];
+    await _settleFoundation(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    // The ayah's number opens its menu.
+    final canvas = find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is CustomPaint && widget.painter is FoundationPagePainter,
+        )
+        .evaluate()
+        .where((element) {
+          final box = element.renderObject! as RenderBox;
+          final left = box.localToGlobal(Offset.zero).dx;
+          return left >= 0 && left < box.size.width;
+        })
+        .single;
+    final number =
+        ((canvas.widget as CustomPaint).painter! as FoundationPagePainter)
+            .layout
+            .words
+            .firstWhere((word) => word.position == null);
+    await tester.tapAt(
+      (canvas.renderObject! as RenderBox).localToGlobal(number.rect.center),
+    );
+    await _settleFoundation(tester);
+    await _settleFoundation(tester);
+
+    final sheet = find.byType(AyahActionSheet);
+    final list = find.descendant(
+      of: sheet,
+      matching: find.byType(CustomScrollView),
+    );
+    expect(list, findsOneWidget);
+    final picture = find.byType(MushafAyahExcerpt);
+    final pictureHeight = tester.getSize(picture).height;
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(of: list, matching: find.byType(Scrollable)).first,
+        )
+        .position;
+    for (var drag = 0; drag < 3; drag++) {
+      await tester.dragFrom(const Offset(180, 600), const Offset(0, -420));
+      await _settleFoundation(tester);
+    }
+    expect(position.pixels, greaterThan(500));
+
+    var before = position.pixels;
+    for (var drag = 0; drag < 3; drag++) {
+      final finger = await tester.startGesture(const Offset(180, 260));
+      for (var move = 0; move < 25; move++) {
+        await finger.moveBy(const Offset(0, 14));
+        await tester.pump(const Duration(milliseconds: 16));
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        expect(position.pixels, lessThanOrEqualTo(before));
+        before = position.pixels;
+      }
+      await finger.up();
+      await _settleFoundation(tester);
+      before = position.pixels;
+    }
+    expect(position.pixels, 0);
+    expect(tester.getSize(picture).height, pictureHeight);
+    expect(tester.takeException(), isNull);
+  });
+
+  // The window stood on a transparent sheet: beside an iPhone's Home
+  // indicator a strip of the page showed under its straight bottom edge.
+  testWidgets('the ayah menu window reaches the bottom of the screen', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    addTearDown(tester.view.resetPadding);
+    await _pump(tester);
+    await _openAyahMenu(tester);
+    final sheet = find.byType(AyahActionSheet);
+    final window = find.ancestor(of: sheet, matching: find.byType(BottomSheet));
+    expect(tester.getRect(window.first).bottom, 800);
+    expect(
+      tester
+          .widget<Material>(
+            find.descendant(of: window, matching: find.byType(Material)).first,
+          )
+          .color,
+      Theme.of(tester.element(sheet)).colorScheme.surface,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -847,6 +1029,7 @@ Future<({_Audio controller, _AudioRepository audio, _Quran quran})> _pump(
   List<QuranDivision> rubs = const <QuranDivision>[],
   Map<String, Object> stored = const <String, Object>{},
   Size size = const Size(360, 800),
+  bool signedIn = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -889,7 +1072,9 @@ Future<({_Audio controller, _AudioRepository audio, _Quran quran})> _pump(
             }, page),
           ),
         ],
-        sessionProvider.overrideWith((ref) => _SignedOut()),
+        sessionProvider.overrideWith(
+          (ref) => signedIn ? _SignedIn() : _SignedOut(),
+        ),
         localDatabaseProvider.overrideWithValue(database),
         activeAccountScopeKeyProvider.overrideWith(
           (ref) => accountScopeKey(database.accountScope.current!),
@@ -1095,6 +1280,27 @@ class _Quran implements QuranRepository {
       pendingImage.future;
   @override
   Future<File> foundationAsset(Uri uri, String version) => _font(uri, version);
+
+  /// The ayah menu shows its list only once the surah's ayahs are read, and
+  /// then draws the ayah from its page.
+  List<QuranAyah>? surahAyahs;
+  @override
+  Future<List<QuranAyah>> ayahs(int surah, {bool forceRefresh = false}) async =>
+      surahAyahs ?? (throw StateError('no ayahs'));
+  @override
+  String get foundationVersion => '2';
+  @override
+  Future<Map<String, List<int>>> foundationPageIndex() async => {
+    for (final ayah in surahAyahs ?? (throw StateError('no ayahs')))
+      '${ayah.surahNumber}:${ayah.number}': ayah.pages,
+  };
+  @override
+  Future<MushafPageData> mushafPage(
+    int page, {
+    bool forceRefresh = false,
+  }) async => surahAyahs == null
+      ? throw StateError('no page')
+      : MushafPageData.fromFoundation(_foundationPage(page));
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -1247,6 +1453,28 @@ class _Engine implements IqroAudioEngine {
   Stream<PlayerException> get errorStream => const Stream.empty();
   @override
   Future<void> dispose() async {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The owner of the test database: the ayah menu loads only for its account.
+class _SignedIn extends StateNotifier<AsyncValue<AuthSession?>>
+    implements SessionController {
+  _SignedIn()
+    : super(
+        AsyncData(
+          AuthSession(
+            accessToken: 'access',
+            refreshToken: 'refresh',
+            accessExpiresAt: DateTime.utc(2100),
+            refreshExpiresAt: DateTime.utc(2100),
+            bootstrapGeneration: 1,
+            userId: 'reader',
+            userStatus: 'guest',
+            deviceId: 'device',
+          ),
+        ),
+      );
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

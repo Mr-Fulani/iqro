@@ -100,6 +100,10 @@ class MushafScreen extends ConsumerStatefulWidget {
 class _MushafScreenState extends ConsumerState<MushafScreen>
     with WidgetsBindingObserver {
   late PageController _pageController;
+  // Night mode puts a colour filter around the pages. With this key they move
+  // under it as they are; without it they were built anew and opened where
+  // the Mushaf had first been opened.
+  final _pagesKey = GlobalKey();
   bool _resolvingInitialPage = false;
   bool _initialPageError = false;
   int _initialNavigationGeneration = 0;
@@ -457,6 +461,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
               child: MushafNight(
                 night: night,
                 child: PageView.builder(
+                  key: _pagesKey,
                   controller: _pageController,
                   // Builds the neighbouring pages so a swipe reveals a laid-out,
                   // decoded page instead of a spinner.
@@ -1595,7 +1600,6 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
         context: context,
         isScrollControlled: true,
         useSafeArea: false,
-        backgroundColor: Colors.transparent,
         builder: (context) => AyahActionSheet(
           reference: reference,
           page: page,

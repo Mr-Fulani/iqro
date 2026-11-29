@@ -241,6 +241,31 @@ void main() {
       });
     });
 
+    test('a guest\'s unsent onboarding goal does not follow into an existing '
+        'account, the rest of the plan does', () async {
+      const source = 'guest-a';
+      const target = 'verified-b';
+      final local = LocalDatabase.forTesting(
+        database,
+        accountScope: AccountScope.forTesting(source),
+      );
+      await local.writeState('reading:pending-goal', <String, Object?>{
+        'metric': 'pages',
+        'target': 2,
+      });
+      await local.writeState('daily_plan', <String, Object?>{'target': 2});
+
+      await local.transferAccountData(source, target);
+
+      final moved = await database.query(
+        'app_state',
+        columns: <String>['state_key'],
+        where: 'owner_id = ?',
+        whereArgs: const <Object?>[target],
+      );
+      expect(moved.map((row) => row['state_key']), <Object?>['daily_plan']);
+    });
+
     test(
       'confirmed transfer is copy-first, preserves newer target rows, resets '
       'cursor, and finalizes source separately',
