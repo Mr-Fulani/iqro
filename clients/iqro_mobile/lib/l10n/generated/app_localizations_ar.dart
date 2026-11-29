@@ -2589,9 +2589,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get apiErrorUnknown => 'حاول مرة أخرى لاحقًا.';
 
   @override
-  String get tajweedLegendPage => 'أحكام التجويد في هذه الصفحة';
-
-  @override
   String get tajweedLegendAyah => 'أحكام التجويد في هذه الآية';
 
   @override
@@ -2608,9 +2605,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tajweedHowToRead => 'كيف تقرأ';
-
-  @override
-  String get tajweedOccurrencesPage => 'مواضعه في هذه الصفحة';
 
   @override
   String get tajweedOccurrencesAyah => 'مواضعه في هذه الآية';

@@ -31,6 +31,9 @@ The guest and target account are locked in stable order. One database transactio
 - keeps the newest reading position per Quran edition and unions bookmarks and reminders;
 - merges consent history and compact retired-ID ledgers;
 - keeps the newest prayer profile and transfers feedback ownership;
+- keeps the account's own active daily reading goal; the guest's goal becomes the active one
+  only when the account has none (otherwise it moves over archived, with its sessions and
+  progress);
 - transfers linked identities and emits authoritative sync snapshots for the merged account;
 - marks the source guest inactive/deleted and creates an immutable `GuestMergeAudit` record.
 

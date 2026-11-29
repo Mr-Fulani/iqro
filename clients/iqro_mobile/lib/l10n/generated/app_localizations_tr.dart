@@ -2576,9 +2576,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get apiErrorUnknown => 'Daha sonra tekrar deneyin.';
 
   @override
-  String get tajweedLegendPage => 'Bu sayfadaki tecvid kuralları';
-
-  @override
   String get tajweedLegendAyah => 'Bu ayetteki tecvid kuralları';
 
   @override
@@ -2595,9 +2592,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tajweedHowToRead => 'Nasıl okunur';
-
-  @override
-  String get tajweedOccurrencesPage => 'Bu sayfada nerede';
 
   @override
   String get tajweedOccurrencesAyah => 'Bu ayette nerede';

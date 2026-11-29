@@ -17,12 +17,12 @@ with `flutter drive`; the workflows call it.
 
 ## The smoke test, step by step
 
-1. First launch: the welcome screen (`onboarding`). The intro video before it is marked as
-   seen (see "Known"). The other welcome steps are not walked; the test opens the app.
+1. First launch: the welcome screen (`onboarding`). The other welcome steps are not walked;
+   the test opens the app.
 2. Home. An active announcement bubble is only noted, not opened (that would count in the
    production statistics).
 3. The Quran tab.
-4. Mushaf page 3 with the tajweed legend. The test counts strong colours on the page: the
+4. Mushaf page 3 with tajweed colours. The test counts strong colours on the page: the
    QCF V4 font draws tajweed with its own colour layers, so a page without them fails.
 5. Al-Fatiha with its translation.
 6. Reading aloud: the test tries the real swipe; if the screen does not open within 10 s it
@@ -39,14 +39,6 @@ Any Dart error the app reports (`FlutterError`) fails the test; the log lists al
 Each step writes an `IQRO STEP` line; `steps.txt` in the artifact has them all.
 
 ## Known
-
-- The intro video reports, in debug builds only, "A VideoPlayerController was used after
-  being disposed": when the clip ends, video_player 2.11 pauses and then seeks to the end, and
-  `StartupVideo` (`lib/core/startup/startup_video.dart`) disposes the controller in between.
-  Release builds skip that check, so users see nothing, but the test would fail, so it starts
-  with the intro marked as seen. A fix in `StartupVideo`: after the clip ends, dispose the
-  controller only once the player's own pause and seek are done (for example, finish on
-  `isCompleted` but dispose a second later), then let the test play the intro again.
 
 - On a fresh install the reminder renewal 8 s after launch can run before the guest sign-in
   has finished and report "IQRO reminder renewal: The active account changed while the

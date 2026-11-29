@@ -86,7 +86,6 @@ class IqroHarness {
   Future<void> prepare({
     String locale = 'ru',
     bool onboardingComplete = true,
-    bool playIntro = false,
     bool quiet = false,
   }) async {
     try {
@@ -106,7 +105,6 @@ class IqroHarness {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('locale', locale);
     await preferences.setBool('onboarding_complete', onboardingComplete);
-    await preferences.setBool('startup_intro_seen_v1', !playIntro);
     await preferences.setString('theme_mode', 'light');
     await preferences.setBool('mushaf_night', false);
     // Never asks the store-run apps to send analytics (no consent card).
@@ -287,8 +285,8 @@ class IqroHarness {
     final height = image.height;
     image.dispose();
     if (bytes == null) throw TestFailure('The Mushaf page could not be read');
-    // Only the page itself: the legend's coloured chips below it must not
-    // pass for tajweed drawn by the font.
+    // Only the page itself: colours elsewhere on the screen must not pass
+    // for tajweed drawn by the font.
     final area = page.localToGlobal(Offset.zero, ancestor: render) & page.size;
     final scaled = Rect.fromLTRB(
       area.left * ratio,

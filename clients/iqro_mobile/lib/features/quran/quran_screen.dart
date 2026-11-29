@@ -18,6 +18,10 @@ import 'quran_models.dart';
 import 'surah_ayah_picker.dart';
 import 'surah_name_art.dart';
 
+/// The least width for the cards and the surah list side by side: a phone on
+/// its side has more, even a small one with its buttons at the edge (496).
+const _twoColumnsWidth = 480.0;
+
 class QuranScreen extends ConsumerStatefulWidget {
   const QuranScreen({super.key});
 
@@ -255,23 +259,26 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
           playerActive: playerActive,
           playerCollapsed: ref.watch(miniPlayerCollapsedProvider),
         ),
-        child: landscape
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(children: header),
+        child: LayoutBuilder(
+          // Two columns need room for a surah's row in each: a small window
+          // on its side (split screen) keeps one, as upright.
+          builder: (context, constraints) =>
+              landscape && constraints.maxWidth >= _twoColumnsWidth
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(children: header),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(child: surahList),
-                ],
-              )
-            // Large text can make the cards taller than the screen; they
-            // then scroll on their own and the surah list keeps its share.
-            : LayoutBuilder(
-                builder: (context, constraints) => Column(
+                    const SizedBox(width: 12),
+                    Expanded(child: surahList),
+                  ],
+                )
+              // Large text can make the cards taller than the screen; they
+              // then scroll on their own and the surah list keeps its share.
+              : Column(
                   children: <Widget>[
                     ConstrainedBox(
                       constraints: BoxConstraints(
@@ -285,7 +292,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                     Expanded(child: surahList),
                   ],
                 ),
-              ),
+        ),
       ),
     );
   }
