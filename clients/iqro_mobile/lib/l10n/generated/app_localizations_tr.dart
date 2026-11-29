@@ -375,11 +375,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get namesNext => 'Sonraki isim';
 
   @override
-  String namesOfTotal(int total) {
-    return '/ $total';
-  }
-
-  @override
   String get namesOpenCard => 'Kartı aç';
 
   @override
@@ -1850,7 +1845,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reminders => 'Hatırlatıcılar';
 
   @override
-  String get remindersSubtitle => 'Namaz ve Kur’an tekrarı';
+  String get remindersSubtitle => 'Namaz ve ezan';
 
   @override
   String get notificationAccess => 'Bildirimlere izin verin';

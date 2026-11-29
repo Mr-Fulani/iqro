@@ -381,11 +381,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get namesNext => 'Next name';
 
   @override
-  String namesOfTotal(int total) {
-    return 'of $total';
-  }
-
-  @override
   String get namesOpenCard => 'Open the card';
 
   @override
@@ -1855,7 +1850,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminders => 'Reminders';
 
   @override
-  String get remindersSubtitle => 'Prayer and Quran review';
+  String get remindersSubtitle => 'Prayer and adhan';
 
   @override
   String get notificationAccess => 'Allow notifications';

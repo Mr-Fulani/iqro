@@ -13,7 +13,7 @@ export default function PlannerPage() {
       <TodayReadingCard />
       <PrayerReadingPlanCard />
       <MemorizationPlannerCard />
-      <ReminderManager />
+      <ReminderManager variant="prayer" />
     </div>
   );
 }

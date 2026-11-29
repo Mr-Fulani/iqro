@@ -242,6 +242,7 @@ void main() {
             layout: layout,
             format: ShareCardFormat.story,
             background: background!,
+            logo: background,
           ),
         ),
       );
@@ -254,6 +255,24 @@ void main() {
       expect(lines, contains('Аль-Анам · 6:2'));
       expect(lines, contains('iqro.forum'));
       expect(lines.any((line) => line.contains('خَلَقَكُم')), isFalse);
+
+      // The seal is on the frame's lower side, clear of the text's field.
+      for (final format in ShareCardFormat.values) {
+        final seal = layout.logo(format);
+        final canvas = layout.size(format);
+        expect(seal.center.dx, canvas.width / 2);
+        expect(seal.top, greaterThan(layout.field(format).bottom));
+        expect(seal.bottom, lessThan(canvas.height));
+      }
+      final seal = tester.getRect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is RawImage &&
+              widget.image == background &&
+              widget.fit == BoxFit.contain,
+        ),
+      );
+      expect(seal, layout.logo(ShareCardFormat.story));
     },
   );
 
@@ -288,6 +307,32 @@ void main() {
         _ayah(_kursi, _kursiMeaning, 255),
         ShareCardFormat.post,
         'emerald',
+      ),
+      (
+        'part-post-midnight',
+        const ContentShare(
+          title: 'Аль-Бакара · из аята 2:286',
+          arabic: 'رَبَّنَا لَا',
+          cardReference: 'Аль-Бакара · из аята 2:286',
+          url: 'https://iqro.forum/ru/quran/madani-hafs/surah/2/ayah/286',
+          readInIqro: 'Читать в IQRO',
+        ),
+        ShareCardFormat.post,
+        'midnight',
+      ),
+      (
+        'short-story-arabic',
+        ayahContentShare(
+          locale: 'ar',
+          surahName: 'البقرة',
+          surah: 2,
+          ayah: 286,
+          arabic: 'لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا',
+          translation: '',
+          readInIqro: 'اقرأ في IQRO',
+        ),
+        ShareCardFormat.story,
+        'turquoise',
       ),
       (
         'dua-story-emerald',

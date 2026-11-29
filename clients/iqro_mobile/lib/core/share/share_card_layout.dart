@@ -65,6 +65,19 @@ class ShareCardLayout {
     ).deflate(inset);
   }
 
+  /// The IQRO seal: on the middle of the frame's lower side, under the field.
+  Rect logo(ShareCardFormat format) {
+    final logo = _map('logo');
+    final canvas = size(format);
+    final side = (logo['size']! as num).toDouble();
+    final centre = (logo['centre']! as Map<String, Object?>)[format.name]!;
+    return Rect.fromCenter(
+      center: Offset(canvas.width / 2, (centre as num) * canvas.height),
+      width: side,
+      height: side,
+    );
+  }
+
   /// The reference and the signature under the text, with the gap above.
   double get tailHeight =>
       gap +

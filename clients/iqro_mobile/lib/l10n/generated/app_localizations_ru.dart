@@ -384,11 +384,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get namesNext => 'Следующее имя';
 
   @override
-  String namesOfTotal(int total) {
-    return 'из $total';
-  }
-
-  @override
   String get namesOpenCard => 'Открыть карточку';
 
   @override
@@ -1857,7 +1852,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reminders => 'Напоминания';
 
   @override
-  String get remindersSubtitle => 'Намаз и повторение Корана';
+  String get remindersSubtitle => 'Намаз и азан';
 
   @override
   String get notificationAccess => 'Разрешите уведомления';

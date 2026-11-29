@@ -732,12 +732,6 @@ abstract class AppLocalizations {
   /// **'Next name'**
   String get namesNext;
 
-  /// No description provided for @namesOfTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'of {total}'**
-  String namesOfTotal(int total);
-
   /// No description provided for @namesOpenCard.
   ///
   /// In en, this message translates to:
@@ -3435,7 +3429,7 @@ abstract class AppLocalizations {
   /// No description provided for @remindersSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Prayer and Quran review'**
+  /// **'Prayer and adhan'**
   String get remindersSubtitle;
 
   /// No description provided for @notificationAccess.
