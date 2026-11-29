@@ -65,25 +65,47 @@ class ShareCardLayout {
     ).deflate(inset);
   }
 
-  /// The IQRO seal: on the middle of the frame's lower side, under the field.
+  double _logo(String key) => (_map('logo')[key]! as num).toDouble();
+
+  /// The seal with the signature under it, the field's lower right corner.
+  double get sealBlockHeight =>
+      _logo('size') +
+      _logo('gap') +
+      signature('size') * signature('lineHeight');
+
+  /// The IQRO seal: in the field's lower right corner, inside the frame and
+  /// clear of it, on one axis with the signature under it. Every side, the
+  /// Arabic one too, has it on the right.
   Rect logo(ShareCardFormat format) {
-    final logo = _map('logo');
-    final canvas = size(format);
-    final side = (logo['size']! as num).toDouble();
-    final centre = (logo['centre']! as Map<String, Object?>)[format.name]!;
-    return Rect.fromCenter(
-      center: Offset(canvas.width / 2, (centre as num) * canvas.height),
-      width: side,
-      height: side,
+    final field = this.field(format);
+    final side = _logo('size');
+    return Rect.fromLTWH(
+      field.right - _logo('width') / 2 - side / 2,
+      field.bottom - sealBlockHeight,
+      side,
+      side,
     );
   }
 
-  /// The reference and the signature under the text, with the gap above.
+  /// The line of «iqro.forum», under the seal and centred on it.
+  Rect signatureBox(ShareCardFormat format) {
+    final field = this.field(format);
+    final height = signature('size') * signature('lineHeight');
+    return Rect.fromLTWH(
+      field.right - _logo('width'),
+      field.bottom - height,
+      _logo('width'),
+      height,
+    );
+  }
+
+  /// The reference under the text, the gap above it, and room under it for
+  /// the seal and the signature, so the text never reaches the corner.
   double get tailHeight =>
       gap +
       reference('size') * reference('lineHeight') +
       signature('gap') +
-      signature('size') * signature('lineHeight');
+      sealBlockHeight;
 
   static Color _colour(String hex, double opacity) => Color(
     int.parse(hex.substring(1), radix: 16) | 0xFF000000,

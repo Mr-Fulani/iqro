@@ -307,8 +307,9 @@ Uint8List _encodeJpeg((Uint8List, int, int) picture) => img.encodeJpg(
 );
 
 /// One card: the silk with its frame, and in the frame the Arabic, a rule
-/// with a rosette, the meaning, the reference between two rules and the
-/// site; on the frame's lower side, the IQRO seal. Sizes are pixels of the picture (docs/share-card).
+/// with a rosette, the meaning and the reference between two rules; in the
+/// lower right corner, the IQRO seal with the site under it. Sizes are pixels
+/// of the picture (docs/share-card).
 class ShareCard extends StatelessWidget {
   const ShareCard({
     required this.share,
@@ -468,17 +469,26 @@ class ShareCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(height: layout.signature('gap')),
-                Text(
-                  layout.signatureText,
-                  textDirection: TextDirection.ltr,
-                  style: serif.copyWith(
-                    color: ink.withValues(alpha: layout.signature('opacity')),
-                    fontSize: layout.signature('size'),
-                    height: layout.signature('lineHeight'),
-                  ),
+                // The corner of the seal and the signature stays clear.
+                SizedBox(
+                  height: layout.signature('gap') + layout.sealBlockHeight,
                 ),
               ],
+            ),
+          ),
+          Positioned.fromRect(
+            rect: layout.signatureBox(format),
+            child: Text(
+              layout.signatureText,
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              softWrap: false,
+              style: serif.copyWith(
+                color: ink.withValues(alpha: layout.signature('opacity')),
+                fontSize: layout.signature('size'),
+                height: layout.signature('lineHeight'),
+              ),
             ),
           ),
         ],
