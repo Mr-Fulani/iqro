@@ -15,6 +15,15 @@ export type ShareCardLayout = {
   inset: number;
   ink: string;
   shadow: { color: string; opacity: number; dx: number; dy: number; blur: number };
+  relief: {
+    depth: number;
+    edge: number;
+    side: string;
+    light: string;
+    top: string;
+    bottom: string;
+    shadow: { color: string; opacity: number; dx: number; dy: number; blur: number };
+  };
   arabic: { max: number; min: number; seriesMax: number; lineHeight: number };
   translation: { max: number; min: number; seriesMax: number; lineHeight: number };
   reference: { size: number; minSize: number; lineHeight: number; rule: number; ruleGap: number };

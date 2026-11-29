@@ -202,27 +202,51 @@ function drawPage(
     context.restore();
   };
 
-  // The Arabic, right to left, each word in its own font.
+  // The Arabic, right to left, each word in its own font, in relief like the
+  // carved frame: the drop shadow and a darker side under the letters, a light
+  // edge above them, and a face lit from the top (as the app's ShareCard).
+  const { relief } = layout;
   context.direction = "rtl";
   context.textAlign = "right";
   for (const [start, end] of page.arabicLines) {
     const size = page.arabicSize;
+    const depth = size * relief.depth;
+    const edge = size * relief.edge;
     const lineWidth = size * (measured.arabic.widths.slice(start, end).reduce((sum, word) => sum + word, 0)
       + measured.arabicSpace * (end - start - 1));
     context.font = `${size}px "${measured.units[start][0].fontFamily}"`;
     const y = baseline(context, top, arabicLine);
-    fitted(lineWidth, () => {
-      let x = centre + lineWidth / 2;
+    const face = context.createLinearGradient(0, top, 0, top + arabicLine);
+    face.addColorStop(0, relief.top);
+    face.addColorStop(0.5, layout.ink);
+    face.addColorStop(1, relief.bottom);
+    const layer = (fill: string | CanvasGradient, dx: number, dy: number, shadow: boolean) => {
+      context.fillStyle = fill;
+      context.shadowColor = shadow ? `rgba(0, 0, 0, ${relief.shadow.opacity})` : "transparent";
+      context.shadowOffsetX = relief.shadow.dx;
+      context.shadowOffsetY = relief.shadow.dy;
+      context.shadowBlur = relief.shadow.blur * 1.4;
+      let x = centre + lineWidth / 2 + dx;
       for (let word = start; word < end; word += 1) {
         measured.units[word].forEach((piece, index) => {
           context.font = `${size}px "${piece.fontFamily}"`;
-          context.fillText(piece.text, x, y);
+          context.fillText(piece.text, x, y + dy);
           x -= (measured.pieces[word][index] + measured.arabicSpace) * size;
         });
       }
+    };
+    fitted(lineWidth, () => {
+      layer(relief.side, depth * 0.5, depth, true);
+      layer(relief.light, -edge, -edge, false);
+      layer(face, 0, 0, false);
     });
     top += arabicLine;
   }
+  context.fillStyle = layout.ink;
+  context.shadowColor = `rgba(0, 0, 0, ${layout.shadow.opacity})`;
+  context.shadowOffsetX = layout.shadow.dx;
+  context.shadowOffsetY = layout.shadow.dy;
+  context.shadowBlur = layout.shadow.blur * 1.4;
 
   if (hasDivider) {
     const { rosette, thickness } = layout.divider;

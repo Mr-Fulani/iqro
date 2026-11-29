@@ -350,6 +350,58 @@ class ShareCard extends StatelessWidget {
         ),
       );
 
+  // An Arabic line in relief, like the carved frame: the drop shadow and a
+  // darker side under the letters, a light edge above them, and a face lit
+  // from the top. The same text drawn three times, once per card.
+  Widget _reliefLine(InlineSpan span, TextStyle style) {
+    final size = style.fontSize!;
+    final depth = size * layout.relief('depth');
+    final edge = size * layout.relief('edge');
+    Widget layer(TextStyle layerStyle) => Text.rich(
+      span,
+      style: layerStyle,
+      textDirection: TextDirection.rtl,
+      maxLines: 1,
+      softWrap: false,
+    );
+    return SizedBox(
+      height: size * style.height!,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Stack(
+          children: <Widget>[
+            Transform.translate(
+              offset: Offset(depth * .5, depth),
+              child: layer(style.copyWith(color: layout.reliefColour('side'))),
+            ),
+            Transform.translate(
+              offset: Offset(-edge, -edge),
+              child: layer(
+                style.copyWith(
+                  color: layout.reliefColour('light'),
+                  shadows: const [],
+                ),
+              ),
+            ),
+            ShaderMask(
+              blendMode: BlendMode.srcIn,
+              shaderCallback: (bounds) => LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  layout.reliefColour('top'),
+                  layout.ink,
+                  layout.reliefColour('bottom'),
+                ],
+              ).createShader(bounds),
+              child: layer(style.copyWith(shadows: const [])),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ink = layout.ink;
@@ -360,7 +412,7 @@ class ShareCard extends StatelessWidget {
       fontFamily: IqroTheme.arabicFontFamily,
       fontSize: page.arabicSize,
       height: layout.arabic.lineHeight,
-      shadows: shadows,
+      shadows: [layout.reliefShadow],
     );
     final serif = TextStyle(
       color: ink,
@@ -396,7 +448,7 @@ class ShareCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 for (final line in page.arabicLines)
-                  _line(
+                  _reliefLine(
                     TextSpan(
                       children: <InlineSpan>[
                         for (
@@ -410,7 +462,6 @@ class ShareCard extends StatelessWidget {
                       ],
                     ),
                     arabicStyle,
-                    TextDirection.rtl,
                   ),
                 if (page.arabicLines.isNotEmpty &&
                     page.translationLines.isNotEmpty)
