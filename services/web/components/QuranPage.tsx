@@ -89,6 +89,7 @@ import { localizedPath } from "../lib/routing";
 import { trackEvent } from "../lib/analytics";
 import { isTajweedMushaf, tajweedWordIndex, type TajweedSelection } from "../lib/tajweed";
 import {
+  ayahDisplayText,
   ayahTextParts,
   sameWord,
   wordKey,
@@ -1949,7 +1950,7 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
     try {
       const known = ayahs.find((item) => item.surah_number === surahNumber && item.number === ayahNumber);
       const text = known?.text_uthmani ?? (await api.getAyah(selectedEdition, surahNumber, ayahNumber)).text_uthmani;
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(ayahDisplayText(surahNumber, ayahNumber, text));
     } catch {
       ok = false;
     }
@@ -2646,7 +2647,8 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
                         header already gives the number to screen readers. */}
                     <p className="quran-arabic-text">
                       {ayahTextParts(selectedSurah, ayah.number, ayah.text_uthmani).map((part, partIndex, parts) => {
-                        if (!part.words) return <span key={partIndex}>{part.text} </span>;
+                        // The basmala stands above the surah, not in its first ayah.
+                        if (!part.words) return null;
                         const first = 1 + parts.slice(0, partIndex).reduce((sum, item) => sum + (item.words?.length ?? 0), 0);
                         return part.words.map((text, index) => {
                           const glyph = script?.words[first + index - 1];
@@ -3230,7 +3232,7 @@ function QuranReaderPreview({ preview }: { preview?: PublishedQuranReaderPreview
       {firstPageAyahs.length > 0 && (
         <p className="quran-arabic-text quran-reader-preview-page" lang="ar" dir="rtl">
           {firstPageAyahs
-            .map((ayah) => `${ayah.text_uthmani} ${ayahEndMarker(ayah.number)}`)
+            .map((ayah) => `${ayahDisplayText(ayah.surah_number, ayah.number, ayah.text_uthmani)} ${ayahEndMarker(ayah.number)}`)
             .join(" ")}
         </p>
       )}

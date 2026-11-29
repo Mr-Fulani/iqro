@@ -101,6 +101,16 @@ test.describe("the next surah on a computer", () => {
     await expect(end.getByRole("link", { name: "К списку сур" })).toHaveAttribute("href", "/ru/quran/madani-hafs");
     await expect(page.getByTestId("next-surah-card")).toHaveCount(0);
   });
+
+  test("the basmala stands above the surah, not in its first ayah", async ({ page }) => {
+    await mockSurahs(page);
+    await openText(page, 114);
+    const first = page.locator("#quran-ayah-114-1 .quran-arabic-text");
+    await expect(first).toContainText("قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ");
+    await expect(first).not.toContainText("بِسْمِ");
+    await expect(page.locator(".quran-content-surface").getByText("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", { exact: true }))
+      .toHaveCount(1);
+  });
 });
 
 test.describe("the next surah on a phone", () => {

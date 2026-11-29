@@ -6,6 +6,7 @@ import {
   PublicContentNotFoundError,
 } from "@/lib/public-content";
 import { surahName } from "@/lib/quran-content";
+import { ayahDisplayText } from "@/lib/word-range";
 import {
   cachedSharePreview,
   previewAyahEnd,
@@ -42,7 +43,7 @@ export async function GET(_request: Request, { params }: { params: Promise<Route
         getPublishedAyah(edition, surah, ayah),
       ]);
       return {
-        arabic: verse.text_uthmani,
+        arabic: ayahDisplayText(surah, ayah, verse.text_uthmani),
         arabicEnd: previewAyahEnd(ayah),
         reference: previewAyahReference(surahName(published, locale), surah, ayah, locale),
       };

@@ -13,7 +13,6 @@ import '../audio/audio_models.dart';
 import '../audio/audio_repository.dart';
 import '../audio/recitation_style_label.dart';
 import '../audio/reciter_catalog.dart';
-import '../dua/dua_arabic.dart';
 import 'ayah_share.dart';
 import 'quran_models.dart';
 
@@ -107,13 +106,7 @@ List<String> quranWords(String text) {
 /// The words of [ayah], without the basmala written before the first ayah
 /// of most surahs: it is not one of the ayah's words.
 List<String> ayahWords(QuranAyah ayah) {
-  final parts =
-      ayah.number == 1 && ayah.surahNumber != 1 && ayah.surahNumber != 9
-      ? splitDuaArabic(ayah.textUthmani)
-      : <DuaArabicPart>[DuaArabicPart(ayah.textUthmani)];
-  return quranWords(
-    parts.where((part) => !part.opening).map((part) => part.text).join(' '),
-  );
+  return quranWords(ayah.displayText);
 }
 
 /// The voices, in order, that play words of a reciter without their timings:

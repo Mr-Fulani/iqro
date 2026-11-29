@@ -78,6 +78,14 @@ export function ayahTextParts(surah: number, ayah: number, text: string): { text
   return parts.map((part) => ({ text: part.text, words: part.opening ? null : quranWords(part.text) }));
 }
 
+/**
+ * The ayah's own text, as shown or shared on its own: without the basmala
+ * written before the first ayah of most surahs, which is not part of it.
+ */
+export function ayahDisplayText(surah: number, ayah: number, text: string): string {
+  return ayahTextParts(surah, ayah, text).filter((part) => part.words).map((part) => part.text).join(" ");
+}
+
 /** How many words of each ayah `range` holds, given each ayah's word count. */
 export function wordRangeCount(range: QuranWordRange, wordsInAyah: (ayah: number) => number): number {
   let count = 0;

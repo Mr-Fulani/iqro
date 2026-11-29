@@ -137,7 +137,7 @@ class _MushafAyahExcerptState extends ConsumerState<MushafAyahExcerpt> {
 
   Widget _fallback() => Column(
     children: <Widget>[
-      MushafAyahText(text: widget.ayah.textUthmani),
+      MushafAyahText(text: widget.ayah.displayText),
       const SizedBox(height: 4),
       Text(
         context.l10n.textMode,
@@ -174,7 +174,7 @@ class _MushafAyahExcerptState extends ConsumerState<MushafAyahExcerpt> {
             return const SizedBox(height: 120, child: IqroLoading());
           }
           return Semantics(
-            label: widget.ayah.textUthmani,
+            label: widget.ayah.displayText,
             textDirection: TextDirection.rtl,
             child: ColoredBox(
               color: mushafPaperColor,
@@ -206,7 +206,7 @@ class _MushafAyahExcerptState extends ConsumerState<MushafAyahExcerpt> {
           return const SizedBox(height: 120, child: IqroLoading());
         }
         return Semantics(
-          label: widget.ayah.textUthmani,
+          label: widget.ayah.displayText,
           textDirection: TextDirection.rtl,
           child: ExcludeSemantics(
             child: Container(

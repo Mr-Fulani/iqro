@@ -21,6 +21,8 @@ test("the preview names the ayah as the share picture does", () => {
     sharePreviewPath("ru", "quran", "madani-hafs", 87, 1),
     `/share-preview/ru/quran/madani-hafs/87/1?v=${SHARE_PREVIEW_VERSION}`,
   );
+  // 2: the first ayah of a surah lost its basmala, so the old cards renew.
+  assert.ok(SHARE_PREVIEW_VERSION >= 2);
 });
 
 test("a short ayah keeps its full size; a very long one ends in an ellipsis", async () => {

@@ -1,4 +1,5 @@
 import '../../core/utils/json_helpers.dart';
+import '../dua/dua_arabic.dart';
 
 class Surah {
   const Surah({
@@ -70,6 +71,19 @@ class QuranAyah {
   final int number;
   final String textUthmani;
   final List<int> pages;
+
+  /// The ayah's own text, as shown or shared on its own.
+  String get displayText => ayahDisplayText(surahNumber, number, textUthmani);
+}
+
+/// The text of ayah [surah]:[ayah] without the basmala written before the
+/// first ayah of most surahs: the basmala is not part of that ayah. In
+/// al-Fatiha it is the first ayah itself, and at-Tawba has none.
+String ayahDisplayText(int surah, int ayah, String text) {
+  if (ayah != 1 || surah == 1 || surah == 9) return text;
+  return splitDuaArabic(
+    text,
+  ).where((part) => !part.opening).map((part) => part.text).join(' ');
 }
 
 class QuranAyahReference {

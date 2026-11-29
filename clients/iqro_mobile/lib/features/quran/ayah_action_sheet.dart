@@ -956,7 +956,7 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
     _copyFeedbackTimer?.cancel();
     setState(() => _copyFeedback = _CopyAyahFeedback.copying);
     try {
-      await Clipboard.setData(ClipboardData(text: ayah.textUthmani));
+      await Clipboard.setData(ClipboardData(text: ayah.displayText));
       if (!mounted) return;
       _showCopyFeedback(_CopyAyahFeedback.copied);
       unawaited(HapticFeedback.lightImpact().catchError((Object _) {}));

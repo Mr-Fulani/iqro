@@ -7,7 +7,7 @@ import { useI18n } from "../lib/i18n-context";
 import { loadQuranFont, quranFontFamily } from "../lib/quran-font";
 import { SHARE_CARD_ARABIC_FONT, type ShareCardGlyph } from "../lib/share-card";
 import { ayahEndSign, wordRangeShare, type AyahShareScript } from "../lib/word-range-share";
-import type { QuranWordRange } from "../lib/word-range";
+import { ayahDisplayText, type QuranWordRange } from "../lib/word-range";
 import { readMushafVariantPreference, selectedMushaf } from "../lib/mushaf-script";
 import ContentShareDialog from "./ContentShareDialog";
 import { ayahGlyphs } from "./QuranFoundationMushafPage";
@@ -96,9 +96,11 @@ async function mushafUnits(target: AyahShareTarget): Promise<ShareCardGlyph[][] 
 
 async function ayahShareText(target: AyahShareTarget): Promise<ContentShareText> {
   const [surah, ayah] = target.ayahKey.split(":").map(Number);
-  const arabic = target.arabic !== undefined
+  // The basmala before the first ayah of a surah is not part of the ayah.
+  const arabic = (target.arabic !== undefined
     ? Promise.resolve(target.arabic)
-    : api.getAyah(target.edition, surah, ayah).then((value) => value.text_uthmani);
+    : api.getAyah(target.edition, surah, ayah).then((value) => value.text_uthmani))
+    .then((text) => ayahDisplayText(surah, ayah, text));
   const translation = target.translation !== undefined || target.translationId === null
     ? Promise.resolve(target.translation ?? "")
     : api.getSurahTranslation(target.translationId, surah)

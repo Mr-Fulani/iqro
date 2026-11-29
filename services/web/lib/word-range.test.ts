@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  ayahDisplayText,
   ayahTextParts,
   parseWordKey,
   quranWords,
@@ -25,6 +26,16 @@ test("the basmala before a first ayah carries no word positions", () => {
   assert.deepEqual(parts.map((part) => part.words), [null, ["الٓمٓ"]]);
   // Al-Fatiha counts its basmala as the first ayah.
   assert.equal(ayahTextParts(1, 1, "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")[0].words?.length, 4);
+});
+
+test("the first ayah of a surah is shown and shared without the basmala", () => {
+  const basmala = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+  assert.equal(ayahDisplayText(87, 1, `${basmala} سَبِّحِ ٱسْمَ رَبِّكَ ٱلْأَعْلَى`), "سَبِّحِ ٱسْمَ رَبِّكَ ٱلْأَعْلَى");
+  assert.equal(ayahDisplayText(2, 1, `${basmala} الٓمٓ`), "الٓمٓ");
+  // In al-Fatiha the basmala is the first ayah; at-Tawba has none.
+  assert.equal(ayahDisplayText(1, 1, basmala), basmala);
+  assert.equal(ayahDisplayText(9, 1, "بَرَآءَةٌ مِّنَ ٱللَّهِ وَرَسُولِهِۦٓ"), "بَرَآءَةٌ مِّنَ ٱللَّهِ وَرَسُولِهِۦٓ");
+  assert.equal(ayahDisplayText(87, 2, "ٱلَّذِى خَلَقَ فَسَوَّىٰ"), "ٱلَّذِى خَلَقَ فَسَوَّىٰ");
 });
 
 test("a range is ordered, stays in one surah and spans ayah ends", () => {
