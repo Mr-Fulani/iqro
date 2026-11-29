@@ -118,7 +118,6 @@ class MemorizationTajweedAyah extends ConsumerWidget {
       context,
       reference: reference!,
       ayahs: [tajweed!],
-      wholePage: false,
       selection: selection,
       recitation: recitation == null ? null : () async => recitation,
     );

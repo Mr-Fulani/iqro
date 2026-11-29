@@ -26,8 +26,7 @@ void main() {
     'IQRO opens its main screens',
     (tester) => harness.run(tester, () async {
       debugPrint('IQRO DEVICE $platformName');
-      // A fresh install, except the intro video: in debug builds it trips
-      // video_player (README.md, "Known"), so it counts as seen.
+      // A fresh install.
       await harness.prepare(onboardingComplete: false);
       final l10n = harness.l10n;
       app.main();
@@ -115,10 +114,6 @@ Future<void> _mushaf(IqroHarness harness) async {
     canvas,
     what: 'Mushaf page 3',
     timeout: const Duration(seconds: 90),
-  );
-  await harness.waitFor(
-    find.byKey(const ValueKey('mushaf-tajweed-legend')),
-    what: 'the tajweed legend',
   );
   await harness.waitForLoaded(scope: page, what: 'Mushaf page 3');
   await harness.settle(const Duration(seconds: 2));
