@@ -33,7 +33,7 @@ void main() {
     expect(pubspec, isNot(contains('macos:')));
   });
 
-  test('the recitation model is packed for Android only', () {
+  test('the recitation model is packed for Android and iOS only', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, isNot(contains('- assets/recitation_model/\n')));
     for (final file in const <String>[
@@ -45,7 +45,7 @@ void main() {
         pubspec,
         contains(
           '- path: assets/recitation_model/$file\n'
-          '      platforms: [android]',
+          '      platforms: [android, ios]',
         ),
         reason: file,
       );

@@ -1130,6 +1130,7 @@
   "recitationNoticeVoice": "Sesinizi Apple'ın konuşma tanıma hizmeti tanır: mümkünse cihazın kendisinde, değilse internet üzerinden. IQRO kaydı saklamaz ve kendi sunucusuna göndermez. Ardından sistem iki izin isteyecek: konuşma tanıma ve mikrofon.",
   "recitationNoticeLimits": "Kelimeler kontrol edilir; tecvid ve harekeler kontrol edilmez.",
   "recitationNoticeVoiceOnDevice": "Sesinizi telefonun kendisindeki bir program dinler: ses hiçbir yere gönderilmez, internet gerekmez. IQRO kaydı saklamaz. Program bu telefonda çalışmazsa Google'ın konuşma tanıma hizmeti dinler; o zaman ses bu hizmete gider.",
+  "recitationNoticeVoiceOnDeviceApple": "Sesinizi telefonun kendisindeki bir program dinler: ses hiçbir yere gönderilmez, internet gerekmez. IQRO kaydı saklamaz. Ardından sistem mikrofon iznini isteyecek. Program bu telefonda çalışmazsa Apple'ın konuşma tanıma hizmeti dinler: sistem konuşma tanıma iznini de ister ve ses bu hizmete gider; mümkünse cihazın kendisinde, değilse internet üzerinden.",
   "recitationNoticeLimitsOnDevice": "Kelimeler, harfler ve harekeler kontrol edilir; tecvidden yalnızca neredeyse hiç yapılmayan gunne ve yarıya kısaltılan medd-i muttasıl. Program yanılabilir ve bir hocanın yerini tutmaz.",
   "recitationNoticeStart": "Mikrofonu aç",
   "recitationListening": "Dinliyorum…",

@@ -556,8 +556,10 @@ false`), приложение шифрует только соединение H
   >
   > Microphone and speech recognition: Quran → Text → open a surah → swipe an ayah to the
   > right to open the Arabic text → tap the microphone at the top right. The app follows the
-  > user's recitation and highlights the word being read. Speech is recognised by Apple's
-  > speech recognition service; IQRO does not store recordings or send audio to its servers.
+  > user's recitation and highlights the word being read. The voice is processed on the
+  > device by a model inside the app; no audio leaves the device. Only if that model cannot
+  > start does Apple's speech recognition service listen instead (and only then is the speech
+  > recognition permission asked). IQRO does not store recordings or send audio to its servers.
   >
   > Location (only while the app is in use) calculates local prayer times and the qibla
   > direction. A city can be chosen manually instead.

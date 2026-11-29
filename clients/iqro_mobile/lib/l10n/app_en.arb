@@ -1291,6 +1291,7 @@
   "recitationNoticeVoice": "Your voice is recognised by Apple's speech recognition: on the device itself where it can, otherwise over the internet. IQRO does not keep the recording and does not send it to its own server. Next the system will ask for two permissions: speech recognition and the microphone.",
   "recitationNoticeLimits": "The check covers the words, not tajweed or vowel marks.",
   "recitationNoticeVoiceOnDevice": "Your voice is heard by a program on the phone itself: the sound is sent nowhere and no internet is needed. IQRO does not keep the recording. If it cannot start on this phone, Google's speech recognition service listens instead, and the sound then goes to it.",
+  "recitationNoticeVoiceOnDeviceApple": "Your voice is heard by a program on the phone itself: the sound is sent nowhere and no internet is needed. IQRO does not keep the recording. Next the system will ask for the microphone permission. If the program cannot start on this phone, Apple's speech recognition listens instead: the system will also ask for the speech recognition permission, and the sound then goes to it, on the device itself where it can, otherwise over the internet.",
   "recitationNoticeLimitsOnDevice": "The check covers the words, letters and short vowels; of tajweed, only a ghunnah all but left out and a madd muttasil cut to half. The program can be wrong and does not replace a teacher.",
   "recitationNoticeStart": "Turn the microphone on",
   "recitationListening": "Listening…",
