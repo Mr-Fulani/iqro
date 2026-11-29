@@ -12,6 +12,7 @@ import '../../core/theme/iqro_theme.dart';
 import '../audio/audio_models.dart';
 import '../quran/foundation_mushaf_page.dart';
 import '../quran/mushaf_edition.dart';
+import '../quran/mushaf_paper.dart';
 import 'tajweed_models.dart';
 import 'tajweed_sheet.dart';
 
@@ -611,12 +612,17 @@ class _AyahLineState extends ConsumerState<_AyahLine> {
                             : null,
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: Text.rich(
-                        foundationWordSpan(
-                          glyph.word,
-                          style.copyWith(fontFamily: glyph.fontFamily),
+                      // The page font's own colours, turned over in the
+                      // dark theme as on the night Mushaf.
+                      child: MushafNight(
+                        night: Theme.of(context).brightness == Brightness.dark,
+                        child: Text.rich(
+                          foundationWordSpan(
+                            glyph.word,
+                            style.copyWith(fontFamily: glyph.fontFamily),
+                          ),
+                          textDirection: TextDirection.rtl,
                         ),
-                        textDirection: TextDirection.rtl,
                       ),
                     ),
                   ),
