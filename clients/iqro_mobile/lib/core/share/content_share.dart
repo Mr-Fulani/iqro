@@ -123,6 +123,17 @@ class ShareCardAssets {
         await rootBundle.loadString('assets/share_card/layout.json'),
       );
 
+  static ui.Image? _logo;
+
+  /// The IQRO seal of the launch screen.
+  static Future<ui.Image> logo() async {
+    final cached = _logo;
+    if (cached != null) return cached;
+    final data = await rootBundle.load('assets/brand/iqro-logo.png');
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    return _logo = (await codec.getNextFrame()).image;
+  }
+
   static Future<ui.Image> background(
     ShareCardFormat format,
     String colour,
@@ -246,6 +257,7 @@ Future<List<ui.Image>?> renderShareCards(
 }) async {
   final layout = await ShareCardAssets.layout();
   final background = await ShareCardAssets.background(format, colour);
+  final logo = await ShareCardAssets.logo();
   final text = ShareCardText(share);
   final pages = composeShareCard(layout, format, text.arabic, text.translation);
   if (pages == null || !context.mounted) return null;
@@ -264,6 +276,7 @@ Future<List<ui.Image>?> renderShareCards(
           layout: layout,
           format: format,
           background: background,
+          logo: logo,
         ),
         layout.size(format),
       ),
@@ -295,7 +308,7 @@ Uint8List _encodeJpeg((Uint8List, int, int) picture) => img.encodeJpg(
 
 /// One card: the silk with its frame, and in the frame the Arabic, a rule
 /// with a rosette, the meaning, the reference between two rules and the
-/// site. Sizes are pixels of the picture (docs/share-card).
+/// site; on the frame's lower side, the IQRO seal. Sizes are pixels of the picture (docs/share-card).
 class ShareCard extends StatelessWidget {
   const ShareCard({
     required this.share,
@@ -306,6 +319,7 @@ class ShareCard extends StatelessWidget {
     required this.layout,
     required this.format,
     required this.background,
+    required this.logo,
     super.key,
   });
 
@@ -317,6 +331,7 @@ class ShareCard extends StatelessWidget {
   final ShareCardLayout layout;
   final ShareCardFormat format;
   final ui.Image background;
+  final ui.Image logo;
 
   // One line, never wrapped; a word wider than the field is scaled down.
   Widget _line(InlineSpan span, TextStyle style, TextDirection direction) =>
@@ -365,6 +380,14 @@ class ShareCard extends StatelessWidget {
         children: <Widget>[
           Positioned.fill(
             child: RawImage(image: background, fit: BoxFit.fill),
+          ),
+          Positioned.fromRect(
+            rect: layout.logo(format),
+            child: RawImage(
+              image: logo,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+            ),
           ),
           Positioned.fromRect(
             rect: field,

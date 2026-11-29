@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 
-import { composeShareCard, wrapWords } from "./share-card-compose.ts";
+import { composeShareCard, shareCardField, shareCardLogo, wrapWords } from "./share-card-compose.ts";
 import {
   parseShareCardStyle,
   shareCardArabicUnits,
@@ -21,6 +21,17 @@ test("texts become the same cards as in the app", () => {
   const { cases } = JSON.parse(fs.readFileSync(new URL("fixtures.json", specification), "utf8"));
   for (const { name, format, arabic, translation, pages } of cases) {
     assert.deepEqual(composeShareCard(shareCardLayout, format, arabic, translation), pages, name);
+  }
+});
+
+test("the seal is on the frame's lower side, clear of the text's field", () => {
+  for (const format of ["story", "post"] as const) {
+    const { width, height } = shareCardLayout.formats[format];
+    const field = shareCardField(shareCardLayout, format);
+    const seal = shareCardLogo(shareCardLayout, format);
+    assert.equal(seal.left + seal.size / 2, width / 2);
+    assert.ok(seal.top > field.top + field.height, format);
+    assert.ok(seal.top + seal.size < height, format);
   }
 });
 
