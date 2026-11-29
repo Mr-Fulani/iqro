@@ -217,14 +217,14 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
   }, [locale, session?.user.id, t, webPushStatus, webPushSupported]);
 
   useEffect(() => {
-    if (variant !== "all" || surahs.length > 0) return;
+    if (variant !== "review" || surahs.length > 0) return;
     api.getSurahs("madani-hafs").then(setSurahs).catch((reason) => {
       setError(api.normalizeError(reason));
     });
   }, [surahs.length, variant]);
 
   useEffect(() => {
-    if (variant !== "all" || !isLoggedIn) {
+    if (variant !== "review" || !isLoggedIn) {
       setMemorizationPlan(null);
       return;
     }
@@ -249,7 +249,7 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
   }, [editing, memorizationPlan]);
 
   useEffect(() => {
-    if (variant !== "all") return;
+    if (variant !== "review") return;
     let active = true;
     api
       .getAyahs("madani-hafs", reviewSurah)
