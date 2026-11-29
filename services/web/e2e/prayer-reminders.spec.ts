@@ -349,20 +349,17 @@ test("prayer switches and memorization reminders use the strict API shape", asyn
   });
 
   await page.goto("/planner");
-  const reminders = page
-    .getByRole("heading", { name: "Напоминания" })
+  const prayers = page
+    .getByRole("heading", { name: "Уведомления о намазе" })
     .locator("xpath=ancestor::section");
-  await expect(reminders.getByText(/Местоположение настроено/)).toBeVisible();
-  await expect(reminders.getByLabel("Включено")).toHaveCount(0);
+  await expect(prayers.getByText(/Местоположение настроено/)).toBeVisible();
+  await expect(prayers.getByLabel("Включено")).toHaveCount(0);
+  // The review reminders moved to the memorization page.
+  await expect(prayers.getByLabel("Повторение")).toHaveCount(0);
   await expect(
-    reminders.locator(".prayer-reminder-panel > .surface-head .status-chip"),
+    prayers.locator(".prayer-reminder-panel > .surface-head .status-chip"),
   ).toHaveCount(0);
-  const repeatSelect = reminders.getByLabel("Повторение");
-  await expect(repeatSelect).toHaveValue("every_day");
-  await repeatSelect.selectOption("custom");
-  await expect(reminders.getByLabel("Пн")).toBeVisible();
-  await repeatSelect.selectOption("every_day");
-  const maghribSwitch = reminders.getByRole("switch", { name: /^Магриб:/ });
+  const maghribSwitch = prayers.getByRole("switch", { name: /^Магриб:/ });
   await expect(maghribSwitch).toHaveAttribute("aria-checked", "false");
   await maghribSwitch.click();
   await expect(maghribSwitch).toHaveAttribute("aria-checked", "true");
@@ -383,6 +380,16 @@ test("prayer switches and memorization reminders use the strict API shape", asyn
   await expect(maghribSwitch).toHaveAttribute("aria-checked", "false");
   expect(captured.patches[0]).toMatchObject({ base_revision: 1, is_enabled: false });
 
+  await page.goto("/memorization");
+  const reminders = page
+    .getByRole("heading", { name: "Напоминания" })
+    .locator("xpath=ancestor::section");
+  await expect(reminders.getByRole("switch")).toHaveCount(0);
+  const repeatSelect = reminders.getByLabel("Повторение");
+  await expect(repeatSelect).toHaveValue("every_day");
+  await repeatSelect.selectOption("custom");
+  await expect(reminders.getByLabel("Пн")).toBeVisible();
+  await repeatSelect.selectOption("every_day");
   await expect(reminders.getByLabel("Начальный аят").locator("option")).toHaveCount(2);
   await reminders.getByLabel("Начальный аят").selectOption({ index: 0 });
   await reminders.getByLabel("Конечный аят").selectOption({ index: 1 });
@@ -533,7 +540,7 @@ test("browser push waits for the first service worker to become active", async (
 
   await page.goto("/planner");
   const reminders = page
-    .getByRole("heading", { name: "Напоминания" })
+    .getByRole("heading", { name: "Уведомления о намазе" })
     .locator("xpath=ancestor::section");
   await reminders.getByRole("button", { name: "Разрешить уведомления" }).click();
 
@@ -615,7 +622,7 @@ test("browser push status follows the subscription on the current device", async
 
   await page.goto("/planner");
   const reminders = page
-    .getByRole("heading", { name: "Напоминания" })
+    .getByRole("heading", { name: "Уведомления о намазе" })
     .locator("xpath=ancestor::section");
   await expect(reminders.getByText("Не подключены", { exact: true })).toBeVisible();
   await expect(

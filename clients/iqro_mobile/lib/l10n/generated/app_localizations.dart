@@ -3429,7 +3429,7 @@ abstract class AppLocalizations {
   /// No description provided for @remindersSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Prayer and Quran review'**
+  /// **'Prayer and adhan'**
   String get remindersSubtitle;
 
   /// No description provided for @notificationAccess.

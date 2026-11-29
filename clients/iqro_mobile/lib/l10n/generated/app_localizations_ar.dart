@@ -1827,7 +1827,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminders => 'التذكيرات';
 
   @override
-  String get remindersSubtitle => 'الصلاة ومراجعة القرآن';
+  String get remindersSubtitle => 'الصلاة والأذان';
 
   @override
   String get notificationAccess => 'السماح بالإشعارات';

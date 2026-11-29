@@ -604,7 +604,7 @@
   "analyticsReminderAccept": "Allow",
   "analyticsReminderDecline": "No, thanks",
   "reminders": "Reminders",
-  "remindersSubtitle": "Prayer and Quran review",
+  "remindersSubtitle": "Prayer and adhan",
   "notificationAccess": "Allow notifications",
   "notificationAccessBody": "IQRO will remind you at the selected time, even when the app is closed.",
   "notificationsForReminders": "Notifications for reminders",
