@@ -428,7 +428,8 @@ Alpha не видит выпуск внутреннего тестировани
 
 ## 9. Ссылки iqro.forum в приложении (Android App Links)
 
-Приложение объявляет ссылки `https://iqro.forum/...` (дуа, намаз, курсы) с `android:autoVerify="true"`
+Приложение объявляет ссылки `https://iqro.forum/...` (дуа, намаз, курсы, Коран — с 29.11.2026,
+[ayah-share-landing.md](../ayah-share-landing.md)) с `android:autoVerify="true"`
 (`clients/iqro_mobile/android/app/src/main/AndroidManifest.xml`). Android открывает их в приложении,
 только если сайт подтверждает подпись в `https://iqro.forum/.well-known/assetlinks.json`. Иначе
 ссылка открывается в браузере.

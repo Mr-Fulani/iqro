@@ -9,6 +9,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -330,11 +331,17 @@ function divisionAtAyah(divisions: QuranDivision[], ayahKey: string | null): num
     && position <= division.end_ayah.surah * 1000 + division.end_ayah.number)?.number ?? "";
 }
 
-function QuranContent() {
+/** The ayah an address like /quran/madani-hafs/surah/87/ayah/1 opens at. */
+export type QuranReaderLink = { surah: number; ayah: number };
+
+function QuranContent({ link }: { link?: QuranReaderLink }) {
   const searchParams = useSearchParams();
-  const rawSurahParam = positiveInteger(searchParams.get("surah"));
+  // A query of its own (a bookmark, a notification) wins over the address.
+  const pathLink = link && !searchParams.get("surah") && !searchParams.get("page") ? link : null;
+  const rawSurahParam = pathLink?.surah ?? positiveInteger(searchParams.get("surah"));
+  const fromSharedLink = pathLink !== null;
   const deepLinkSurah = rawSurahParam || 1;
-  const deepLinkAyah = positiveInteger(searchParams.get("ayah"));
+  const deepLinkAyah = pathLink?.ayah ?? positiveInteger(searchParams.get("ayah"));
   const deepLinkKey = deepLinkAyah === null ? null : `${deepLinkSurah}:${deepLinkAyah}`;
   const deepLinkPageCandidate = positiveInteger(searchParams.get("page"));
   const deepLinkPage = deepLinkPageCandidate !== null && deepLinkPageCandidate <= 604
@@ -342,7 +349,8 @@ function QuranContent() {
     : null;
   const hasExplicitDeepLink = Boolean(rawSurahParam || deepLinkAyah || deepLinkPageCandidate);
   // The phone's Quran tab opens the reader in the mode chosen there.
-  const textLink = searchParams.get("view") === "text";
+  // A shared ayah opens in the text, with its translation, tafsir and audio.
+  const textLink = searchParams.get("view") === "text" || (pathLink !== null && searchParams.get("view") !== "mushaf");
 
   // Server and first browser render must agree. Restore browser state after hydration.
   const [initialLocalPosition, setInitialLocalPosition] =
@@ -842,7 +850,8 @@ function QuranContent() {
             tafsirId
             && (hasServerPreference
               ? serverPreference?.tafsir_enabled
-              : localPreference?.tafsirEnabled ?? false),
+              // A shared ayah shows its tafsir to a reader without settings of their own.
+              : localPreference?.tafsirEnabled ?? fromSharedLink),
           ),
           tafsirSourceId: tafsirId,
         };
@@ -876,7 +885,7 @@ function QuranContent() {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, locale, session]);
+  }, [authLoading, fromSharedLink, locale, session]);
 
   useEffect(() => {
     if (!translationPreferenceReady || readerPreferenceLocale.current !== locale) return;
@@ -1185,6 +1194,7 @@ function QuranContent() {
     if (!linkedAyah?.pages.length) return;
     setSelectedMushafAyah(deepLinkKey);
     pendingMushafAyah.current = deepLinkKey;
+    if (textLink) pendingTextAyah.current = deepLinkKey;
     setCurrentPage(sourcePageFor(deepLinkKey, linkedAyah.pages[0]));
     handledDeepLink.current = deepLinkKey;
   }, [ayahs, deepLinkAyah, deepLinkKey, deepLinkSurah, selectedSurah, sourcePageFor, textLink]);
@@ -3235,10 +3245,19 @@ function QuranReaderPreview({ preview }: { preview?: PublishedQuranReaderPreview
   );
 }
 
-export default function QuranPage({ preview }: { preview?: PublishedQuranReaderPreview | null }) {
+export default function QuranPage({
+  preview,
+  link,
+  fallback,
+}: {
+  preview?: PublishedQuranReaderPreview | null;
+  link?: QuranReaderLink;
+  /** Server HTML until the reader mounts; the first Mushaf page by default. */
+  fallback?: ReactNode;
+}) {
   return (
-    <Suspense fallback={<QuranReaderPreview preview={preview} />}>
-      <QuranContent />
+    <Suspense fallback={fallback ?? <QuranReaderPreview preview={preview} />}>
+      <QuranContent link={link} />
     </Suspense>
   );
 }

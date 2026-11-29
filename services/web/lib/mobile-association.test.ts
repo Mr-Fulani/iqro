@@ -28,7 +28,7 @@ test("production publishes only validated configured Android fingerprints", () =
   assert.deepEqual(result[0]?.target.sha256_cert_fingerprints, [releaseFingerprint]);
 });
 
-test("Apple association exposes only the IQRO bundle, Dua, Salah and course paths", () => {
+test("Apple association exposes only the IQRO bundle, Dua, Salah, course and Quran paths", () => {
   const result = appleAppSiteAssociation({
     configuredApplicationIdentifiers:
       "INVALID, A1B2C3D4E5.forum.iqro.app",
@@ -62,6 +62,16 @@ test("Apple association exposes only the IQRO bundle, Dua, Salah and course path
             "/ar/courses/*",
             "/tr/courses",
             "/tr/courses/*",
+            "/quran",
+            "/quran/*",
+            "/ru/quran",
+            "/ru/quran/*",
+            "/en/quran",
+            "/en/quran/*",
+            "/ar/quran",
+            "/ar/quran/*",
+            "/tr/quran",
+            "/tr/quran/*",
           ],
         },
       ],

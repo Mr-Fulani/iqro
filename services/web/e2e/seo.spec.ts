@@ -196,9 +196,14 @@ test("published surah and ayah routes render indexable Quran text on the server"
     (await page.locator('script[type="application/ld+json"]').allTextContents()).join("\n"),
   ).toContain("BreadcrumbList");
 
+  // The server HTML holds the ayah itself; in the browser the reader takes
+  // its place (e2e/ayah-share-landing.spec.ts).
+  const ayahHtml = await (await request.get(`${surahPath}/ayah/1`)).text();
+  expect(ayahHtml).toContain("seo-single-ayah");
+  expect(ayahHtml).toContain("Сура 1, аят 1: Аль-Фатиха");
+  expect(ayahHtml).toContain("بِسْمِ اللَّهِ");
   await page.goto(`${surahPath}/ayah/1`);
   await expect(page).toHaveTitle("Сура 1, аят 1: Аль-Фатиха | IQRO");
-  await expect(page.locator(".seo-single-ayah")).toContainText("بِسْمِ اللَّهِ");
 });
 
 test("published Dua catalog renders topic cards on the server", async ({ request }) => {
