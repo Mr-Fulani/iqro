@@ -16,6 +16,8 @@ import '../../core/design_system/iqro_widgets.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/iqro_theme.dart';
 import '../audio/mini_player.dart';
+import '../calendar/hijri_calendar_service.dart';
+import '../home/home_sky_card.dart';
 import 'prayer_repository.dart';
 import 'prayer_places.dart';
 import 'qibla_compass_sheet.dart';
@@ -153,31 +155,21 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
+            // The same sky of prayers as on Home. Here it is not a button:
+            // this is the screen it opens.
             SizedBox(
               width: double.infinity,
-              child: IqroCard(
-                color: context.iqroColors.ink,
-                borderColor: Colors.transparent,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    IqroEyebrow(context.l10n.nextPrayer, light: true),
-                    const SizedBox(height: 8),
-                    Text(
-                      _nextPrayerName(context),
-                      style: Theme.of(
-                        context,
-                      ).textTheme.displaySmall?.copyWith(color: Colors.white),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _nextPrayerTime(),
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: .72),
-                      ),
-                    ),
-                  ],
-                ),
+              child: HomePrayerSkyCard(
+                schedule: _schedule,
+                loading: _loading && _schedule == null,
+                clock:
+                    ref.watch(calendarClockProvider).valueOrNull ??
+                    DateTime.now(),
+                onTap: null,
+                onQibla: _location == null
+                    ? null
+                    : () => _showQibla(_location!, locationName),
+                onReminders: () => context.push('/reminders'),
               ),
             ),
             const SizedBox(height: 14),
@@ -930,39 +922,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         ),
       );
     }
-  }
-
-  String _nextPrayerName(BuildContext context) {
-    if (_schedule == null) return context.l10n.prayerUnavailable;
-    final now = DateTime.now();
-    for (final code in const <String>[
-      'fajr',
-      'dhuhr',
-      'asr',
-      'maghrib',
-      'isha',
-    ]) {
-      if (_schedule!.times[code]?.isAfter(now) == true) {
-        return _name(context, code);
-      }
-    }
-    return context.l10n.fajr;
-  }
-
-  String _nextPrayerTime() {
-    if (_schedule == null) return '';
-    final now = DateTime.now();
-    for (final code in const <String>[
-      'fajr',
-      'dhuhr',
-      'asr',
-      'maghrib',
-      'isha',
-    ]) {
-      final time = _schedule!.times[code];
-      if (time?.isAfter(now) == true) return DateFormat.Hm().format(time!);
-    }
-    return '';
   }
 
   String _name(BuildContext context, String code) => switch (code) {
