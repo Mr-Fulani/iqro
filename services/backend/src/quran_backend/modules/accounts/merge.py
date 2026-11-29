@@ -228,11 +228,10 @@ def _merge_reading_state(*, source: User, target: User, counts: dict[str, int]) 
         .filter(user=target, status=ReadingGoalStatus.ACTIVE)
         .first()
     )
+    # The account's own goal stays; the guest's becomes the goal only when the
+    # account has none.
     if source_active_goal is not None and target_active_goal is not None:
-        if _goal_rank(source_active_goal) > _goal_rank(target_active_goal):
-            _archive_goal_for_merge(target_active_goal)
-        else:
-            _archive_goal_for_merge(source_active_goal)
+        _archive_goal_for_merge(source_active_goal)
 
     counts["reading_goals"] = ReadingGoal.objects.filter(user=source).update(user=target)
     counts["reading_sessions"] = ReadingSession.objects.filter(user=source).update(user=target)
@@ -407,10 +406,6 @@ def _memorization_plan_rank(plan: MemorizationPlan) -> tuple[Any, ...]:
 
 def _position_rank(position: ReadingPosition) -> tuple[Any, ...]:
     return (position.client_updated_at, position.last_read_at, position.updated_at, position.id)
-
-
-def _goal_rank(goal: ReadingGoal) -> tuple[Any, ...]:
-    return (goal.client_updated_at, goal.updated_at, goal.id)
 
 
 def _merge_prayer_reading_state(

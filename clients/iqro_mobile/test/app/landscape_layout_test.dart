@@ -269,6 +269,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // A small window wider than tall (split screen, a folded phone's cover):
+  // two columns would squeeze a surah's row under its calligraphy and the
+  // list would fail to lay out. Seen on an iPhone simulator on 28.11.2026.
+  testWidgets('a narrow window on its side keeps the cards above the surah '
+      'list', (tester) async {
+    await _pumpShell(
+      tester,
+      tab: 1,
+      size: const Size(680, 600),
+      pixelRatio: 2,
+      padding: FakeViewPadding.zero,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.text('Аль-Фатиха'), findsOneWidget);
+    // One column: the list is as wide as the cards, not half of that.
+    expect(
+      tester.getRect(find.byType(ListView)).width,
+      tester.getRect(find.byType(QuranSurahAyahPicker)).width,
+    );
+  });
+
   testWidgets('portrait keeps the cards above the surah list', (tester) async {
     await _pumpShell(tester, tab: 1, size: const Size(1080, 2340));
     expect(

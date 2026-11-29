@@ -151,6 +151,7 @@ class FoundationMushafPageContent extends ConsumerStatefulWidget {
     this.surahs = const [],
     this.excerpt = false,
     this.onPainted,
+    this.onPlayingBounds,
     super.key,
   });
   final FoundationMushafPage page;
@@ -175,6 +176,10 @@ class FoundationMushafPageContent extends ConsumerStatefulWidget {
   /// Called after the frame that first paints the page with its loaded
   /// fonts or word images.
   final VoidCallback? onPainted;
+
+  /// Where the ayah being recited is on the page, in the page's own
+  /// coordinates; told after every layout that draws it.
+  final ValueChanged<Rect>? onPlayingBounds;
   @override
   ConsumerState<FoundationMushafPageContent> createState() =>
       _FoundationContentState();
@@ -263,6 +268,7 @@ class _FoundationContentState
         onWordRange: widget.onWordRange,
         surahs: widget.surahs,
         excerpt: widget.excerpt,
+        onPlayingBounds: widget.onPlayingBounds,
       );
     },
   );
@@ -335,6 +341,7 @@ class FoundationPageCanvas extends StatefulWidget {
     this.highlightColors = const <QuranAyahReference, String>{},
     this.surahs = const [],
     this.excerpt = false,
+    this.onPlayingBounds,
     super.key,
   });
   final FoundationMushafPage page;
@@ -351,6 +358,7 @@ class FoundationPageCanvas extends StatefulWidget {
   final Map<QuranAyahReference, String> highlightColors;
   final List<Surah> surahs;
   final bool excerpt;
+  final ValueChanged<Rect>? onPlayingBounds;
   @override
   State<FoundationPageCanvas> createState() => _FoundationCanvasState();
 }
@@ -429,6 +437,16 @@ class _FoundationCanvasState extends State<FoundationPageCanvas> {
     if (bounds == null) return;
     final global = MatrixUtils.transformRect(box.getTransformTo(null), bounds);
     if (wordRangeBounds.value != global) wordRangeBounds.value = global;
+  }
+
+  /// Tells the page's scroller where the ayah being recited is.
+  void _reportPlaying(FoundationPageLayout layout) {
+    Rect? bounds;
+    for (final word in layout.words) {
+      if (word.reference != widget.playing) continue;
+      bounds = bounds == null ? word.rect : bounds.expandToInclude(word.rect);
+    }
+    if (bounds != null) widget.onPlayingBounds?.call(bounds);
   }
 
   List<Widget> _handles(FoundationPageLayout layout) {
@@ -613,6 +631,8 @@ class _FoundationCanvasState extends State<FoundationPageCanvas> {
             ..._handles(layout),
             if (widget.wordRange != null && widget.onWordRange != null)
               _AfterLayout(() => _reportBounds(layout)),
+            if (widget.playing != null && widget.onPlayingBounds != null)
+              _AfterLayout(() => _reportPlaying(layout)),
             if (_loupe case final point?) WordRangeLoupe(point: point),
           ],
         ),
