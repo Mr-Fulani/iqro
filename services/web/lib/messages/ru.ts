@@ -86,7 +86,6 @@ const ru = {
   "names.seenCount": "{seen} из {total}",
   "names.wheelLabel": "Колесо имён: стрелки влево и вправо",
   "names.next": "Следующее имя",
-  "names.ofTotal": "из {total}",
   "names.openCard": "Открыть карточку",
   "names.hint": "Крутите колесо пальцем. Нажатие в центр — следующее имя. Нажмите на имя под колесом, чтобы открыть карточку.",
   "names.cardNumber": "Имя {number} из {total}",

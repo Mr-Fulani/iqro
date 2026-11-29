@@ -88,6 +88,7 @@ class _WheelState extends ConsumerState<_Wheel> {
   var _arabicChosen = false;
   var _soundOn = true;
   DateTime _lastClick = DateTime.fromMillisecondsSinceEpoch(0);
+  var _tapHaptic = false;
   late final CourseEventQueue _events;
   final _counted = <String>{};
 
@@ -132,9 +133,20 @@ class _WheelState extends ConsumerState<_Wheel> {
 
   String get _album => 'IQRO · ${context.l10n.namesOfAllah}';
 
+  /// A tap on the centre is felt under the finger at once; the name it
+  /// brings to the needle does not pulse a second time.
+  void _tapped() {
+    _tapHaptic = true;
+    namesHaptic(mark: (_current + 1) % 11 == 0);
+  }
+
   void _tick(int index) {
-    // The tasbih marks, every 11 names, are felt a little longer.
-    namesHaptic(mark: index % 11 == 0);
+    if (_tapHaptic) {
+      _tapHaptic = false;
+    } else {
+      // The tasbih marks, every 11 names, are felt a little longer.
+      namesHaptic(mark: index % 11 == 0);
+    }
     if (!_soundOn) return;
     // The players cannot restart faster than this; a fast spin skips clicks.
     final now = DateTime.now();
@@ -322,27 +334,16 @@ class _WheelState extends ConsumerState<_Wheel> {
                   onChanged: (index) => setState(() => _current = index),
                   onSettled: _settled,
                   onTick: _tick,
-                  centre: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        '${name.position}',
-                        key: const ValueKey('names-number'),
-                        textScaler: TextScaler.noScaling,
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontSize: side * .085,
-                          height: 1,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        l10n.namesOfTotal(names.length),
-                        textScaler: TextScaler.noScaling,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                  onTap: _tapped,
+                  centre: Text(
+                    '${name.position}',
+                    key: const ValueKey('names-number'),
+                    textScaler: TextScaler.noScaling,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontSize: side * .085,
+                      height: 1,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),

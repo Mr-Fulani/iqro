@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iqro_mobile/app/providers.dart';
 import 'package:iqro_mobile/core/audio/audio_controller.dart';
+import 'package:iqro_mobile/core/platform/reader_haptics.dart';
 import 'package:iqro_mobile/core/theme/iqro_theme.dart';
 import 'package:iqro_mobile/features/courses/account_progress_sync.dart';
 import 'package:iqro_mobile/features/courses/course_progress_store.dart';
@@ -51,6 +52,101 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('the centre shows the number alone, without «из 99»', (
+    tester,
+  ) async {
+    for (final locale in <String>['ru', 'en', 'tr', 'ar']) {
+      await _pump(tester, locale: locale);
+      final centre = find.descendant(of: _dial, matching: find.byType(Text));
+      expect(centre, findsOneWidget, reason: locale);
+      expect(tester.widget<Text>(centre).data, '1', reason: locale);
+    }
+  });
+
+  testWidgets('in every language the names end at the rim of the big circle', (
+    tester,
+  ) async {
+    // A name short enough to show where it stands between the two circles.
+    final json = namesFixture();
+    ((json['names']! as List).first as Map)['transliteration'] = 'Хакк';
+    for (final locale in <String>['ru', 'en', 'tr', 'ar']) {
+      await _pump(
+        tester,
+        locale: locale,
+        document: NamesDocument.fromJson(json),
+      );
+      final side = tester.getSize(_dial).width;
+      // The radius where labels end, as the painter counts it.
+      final rim = side / 2 - 3 - 19;
+      final face = find
+          .descendant(of: _dial, matching: find.byType(CustomPaint))
+          .first;
+      // The chosen name's plate reaches the rim.
+      expect(
+        face,
+        paints..something((method, arguments) {
+          if (method != #drawRRect) return false;
+          final plate = arguments.first as RRect;
+          return plate.right > rim && plate.right < rim + 12;
+        }),
+        reason: locale,
+      );
+    }
+  });
+
+  testWidgets('a tap on the centre is felt once and sends one wave', (
+    tester,
+  ) async {
+    // The test host is an Android phone: the pulse goes to its motor.
+    final haptics = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(ReaderHaptics.channel, (call) async {
+      haptics.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(ReaderHaptics.channel, null),
+    );
+    await _pump(tester, disableAnimations: false);
+    final wave = find.byKey(const ValueKey('names-wave'));
+    expect(wave, paintsNothing);
+
+    await tester.tapAt(tester.getCenter(_dial));
+    await tester.pump();
+    // Felt under the finger at once, before the wheel has moved.
+    expect(haptics, hasLength(1));
+    expect(_readout('Ар-Рахман'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(wave, paints..circle());
+    await tester.pumpAndSettle();
+    // The name that came to the needle does not pulse a second time.
+    expect(haptics, hasLength(1));
+    expect(wave, paintsNothing);
+
+    // Quick taps restart the one wave; nothing piles up.
+    for (var tap = 0; tap < 5; tap++) {
+      await tester.tapAt(tester.getCenter(_dial));
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(wave, paints..circle());
+    await tester.pumpAndSettle();
+    expect(haptics.length, greaterThanOrEqualTo(6));
+    expect(wave, paintsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with reduced motion a tap is felt but sends no wave', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tapAt(tester.getCenter(_dial));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('names-wave')), paintsNothing);
+    await tester.pumpAndSettle();
+    expect(_readout('Ар-Рахим'), findsOneWidget);
+  });
 
   testWidgets('a finger turns the wheel and it comes to rest on a name', (
     tester,

@@ -110,7 +110,6 @@
   "namesSeenCount": "{seen} من {total}",
   "namesWheelLabel": "عجلة الأسماء: السهمان الأيمن والأيسر",
   "namesNext": "الاسم التالي",
-  "namesOfTotal": "من {total}",
   "namesOpenCard": "افتح البطاقة",
   "namesHint": "أدر العجلة بإصبعك. اللمس في الوسط ينتقل إلى الاسم التالي. المس الاسم تحت العجلة لفتح بطاقته.",
   "namesCardNumber": "الاسم {number} من {total}",

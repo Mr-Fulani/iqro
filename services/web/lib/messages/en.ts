@@ -83,7 +83,6 @@ const en: Messages = {
   "names.seenCount": "{seen} of {total}",
   "names.wheelLabel": "Wheel of names: left and right arrows",
   "names.next": "Next name",
-  "names.ofTotal": "of {total}",
   "names.openCard": "Open the card",
   "names.hint": "Turn the wheel with a finger. A tap on the centre moves to the next name. Tap the name under the wheel to open its card.",
   "names.cardNumber": "Name {number} of {total}",

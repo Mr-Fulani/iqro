@@ -83,7 +83,6 @@ const tr: Messages = {
   "names.seenCount": "{seen} / {total}",
   "names.wheelLabel": "İsimler çarkı: sol ve sağ ok tuşları",
   "names.next": "Sonraki isim",
-  "names.ofTotal": "/ {total}",
   "names.openCard": "Kartı aç",
   "names.hint": "Çarkı parmağınızla çevirin. Ortaya dokunmak sonraki isme geçer. Kartı açmak için çarkın altındaki isme dokunun.",
   "names.cardNumber": "İsim {number} / {total}",

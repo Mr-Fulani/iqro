@@ -381,11 +381,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get namesNext => 'Next name';
 
   @override
-  String namesOfTotal(int total) {
-    return 'of $total';
-  }
-
-  @override
   String get namesOpenCard => 'Open the card';
 
   @override

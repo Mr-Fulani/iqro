@@ -92,6 +92,7 @@ class NamesWheel extends StatefulWidget {
     required this.semanticLabel,
     required this.nextLabel,
     required this.centre,
+    this.onTap,
     super.key,
   });
 
@@ -111,6 +112,9 @@ class NamesWheel extends StatefulWidget {
   final String semanticLabel;
   final String nextLabel;
 
+  /// The centre was tapped, before the wheel moves: the haptic of the count.
+  final VoidCallback? onTap;
+
   /// What the centre shows; taps go through it to the wheel.
   final Widget centre;
 
@@ -118,9 +122,11 @@ class NamesWheel extends StatefulWidget {
   State<NamesWheel> createState() => NamesWheelState();
 }
 
-class NamesWheelState extends State<NamesWheel>
-    with SingleTickerProviderStateMixin {
+class NamesWheelState extends State<NamesWheel> with TickerProviderStateMixin {
   late final Ticker _ticker;
+
+  // One wave for all taps: a new tap starts it again from the centre.
+  late final AnimationController _wave;
   final _repaint = ValueNotifier<double>(0);
   final _labels = _LabelCache();
 
@@ -149,6 +155,10 @@ class NamesWheelState extends State<NamesWheel>
   void initState() {
     super.initState();
     _ticker = createTicker(_frame);
+    _wave = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
   }
 
   @override
@@ -163,6 +173,7 @@ class NamesWheelState extends State<NamesWheel>
   @override
   void dispose() {
     _ticker.dispose();
+    _wave.dispose();
     _repaint.dispose();
     _labels.clear();
     super.dispose();
@@ -235,6 +246,14 @@ class NamesWheelState extends State<NamesWheel>
 
   void previous() => goTo(_position.round() - 1);
 
+  /// A tap on the centre, the count of a tasbih: a haptic, a wave from the
+  /// centre to the rim and the next name.
+  void _tap() {
+    widget.onTap?.call();
+    if (!_reducedMotion) _wave.forward(from: 0);
+    next();
+  }
+
   // Gestures --------------------------------------------------------------
 
   Offset _local(PointerEvent event, double size) =>
@@ -281,7 +300,7 @@ class NamesWheelState extends State<NamesWheel>
     // A tap on the centre: the next name.
     if (_dragInCore && _travelled < 8) {
       _motion = _Motion.idle;
-      next();
+      _tap();
       return;
     }
     final first = _samples.first;
@@ -318,7 +337,7 @@ class NamesWheelState extends State<NamesWheel>
           onTapHint: widget.nextLabel,
           onIncrease: next,
           onDecrease: previous,
-          onTap: next,
+          onTap: _tap,
           child: ExcludeSemantics(
             child: SizedBox.square(
               dimension: size,
@@ -354,6 +373,17 @@ class NamesWheelState extends State<NamesWheel>
                               fontFamily: Theme.of(
                                 context,
                               ).textTheme.bodyMedium?.fontFamily,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            key: const ValueKey('names-wave'),
+                            painter: _WavePainter(
+                              progress: _wave,
+                              color: colors.gold,
                             ),
                           ),
                         ),
@@ -520,8 +550,8 @@ class _WheelPainter extends CustomPainter {
     String labelOf(int index) =>
         arabic ? stripHarakat(names[index].arabic) : names[index].label;
 
-    // Latin and Cyrillic labels start at the inner radius; Arabic ones are
-    // short and end at the rim. Returns where the label begins.
+    // Labels in every script end at the rim, on the big circle. Returns
+    // where the label begins.
     double label(int index, {bool measureOnly = false}) {
       var distance = (index - wrapped).abs();
       distance = math.min(distance, total - distance);
@@ -559,7 +589,7 @@ class _WheelPainter extends CustomPainter {
       final width = painter.width * scale;
       final height = painter.height * scale;
       final pad = math.max(4.0, height * .3);
-      final start = arabic ? outer - width : inner;
+      final start = outer - width;
       if (!measureOnly) {
         final angle = angleOf(index);
         canvas.save();
@@ -594,9 +624,7 @@ class _WheelPainter extends CustomPainter {
     canvas.save();
     canvas.rotate(-math.pi / 2 + direction * at * step);
     final from = coreRadius + 8;
-    final to = arabic
-        ? math.max(inner - 12, label(near, measureOnly: true) - 9)
-        : inner - 12;
+    final to = math.max(inner - 12, label(near, measureOnly: true) - 9);
     final needle = Paint()
       ..color = colors.gold
       ..strokeWidth = 2.2
@@ -638,4 +666,35 @@ class _WheelPainter extends CustomPainter {
       oldDelegate.colors != colors ||
       oldDelegate.textDirection != textDirection ||
       oldDelegate.fontFamily != fontFamily;
+}
+
+/// A ring that runs from the centre disc to the rim and fades on the way.
+class _WavePainter extends CustomPainter {
+  _WavePainter({required this.progress, required this.color})
+    : super(repaint: progress);
+
+  final Animation<double> progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final value = progress.value;
+    if (value <= 0 || value >= 1) return;
+    final side = size.shortestSide;
+    final eased = Curves.easeOutCubic.transform(value);
+    final from = side * .16;
+    final to = side / 2 - 3;
+    canvas.drawCircle(
+      size.center(Offset.zero),
+      from + (to - from) * eased,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2 + 6 * (1 - eased)
+        ..color = color.withValues(alpha: .45 * (1 - value)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }

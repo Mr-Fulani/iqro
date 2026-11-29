@@ -187,9 +187,27 @@
   font-variant-numeric: tabular-nums;
 }
 
-.names-core-total {
-  color: var(--text-muted);
-  font-size: 12px;
+/* A ring that runs from the centre disc to the rim and fades on the way. */
+.names-wave {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--accent-gold);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: names-wave 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+@keyframes names-wave {
+  from {
+    opacity: 0.45;
+    transform: scale(0.32);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
 }
 
 .names-readout {
@@ -489,5 +507,9 @@
 @media (prefers-reduced-motion: reduce) {
   .names-bar-fill {
     transition: none;
+  }
+
+  .names-wave {
+    display: none;
   }
 }
