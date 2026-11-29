@@ -127,17 +127,23 @@ jobs:
           --dart-define-from-file=config/firebase.json
       - name: Privacy manifests cover every required-reason API
         run: python3 ios/scripts/check_privacy_manifests.py build/ios/iphoneos/Runner.app
-      - name: Recitation model stays out of the iPhone app
+      - name: Recitation model and ONNX Runtime are in the iPhone app
         run: |
-          # Only Android listens with the model (pubspec.yaml, assets).
+          # iOS listens with the model too (pubspec.yaml, ios/onnxruntime-c.podspec).
           assets=build/ios/iphoneos/Runner.app/Frameworks/App.framework/flutter_assets/assets/recitation_model
           ls "$assets"
           for file in model-int8.onnx expected.json mel_filters.bin; do
-            if [ -e "$assets/$file" ]; then
-              echo "::error::$file is in the iOS app"
+            if [ ! -e "$assets/$file" ]; then
+              echo "::error::$file is not in the iOS app"
               exit 1
             fi
           done
+          # Dart gets the address of OrtGetApiBase from the app, so the static
+          # library must be linked in (a release build keeps no symbols to look for).
+          if ! strings build/ios/iphoneos/Runner.app/Runner | grep -q 'onnxruntime/core/session/inference_session.cc'; then
+            echo "::error::ONNX Runtime is not linked into the app"
+            exit 1
+          fi
           du -sh build/ios/iphoneos/Runner.app
       - name: Select an available iPhone simulator
         id: simulator

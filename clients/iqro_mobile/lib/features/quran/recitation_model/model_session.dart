@@ -10,7 +10,8 @@ typedef _Release = void Function(Pointer<Void>);
 typedef _ReleaseC = Void Function(Pointer<Void>);
 
 /// The model of the recitation check, run by ONNX Runtime (the
-/// `onnxruntime-android` library of the Android build) through its C API.
+/// `onnxruntime-android` library of the Android build, the static
+/// `onnxruntime-c` pod linked into the iPhone app) through its C API.
 ///
 /// The API is a table of functions in an order that never changes between
 /// versions; the places below are those of `onnxruntime_c_api.h` (found
@@ -37,17 +38,24 @@ class RecitationModelSession {
   static const _releaseSessionOptions = 100;
 
   /// Null when the build has no ONNX Runtime or the model does not load.
+  /// [apiBase] is the address of `OrtGetApiBase()` where the library is
+  /// linked into the app (iOS: the app finds it, as a release build keeps
+  /// no symbol to look up); else the library is opened by name.
   static RecitationModelSession? open(
     Uint8List model, {
     required int threads,
+    int? apiBase,
     String library = 'libonnxruntime.so',
   }) {
     final Pointer<Void> api;
     try {
-      final base = DynamicLibrary.open(library)
-          .lookupFunction<Pointer<Void> Function(), Pointer<Void> Function()>(
-            'OrtGetApiBase',
-          )();
+      final base = apiBase != null
+          ? Pointer<Void>.fromAddress(apiBase)
+          : DynamicLibrary.open(library).lookupFunction<
+              Pointer<Void> Function(),
+              Pointer<Void> Function()
+            >('OrtGetApiBase')();
+      if (base == nullptr) return null;
       api = base
           .cast<Pointer<NativeFunction<Pointer<Void> Function(Uint32)>>>()
           .value

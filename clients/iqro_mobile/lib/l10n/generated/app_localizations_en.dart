@@ -3764,6 +3764,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your voice is heard by a program on the phone itself: the sound is sent nowhere and no internet is needed. IQRO does not keep the recording. If it cannot start on this phone, Google\'s speech recognition service listens instead, and the sound then goes to it.';
 
   @override
+  String get recitationNoticeVoiceOnDeviceApple =>
+      'Your voice is heard by a program on the phone itself: the sound is sent nowhere and no internet is needed. IQRO does not keep the recording. Next the system will ask for the microphone permission. If the program cannot start on this phone, Apple\'s speech recognition listens instead: the system will also ask for the speech recognition permission, and the sound then goes to it, on the device itself where it can, otherwise over the internet.';
+
+  @override
   String get recitationNoticeLimitsOnDevice =>
       'The check covers the words, letters and short vowels; of tajweed, only a ghunnah all but left out and a madd muttasil cut to half. The program can be wrong and does not replace a teacher.';
 

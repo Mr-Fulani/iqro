@@ -1,6 +1,6 @@
 # Модель проверки чтения вслух
 
-Что слушает чтеца на Android (README приложения, раздел «Проверка чтения вслух»):
+Что слушает чтеца на Android и iPhone (README приложения, раздел «Проверка чтения вслух»):
 
 - `model-int8.onnx` — модель [Hisnlabs/tajweed-v2](https://huggingface.co/Hisnlabs/tajweed-v2), Apache-2.0
   (`LICENSE-Apache-2.0.txt`), файл `onnx/model-int8.onnx` без изменений,
@@ -13,7 +13,7 @@
   42:2 местом гунны не считается (`docs/recitation-on-device-spike/out/12_imala_ayn.txt`).
 - `mel_filters.bin` — 80 мел-фильтров Whisper (тот же скрипт).
 - `LICENSE-onnxruntime.txt` — лицензия ONNX Runtime (MIT), которая исполняет модель; сама библиотека —
-  зависимость Gradle `com.microsoft.onnxruntime:onnxruntime-android`.
+  зависимость Gradle `com.microsoft.onnxruntime:onnxruntime-android`, на iOS — `ios/onnxruntime-c.podspec`.
 
 Лицензии показываются в приложении: «Настройки» → «Лицензии». Совпадение таблицы с текстом на экране по
 всем аятам проверяет `test/features/recitation_model_table_test.dart`.

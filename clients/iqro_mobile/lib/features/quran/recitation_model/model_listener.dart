@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show File, IOSink, Platform;
+import 'dart:io' show Directory, File, IOSink, Platform;
 import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
@@ -15,14 +15,18 @@ import 'pipeline.dart';
 const _assets = 'assets/recitation_model';
 const _mic = EventChannel('forum.iqro.app/recitation_mic');
 
+/// iOS: where ONNX Runtime is in the app (AppDelegate.swift).
+const _runtime = MethodChannel('forum.iqro.app/recitation_model');
+
 /// Whether the recitation check listens with the model on the phone: on
-/// Android. Elsewhere, and where the model cannot, the phone's speech
-/// recognition does.
-bool get recitationByModel => Platform.isAndroid;
+/// Android and iOS. Elsewhere, and where the model cannot, the phone's
+/// speech recognition does.
+bool get recitationByModel => Platform.isAndroid || Platform.isIOS;
 
 /// The threads the model works on: a step is in time on a phone's four
-/// fast cores (docs/recitation-on-device-spike).
-const _threads = 4;
+/// fast cores (docs/recitation-on-device-spike). An iPhone has two fast
+/// cores, each faster than those; a third thread would wait on a slow core.
+int get _threads => Platform.isIOS ? 2 : 4;
 
 /// A build for finding a fault (--dart-define=RECITATION_KEEP_SOUND=true)
 /// keeps what the microphone gave since it was last turned on, and what
@@ -37,7 +41,7 @@ void _log(String message) {
 }
 
 /// Listens with a model on the phone instead of the phone's speech
-/// recognition (Android): the sound stays on the phone and no network is
+/// recognition (Android, iOS): the sound stays on the phone and no network is
 /// needed. The same line under the text as [RecitationListener], but it
 /// says where the place is itself. The model and its memory live only
 /// between [start] and [stop].
@@ -96,16 +100,22 @@ class ModelRecitationListener implements RecitationListener {
   /// False when this build has no model, the model does not load, the
   /// table of expected sounds does not have this surah's words as the
   /// screen has them, or the microphone gives no sound: the caller then
-  /// listens with the phone's speech recognition.
+  /// listens with the phone's speech recognition, unless the microphone
+  /// is not allowed ([RecitationTrouble.denied] on [ear]).
   @override
   Future<bool> start() async {
     final ByteData model;
     final ByteData filters;
     final String table;
+    int? apiBase;
     try {
       model = await rootBundle.load('$_assets/model-int8.onnx');
       filters = await rootBundle.load('$_assets/mel_filters.bin');
       table = await rootBundle.loadString('$_assets/expected.json');
+      if (Platform.isIOS) {
+        apiBase = await _runtime.invokeMethod<int>('apiBase');
+        if (apiBase == null) throw StateError('no ONNX Runtime');
+      }
     } on Object catch (error) {
       _log('has no model: $error');
       return false;
@@ -146,6 +156,7 @@ class ModelRecitationListener implements RecitationListener {
       surah,
       ayahs,
       from,
+      apiBase,
     ));
     if (!await ready.future) {
       _log('did not load, or the table differs from the screen');
@@ -153,7 +164,9 @@ class ModelRecitationListener implements RecitationListener {
       return false;
     }
     if (_keepSound) {
-      final folder = await getExternalStorageDirectory();
+      final Directory? folder = Platform.isAndroid
+          ? await getExternalStorageDirectory()
+          : await getApplicationDocumentsDirectory();
       if (folder != null) {
         _keptSound = File('${folder.path}/recitation.pcm').openWrite();
         _keptNotes = File('${folder.path}/recitation.txt').openWrite()
@@ -164,11 +177,24 @@ class ModelRecitationListener implements RecitationListener {
       }
     }
     final heard = Completer<bool>();
+    // Three seconds for the first sound; not while the system asks for
+    // the microphone (iOS says when it asks and when it is answered).
+    Timer? deadline;
+    void wait() {
+      deadline?.cancel();
+      deadline = Timer(const Duration(seconds: 3), () {
+        if (!heard.isCompleted) heard.complete(false);
+      });
+    }
+
+    wait();
     _clock
       ..reset()
       ..start();
     _sound = _mic.receiveBroadcastStream().listen(
       (chunk) {
+        if (chunk == 'asking') deadline?.cancel();
+        if (chunk == 'allowed') wait();
         if (chunk is! Uint8List) return;
         if (!heard.isCompleted) heard.complete(true);
         _keptSound?.add(chunk);
@@ -176,13 +202,18 @@ class ModelRecitationListener implements RecitationListener {
       },
       onError: (Object error) {
         _log('microphone: $error');
+        if (error is PlatformException && error.code == 'denied') {
+          ear.value = (
+            heard: '',
+            deaf: false,
+            trouble: RecitationTrouble.denied,
+          );
+        }
         if (!heard.isCompleted) heard.complete(false);
       },
     );
-    final on = await heard.future.timeout(
-      const Duration(seconds: 3),
-      onTimeout: () => false,
-    );
+    final on = await heard.future;
+    deadline?.cancel();
     if (!on) {
       await stop();
       return false;
@@ -286,10 +317,11 @@ void _work(
     int,
     List<(int, int)>,
     int,
+    int?,
   )
   job,
 ) {
-  final (out, model, filters, tableText, surah, ayahs, start) = job;
+  final (out, model, filters, tableText, surah, ayahs, start, apiBase) = job;
   final table = jsonDecode(tableText) as Map<String, Object?>;
   final symbols = (table['symbols']! as List).cast<String>();
   final entries = (table['surahs']! as Map)['$surah'] as List?;
@@ -309,6 +341,7 @@ void _work(
   final session = RecitationModelSession.open(
     model.materialize().asUint8List(),
     threads: _threads,
+    apiBase: apiBase,
   );
   if (session == null) {
     out.send(false);

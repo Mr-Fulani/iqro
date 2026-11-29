@@ -37,6 +37,10 @@ target 'Runner' do
   use_frameworks!
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  # The recitation check's model (lib/features/quran/recitation_model): ONNX
+  # Runtime, linked into the app and called from Dart through its C API
+  # (onnxruntime-c.podspec says where it comes from and why).
+  pod 'onnxruntime-c', :podspec => 'onnxruntime-c.podspec'
   target 'RunnerTests' do
     inherit! :search_paths
   end

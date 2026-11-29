@@ -6594,6 +6594,12 @@ abstract class AppLocalizations {
   /// **'Your voice is heard by a program on the phone itself: the sound is sent nowhere and no internet is needed. IQRO does not keep the recording. If it cannot start on this phone, Google\'s speech recognition service listens instead, and the sound then goes to it.'**
   String get recitationNoticeVoiceOnDevice;
 
+  /// No description provided for @recitationNoticeVoiceOnDeviceApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Your voice is heard by a program on the phone itself: the sound is sent nowhere and no internet is needed. IQRO does not keep the recording. Next the system will ask for the microphone permission. If the program cannot start on this phone, Apple\'s speech recognition listens instead: the system will also ask for the speech recognition permission, and the sound then goes to it, on the device itself where it can, otherwise over the internet.'**
+  String get recitationNoticeVoiceOnDeviceApple;
+
   /// No description provided for @recitationNoticeLimitsOnDevice.
   ///
   /// In en, this message translates to:

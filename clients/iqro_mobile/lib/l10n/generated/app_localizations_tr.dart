@@ -3717,6 +3717,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sesinizi telefonun kendisindeki bir program dinler: ses hiçbir yere gönderilmez, internet gerekmez. IQRO kaydı saklamaz. Program bu telefonda çalışmazsa Google\'ın konuşma tanıma hizmeti dinler; o zaman ses bu hizmete gider.';
 
   @override
+  String get recitationNoticeVoiceOnDeviceApple =>
+      'Sesinizi telefonun kendisindeki bir program dinler: ses hiçbir yere gönderilmez, internet gerekmez. IQRO kaydı saklamaz. Ardından sistem mikrofon iznini isteyecek. Program bu telefonda çalışmazsa Apple\'ın konuşma tanıma hizmeti dinler: sistem konuşma tanıma iznini de ister ve ses bu hizmete gider; mümkünse cihazın kendisinde, değilse internet üzerinden.';
+
+  @override
   String get recitationNoticeLimitsOnDevice =>
       'Kelimeler, harfler ve harekeler kontrol edilir; tecvidden yalnızca neredeyse hiç yapılmayan gunne ve yarıya kısaltılan medd-i muttasıl. Program yanılabilir ve bir hocanın yerini tutmaz.';
 

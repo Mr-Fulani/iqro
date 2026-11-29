@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreLocation
 import Flutter
 import UIKit
@@ -19,6 +20,7 @@ import workmanager_apple
       GeneratedPluginRegistrant.register(with: registry)
       BackupExclusionPlugin.register(in: registry)
       QiblaCompassPlugin.register(in: registry)
+      RecitationMicPlugin.register(in: registry)
     }
     UNUserNotificationCenter.current().delegate =
       self as? UNUserNotificationCenterDelegate
@@ -29,6 +31,7 @@ import workmanager_apple
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     BackupExclusionPlugin.register(in: engineBridge.pluginRegistry)
     QiblaCompassPlugin.register(in: engineBridge.pluginRegistry)
+    RecitationMicPlugin.register(in: engineBridge.pluginRegistry)
   }
 }
 
@@ -154,5 +157,198 @@ final class QiblaCompassPlugin: NSObject, FlutterPlugin, FlutterStreamHandler,
     case .portraitUpsideDown: return .portraitUpsideDown
     default: return .portrait
     }
+  }
+}
+
+/// The recitation check with the model on the phone
+/// (lib/features/quran/recitation_model): the microphone as 16 kHz mono 16-bit
+/// sound, about 50 ms at a time, as Android's RecitationMic gives it, and the
+/// address of ONNX Runtime's API for Dart. Nothing is kept or sent anywhere.
+///
+/// The microphone takes the app's one audio session while Dart listens; what
+/// played before is paused by Dart, and the session is set back when it stops
+/// (play sets it again too, ListeningMediaService.restoreSession). A call or
+/// Siri stops the sound for a while, and it comes back after; headphones put in
+/// or taken out change the input, and the engine starts again on the new one.
+final class RecitationMicPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
+  private static let rate = 16000.0
+
+  private let session = AVAudioSession.sharedInstance()
+  private var engine: AVAudioEngine?
+  private var sink: FlutterEventSink?
+  private var observers: [NSObjectProtocol] = []
+  private var before: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
+
+  static func register(in registry: FlutterPluginRegistry) {
+    guard let registrar = registry.registrar(forPlugin: "RecitationMicPlugin") else { return }
+    register(with: registrar)
+  }
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    FlutterEventChannel(
+      name: "forum.iqro.app/recitation_mic",
+      binaryMessenger: registrar.messenger()
+    ).setStreamHandler(RecitationMicPlugin())
+    FlutterMethodChannel(
+      name: "forum.iqro.app/recitation_model",
+      binaryMessenger: registrar.messenger()
+    ).setMethodCallHandler { call, result in
+      guard call.method == "apiBase" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      // The address is the same for every isolate: the library is in the app.
+      result(OrtGetApiBase().map { Int(bitPattern: $0) })
+    }
+  }
+
+  func onListen(
+    withArguments arguments: Any?,
+    eventSink events: @escaping FlutterEventSink
+  ) -> FlutterError? {
+    sink = events
+    switch session.recordPermission {
+    case .granted:
+      start()
+    case .denied:
+      events(FlutterError(code: "denied", message: "The microphone is not allowed", details: nil))
+    default:
+      // Dart waits for the answer before it waits for the sound.
+      events("asking")
+      session.requestRecordPermission { granted in
+        DispatchQueue.main.async {
+          guard let sink = self.sink else { return }
+          if granted {
+            sink("allowed")
+            self.start()
+          } else {
+            sink(FlutterError(code: "denied", message: "The microphone is not allowed", details: nil))
+          }
+        }
+      }
+    }
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    sink = nil
+    for observer in observers {
+      NotificationCenter.default.removeObserver(observer)
+    }
+    observers = []
+    stopEngine()
+    if let before {
+      try? session.setCategory(before.0, mode: before.1, options: before.2)
+    }
+    before = nil
+    try? session.setActive(false, options: .notifyOthersOnDeactivation)
+    return nil
+  }
+
+  private func start() {
+    do {
+      if before == nil {
+        before = (session.category, session.mode, session.categoryOptions)
+      }
+      // Measurement: the least of the system's own processing of the voice,
+      // as Android's VOICE_RECOGNITION source. Headphones' microphones count.
+      try session.setCategory(
+        .playAndRecord, mode: .measurement,
+        options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP])
+      try session.setPreferredSampleRate(Self.rate)
+      // The buzz of a word read wrongly is to be felt while recording.
+      try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+      try session.setActive(true)
+      try startEngine()
+    } catch {
+      sink?(FlutterError(code: "microphone", message: error.localizedDescription, details: nil))
+      return
+    }
+    guard observers.isEmpty else { return }
+    let center = NotificationCenter.default
+    observers.append(
+      center.addObserver(
+        forName: AVAudioSession.interruptionNotification, object: session, queue: .main
+      ) { [weak self] note in
+        guard let self, self.sink != nil,
+          let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+          AVAudioSession.InterruptionType(rawValue: raw) == .ended
+        else { return }
+        // The call or Siri is over: the reader goes on reading.
+        try? self.session.setActive(true)
+        try? self.startEngine()
+      })
+    observers.append(
+      center.addObserver(
+        forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main
+      ) { [weak self] note in
+        guard let self, self.sink != nil, note.object as? AVAudioEngine === self.engine
+        else { return }
+        // Another input (headphones in or out): its own format.
+        try? self.startEngine()
+      })
+    observers.append(
+      center.addObserver(
+        forName: AVAudioSession.mediaServicesWereResetNotification, object: session,
+        queue: .main
+      ) { [weak self] _ in
+        guard let self, self.sink != nil else { return }
+        self.engine = nil
+        self.start()
+      })
+  }
+
+  private func startEngine() throws {
+    stopEngine()
+    let engine = AVAudioEngine()
+    let input = engine.inputNode
+    let format = input.outputFormat(forBus: 0)
+    guard format.channelCount > 0, format.sampleRate > 0,
+      let mono = AVAudioFormat(
+        commonFormat: .pcmFormatInt16, sampleRate: Self.rate, channels: 1, interleaved: true),
+      let converter = AVAudioConverter(from: format, to: mono)
+    else {
+      throw NSError(
+        domain: "RecitationMic", code: 1,
+        userInfo: [NSLocalizedDescriptionKey: "No microphone input"])
+    }
+    let ratio = Self.rate / format.sampleRate
+    input.installTap(
+      onBus: 0, bufferSize: AVAudioFrameCount(format.sampleRate / 20), format: format
+    ) { [weak self] buffer, _ in
+      let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 32
+      guard let out = AVAudioPCMBuffer(pcmFormat: mono, frameCapacity: capacity) else { return }
+      var given = false
+      var error: NSError?
+      converter.convert(to: out, error: &error) { _, status in
+        if given {
+          status.pointee = .noDataNow
+          return nil
+        }
+        given = true
+        status.pointee = .haveData
+        return buffer
+      }
+      guard error == nil, out.frameLength > 0, let samples = out.int16ChannelData else { return }
+      let sound = Data(bytes: samples[0], count: Int(out.frameLength) * 2)
+      DispatchQueue.main.async {
+        self?.sink?(FlutterStandardTypedData(bytes: sound))
+      }
+    }
+    engine.prepare()
+    do {
+      try engine.start()
+    } catch {
+      input.removeTap(onBus: 0)
+      throw error
+    }
+    self.engine = engine
+  }
+
+  private func stopEngine() {
+    guard let engine else { return }
+    engine.inputNode.removeTap(onBus: 0)
+    engine.stop()
+    self.engine = nil
   }
 }

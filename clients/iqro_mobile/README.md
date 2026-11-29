@@ -705,12 +705,19 @@ Mushaf run on…» в `test/features/reader_swipe_widget_test.dart`.
 
 ### Кто слушает
 
-- **Android — модель в телефоне** (`lib/features/quran/recitation_model/`). Звук с микрофона
-  (`RecitationMic.kt`, 16 кГц) идёт в модель `Hisnlabs/tajweed-v2` (`assets/recitation_model/`, исполняет
+- **Android и iOS — модель в телефоне** (`lib/features/quran/recitation_model/`). Звук с микрофона
+  (Android — `RecitationMic.kt`; iOS — `RecitationMicPlugin` в `ios/Runner/AppDelegate.swift`, AVAudioEngine;
+  16 кГц, моно, 16 бит) идёт в модель `Hisnlabs/tajweed-v2` (`assets/recitation_model/`, исполняет
   ONNX Runtime), и по её вероятностям звуков приложение находит, до какого места текста дошёл голос
-  (`follow_core.dart`). Звук никуда не передаётся, интернет не нужен.
-- **Запасной способ — распознавание речи телефона** (`recitation_follow.dart`, `speech_to_text`): на iOS
-  всегда; на Android — если модель не загрузилась или число слов аята в таблице ожидаемых звуков не совпало
+  (`follow_core.dart`). Звук никуда не передаётся, интернет не нужен. ONNX Runtime: на Android —
+  `onnxruntime-android` 1.32 (Gradle); на iOS — 1.20 из официального пакета NuGet
+  `Microsoft.ML.OnnxRuntime` (`ios/onnxruntime-c.podspec`: pod с CocoaPods качается с
+  download.onnxruntime.ai, а тот с 20.11.2026 не работает; 1.20 — последняя для iOS 15.0), статически в
+  приложении; адрес `OrtGetApiBase` Dart получает от приложения по каналу `forum.iqro.app/recitation_model`.
+  На iOS модель работает в 2 потока (два быстрых ядра), на Android — в 4. Модель добавляет к приложению
+  около 25 МБ.
+- **Запасной способ — распознавание речи телефона** (`recitation_follow.dart`, `speech_to_text`): если
+  модель не загрузилась или число слов аята в таблице ожидаемых звуков не совпало
   с текстом на экране. Переход происходит сам, без участия читателя. Сейчас таблица совпадает во всех
   6236 аятах (`test/features/recitation_model_table_test.dart`), сур на запасном способе нет.
 

@@ -113,4 +113,30 @@ void main() {
     expect(podfile, contains("platform :ios, '15.0'"));
     expect(podfile, contains('BYPASS_PERMISSION_LOCATION_ALWAYS=1'));
   });
+
+  test('iOS listens with the recitation model, as Android does', () {
+    // ONNX Runtime from Microsoft's NuGet package, pinned, for iOS 15.0.
+    final podfile = File('ios/Podfile').readAsStringSync();
+    expect(
+      podfile,
+      contains("pod 'onnxruntime-c', :podspec => 'onnxruntime-c.podspec'"),
+    );
+    final podspec = File('ios/onnxruntime-c.podspec').readAsStringSync();
+    expect(podspec, contains('Microsoft.ML.OnnxRuntime'));
+    expect(podspec, matches(RegExp(r":sha256 => '[0-9a-f]{64}'")));
+    expect(podspec, contains("s.platform = :ios, '13.0'"));
+    expect(
+      File('ios/Podfile.lock').readAsStringSync(),
+      contains('onnxruntime-c (1.20.0)'),
+    );
+    // The app hands Dart the API's address, on the channel Dart asks.
+    final delegate = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    expect(delegate, contains('"forum.iqro.app/recitation_mic"'));
+    expect(delegate, contains('"forum.iqro.app/recitation_model"'));
+    expect(delegate, contains('OrtGetApiBase()'));
+    expect(
+      File('ios/Runner/Runner-Bridging-Header.h').readAsStringSync(),
+      contains('const void *OrtGetApiBase(void);'),
+    );
+  });
 }

@@ -655,10 +655,10 @@ class _FlowPageState extends ConsumerState<_FlowPage>
     _followWords = words;
     _followTexts = texts;
     _matcher = RecitationMatcher(texts)..moveTo(start < 0 ? 0 : start);
-    // On Android a model on the phone listens: the sound stays there and
-    // no network is needed. Elsewhere, and where the model cannot (it did
-    // not load, or its table has not this surah's words as the screen
-    // has), the phone's speech recognition does.
+    // On Android and iOS a model on the phone listens: the sound stays
+    // there and no network is needed. Elsewhere, and where the model cannot
+    // (it did not load, or its table has not this surah's words as the
+    // screen has), the phone's speech recognition does.
     var listener = recitationByModel
         ? ModelRecitationListener(
             surah: widget.surah,
@@ -682,6 +682,8 @@ class _FlowPageState extends ConsumerState<_FlowPage>
     var on = await listener.start();
     if (!on &&
         listener is ModelRecitationListener &&
+        // The microphone is not allowed: no listener can hear.
+        listener.ear.value.trouble != RecitationTrouble.denied &&
         mounted &&
         identical(_listener, listener) &&
         !_followOffWhenStarted) {
@@ -1622,12 +1624,11 @@ class _RecitationNotice extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             line(Icons.mic_none_rounded, l10n.recitationNoticeHow),
-            line(
-              Icons.privacy_tip_outlined,
-              onDevice
-                  ? l10n.recitationNoticeVoiceOnDevice
-                  : l10n.recitationNoticeVoice,
-            ),
+            line(Icons.privacy_tip_outlined, switch ((onDevice, single)) {
+              (true, true) => l10n.recitationNoticeVoiceOnDeviceApple,
+              (true, false) => l10n.recitationNoticeVoiceOnDevice,
+              _ => l10n.recitationNoticeVoice,
+            }),
             line(
               Icons.info_outline_rounded,
               onDevice

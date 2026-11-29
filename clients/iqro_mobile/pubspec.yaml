@@ -142,20 +142,20 @@ flutter:
     - assets/names_audio/tr/
     # The recitation check on the phone: the model Hisnlabs/tajweed-v2
     # (Apache-2.0), the sounds every ayah is expected to have, the mel
-    # filters (assets/recitation_model/README.md). Only Android listens with
-    # the model (recitationByModel); iOS uses Apple's speech recognition, so
-    # these 25 MB stay out of the iPhone app. The licences stay on both for
-    # the Licences page. A new file in the folder must be listed here.
+    # filters (assets/recitation_model/README.md). Android and iOS listen
+    # with the model (recitationByModel); the 25 MB stay out of other
+    # builds. The licences are on every one for the Licences page. A new
+    # file in the folder must be listed here.
     - assets/recitation_model/LICENSE-Apache-2.0.txt
     - assets/recitation_model/LICENSE-onnxruntime.txt
     - path: assets/recitation_model/README.md
-      platforms: [android]
+      platforms: [android, ios]
     - path: assets/recitation_model/expected.json
-      platforms: [android]
+      platforms: [android, ios]
     - path: assets/recitation_model/mel_filters.bin
-      platforms: [android]
+      platforms: [android, ios]
     - path: assets/recitation_model/model-int8.onnx
-      platforms: [android]
+      platforms: [android, ios]
 
   # Amiri Quran 1.003 (SIL OFL 1.1, assets/fonts/AmiriQuran-OFL.txt), subset to
   # Arabic, ASCII digits and punctuation for Uthmani Quran and dua text.
