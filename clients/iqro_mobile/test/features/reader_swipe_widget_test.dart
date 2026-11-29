@@ -354,6 +354,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(on(), const QuranWord(2, 3, 8));
 
+    // A word read rightly and another after it in the same result, then
+    // nothing: the plate goes on to the word read, and the other is a
+    // mistake after a moment all the same.
+    hear('');
+    hear('والذين كتاب');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(on(), const QuranWord(2, 4, 1));
+    await tester.pump(recitationMissPause);
+    await tester.pumpAndSettle();
+    expect(waited(), const QuranWord(2, 4, 2));
+
     // The recogniser stops after a pause: the next listen starts.
     speech.onStatus!('doneNoResult');
     await tester.pump(const Duration(milliseconds: 400));

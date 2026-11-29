@@ -153,24 +153,30 @@ class RecitationMatcher {
       }
     }
     if (walk.at > _phraseStart) _fresh = false;
+    // Back to words read before: the place goes there.
+    final moved = walk.at > _next || (walk.back && walk.at < _next);
+    if (moved) _next = walk.at;
     if (walk.misses == 0) {
       _heardInstead = null;
     } else if (walk.at >= _next) {
       _heardInstead = written[_phraseSkip + walk.missedFrom];
     }
-    if (walk.at > _next) {
-      _next = walk.at;
-      return (reached: _indexes[_next - 1], misses: walk.misses);
-    }
+    if (moved) return (reached: _indexes[_next - 1], misses: walk.misses);
     // A text rewritten shorter says nothing new of the word waited for.
     return (reached: null, misses: walk.at < _next ? 0 : walk.misses);
   }
 
+  /// Words before the place a reader may go back to without a mistake, as
+  /// after a stop he begins again a few words before it.
+  static const _backWords = 10;
+
   /// Reads [heard] from the word at [from]: where the place comes to, how
-  /// many of the last heard words are not the word waited for there, and the
-  /// first of them. The last word read rightly may be said again. A
-  /// recogniser may write one word as two.
-  ({int at, int misses, int missedFrom}) _walk(
+  /// many of the last heard words are not the word waited for there, the
+  /// first of them, and whether the reader went back. The last word read
+  /// rightly may be said again; two words in a row from the few before it
+  /// take the place back to read on from them. A recogniser may write one
+  /// word as two.
+  ({int at, int misses, int missedFrom, bool back}) _walk(
     List<String> heard,
     int from, {
     required bool opening,
@@ -178,6 +184,7 @@ class RecitationMatcher {
     var at = from;
     var misses = 0;
     var missedFrom = 0;
+    var back = false;
     for (var index = 0; index < heard.length; index++) {
       if (at >= _words.length) break;
       if (similarArabic(heard[index], _words[at])) {
@@ -190,6 +197,11 @@ class RecitationMatcher {
         misses = 0;
       } else if (at > 0 && similarArabic(heard[index], _words[at - 1])) {
         // Said again.
+      } else if (_backTo(heard, index, at) case final word?) {
+        at = word + 2;
+        index += 1;
+        misses = 0;
+        back = true;
       } else if (opening &&
           at == from &&
           _opening.any(
@@ -203,6 +215,21 @@ class RecitationMatcher {
         misses += 1;
       }
     }
-    return (at: at, misses: misses, missedFrom: missedFrom);
+    return (at: at, misses: misses, missedFrom: missedFrom, back: back);
+  }
+
+  /// The word, of the few before the word at [at] that is waited for, that
+  /// the words heard at [index] and after it begin again from: two in a
+  /// row, the nearest first. The word just before is said again, not gone
+  /// back to.
+  int? _backTo(List<String> heard, int index, int at) {
+    if (index + 1 >= heard.length) return null;
+    for (var word = at - 2; word >= 0 && word >= at - _backWords; word--) {
+      if (similarArabic(heard[index], _words[word]) &&
+          similarArabic(heard[index + 1], _words[word + 1])) {
+        return word;
+      }
+    }
+    return null;
   }
 }

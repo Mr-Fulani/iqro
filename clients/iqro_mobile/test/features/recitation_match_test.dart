@@ -266,5 +266,60 @@ void main() {
       expect(matcher.hear('سماوات').reached, 3);
       expect(matcher.heardInstead, isNull);
     });
+
+    group('a reader who stops and begins again a few words back', () {
+      // Read to «طِبَاقًا» (4), a stop; begun again two or more words back.
+      // One word from before may be a slip, and is waited on for a moment;
+      // two in a row take the place back.
+      test('in a new phrase, as the recogniser starts its text again', () {
+        final matcher = RecitationMatcher(_mulk3);
+        expect(matcher.hear('الذي خلق سبع سماوات طباقا').reached, 4);
+        expect(matcher.hear(''), (reached: null, misses: 0));
+        expect(matcher.hear('سبع'), (reached: null, misses: 1));
+        expect(matcher.hear('سبع سماوات'), (reached: 3, misses: 0));
+        expect(matcher.hear('سبع سماوات طباقا'), (reached: 4, misses: 0));
+        expect(matcher.hear('سبع سماوات طباقا ما').reached, 6);
+      });
+
+      test('in the same phrase, as Apple goes on with its text', () {
+        final matcher = RecitationMatcher(_mulk3);
+        const read = 'الذي خلق سبع سماوات طباقا';
+        expect(matcher.hear(read).reached, 4);
+        expect(matcher.hear('$read سبع'), (reached: null, misses: 1));
+        expect(matcher.hear('$read سبع سماوات'), (reached: 3, misses: 0));
+        expect(matcher.hear('$read سبع سماوات طباقا'), (reached: 4, misses: 0));
+        expect(matcher.hear('$read سبع سماوات طباقا ما ترى').reached, 7);
+      });
+
+      test('from the start of the ayah, five words back', () {
+        final matcher = RecitationMatcher(_mulk3);
+        const read = 'الذي خلق سبع سماوات طباقا';
+        expect(matcher.hear(read).reached, 4);
+        expect(matcher.hear('$read الذي خلق'), (reached: 1, misses: 0));
+        expect(matcher.hear('$read $read'), (reached: 4, misses: 0));
+        expect(matcher.hear('$read $read ما').reached, 6);
+      });
+
+      test('words from before out of order are a mistake', () {
+        final matcher = RecitationMatcher(_mulk3);
+        const read = 'الذي خلق سبع سماوات طباقا';
+        expect(matcher.hear(read).reached, 4);
+        expect(matcher.hear('$read سبع الذي'), (reached: null, misses: 2));
+        expect(matcher.expected, 6);
+      });
+
+      test('a word left out on the way back is a mistake', () {
+        final matcher = RecitationMatcher(_mulk3);
+        const read = 'الذي خلق سبع سماوات طباقا';
+        expect(matcher.hear(read).reached, 4);
+        // Back to «خَلَقَ», «سَمَٰوَٰتٍ» left out: it is waited on.
+        expect(matcher.hear('$read خلق سبع'), (reached: 2, misses: 0));
+        expect(matcher.hear('$read خلق سبع طباقا ما'), (
+          reached: null,
+          misses: 2,
+        ));
+        expect(matcher.expected, 3);
+      });
+    });
   });
 }

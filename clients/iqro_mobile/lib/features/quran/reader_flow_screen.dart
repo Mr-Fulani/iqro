@@ -738,7 +738,10 @@ class _FlowPageState extends ConsumerState<_FlowPage>
     if (heard.reached case final index?) {
       // At once: the word's place is known before the next frame.
       _read(index);
-    } else if (heard.misses >= recitationMissesAtOnce) {
+    }
+    // Words after the one read, in the same result, are judged as well:
+    // the result may be the last before the reader stops.
+    if (heard.misses >= recitationMissesAtOnce) {
       _markWrong();
     } else if (heard.misses > 0) {
       // One word that is not the one expected may be the recogniser's
