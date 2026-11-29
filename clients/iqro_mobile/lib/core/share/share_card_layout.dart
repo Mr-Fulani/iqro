@@ -32,6 +32,21 @@ class ShareCardLayout {
   String get signatureText => _map('signature')['text']! as String;
   double divider(String key) => (_map('divider')[key]! as num).toDouble();
 
+  /// The relief of the Arabic: sizes are fractions of the font size.
+  double relief(String key) => (_map('relief')[key]! as num).toDouble();
+  Color reliefColour(String key) => _colour(_map('relief')[key]! as String, 1);
+
+  /// The Arabic's drop shadow on the silk, deeper than the other text's.
+  Shadow get reliefShadow {
+    final shadow = _map('relief')['shadow']! as Map<String, Object?>;
+    double value(String key) => (shadow[key]! as num).toDouble();
+    return Shadow(
+      color: _colour(shadow['color']! as String, value('opacity')),
+      offset: Offset(value('dx'), value('dy')),
+      blurRadius: value('blur'),
+    );
+  }
+
   Shadow get shadow {
     final shadow = _map('shadow');
     double value(String key) => (shadow[key]! as num).toDouble();

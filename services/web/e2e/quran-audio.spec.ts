@@ -3123,17 +3123,28 @@ test("an ayah whose text cannot load is still shared as a link", async ({ page }
 });
 
 // Records what the share card writes on its canvas, with the font of each run.
+// The Arabic is drawn in relief, three times over: only its face, lit by a
+// gradient, is the text a reader sees; its side and light edge are left out.
 async function recordCardText(page: Page) {
+  const { relief: { side, light } } = JSON.parse(
+    await readFile(new URL("../lib/share-card-layout.json", import.meta.url), "utf8"),
+  ) as { relief: { side: string; light: string } };
   await page.addInitScript(() => {
-    const target = window as unknown as { cardText: { text: string; font: string }[] };
+    const target = window as unknown as { cardText: { text: string; font: string; fill: string }[] };
     target.cardText = [];
     const fillText = CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.fillText = function (this: CanvasRenderingContext2D, text, ...rest) {
-      target.cardText.push({ text, font: this.font });
+      const fill = typeof this.fillStyle === "string" ? this.fillStyle : "gradient";
+      target.cardText.push({ text, font: this.font, fill });
       return fillText.call(this, text, ...rest);
     };
   });
-  return () => page.evaluate(() => (window as unknown as { cardText: { text: string; font: string }[] }).cardText);
+  return async () => {
+    const runs = await page.evaluate(() =>
+      (window as unknown as { cardText: { text: string; font: string; fill: string }[] }).cardText);
+    const relief = [side, light].map((colour) => colour.toLowerCase());
+    return runs.filter((run) => !relief.includes(run.fill.toLowerCase()));
+  };
 }
 
 test("an ayah picture has the glyphs of the selected Mushaf from every page it spans and no translator's name", async ({ page }) => {
