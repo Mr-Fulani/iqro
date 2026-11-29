@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 
-import { composeShareCard, shareCardField, shareCardLogo, wrapWords } from "./share-card-compose.ts";
+import { composeShareCard, shareCardField, shareCardLogo, shareCardTailHeight, wrapWords } from "./share-card-compose.ts";
 import {
   parseShareCardStyle,
   shareCardArabicUnits,
@@ -24,14 +24,17 @@ test("texts become the same cards as in the app", () => {
   }
 });
 
-test("the seal is on the frame's lower side, clear of the text's field", () => {
+test("the seal is in the field's lower right corner, the site under it, the text clear of both", () => {
   for (const format of ["story", "post"] as const) {
-    const { width, height } = shareCardLayout.formats[format];
     const field = shareCardField(shareCardLayout, format);
     const seal = shareCardLogo(shareCardLayout, format);
-    assert.equal(seal.left + seal.size / 2, width / 2);
-    assert.ok(seal.top > field.top + field.height, format);
-    assert.ok(seal.top + seal.size < height, format);
+    const right = field.left + field.width;
+    const bottom = field.top + field.height;
+    assert.equal(seal.left + seal.size / 2, seal.axis);
+    assert.equal(seal.axis, right - shareCardLayout.logo.width / 2);
+    assert.ok(seal.signatureTop > seal.top + seal.size, format);
+    assert.ok(seal.signatureTop < bottom, format);
+    assert.ok(shareCardTailHeight(shareCardLayout) > bottom - seal.top + shareCardLayout.reference.size, format);
   }
 });
 

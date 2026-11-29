@@ -256,14 +256,51 @@ void main() {
       expect(lines, contains('iqro.forum'));
       expect(lines.any((line) => line.contains('خَلَقَكُم')), isFalse);
 
-      // The seal is on the frame's lower side, clear of the text's field.
+      // The seal is in the field's lower right corner, inside the frame, the
+      // signature under it on one axis; the text keeps clear of the corner.
       for (final format in ShareCardFormat.values) {
         final seal = layout.logo(format);
-        final canvas = layout.size(format);
-        expect(seal.center.dx, canvas.width / 2);
-        expect(seal.top, greaterThan(layout.field(format).bottom));
-        expect(seal.bottom, lessThan(canvas.height));
+        final signature = layout.signatureBox(format);
+        final field = layout.field(format);
+        expect(seal.center.dx, greaterThan(field.center.dx + field.width / 3));
+        expect(signature.center.dx, closeTo(seal.center.dx, .001));
+        expect(signature.top, greaterThan(seal.bottom));
+        expect(signature.right, closeTo(field.right, .001));
+        expect(signature.bottom, closeTo(field.bottom, .001));
+        expect(
+          layout.tailHeight,
+          greaterThan(field.bottom - seal.top + layout.reference('size')),
+        );
       }
+      final signature = tester.getRect(find.text('iqro.forum'));
+      expect(signature, layout.signatureBox(ShareCardFormat.story));
+
+      // An Arabic screen keeps the seal and the site in the right corner.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: ShareCard(
+            share: ayah,
+            text: text,
+            page: composeShareCard(
+              layout,
+              ShareCardFormat.story,
+              text.arabic,
+              text.translation,
+            )!.single,
+            part: 1,
+            parts: 1,
+            layout: layout,
+            format: ShareCardFormat.story,
+            background: background,
+            logo: background,
+          ),
+        ),
+      );
+      expect(
+        tester.getRect(find.text('iqro.forum')),
+        layout.signatureBox(ShareCardFormat.story),
+      );
       final seal = tester.getRect(
         find.byWidgetPredicate(
           (widget) =>
@@ -307,6 +344,16 @@ void main() {
         _ayah(_kursi, _kursiMeaning, 255),
         ShareCardFormat.post,
         'emerald',
+      ),
+      (
+        'long-post-turquoise',
+        _ayah(
+          List.filled(2, _kursi).join(' '),
+          List.filled(2, _kursiMeaning).join(' '),
+          282,
+        ),
+        ShareCardFormat.post,
+        'turquoise',
       ),
       (
         'part-post-midnight',

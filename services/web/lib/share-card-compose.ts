@@ -19,7 +19,7 @@ export type ShareCardLayout = {
   translation: { max: number; min: number; seriesMax: number; lineHeight: number };
   reference: { size: number; minSize: number; lineHeight: number; rule: number; ruleGap: number };
   signature: { text: string; size: number; lineHeight: number; opacity: number; gap: number };
-  logo: { size: number; centre: Record<ShareCardFormat, number> };
+  logo: { size: number; gap: number; width: number };
   divider: { width: number; thickness: number; rosette: number; height: number };
   gap: number;
   steps: number;
@@ -50,17 +50,28 @@ export function shareCardField(layout: ShareCardLayout, format: ShareCardFormat)
   };
 }
 
-/** The square of the IQRO seal: on the middle of the frame's lower side, under the field. */
-export function shareCardLogo(layout: ShareCardLayout, format: ShareCardFormat) {
-  const { width, height } = layout.formats[format];
-  const { size, centre } = layout.logo;
-  return { left: (width - size) / 2, top: centre[format] * height - size / 2, size };
+/** The seal with the signature under it, in the field's lower right corner. */
+export function shareCardSealBlockHeight(layout: ShareCardLayout): number {
+  const { logo, signature } = layout;
+  return logo.size + logo.gap + signature.size * signature.lineHeight;
 }
 
-/** The reference and the signature under the text, with the gap above them. */
+/**
+ * The IQRO seal: in the field's lower right corner, inside the frame and clear
+ * of it, on one axis with the signature under it; the right corner on every side.
+ */
+export function shareCardLogo(layout: ShareCardLayout, format: ShareCardFormat) {
+  const field = shareCardField(layout, format);
+  const { size, gap, width } = layout.logo;
+  const axis = field.left + field.width - width / 2;
+  const top = field.top + field.height - shareCardSealBlockHeight(layout);
+  return { left: axis - size / 2, top, size, axis, signatureTop: top + size + gap };
+}
+
+/** The reference under the text, the gap above it, and room under it for the seal and the signature. */
 export function shareCardTailHeight(layout: ShareCardLayout): number {
   const { reference, signature } = layout;
-  return layout.gap + reference.size * reference.lineHeight + signature.gap + signature.size * signature.lineHeight;
+  return layout.gap + reference.size * reference.lineHeight + signature.gap + shareCardSealBlockHeight(layout);
 }
 
 /** Greedy wrap of whole words; a word wider than the line gets a line of its own. */
