@@ -1,13 +1,15 @@
 // The share picture of the app's ShareCard (core/share/content_share.dart),
 // drawn on a canvas: the owner's silk with its frame, and in the frame the
-// Arabic, a rule with a rosette, the meaning, the reference between two rules
-// and the site; on the frame's lower side, the IQRO seal. A long text becomes a series of cards; nothing is cut. Sizes
-// come from share-card-layout.json (docs/share-card), which the app reads too.
+// Arabic, a rule with a rosette, the meaning and the reference between two
+// rules; in the lower right corner, the IQRO seal with the site under it. A
+// long text becomes a series of cards; nothing is cut. Sizes come from
+// share-card-layout.json (docs/share-card), which the app reads too.
 
 import {
   composeShareCard,
   shareCardField,
   shareCardLogo,
+  shareCardTailHeight,
   type ShareCardFormat,
   type ShareCardLayout,
   type ShareCardLine,
@@ -179,7 +181,7 @@ function drawPage(
   const total = page.arabicLines.length * arabicLine
     + (hasDivider ? layout.gap * 2 + layout.divider.height : 0)
     + page.translationLines.length * translationLine
-    + layout.gap + referenceHeight + layout.signature.gap + signatureHeight;
+    + shareCardTailHeight(layout);
   let top = field.top + (field.height - total) / 2;
 
   context.fillStyle = layout.ink;
@@ -271,11 +273,11 @@ function drawPage(
   rule(context, centre - textWidth / 2 - ruleGap - ruleWidth, centre - textWidth / 2 - ruleGap, ruleY, layout.divider.thickness);
   rule(context, centre + textWidth / 2 + ruleGap, centre + textWidth / 2 + ruleGap + ruleWidth, ruleY, layout.divider.thickness);
   context.fill();
-  top += referenceHeight + layout.signature.gap;
 
+  // The site under the seal, centred on it.
   context.font = `${layout.signature.size}px ${TEXT_FAMILY}`;
   context.globalAlpha = layout.signature.opacity;
-  context.fillText(layout.signature.text, centre, baseline(context, top, signatureHeight));
+  context.fillText(layout.signature.text, seal.axis, baseline(context, seal.signatureTop, signatureHeight));
   context.globalAlpha = 1;
 }
 

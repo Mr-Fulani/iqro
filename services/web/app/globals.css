@@ -10088,3 +10088,70 @@ html:has(.reader-swipe-surface) body {
     animation-timing-function: linear;
   }
 }
+
+/* «IQRO в приложении» over a shared ayah or du'a on a phone (AppBanner):
+   a narrow strip, no overlay over the page. */
+.app-banner {
+  /* Stays in view above the shared ayah, which the reader scrolls to. */
+  position: sticky;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 8px 10px 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+}
+
+.app-banner-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.app-banner-close:hover {
+  background: var(--bg-subtle);
+}
+
+.app-banner-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.app-banner-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.app-banner-text strong {
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.app-banner-text span {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.app-banner-action {
+  flex: none;
+  white-space: nowrap;
+}

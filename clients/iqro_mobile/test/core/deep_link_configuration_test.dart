@@ -40,6 +40,8 @@ void main() {
       expect(manifest, contains('android:pathPrefix="/$locale/salah/"'));
       expect(manifest, contains('android:path="/$locale/courses"'));
       expect(manifest, contains('android:pathPrefix="/$locale/courses/"'));
+      expect(manifest, contains('android:path="/$locale/quran"'));
+      expect(manifest, contains('android:pathPrefix="/$locale/quran/"'));
     }
     expect(RegExp(r'android:autoVerify="true"').allMatches(manifest).length, 1);
   });
@@ -207,5 +209,48 @@ void main() {
       ).allMatches(project).length,
       3,
     );
+  });
+
+  test('shared ayah links open the reader at that ayah', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final router = createRouter(onboardingComplete: true);
+    addTearDown(router.dispose);
+    const cases = <String, String>{
+      'quran/madani-hafs/surah/87/ayah/5': '/reader/87?ayah=5',
+      'quran/madani-hafs/surah/87/ayah/1': '/reader/87',
+      'quran/madani-hafs/surah/2': '/reader/2',
+      'quran?surah=36&ayah=12': '/reader/36?ayah=12',
+      'quran?surah=36': '/reader/36',
+      'quran': '/app?tab=1',
+      'quran/madani-hafs': '/app?tab=1',
+      'quran/madani-hafs/surah/115': '/app?tab=1',
+      'quran/madani-hafs/surah/2/ayah/999': '/reader/2',
+    };
+    for (final prefix in const <String>['', 'ru/', 'en/', 'ar/', 'tr/']) {
+      cases.forEach((site, route) {
+        final path = normalizeLocalizedQuranDeepLink(
+          Uri.parse('https://iqro.forum/$prefix$site'),
+        );
+        expect(path, route, reason: '$prefix$site');
+        final match = router.configuration.findMatch(Uri.parse(path!));
+        expect(match.matches, isNotEmpty, reason: path);
+      });
+    }
+    expect(
+      router.configuration
+          .findMatch(Uri.parse('/reader/87?ayah=5'))
+          .pathParameters,
+      <String, String>{'surah': '87'},
+    );
+    // App routes and other site pages are left alone.
+    for (final path in const <String>[
+      '/reader/2?ayah=5',
+      '/app?tab=1',
+      '/mushaf?page=3',
+      '/ru/dua/waking-up',
+      '/fr/quran/madani-hafs/surah/1',
+    ]) {
+      expect(normalizeLocalizedQuranDeepLink(Uri.parse(path)), isNull);
+    }
   });
 }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepares the share card's files for the app and the site from the owner's
-masters: 1080 px backgrounds in three fabric colours, the layout and the fonts.
+masters: 1080 px backgrounds in three fabric colours, the landscape link
+preview background of the site, the layout and the fonts.
 
     python3 docs/share-card/tools/build_assets.py
 
@@ -40,6 +41,42 @@ def recolour(image: Image.Image, shift: float, saturation: float, value: float) 
     return Image.fromarray((out * 255).round().astype(np.uint8), "HSV").convert("RGB")
 
 
+# The link preview (og:image, 1200 x 630) is landscape; the frame is a 4:5
+# master. Its relief repeats, so the landscape frame is the post background at
+# 62 %, with the stretch of the top and bottom borders around their centre
+# repeated three times and a stretch of the side borders left out. The cuts lie
+# where the relief on both sides of them matches; a 10 px blend hides the step
+# in the silk.
+PREVIEW = {"scale": 0.62, "columns": (211, 458), "repeat": 3, "rows": (407, 633), "blend": 10}
+
+
+def landscape_preview(post: Image.Image) -> Image.Image:
+    scale = PREVIEW["scale"]
+    source = post.resize((round(post.width * scale), round(post.height * scale)), Image.LANCZOS)
+    pixels = np.asarray(source, dtype=np.float32)
+    left, right = PREVIEW["columns"]
+    top, bottom = PREVIEW["rows"]
+    blend = PREVIEW["blend"]
+
+    def join(first: np.ndarray, second: np.ndarray, axis: int) -> np.ndarray:
+        width = 2 * blend
+        weight = np.linspace(0.0, 1.0, width)
+        weight = weight[None, :, None] if axis == 1 else weight[:, None, None]
+        head = first[:, :-width] if axis == 1 else first[:-width]
+        tail_a = first[:, -width:] if axis == 1 else first[-width:]
+        tail_b = second[:, :width] if axis == 1 else second[:width]
+        rest = second[:, width:] if axis == 1 else second[width:]
+        return np.concatenate([head, tail_a * (1 - weight) + tail_b * weight, rest], axis=axis)
+
+    picture = pixels[:, : left + blend]
+    for _ in range(PREVIEW["repeat"]):
+        picture = join(picture, pixels[:, left - blend : right + blend], 1)
+    picture = join(picture, pixels[:, right - blend :], 1)
+    picture = join(picture[: top + blend], picture[bottom - blend :], 0)
+    image = Image.fromarray(picture.clip(0, 255).round().astype(np.uint8), "RGB")
+    return image.resize((1200, 630), Image.LANCZOS)
+
+
 def main() -> None:
     for target in (APP, WEB):
         target.mkdir(parents=True, exist_ok=True)
@@ -49,6 +86,8 @@ def main() -> None:
             picture = recolour(base, *factors)
             picture.save(APP / f"{name}-{colour}.webp", "WEBP", quality=86, method=6)
             shutil.copyfile(APP / f"{name}-{colour}.webp", WEB / f"{name}-{colour}.webp")
+    post = Image.open(WEB / "post-emerald.webp").convert("RGB")
+    landscape_preview(post).save(WEB / "preview-emerald.jpg", "JPEG", quality=88, optimize=True)
     shutil.copyfile(SPEC / "layout.json", APP / "layout.json")
     shutil.copyfile(SPEC / "layout.json", ROOT / "services/web/lib/share-card-layout.json")
     fonts = ROOT / "clients/iqro_mobile/assets/fonts"

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { DuaChapterBanner, DuaTopBar } from "@/components/DuaChrome";
 import { DuaFeed } from "@/components/DuaFeed";
+import { AppBanner } from "@/components/AppBanner";
 import { duaDisplayTitle, duaShareTitle } from "@/lib/dua-share";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { translate, translatorFor } from "@/lib/translate";
@@ -12,6 +13,7 @@ import {
   PublicContentNotFoundError,
 } from "@/lib/public-content";
 import { createContentMetadata } from "@/lib/seo";
+import { SHARE_PREVIEW_SIZE, sharePreviewPath } from "@/lib/share-preview";
 
 export const revalidate = 3_600;
 
@@ -70,10 +72,17 @@ export async function generateMetadata({
   const route = parseParams(await params);
   const entry = await publishedEntry(route);
   const meaning = entry.translation?.meaning_text.trim();
+  const title = duaShareTitle(entry, route.locale);
   return createContentMetadata(route.locale, {
-    title: duaShareTitle(entry, route.locale),
+    title,
     description: meaning || entry.arabic_text,
     path: `/dua/${entry.collection}/${entry.source_number}`,
+    // In chats the link shows the du'a itself, as the app's share picture.
+    image: {
+      url: sharePreviewPath(route.locale, "dua", entry.collection, entry.source_number),
+      ...SHARE_PREVIEW_SIZE,
+      alt: title,
+    },
   });
 }
 
@@ -90,6 +99,7 @@ export default async function LocalizedDuaEntryPage({
   // chapter's title as a ribbon and the du'a as a card.
   return (
     <div className="dua-page">
+      <AppBanner />
       <DuaTopBar
         locale={route.locale}
         t={translatorFor(route.locale)}

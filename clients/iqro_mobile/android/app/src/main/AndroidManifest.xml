@@ -181,6 +181,47 @@
                     android:scheme="https"
                     android:host="iqro.forum"
                     android:pathPrefix="/tr/courses/" />
+                <!-- Shared ayah links open the reader at the ayah. -->
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:path="/quran" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:pathPrefix="/quran/" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:path="/ru/quran" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:pathPrefix="/ru/quran/" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:path="/en/quran" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:pathPrefix="/en/quran/" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:path="/ar/quran" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:pathPrefix="/ar/quran/" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:path="/tr/quran" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:pathPrefix="/tr/quran/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="es.antonborri.home_widget.action.LAUNCH" />
