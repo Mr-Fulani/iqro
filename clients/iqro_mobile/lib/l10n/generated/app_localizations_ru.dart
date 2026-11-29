@@ -1857,7 +1857,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reminders => 'Напоминания';
 
   @override
-  String get remindersSubtitle => 'Намаз и повторение Корана';
+  String get remindersSubtitle => 'Намаз и азан';
 
   @override
   String get notificationAccess => 'Разрешите уведомления';

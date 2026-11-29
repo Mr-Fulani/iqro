@@ -39,7 +39,7 @@ const PRAYER_LABELS: Record<string, MessageKey> = {
 };
 
 type PrayerEvent = "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
-type ReminderManagerVariant = "all" | "prayer";
+type ReminderManagerVariant = "prayer" | "review";
 
 const PRAYER_EVENTS = Object.entries(PRAYER_LABELS) as Array<[PrayerEvent, MessageKey]>;
 
@@ -49,7 +49,7 @@ const REMINDER_TYPE_LABELS: Record<Reminder["reminder_type"], MessageKey> = {
   quran_review: "reminder.type.review",
 };
 
-export function ReminderManager({ variant = "all" }: { variant?: ReminderManagerVariant }) {
+export function ReminderManager({ variant }: { variant: ReminderManagerVariant }) {
   const { session, isLoggedIn } = useAuth();
   const { formatNumber, locale, t } = useI18n();
   const [reminders, setReminders] = useState<Reminder[]>([]);
@@ -101,10 +101,10 @@ export function ReminderManager({ variant = "all" }: { variant?: ReminderManager
   );
   const enabledReminderCount = useMemo(
     () =>
-      (variant === "prayer" ? prayerReminders : activeReminders).filter(
+      (variant === "prayer" ? prayerReminders : quranReminders).filter(
         (reminder) => reminder.is_enabled,
       ).length,
-    [activeReminders, prayerReminders, variant],
+    [prayerReminders, quranReminders, variant],
   );
   const prayerDeliveryReady = Boolean(
     webPushConnected &&
@@ -696,15 +696,8 @@ export function ReminderManager({ variant = "all" }: { variant?: ReminderManager
         )}
       </div>
 
+      {variant === "prayer" && (
       <div className="prayer-reminder-panel">
-        {variant === "all" && (
-          <div className="surface-head" style={{ marginBottom: 8 }}>
-            <div>
-              <h4 className="surface-title">{t("reminder.prayerTitle")}</h4>
-              <p className="surface-subtitle">{t("reminder.prayerDescription")}</p>
-            </div>
-          </div>
-        )}
         <div className="prayer-location-status">
           <p className="kpi-desc">
             {!webPushConnected
@@ -785,8 +778,9 @@ export function ReminderManager({ variant = "all" }: { variant?: ReminderManager
           })}
         </div>
       </div>
+      )}
 
-      {variant === "all" && (
+      {variant === "review" && (
         <>
       <form
         onSubmit={(event) => void saveReminder(event)}

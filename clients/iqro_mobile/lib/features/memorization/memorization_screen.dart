@@ -15,6 +15,7 @@ import '../audio/recitation_style_label.dart';
 import '../audio/reciter_catalog.dart';
 import '../audio/reciter_portraits.dart';
 import '../quran/quran_models.dart';
+import '../reminders/review_reminders_section.dart';
 import 'memorization_list_card.dart';
 import 'memorization_repository.dart';
 import 'memorization_tajweed_text.dart';
@@ -180,6 +181,10 @@ class _MemorizationScreenBodyState
               onAssess: _assess,
               onReset: _confirmReset,
             ),
+          if (!_editing) ...const <Widget>[
+            SizedBox(height: 24),
+            ReviewRemindersSection(),
+          ],
         ],
       ),
     );
