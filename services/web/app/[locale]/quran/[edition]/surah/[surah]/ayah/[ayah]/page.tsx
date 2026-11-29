@@ -13,6 +13,9 @@ import {
 import { editionName, quranAyahPath, quranSurahPath, surahName } from "@/lib/quran-content";
 import { localizedPath } from "@/lib/routing";
 import { absoluteSiteUrl, createContentMetadata } from "@/lib/seo";
+import QuranPage from "@/components/QuranPage";
+import { AppBanner } from "@/components/AppBanner";
+import { SHARE_PREVIEW_SIZE, sharePreviewPath } from "@/lib/share-preview";
 
 export const revalidate = 3_600;
 
@@ -65,28 +68,47 @@ async function publishedAyah(edition: string, surah: number, ayah: number) {
   }
 }
 
+/** The ayah's text, cut at a word near 160 characters. */
+function ayahSnippet(text: string): string {
+  const words = text.trim().split(/\s+/);
+  let snippet = "";
+  for (const word of words) {
+    if (snippet && snippet.length + word.length + 1 > 160) return `${snippet} …`;
+    snippet = snippet ? `${snippet} ${word}` : word;
+  }
+  return snippet;
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<RouteParams>;
 }): Promise<Metadata> {
   const route = parseParams(await params);
-  const [edition, surah] = await publishedAyah(route.edition, route.surah, route.ayah);
+  const [edition, surah, ayah] = await publishedAyah(route.edition, route.surah, route.ayah);
   const name = surahName(surah, route.locale);
 
+  const title = translate(route.locale, "quran.deep.ayahTitle", {
+    surah: route.surah,
+    ayah: route.ayah,
+    name,
+  });
   return createContentMetadata(route.locale, {
-    title: translate(route.locale, "quran.deep.ayahTitle", {
-      surah: route.surah,
-      ayah: route.ayah,
-      name,
-    }),
-    description: translate(route.locale, "quran.deep.ayahDescription", {
+    title,
+    // The ayah's own words first: the snippet in search and chats quotes it.
+    description: `${ayahSnippet(ayah.text_uthmani)} — ${translate(route.locale, "quran.deep.ayahDescription", {
       surah: route.surah,
       ayah: route.ayah,
       name,
       edition: editionName(edition, route.locale),
-    }),
+    })}`,
     path: quranAyahPath(route.edition, route.surah, route.ayah),
+    // In chats the link shows the ayah itself, as the app's share picture.
+    image: {
+      url: sharePreviewPath(route.locale, "quran", route.edition, route.surah, route.ayah),
+      ...SHARE_PREVIEW_SIZE,
+      alt: title,
+    },
   });
 }
 
@@ -141,75 +163,85 @@ export default async function PublishedAyahPage({
     ],
   }).replace(/</g, "\\u003c");
 
+  // The whole surah in the site's reader, at this ayah. Until the reader
+  // mounts (and for search engines) the server HTML is this ayah alone.
   return (
-    <div className="seo-quran-page">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJson }} />
-      <nav className="breadcrumbs" aria-label={translate(route.locale, "quran.deep.breadcrumbs")}>
-        <ol>
-          <li><Link href={localizedPath(route.locale, "/quran")}>{translate(route.locale, "nav.quran")}</Link></li>
-          <li><Link href={localizedPath(route.locale, surahPath)}>{name}</Link></li>
-          <li aria-current="page">
-            {translate(route.locale, "common.ayah", {
-              ayah: numberFormatter.format(route.ayah),
-            })}
-          </li>
-        </ol>
-      </nav>
+      <AppBanner />
+      <QuranPage
+        link={{ surah: route.surah, ayah: route.ayah }}
+        fallback={
+          <div className="seo-quran-page" aria-busy="true">
+            <nav className="breadcrumbs" aria-label={translate(route.locale, "quran.deep.breadcrumbs")}>
+              <ol>
+                <li><Link href={localizedPath(route.locale, "/quran")}>{translate(route.locale, "nav.quran")}</Link></li>
+                <li><Link href={localizedPath(route.locale, surahPath)}>{name}</Link></li>
+                <li aria-current="page">
+                  {translate(route.locale, "common.ayah", {
+                    ayah: numberFormatter.format(route.ayah),
+                  })}
+                </li>
+              </ol>
+            </nav>
 
-      <header className="surface seo-quran-hero">
-        <div>
-          <p className="eyebrow">{surah.name_ar}</p>
-          <h1>{title}</h1>
-          <p>{description}</p>
-          <p className="seo-content-version">
-            {translate(route.locale, "quran.deep.editionVersion", {
-              edition: editionName(edition, route.locale),
-              version: edition.active_version?.version || ayah.content_version,
-            })}
-          </p>
-        </div>
-        <Link href={localizedPath(route.locale, surahPath)} className="btn btn-secondary">
-          {translate(route.locale, "quran.deep.allAyahs")}
-        </Link>
-      </header>
+            <header className="surface seo-quran-hero">
+              <div>
+                <p className="eyebrow">{surah.name_ar}</p>
+                <h1>{title}</h1>
+                <p>{description}</p>
+                <p className="seo-content-version">
+                  {translate(route.locale, "quran.deep.editionVersion", {
+                    edition: editionName(edition, route.locale),
+                    version: edition.active_version?.version || ayah.content_version,
+                  })}
+                </p>
+              </div>
+              <Link href={localizedPath(route.locale, surahPath)} className="btn btn-secondary">
+                {translate(route.locale, "quran.deep.allAyahs")}
+              </Link>
+            </header>
 
-      <article className="ayah-card seo-single-ayah">
-        <div className="ayah-header">
-          <span className="ayah-badge">{numberFormatter.format(ayah.number)}</span>
-          <span className="surface-subtitle">
-            {translate(route.locale, "quran.ayahMeta", {
-              ayah: numberFormatter.format(ayah.number),
-              juz: numberFormatter.format(ayah.juz_number),
-            })}
-          </span>
-        </div>
-        <p className="quran-arabic-text" lang="ar" dir="rtl">{ayah.text_uthmani}</p>
-      </article>
+            <article className="ayah-card seo-single-ayah">
+              <div className="ayah-header">
+                <span className="ayah-badge">{numberFormatter.format(ayah.number)}</span>
+                <span className="surface-subtitle">
+                  {translate(route.locale, "quran.ayahMeta", {
+                    ayah: numberFormatter.format(ayah.number),
+                    juz: numberFormatter.format(ayah.juz_number),
+                  })}
+                </span>
+              </div>
+              <p className="quran-arabic-text" lang="ar" dir="rtl">{ayah.text_uthmani}</p>
+            </article>
 
-      <nav className="seo-ayah-pagination" aria-label={translate(route.locale, "quran.deep.breadcrumbs")}>
-        {route.ayah > 1 ? (
-          <Link
-            className="btn btn-secondary"
-            href={localizedPath(
-              route.locale,
-              quranAyahPath(route.edition, route.surah, route.ayah - 1),
-            )}
-          >
-            {translate(route.locale, "quran.deep.previousAyah")}
-          </Link>
-        ) : <span />}
-        {route.ayah < surah.ayah_count ? (
-          <Link
-            className="btn btn-secondary"
-            href={localizedPath(
-              route.locale,
-              quranAyahPath(route.edition, route.surah, route.ayah + 1),
-            )}
-          >
-            {translate(route.locale, "quran.deep.nextAyah")}
-          </Link>
-        ) : <span />}
-      </nav>
-    </div>
+            <nav className="seo-ayah-pagination" aria-label={translate(route.locale, "quran.deep.breadcrumbs")}>
+              {route.ayah > 1 ? (
+                <Link
+                  className="btn btn-secondary"
+                  href={localizedPath(
+                    route.locale,
+                    quranAyahPath(route.edition, route.surah, route.ayah - 1),
+                  )}
+                >
+                  {translate(route.locale, "quran.deep.previousAyah")}
+                </Link>
+              ) : <span />}
+              {route.ayah < surah.ayah_count ? (
+                <Link
+                  className="btn btn-secondary"
+                  href={localizedPath(
+                    route.locale,
+                    quranAyahPath(route.edition, route.surah, route.ayah + 1),
+                  )}
+                >
+                  {translate(route.locale, "quran.deep.nextAyah")}
+                </Link>
+              ) : <span />}
+            </nav>
+          </div>
+        }
+      />
+    </>
   );
 }

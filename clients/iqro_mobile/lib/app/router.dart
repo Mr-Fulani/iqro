@@ -87,6 +87,42 @@ String? normalizeLocalizedCoursesDeepLink(Uri uri) {
   return '/${segments.skip(1).join('/')}';
 }
 
+/// Web Quran addresses open the reader: `/{locale}/quran/{mushaf}/surah/{n}`
+/// (and its `/ayah/{k}`) or the site reader's `/{locale}/quran?surah=n&ayah=k`
+/// open surah n at ayah k; the other Quran pages open the Quran tab. The
+/// locale may be left out, as in the site's own redirects.
+String? normalizeLocalizedQuranDeepLink(Uri uri) {
+  var segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+  if (segments.isNotEmpty &&
+      _supportedWebLinkLocales.contains(segments.first)) {
+    segments = segments.skip(1).toList();
+  }
+  if (segments.isEmpty || segments.first != 'quran') return null;
+  int? number(String? value, int max) {
+    final parsed = int.tryParse(value ?? '');
+    return parsed != null && parsed >= 1 && parsed <= max ? parsed : null;
+  }
+
+  String reader(int surah, int? ayah) => ayah == null || ayah <= 1
+      ? '/reader/$surah'
+      : '/reader/$surah?ayah=$ayah';
+  if (segments.length >= 4 && segments[2] == 'surah') {
+    final surah = number(segments[3], 114);
+    if (surah == null) return '/app?tab=1';
+    final ayah = segments.length >= 6 && segments[4] == 'ayah'
+        ? number(segments[5], 286)
+        : null;
+    return reader(surah, ayah);
+  }
+  if (segments.length == 1) {
+    final surah = number(uri.queryParameters['surah'], 114);
+    if (surah != null) {
+      return reader(surah, number(uri.queryParameters['ayah'], 286));
+    }
+  }
+  return '/app?tab=1';
+}
+
 GoRouter createRouter({required bool onboardingComplete}) {
   return GoRouter(
     initialLocation: onboardingComplete ? '/app' : '/onboarding',
@@ -96,7 +132,8 @@ GoRouter createRouter({required bool onboardingComplete}) {
         homeWidgetRoute(state.uri) ??
         normalizeLocalizedDuaDeepLink(state.uri) ??
         normalizeLocalizedSalahDeepLink(state.uri) ??
-        normalizeLocalizedCoursesDeepLink(state.uri),
+        normalizeLocalizedCoursesDeepLink(state.uri) ??
+        normalizeLocalizedQuranDeepLink(state.uri),
     routes: <RouteBase>[
       GoRoute(
         path: '/onboarding',

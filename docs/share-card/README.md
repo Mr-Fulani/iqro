@@ -31,6 +31,8 @@
 | --- | --- | --- | --- | --- | --- |
 | <img src="../images/share-card-2026-11-29/app-card-ayah-story-emerald.jpg" width="150" alt="Короткий аят с печатью IQRO"> | <img src="../images/share-card-2026-11-29/app-card-kursi-midnight.jpg" width="150" alt="Аят аль-Курси с печатью IQRO"> | <img src="../images/share-card-2026-11-29/app-card-part-post-midnight.jpg" width="150" alt="Два слова аята с печатью IQRO"> | <img src="../images/share-card-2026-11-29/app-card-dua-tr.jpg" width="150" alt="Ду‘а с переводом и печатью IQRO"> | <img src="../images/share-card-2026-11-29/web-card-dua-turquoise.jpg" width="150" alt="Ду‘а с сайта с печатью IQRO"> | <img src="../images/share-card-2026-11-29/app-sheet-story.jpg" width="150" alt="Окно «Поделиться» в приложении"> |
 
+**Превью ссылки в чатах (добавлено 29.11.2026).** Ссылки на аят и ду‘а показывают в чатах горизонтальную картинку 1200 × 630 в том же оформлении: рамка собрана из заготовки 4:5 (`preview-emerald.jpg`, тот же `tools/build_assets.py`), печать IQRO справа внизу. Рисует сервер сайта — [ayah-share-landing.md](../ayah-share-landing.md).
+
 Чем реализация отличается от текста ниже (ТЗ писалось до неё):
 
 - Рамка одна, тонкая; ткань по умолчанию — изумруд (решения владельца, раздел 11). Поле не затемняется программно: на заготовках оно и так тёмное и ровное.
