@@ -1,5 +1,24 @@
 part of 'onboarding_screen.dart';
 
+/// The dark the photo pages fade into, and their accent.
+const _heroNight = Color(0xFF04120F);
+const _heroGold = Color(0xFFE2B665);
+const _glass = Color(0x66061C26);
+
+const _photoWelcome = 'assets/onboarding/welcome.webp';
+const _photoWelcomeNight = 'assets/player_backgrounds/desert-night.webp';
+const _photoQuran = 'assets/onboarding/tour_quran.webp';
+const _photoAudio = 'assets/onboarding/tour_audio.webp';
+const _photoStudy = 'assets/onboarding/tour_study.webp';
+const _photoDaily = 'assets/onboarding/tour_daily.webp';
+const _photoMemorization = 'assets/onboarding/goal_memorization.webp';
+const _photoDua = 'assets/onboarding/goal_dua.webp';
+const _photoPrayer = 'assets/onboarding/prayer.webp';
+const _photoReminders = 'assets/player_backgrounds/palm-oasis.webp';
+const _photoAnalytics = 'assets/player_backgrounds/sea-dawn.webp';
+const _photoDone = 'assets/onboarding/done.webp';
+
+/// Over the photo: the steps as thin bars, then back or the brand, and skip.
 class _Header extends StatelessWidget {
   const _Header({
     required this.index,
@@ -18,9 +37,34 @@ class _Header extends StatelessWidget {
     final theme = Theme.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 12, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 0),
       child: Column(
         children: <Widget>[
+          Semantics(
+            label: context.l10n.onboardingStepOf(index + 1, total),
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  children: List<Widget>.generate(total, (item) {
+                    return Expanded(
+                      child: Container(
+                        height: 3,
+                        margin: const EdgeInsets.symmetric(horizontal: 2),
+                        decoration: BoxDecoration(
+                          color: item <= index
+                              ? Colors.white
+                              : Colors.white.withValues(alpha: .36),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           SizedBox(
             height: 48,
             child: Row(
@@ -30,17 +74,21 @@ class _Header extends StatelessWidget {
                     key: const Key('onboarding-back'),
                     tooltip: context.l10n.back,
                     onPressed: onBack,
+                    style: IconButton.styleFrom(
+                      backgroundColor: _glass,
+                      foregroundColor: Colors.white,
+                    ),
                     icon: const BackButtonIcon(),
                   )
                 else ...<Widget>[
-                  const SizedBox(width: 12),
-                  const IqroAnimatedLogo(size: 36),
+                  const SizedBox(width: 8),
+                  const IqroAnimatedLogo(size: 34),
                   const SizedBox(width: 8),
                   ExcludeSemantics(
                     child: Text(
                       arabic ? 'إقرأ' : 'IQRO',
                       style: theme.textTheme.titleLarge?.copyWith(
-                        color: theme.colorScheme.primary,
+                        color: Colors.white,
                         letterSpacing: arabic ? 0 : 2,
                       ),
                     ),
@@ -54,6 +102,14 @@ class _Header extends StatelessWidget {
                         : TextButton(
                             key: const Key('onboarding-skip-tour'),
                             onPressed: onSkipTour,
+                            style: TextButton.styleFrom(
+                              backgroundColor: _glass,
+                              foregroundColor: Colors.white,
+                              shape: const StadiumBorder(),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                            ),
                             child: Text(
                               context.l10n.onboardingSkipTour,
                               maxLines: 1,
@@ -63,31 +119,6 @@ class _Header extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 6),
-          Semantics(
-            label: context.l10n.onboardingStepOf(index + 1, total),
-            child: ExcludeSemantics(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  children: List<Widget>.generate(total, (item) {
-                    return Expanded(
-                      child: Container(
-                        height: 4,
-                        margin: const EdgeInsets.symmetric(horizontal: 2),
-                        decoration: BoxDecoration(
-                          color: item <= index
-                              ? theme.colorScheme.primary
-                              : context.iqroColors.line,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ),
             ),
           ),
         ],
@@ -105,57 +136,183 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          for (final (index, child) in children.indexed) ...<Widget>[
-            if (index > 0) const SizedBox(height: 6),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: child,
-            ),
-          ],
-        ],
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: iqroLandscapeContentWidth - 40,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              for (final (index, child) in children.indexed) ...<Widget>[
+                if (index > 0) const SizedBox(height: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  child: child,
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge(this.icon, {this.strong = false});
+/// A photo that drifts closer once, slowly; still under "reduce motion".
+class _SlowZoom extends StatefulWidget {
+  const _SlowZoom({required this.child});
 
-  final IconData icon;
-  final bool strong;
+  final Widget child;
+
+  @override
+  State<_SlowZoom> createState() => _SlowZoomState();
+}
+
+class _SlowZoomState extends State<_SlowZoom>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 14),
+  );
+  late final _scale = Tween<double>(
+    begin: 1,
+    end: 1.07,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 0;
+    } else if (!_controller.isAnimating && _controller.value == 0) {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ExcludeSemantics(
-      child: Container(
-        width: 64,
-        height: 64,
-        decoration: BoxDecoration(
-          color: strong ? scheme.primary : scheme.primaryContainer,
-          shape: BoxShape.circle,
-        ),
-        child: IqroIcon(
-          icon,
-          size: 30,
-          color: strong ? scheme.onPrimary : scheme.primary,
-        ),
-      ),
+    return ClipRect(
+      child: ScaleTransition(scale: _scale, child: widget.child),
     );
   }
 }
 
+/// A photo over the upper part of the screen that fades into the dark the
+/// text sits on. The text scrolls when it is taller than the screen.
+class _HeroPage extends StatelessWidget {
+  const _HeroPage({
+    required this.asset,
+    required this.child,
+    this.alignment = Alignment.center,
+  });
+
+  final String asset;
+  final Alignment alignment;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        const ColoredBox(color: _heroNight),
+        Align(
+          alignment: Alignment.topCenter,
+          child: FractionallySizedBox(
+            widthFactor: 1,
+            heightFactor: .62,
+            child: _SlowZoom(
+              child: Image.asset(
+                asset,
+                fit: BoxFit.cover,
+                alignment: alignment,
+                width: double.infinity,
+                height: double.infinity,
+                excludeFromSemantics: true,
+              ),
+            ),
+          ),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[
+                Color(0x9904120F),
+                Color(0x0004120F),
+                Color(0x0004120F),
+                Color(0xCC04120F),
+                _heroNight,
+              ],
+              stops: <double>[0, .16, .26, .48, .62],
+            ),
+          ),
+        ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final inset = top + 84;
+            return SingleChildScrollView(
+              padding: EdgeInsetsDirectional.fromSTEB(20, inset, 20, 12),
+              child: SafeArea(
+                top: false,
+                bottom: false,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: math.max(0, constraints.maxHeight - inset - 12),
+                  ),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: iqroLandscapeContentWidth - 40,
+                      ),
+                      child: DefaultTextStyle.merge(
+                        style: const TextStyle(color: Colors.white),
+                        child: child,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+TextStyle? _heroTitle(ThemeData theme) =>
+    theme.textTheme.displaySmall?.copyWith(
+      color: Colors.white,
+      shadows: const <Shadow>[
+        Shadow(color: Color(0x73000000), blurRadius: 18, offset: Offset(0, 2)),
+      ],
+    );
+
+/// A question step: its photo as a band on top, the step on a sheet over it.
 class _StepFrame extends StatelessWidget {
   const _StepFrame({
+    required this.photo,
     required this.title,
     required this.body,
     required this.child,
+    this.photoAlignment = Alignment.center,
     this.top,
   });
 
+  final String photo;
+  final Alignment photoAlignment;
   final Widget? top;
   final String title;
   final String body;
@@ -164,36 +321,122 @@ class _StepFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 20),
-      // On a tablet the step keeps the width of a page (see IqroPage).
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: iqroLandscapeContentWidth - 40,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final inset = MediaQuery.paddingOf(context).top;
+    final motion = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 500);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final photoHeight =
+            inset + (constraints.maxHeight * .22).clamp(104.0, 176.0);
+        const overlap = 28.0;
+        return SingleChildScrollView(
+          child: Stack(
             children: <Widget>[
-              if (top != null) ...<Widget>[top!, const SizedBox(height: 18)],
-              Semantics(
-                header: true,
-                child: Text(title, style: theme.textTheme.headlineMedium),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                body,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              SizedBox(
+                height: photoHeight,
+                width: double.infinity,
+                child: ExcludeSemantics(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      AnimatedSwitcher(
+                        duration: motion,
+                        layoutBuilder: (current, previous) => Stack(
+                          fit: StackFit.expand,
+                          children: <Widget>[...previous, ?current],
+                        ),
+                        child: Image.asset(
+                          photo,
+                          key: ValueKey<String>(photo),
+                          fit: BoxFit.cover,
+                          alignment: photoAlignment,
+                        ),
+                      ),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: <Color>[
+                              Color(0x9904120F),
+                              Color(0x1A04120F),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 20),
-              child,
+              Padding(
+                padding: EdgeInsets.only(top: photoHeight - overlap),
+                child: Container(
+                  width: double.infinity,
+                  constraints: BoxConstraints(
+                    minHeight: math.max(
+                      0,
+                      constraints.maxHeight - photoHeight + overlap,
+                    ),
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.scaffoldBackgroundColor,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(overlap),
+                    ),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x40000000),
+                        blurRadius: 24,
+                        offset: Offset(0, -8),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 20),
+                  // On a tablet the step keeps the width of a page.
+                  child: SafeArea(
+                    top: false,
+                    bottom: false,
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: iqroLandscapeContentWidth - 40,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                title,
+                                style: theme.textTheme.headlineMedium,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              body,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            if (top != null) ...<Widget>[
+                              top!,
+                              const SizedBox(height: 16),
+                            ],
+                            child,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -221,12 +464,16 @@ class _Choice extends StatelessWidget {
     required this.onTap,
     required this.child,
     this.choiceKey,
+    this.check = true,
+    this.padding = const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
   });
 
   final bool selected;
   final VoidCallback? onTap;
   final Widget child;
   final Key? choiceKey;
+  final bool check;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -240,17 +487,79 @@ class _Choice extends StatelessWidget {
         onTap: onTap,
         color: selected ? scheme.primaryContainer : null,
         borderColor: selected ? scheme.primary : null,
-        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
+        padding: padding,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 32),
           child: Row(
             children: <Widget>[
               Expanded(child: child),
-              if (selected) ...<Widget>[
+              if (selected && check) ...<Widget>[
                 const SizedBox(width: 8),
                 Icon(Icons.check_circle, color: scheme.primary),
               ],
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A choice on a photo page: dark glass, ivory when selected.
+class _GlassChoice extends StatelessWidget {
+  const _GlassChoice({
+    required this.choiceKey,
+    required this.selected,
+    required this.onTap,
+    required this.child,
+  });
+
+  final Key choiceKey;
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = selected ? const Color(0xFF0A2B24) : Colors.white;
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        key: choiceKey,
+        color: selected ? const Color(0xFFFFFDF8) : _glass,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: selected
+                ? Colors.white
+                : Colors.white.withValues(alpha: .38),
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  if (selected) ...<Widget>[
+                    Icon(Icons.check_rounded, size: 20, color: ink),
+                    const SizedBox(width: 6),
+                  ],
+                  Flexible(
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(color: ink),
+                      child: child,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -268,55 +577,89 @@ class _LanguageStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return _StepFrame(
-      top: const _Badge(Icons.translate),
-      title: l10n.onboardingWelcomeTitle,
-      body: l10n.onboardingWelcomeBody,
+    final night = theme.brightness == Brightness.dark;
+    Widget choice((String, String, String) language) {
+      final (code, name, _) = language;
+      return _GlassChoice(
+        choiceKey: Key('onboarding-language-$code'),
+        selected: selected == code,
+        onTap: () => onSelected(code),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              name,
+              textAlign: TextAlign.center,
+              textDirection: code == 'ar'
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: selected == code
+                    ? const Color(0xFF0A2B24)
+                    : Colors.white,
+              ),
+            ),
+            if (code == 'ar')
+              Text(
+                l10n.onboardingRtl,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: selected == code
+                      ? const Color(0xFF3E4A44)
+                      : Colors.white.withValues(alpha: .8),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return _HeroPage(
+      asset: night ? _photoWelcomeNight : _photoWelcome,
+      alignment: night ? Alignment.center : const Alignment(.4, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          IqroEyebrow(l10n.chooseLanguage),
+          Semantics(
+            header: true,
+            child: Text(l10n.onboardingWelcomeTitle, style: _heroTitle(theme)),
+          ),
           const SizedBox(height: 10),
-          for (final (code, name, short) in _languages) ...<Widget>[
-            _Choice(
-              choiceKey: Key('onboarding-language-$code'),
-              selected: selected == code,
-              onTap: () => onSelected(code),
+          Text(
+            l10n.onboardingWelcomeBody,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: Colors.white.withValues(alpha: .9),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            l10n.chooseLanguage,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: Colors.white.withValues(alpha: .82),
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (var row = 0; row < _languages.length; row += 2) ...<Widget>[
+            if (row > 0) const SizedBox(height: 10),
+            IntrinsicHeight(
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor: selected == code
-                        ? theme.colorScheme.primary
-                        : context.iqroColors.panelSoft,
-                    foregroundColor: selected == code
-                        ? theme.colorScheme.onPrimary
-                        : theme.colorScheme.onSurface,
-                    child: ExcludeSemantics(
-                      child: Text(short, style: theme.textTheme.labelSmall),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Text(
-                      name,
-                      textDirection: code == 'ar'
-                          ? TextDirection.rtl
-                          : TextDirection.ltr,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                  ),
-                  if (code == 'ar') ...<Widget>[
-                    const SizedBox(width: 8),
-                    Flexible(child: _Hint(l10n.onboardingRtl)),
-                  ],
+                  Expanded(child: choice(_languages[row])),
+                  const SizedBox(width: 10),
+                  Expanded(child: choice(_languages[row + 1])),
                 ],
               ),
             ),
-            const SizedBox(height: 10),
           ],
-          const SizedBox(height: 4),
-          _Hint(l10n.onboardingLanguageHint),
+          const SizedBox(height: 12),
+          Text(
+            l10n.onboardingLanguageHint,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: Colors.white.withValues(alpha: .74),
+            ),
+          ),
         ],
       ),
     );
@@ -339,12 +682,8 @@ class _TourStep extends StatelessWidget {
     final l10n = context.l10n;
     final slides = <_TourSlideData>[
       _TourSlideData(
-        Icons.menu_book_rounded,
-        const <IconData>[
-          Icons.translate,
-          Icons.auto_stories_outlined,
-          Icons.bookmark_outline,
-        ],
+        _photoQuran,
+        const Alignment(-.3, 0),
         l10n.onboardingTourQuranTitle,
         <String>[
           l10n.onboardingTourQuran1,
@@ -353,12 +692,8 @@ class _TourStep extends StatelessWidget {
         ],
       ),
       _TourSlideData(
-        Icons.headphones_rounded,
-        const <IconData>[
-          Icons.graphic_eq,
-          Icons.queue_music,
-          Icons.download_for_offline_outlined,
-        ],
+        _photoAudio,
+        Alignment.topCenter,
         l10n.onboardingTourAudioTitle,
         <String>[
           l10n.onboardingTourAudio1,
@@ -367,12 +702,8 @@ class _TourStep extends StatelessWidget {
         ],
       ),
       _TourSlideData(
-        Icons.school_outlined,
-        const <IconData>[
-          Icons.track_changes_outlined,
-          Icons.repeat,
-          Icons.ondemand_video_outlined,
-        ],
+        _photoStudy,
+        Alignment.topCenter,
         l10n.onboardingTourStudyTitle,
         <String>[
           l10n.onboardingTourStudy1,
@@ -381,12 +712,8 @@ class _TourStep extends StatelessWidget {
         ],
       ),
       _TourSlideData(
-        iqroSalahIcon,
-        const <IconData>[
-          Icons.explore_outlined,
-          Icons.calendar_month_outlined,
-          iqroDuaIcon,
-        ],
+        _photoDaily,
+        const Alignment(.45, 0),
         l10n.onboardingTourDailyTitle,
         <String>[
           l10n.onboardingTourDaily1,
@@ -395,7 +722,6 @@ class _TourStep extends StatelessWidget {
         ],
       ),
     ];
-    final scheme = Theme.of(context).colorScheme;
     return Column(
       children: <Widget>[
         Expanded(
@@ -421,8 +747,8 @@ class _TourStep extends StatelessWidget {
                   margin: const EdgeInsets.symmetric(horizontal: 3),
                   decoration: BoxDecoration(
                     color: index == slide
-                        ? scheme.primary
-                        : context.iqroColors.line,
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: .34),
                     borderRadius: BorderRadius.circular(8),
                   ),
                 );
@@ -436,18 +762,11 @@ class _TourStep extends StatelessWidget {
   }
 }
 
-/// IqroIcon only for the hand-drawn glyphs: it shows book icons as the brand
-/// seal, which reads as a logo here.
-Widget _glyph(IconData icon, double size, Color color) =>
-    icon == iqroSalahIcon || icon == iqroDuaIcon
-    ? IqroIcon(icon, size: size, color: color)
-    : Icon(icon, size: size, color: color);
-
 class _TourSlideData {
-  const _TourSlideData(this.icon, this.extras, this.title, this.points);
+  const _TourSlideData(this.photo, this.alignment, this.title, this.points);
 
-  final IconData icon;
-  final List<IconData> extras;
+  final String photo;
+  final Alignment alignment;
   final String title;
   final List<String> points;
 }
@@ -460,59 +779,18 @@ class _TourSlide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return SingleChildScrollView(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 12),
+    return _HeroPage(
+      asset: data.photo,
+      alignment: data.alignment,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          ExcludeSemantics(
-            child: Container(
-              height: 210,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Container(
-                    width: 104,
-                    height: 104,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
-                      shape: BoxShape.circle,
-                    ),
-                    child: _glyph(data.icon, 56, scheme.primary),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      for (final icon in data.extras)
-                        Container(
-                          width: 44,
-                          height: 44,
-                          margin: const EdgeInsets.symmetric(horizontal: 6),
-                          decoration: BoxDecoration(
-                            color: scheme.surface,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: _glyph(icon, 24, context.iqroColors.gold),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 22),
           Semantics(
             header: true,
-            child: Text(data.title, style: theme.textTheme.headlineMedium),
+            child: Text(data.title, style: _heroTitle(theme)),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           for (final point in data.points)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -524,14 +802,19 @@ class _TourSlide extends StatelessWidget {
                     child: Container(
                       width: 8,
                       height: 8,
-                      decoration: BoxDecoration(
-                        color: context.iqroColors.gold,
+                      decoration: const BoxDecoration(
+                        color: _heroGold,
                         shape: BoxShape.circle,
                       ),
                     ),
                   ),
                   Expanded(
-                    child: Text(point, style: theme.textTheme.bodyLarge),
+                    child: Text(
+                      point,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: Colors.white.withValues(alpha: .94),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -563,40 +846,89 @@ class _PlanStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final goals = <(String, IconData, String)>[
-      ('reading', Icons.menu_book_outlined, l10n.goalReading),
-      ('memorization', Icons.repeat, l10n.goalMemorization),
-      ('prayer', iqroSalahIcon, l10n.goalPrayer),
-      ('dua', iqroDuaIcon, l10n.goalDua),
+    final goals = <(String, String, String)>[
+      ('reading', _photoQuran, l10n.goalReading),
+      ('memorization', _photoMemorization, l10n.goalMemorization),
+      ('prayer', _photoDaily, l10n.goalPrayer),
+      ('dua', _photoDua, l10n.goalDua),
     ];
     final max = switch (unit) {
       DailyUnit.minutes => 60,
       DailyUnit.pages => 30,
       DailyUnit.ayahs => 50,
     };
+    // Large text: one goal per row, two would break words.
+    final single = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    Widget tile((String, String, String) item) {
+      final (code, photo, label) = item;
+      return _Choice(
+        choiceKey: Key('onboarding-goal-$code'),
+        selected: goal == code,
+        onTap: () => onGoal(code),
+        check: single,
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 10, 8),
+        child: Row(
+          children: <Widget>[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(13),
+              child: Image.asset(
+                photo,
+                width: 46,
+                height: 46,
+                cacheWidth: 184,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final selected = goals.firstWhere(
+      (item) => item.$1 == goal,
+      orElse: () => goals.first,
+    );
+    final segments = SegmentedButton.styleFrom(
+      selectedBackgroundColor: theme.colorScheme.primary,
+      selectedForegroundColor: theme.colorScheme.onPrimary,
+    );
     return _StepFrame(
+      photo: selected.$2,
       title: l10n.onboardingGoalTitle,
       body: l10n.onboardingGoalBody,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          for (final (code, icon, label) in goals) ...<Widget>[
-            _Choice(
-              choiceKey: Key('onboarding-goal-$code'),
-              selected: goal == code,
-              onTap: () => onGoal(code),
-              child: Row(
-                children: <Widget>[
-                  IqroIcon(icon, color: theme.colorScheme.primary),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(label, style: theme.textTheme.titleMedium),
-                  ),
-                ],
+          if (single)
+            for (final item in goals) ...<Widget>[
+              tile(item),
+              const SizedBox(height: 10),
+            ]
+          else
+            for (var row = 0; row < goals.length; row += 2) ...<Widget>[
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Expanded(child: tile(goals[row])),
+                    const SizedBox(width: 10),
+                    Expanded(child: tile(goals[row + 1])),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-          ],
+              const SizedBox(height: 10),
+            ],
           const SizedBox(height: 8),
           IqroEyebrow(l10n.onboardingDailyNorm),
           const SizedBox(height: 10),
@@ -614,6 +946,7 @@ class _PlanStep extends StatelessWidget {
               selected: <DailyUnit>{unit},
               onSelectionChanged: (value) => onUnit(value.first),
               showSelectedIcon: false,
+              style: segments,
             ),
           ),
           const SizedBox(height: 14),
@@ -690,7 +1023,8 @@ class _PrayerStep extends StatelessWidget {
         : location!.placeName(locale);
     final fromDevice = location != null && cityName == null;
     return _StepFrame(
-      top: const _Badge(iqroSalahIcon),
+      photo: _photoPrayer,
+      photoAlignment: const Alignment(.5, 0),
       title: l10n.onboardingPrayerTitle,
       body: l10n.onboardingPrayerBody,
       child: Column(
@@ -766,6 +1100,10 @@ class _PrayerStep extends StatelessWidget {
                 selected: <String>{asrMethod},
                 onSelectionChanged: (value) => onAsr(value.single),
                 showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  selectedBackgroundColor: theme.colorScheme.primary,
+                  selectedForegroundColor: theme.colorScheme.onPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -935,6 +1273,7 @@ class _RemindersStep extends StatelessWidget {
       l10n.isha,
     ].join(', ');
     return _StepFrame(
+      photo: _photoReminders,
       top: ExcludeSemantics(
         child: Container(
           width: double.infinity,
@@ -1037,7 +1376,7 @@ class _ReminderSoundStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return _StepFrame(
-      top: const _Badge(Icons.volume_up_outlined),
+      photo: _photoReminders,
       title: l10n.onboardingSoundTitle,
       body: on ? l10n.onboardingSoundOn : l10n.onboardingSoundBody,
       child: IqroCard(
@@ -1066,7 +1405,7 @@ class _ExactRemindersStep extends StatelessWidget {
       l10n.onboardingExactStep3,
     ];
     return _StepFrame(
-      top: const _Badge(Icons.alarm_on_outlined),
+      photo: _photoReminders,
       title: l10n.onboardingExactTitle,
       body: l10n.onboardingExactBody,
       child: IqroCard(
@@ -1122,7 +1461,7 @@ class _AnalyticsStep extends StatelessWidget {
       ),
     );
     return _StepFrame(
-      top: const _Badge(Icons.insights_outlined),
+      photo: _photoAnalytics,
       title: l10n.analyticsTitle,
       body: l10n.analyticsCardText,
       child: Column(
@@ -1173,19 +1512,40 @@ class _DoneStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return _StepFrame(
-      top: const _Badge(Icons.check_rounded, strong: true),
-      title: l10n.onboardingDoneTitle,
-      body: l10n.onboardingDoneBody,
+    return _HeroPage(
+      asset: _photoDone,
+      alignment: const Alignment(.3, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          IqroCard(
+          Semantics(
+            header: true,
+            child: Text(l10n.onboardingDoneTitle, style: _heroTitle(theme)),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            l10n.onboardingDoneBody,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: Colors.white.withValues(alpha: .9),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            decoration: BoxDecoration(
+              color: _glass,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: Colors.white.withValues(alpha: .24)),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Column(
               children: <Widget>[
                 for (final (index, (label, value, ok)) in rows.indexed) ...[
-                  if (index > 0) const Divider(height: 1),
+                  if (index > 0)
+                    Divider(
+                      height: 1,
+                      color: Colors.white.withValues(alpha: .16),
+                    ),
                   MergeSemantics(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1195,7 +1555,7 @@ class _DoneStep extends StatelessWidget {
                             child: Text(
                               label,
                               style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                                color: Colors.white.withValues(alpha: .78),
                               ),
                             ),
                           ),
@@ -1205,7 +1565,7 @@ class _DoneStep extends StatelessWidget {
                               value,
                               textAlign: TextAlign.end,
                               style: theme.textTheme.titleSmall?.copyWith(
-                                color: ok ? null : theme.colorScheme.secondary,
+                                color: ok ? Colors.white : _heroGold,
                               ),
                             ),
                           ),
@@ -1225,7 +1585,12 @@ class _DoneStep extends StatelessWidget {
             showSignedInAs: true,
             padding: EdgeInsets.only(bottom: 14),
           ),
-          _Hint(l10n.onboardingDoneHint),
+          Text(
+            l10n.onboardingDoneHint,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: Colors.white.withValues(alpha: .74),
+            ),
+          ),
         ],
       ),
     );
