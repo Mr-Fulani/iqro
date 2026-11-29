@@ -1,8 +1,15 @@
 final _notLetters = RegExp('[^ء-ي]');
 
 /// [text] as bare letters, so the Mushaf's spelling and a recogniser's meet:
-/// no vowel or pause marks, one alif, no hamza seats, ta marbuta as ha.
+/// no vowel or pause marks, one alif, no hamza seats, ta marbuta as ha. An
+/// alif the Mushaf writes small (ٰ) is read, and a recogniser writes it in
+/// full: «سَمَٰوَٰتٍ» is «سماوات». Over alif maqsura it is the alif already
+/// there; over a waw that has no vowel it is read in the waw's place, as in
+/// «ٱلصَّلَوٰةَ».
 String normalizeArabic(String text) => text
+    .replaceAll('ىٰ', 'ى')
+    .replaceAll('وٰ', 'ا')
+    .replaceAll('ٰ', 'ا')
     .replaceAll(RegExp('[آأإٱ]'), 'ا')
     .replaceAll('ؤ', 'و')
     .replaceAll(RegExp('[ئى]'), 'ي')
@@ -82,6 +89,11 @@ class RecitationMatcher {
   var _phraseSkip = 0;
   var _phrase = const <String>[];
 
+  /// The word heard where the word waited on was expected, as the
+  /// recogniser wrote it; null while nothing was heard in its place.
+  String? get heardInstead => _heardInstead;
+  String? _heardInstead;
+
   /// Nothing has been read rightly since the start or [moveTo]: the
   /// isti'adha and the basmala a reader says before the first word are no
   /// mistake then.
@@ -104,14 +116,15 @@ class RecitationMatcher {
     _phraseStart = _next;
     _phraseSkip = _phrase.length;
     _fresh = true;
+    _heardInstead = null;
   }
 
   RecitationHearing hear(String transcript) {
-    final heard = transcript
+    final written = transcript
         .split(RegExp(r'\s+'))
-        .map(normalizeArabic)
-        .where((word) => word.isNotEmpty)
+        .where((word) => normalizeArabic(word).isNotEmpty)
         .toList();
+    final heard = written.map(normalizeArabic).toList();
     // A new phrase: after a pause the recogniser starts its text again.
     if (heard.isEmpty ||
         _phrase.isEmpty ||
@@ -140,6 +153,11 @@ class RecitationMatcher {
       }
     }
     if (walk.at > _phraseStart) _fresh = false;
+    if (walk.misses == 0) {
+      _heardInstead = null;
+    } else if (walk.at >= _next) {
+      _heardInstead = written[_phraseSkip + walk.missedFrom];
+    }
     if (walk.at > _next) {
       _next = walk.at;
       return (reached: _indexes[_next - 1], misses: walk.misses);
@@ -148,17 +166,18 @@ class RecitationMatcher {
     return (reached: null, misses: walk.at < _next ? 0 : walk.misses);
   }
 
-  /// Reads [heard] from the word at [from]: where the place comes to, and
-  /// how many of the last heard words are not the word waited for there.
-  /// The last word read rightly may be said again. A recogniser may write
-  /// one word as two.
-  ({int at, int misses}) _walk(
+  /// Reads [heard] from the word at [from]: where the place comes to, how
+  /// many of the last heard words are not the word waited for there, and the
+  /// first of them. The last word read rightly may be said again. A
+  /// recogniser may write one word as two.
+  ({int at, int misses, int missedFrom}) _walk(
     List<String> heard,
     int from, {
     required bool opening,
   }) {
     var at = from;
     var misses = 0;
+    var missedFrom = 0;
     for (var index = 0; index < heard.length; index++) {
       if (at >= _words.length) break;
       if (similarArabic(heard[index], _words[at])) {
@@ -180,9 +199,10 @@ class RecitationMatcher {
           )) {
         // The isti'adha or the basmala, before the first word.
       } else {
+        if (misses == 0) missedFrom = index;
         misses += 1;
       }
     }
-    return (at: at, misses: misses);
+    return (at: at, misses: misses, missedFrom: missedFrom);
   }
 }

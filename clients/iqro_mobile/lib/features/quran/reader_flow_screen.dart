@@ -1034,6 +1034,7 @@ class _FlowPageState extends ConsumerState<_FlowPage>
                                     _followWord!,
                                   )]
                                 : null,
+                            heardInstead: () => _matcher?.heardInstead,
                           )
                         : page == null
                         ? null
@@ -1483,6 +1484,7 @@ class _FollowEar extends StatelessWidget {
     required this.onDevice,
     this.hint,
     this.waited,
+    this.heardInstead,
   });
 
   final ValueNotifier<RecitationEar> ear;
@@ -1499,6 +1501,11 @@ class _FollowEar extends StatelessWidget {
   /// its place, not the words heard alone.
   final String? waited;
 
+  /// The word heard where [waited] was expected, read when the line is
+  /// built: the words heard go on after it, and the last of them may be
+  /// the next word, read rightly.
+  final String? Function()? heardInstead;
+
   @override
   Widget build(BuildContext context) => hint == null
       ? _line(context, null)
@@ -1513,15 +1520,16 @@ class _FollowEar extends StatelessWidget {
         builder: (context, value, _) {
           final l10n = context.l10n;
           final heard = value.heard.trim().split(RegExp(r'\s+'));
+          final instead = heardInstead?.call() ?? heard.last;
           // Why the word is waited on, while it is: more to the point than
           // that the reader is heard, or is not.
           final reason = why != null
               ? recitationWhyText(l10n, why)
               : waited == null
               ? null
-              : heard.last.isEmpty
+              : instead.isEmpty
               ? l10n.recitationHintUnknown
-              : l10n.recitationHintLetter(heard.last, waited!);
+              : l10n.recitationHintLetter(instead, waited!);
           final message = switch (value.trouble) {
             RecitationTrouble.network => l10n.recitationNoNetwork,
             RecitationTrouble.language => l10n.recitationNoArabic,

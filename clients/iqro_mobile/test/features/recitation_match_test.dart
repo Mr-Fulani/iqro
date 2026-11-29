@@ -18,12 +18,20 @@ final _kursi =
             'لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ'
         .split(' ');
 
+/// 67:3 as the Mushaf writes it.
+final _mulk3 =
+    'ٱلَّذِى خَلَقَ سَبْعَ سَمَٰوَٰتٍۢ طِبَاقًۭا ۖ مَّا تَرَىٰ فِى خَلْقِ ٱلرَّحْمَٰنِ مِن تَفَٰوُتٍۢ ۖ '
+            'فَٱرْجِعِ ٱلْبَصَرَ هَلْ تَرَىٰ مِن فُطُورٍۢ'
+        .split(' ');
+
 void main() {
   group('normalizeArabic', () {
     test('drops the marks and joins the forms of a letter', () {
-      expect(normalizeArabic('ٱلرَّحْمَٰنِ'), 'الرحمن');
+      expect(normalizeArabic('ٱلرَّحْمَٰنِ'), 'الرحمان');
       expect(normalizeArabic('إِيَّاكَ'), 'اياك');
-      expect(normalizeArabic('ٱلصَّلَوٰةَ'), 'الصلوه');
+      expect(normalizeArabic('ٱلصَّلَوٰةَ'), 'الصلاه');
+      expect(normalizeArabic('سَمَٰوَٰتٍۢ'), 'سماوات');
+      expect(normalizeArabic('عَلَىٰ'), 'علي');
       expect(normalizeArabic('شَىْءٍ'), 'شي');
       expect(normalizeArabic('ٱلضَّآلِّينَ'), 'الضالين');
       expect(normalizeArabic('ۚ'), '');
@@ -197,6 +205,66 @@ void main() {
       expect(matcher.hear(''), (reached: null, misses: 0));
       // «بِإِذْنِهِۦ» heard as «ب اذنه».
       expect(matcher.hear('من ذا الذي يشفع عنده الا ب اذنه').reached, 28);
+    });
+
+    test('an alif the Mushaf writes small is an alif: 67:3', () {
+      final matcher = RecitationMatcher(_mulk3);
+      expect(matcher.hear('الذي خلق سبع').reached, 2);
+      // «سَمَٰوَٰتٍ» with both of its alifs, as Apple writes it.
+      expect(matcher.hear('الذي خلق سبع سماوات'), (reached: 3, misses: 0));
+      expect(
+        matcher.hear('الذي خلق سبع سماوات طباقا ما ترى في خلق الرحمن').reached,
+        10,
+      );
+    });
+
+    test('the next word, misheard by a letter, does not stand in for the '
+        'word before it', () {
+      // Screenshot 2: «طِبَاقًا» heard as «أباقا» after «سماوات».
+      final matcher = RecitationMatcher(_mulk3)..moveTo(3);
+      expect(matcher.hear('سماوات أباقا'), (reached: 4, misses: 0));
+      expect(matcher.heardInstead, isNull);
+    });
+
+    test('words with a small alif are heard with it or without it', () {
+      for (final (written, heard) in [
+        ('ٱلرَّحْمَٰنِ', ['الرحمن', 'الرحمان']),
+        ('ذَٰلِكَ', ['ذلك', 'ذالك']),
+        ('هَٰذَا', ['هذا', 'هاذا']),
+        ('ٱلسَّمَٰوَٰتِ', ['السماوات', 'السموات']),
+        ('سَمَٰوَٰتٍ', ['سماوات', 'سموات']),
+        ('ٱلصَّلَوٰةَ', ['الصلاة', 'الصلوة']),
+        ('عَلَىٰ', ['على']),
+        ('إِلَٰهَ', ['إله', 'إلاه']),
+      ]) {
+        for (final word in heard) {
+          final matcher = RecitationMatcher([written, 'كتاب']);
+          expect(matcher.hear(word).reached, 0, reason: '$word for $written');
+        }
+      }
+    });
+
+    test('a small alif does not let another word through', () {
+      for (final (written, heard) in [
+        ('سَمَٰوَٰتٍ', 'سبع'),
+        ('سَمَٰوَٰتٍ', 'سوات'),
+        ('ذَٰلِكَ', 'تلك'),
+        ('هَٰذَا', 'هذه'),
+        ('ٱلرَّحْمَٰنِ', 'الرحيم'),
+      ]) {
+        final matcher = RecitationMatcher([written, 'كتاب']);
+        expect(matcher.hear(heard).reached, isNull, reason: heard);
+      }
+    });
+
+    test('a miss names the word heard in place of the one waited on', () {
+      final matcher = RecitationMatcher(_mulk3)..moveTo(3);
+      // «سَمَٰوَٰتٍ» left out, the words after it read.
+      expect(matcher.hear('طباقا ما ترى'), (reached: null, misses: 3));
+      expect(matcher.heardInstead, 'طباقا');
+      expect(matcher.hear(''), (reached: null, misses: 0));
+      expect(matcher.hear('سماوات').reached, 3);
+      expect(matcher.heardInstead, isNull);
     });
   });
 }
