@@ -1,12 +1,13 @@
 // The share picture of the app's ShareCard (core/share/content_share.dart),
 // drawn on a canvas: the owner's silk with its frame, and in the frame the
 // Arabic, a rule with a rosette, the meaning, the reference between two rules
-// and the site. A long text becomes a series of cards; nothing is cut. Sizes
+// and the site; on the frame's lower side, the IQRO seal. A long text becomes a series of cards; nothing is cut. Sizes
 // come from share-card-layout.json (docs/share-card), which the app reads too.
 
 import {
   composeShareCard,
   shareCardField,
+  shareCardLogo,
   type ShareCardFormat,
   type ShareCardLayout,
   type ShareCardLine,
@@ -155,6 +156,7 @@ function drawPage(
   layout: ShareCardLayout,
   format: ShareCardFormat,
   background: HTMLImageElement,
+  logo: HTMLImageElement,
   measured: Measured,
   page: ShareCardPage,
   reference: string,
@@ -164,6 +166,10 @@ function drawPage(
   const centre = field.left + field.width / 2;
   context.shadowColor = "transparent";
   context.drawImage(background, 0, 0, width, height);
+  // The seal keeps its shape in a square of the layout's size.
+  const seal = shareCardLogo(layout, format);
+  const sealHeight = (seal.size * logo.naturalHeight) / logo.naturalWidth;
+  context.drawImage(logo, seal.left, seal.top + (seal.size - sealHeight) / 2, seal.size, sealHeight);
 
   const referenceHeight = layout.reference.size * layout.reference.lineHeight;
   const signatureHeight = layout.signature.size * layout.signature.lineHeight;
@@ -297,8 +303,9 @@ export async function renderShareCards(content: ShareCardContent, style: ShareCa
       new Promise<null>((resolve) => setTimeout(() => resolve(null), GLYPHS_WAIT_MS)),
     ])
     : null;
-  const [background, loadedGlyphs] = await Promise.all([
+  const [background, logo, loadedGlyphs] = await Promise.all([
     loadImage(`/share-card/${style.format}-${style.colour}.webp`),
+    loadImage("/iqro-wax-seal-128.webp"),
     glyphs,
     loadFonts(),
   ]);
@@ -320,7 +327,7 @@ export async function renderShareCards(content: ShareCardContent, style: ShareCa
     const reference = pages.length > 1
       ? `${content.cardReference} · ${index + 1}/${pages.length}`
       : content.cardReference;
-    drawPage(context, layout, style.format, background, measured, page, reference);
+    drawPage(context, layout, style.format, background, logo, measured, page, reference);
     cards.push(await encode(canvas));
   }
   return cards;

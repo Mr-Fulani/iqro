@@ -19,6 +19,7 @@ export type ShareCardLayout = {
   translation: { max: number; min: number; seriesMax: number; lineHeight: number };
   reference: { size: number; minSize: number; lineHeight: number; rule: number; ruleGap: number };
   signature: { text: string; size: number; lineHeight: number; opacity: number; gap: number };
+  logo: { size: number; centre: Record<ShareCardFormat, number> };
   divider: { width: number; thickness: number; rosette: number; height: number };
   gap: number;
   steps: number;
@@ -47,6 +48,13 @@ export function shareCardField(layout: ShareCardLayout, format: ShareCardFormat)
     height: ((field.bottom - field.top) * height) / scale - layout.inset * 2,
     scale,
   };
+}
+
+/** The square of the IQRO seal: on the middle of the frame's lower side, under the field. */
+export function shareCardLogo(layout: ShareCardLayout, format: ShareCardFormat) {
+  const { width, height } = layout.formats[format];
+  const { size, centre } = layout.logo;
+  return { left: (width - size) / 2, top: centre[format] * height - size / 2, size };
 }
 
 /** The reference and the signature under the text, with the gap above them. */
