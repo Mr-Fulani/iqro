@@ -211,6 +211,10 @@ class SkyTimeline {
 /// Home's prayer card: the sky of the day with the sun and the moon on one
 /// orbit, and the day's prayers on the ground. On every opening the orbit
 /// turns from the last sunrise or maghrib to the present time.
+///
+/// The prayer times screen shows the same card as its banner: there it is not
+/// a button ([onTap] is null) and has no compass until a place is known
+/// ([onQibla] is null).
 class HomePrayerSkyCard extends StatefulWidget {
   const HomePrayerSkyCard({
     required this.schedule,
@@ -225,8 +229,8 @@ class HomePrayerSkyCard extends StatefulWidget {
   final PrayerSchedule? schedule;
   final bool loading;
   final DateTime clock;
-  final VoidCallback onTap;
-  final VoidCallback onQibla;
+  final VoidCallback? onTap;
+  final VoidCallback? onQibla;
   final VoidCallback onReminders;
 
   @override
@@ -319,7 +323,7 @@ class _HomePrayerSkyCardState extends State<HomePrayerSkyCard>
 
     return Semantics(
       key: const ValueKey('home-prayer'),
-      button: true,
+      button: widget.onTap != null,
       label: summary,
       onTap: widget.onTap,
       // The sky repaints every frame of the opening; its own layer keeps the
@@ -407,14 +411,16 @@ class _HomePrayerSkyCardState extends State<HomePrayerSkyCard>
                                   ),
                                 ),
                               ),
-                              _SkyButton(
-                                key: const ValueKey('home-prayer-qibla'),
-                                icon: Icons.explore_outlined,
-                                tooltip: context.l10n.qibla,
-                                palette: palette,
-                                onPressed: widget.onQibla,
-                              ),
-                              const SizedBox(width: 6),
+                              if (widget.onQibla != null) ...[
+                                _SkyButton(
+                                  key: const ValueKey('home-prayer-qibla'),
+                                  icon: Icons.explore_outlined,
+                                  tooltip: context.l10n.qibla,
+                                  palette: palette,
+                                  onPressed: widget.onQibla!,
+                                ),
+                                const SizedBox(width: 6),
+                              ],
                               _SkyButton(
                                 key: const ValueKey('home-prayer-reminders'),
                                 icon: Icons.notifications_none_rounded,
