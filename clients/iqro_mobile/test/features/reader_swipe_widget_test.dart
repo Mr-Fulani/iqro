@@ -317,12 +317,13 @@ void main() {
     expect(plates(), hasLength(1));
     expect(buzzes, 1);
     // Why it waits is said in the reader's language, Russian here; only
-    // the words quoted are Arabic.
-    expect(line(), startsWith('Слышно «نور» вместо «'));
+    // the words quoted are Arabic. The word named is the one heard in its
+    // place, not the last heard: that may be the next word, read rightly.
+    expect(line(), startsWith('Слышно «كتاب» вместо «'));
     hear('الذين يؤمنون بالغيب كتاب نور ظلام');
     await tester.pumpAndSettle();
     expect(buzzes, 1);
-    expect(line(), startsWith('Слышно «ظلام» вместо «'));
+    expect(line(), startsWith('Слышно «كتاب» вместо «'));
     // Read rightly: the plate under it is gold again.
     hear('');
     hear('ويقيمون');
@@ -352,6 +353,17 @@ void main() {
     hear('رزقناهم ينفقون');
     await tester.pumpAndSettle();
     expect(on(), const QuranWord(2, 3, 8));
+
+    // A word read rightly and another after it in the same result, then
+    // nothing: the plate goes on to the word read, and the other is a
+    // mistake after a moment all the same.
+    hear('');
+    hear('والذين كتاب');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(on(), const QuranWord(2, 4, 1));
+    await tester.pump(recitationMissPause);
+    await tester.pumpAndSettle();
+    expect(waited(), const QuranWord(2, 4, 2));
 
     // The recogniser stops after a pause: the next listen starts.
     speech.onStatus!('doneNoResult');

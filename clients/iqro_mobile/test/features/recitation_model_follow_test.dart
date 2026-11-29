@@ -125,6 +125,23 @@ void main() {
     expect(core.next, 2);
   });
 
+  test('after a stop, begun again a few words back: no mistake', () {
+    // Read to the end of the first ayah, a stop, then from its first,
+    // second or third word on into the next ayah.
+    for (final from in <int>[0, 1, 2]) {
+      final core = RecitationFollowCore(RecitationPassage(_ayahs()));
+      final seen = _follow(core, <int>[
+        for (var s = 1; s <= 12; s++) s,
+        0, 0, 0, 0, 0, 0, //
+        for (var s = from * 3 + 1; s <= 18; s++) s,
+        0, 0, 0, //
+      ]);
+      expect(seen.where((e) => e.startsWith('miss')), isEmpty, reason: '$from');
+      expect(core.wrong, isFalse, reason: '$from');
+      expect(core.next, 6, reason: '$from');
+    }
+  });
+
   test('a held sound is one sound to the follower', () {
     final passage = RecitationPassage(<ExpectedAyah>[
       ExpectedAyah(
