@@ -1040,7 +1040,7 @@ class _PracticeDashboardState extends ConsumerState<_PracticeDashboard> {
               ),
               recitationId: hasRecitation ? plan.recitationId : null,
               fallback: Text(
-                '${ayah.textUthmani}  ﴿${ayah.number}﴾',
+                '${ayah.displayText}  ﴿${ayah.number}﴾',
                 textAlign: TextAlign.right,
                 textDirection: TextDirection.rtl,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(

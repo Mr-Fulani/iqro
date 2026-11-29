@@ -18,6 +18,7 @@ import {
   tajweedWordKey,
   type TajweedSelection,
 } from "../lib/tajweed";
+import { ayahDisplayText } from "../lib/word-range";
 import { TajweedLegend } from "./TajweedLegend";
 import { useTajweed as useTajweedRules } from "./useTajweed";
 
@@ -266,7 +267,7 @@ export function MemorizationTajweedAyahs({
               ) : useTajweed && tajweedWords.length > 0 ? (
                 <p
                   className="memorization-arabic memorization-tajweed-text"
-                  aria-label={ayah.text_uthmani}
+                  aria-label={ayahDisplayText(ayah.surah_number, ayah.number, ayah.text_uthmani)}
                   translate="no"
                 >
                   {tajweedWords.map((word) => {
@@ -303,7 +304,7 @@ export function MemorizationTajweedAyahs({
                   })}
                 </p>
               ) : (
-                <p className="memorization-arabic">{ayah.text_uthmani}</p>
+                <p className="memorization-arabic">{ayahDisplayText(ayah.surah_number, ayah.number, ayah.text_uthmani)}</p>
               )}
               {!hidden && useTajweed && rules && ruleAyah && (
                 <TajweedLegend

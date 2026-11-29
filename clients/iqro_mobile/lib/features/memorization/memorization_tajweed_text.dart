@@ -131,7 +131,7 @@ class MemorizationTajweedAyah extends ConsumerWidget {
       children: <Widget>[
         Semantics(
           container: true,
-          label: ayah.textUthmani,
+          label: ayah.displayText,
           // The page font carries its own colours, black ink among them, so
           // the dark theme turns them over as the night Mushaf does.
           child: MushafNight(

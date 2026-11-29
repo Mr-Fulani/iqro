@@ -25,7 +25,8 @@ ContentShare ayahContentShare({
   List<InlineSpan> glyphs = const [],
 }) => ContentShare(
   title: '$surahName · $surah:$ayah',
-  arabic: arabic,
+  // The basmala before the first ayah of a surah is not part of the ayah.
+  arabic: ayahDisplayText(surah, ayah, arabic),
   arabicGlyphs: glyphs,
   arabicEnd: '\u06dd${_arabicDigits(ayah)}',
   cardReference: '$surahName · $surah:$ayah',

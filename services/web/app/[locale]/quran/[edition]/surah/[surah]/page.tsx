@@ -13,6 +13,7 @@ import {
 import { editionName, quranAyahPath, quranSurahPath, surahName } from "@/lib/quran-content";
 import { localizedPath } from "@/lib/routing";
 import { absoluteSiteUrl, createContentMetadata } from "@/lib/seo";
+import { ayahDisplayText } from "@/lib/word-range";
 
 export const revalidate = 3_600;
 
@@ -190,7 +191,7 @@ export default async function PublishedSurahPage({
                   })}
                 </span>
               </div>
-              <p className="quran-arabic-text" lang="ar" dir="rtl">{ayah.text_uthmani}</p>
+              <p className="quran-arabic-text" lang="ar" dir="rtl">{ayahDisplayText(route.surah, ayah.number, ayah.text_uthmani)}</p>
             </article>
           ))}
         </div>

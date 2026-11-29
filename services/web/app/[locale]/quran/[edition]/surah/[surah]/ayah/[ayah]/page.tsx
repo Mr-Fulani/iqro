@@ -16,6 +16,7 @@ import { absoluteSiteUrl, createContentMetadata } from "@/lib/seo";
 import QuranPage from "@/components/QuranPage";
 import { AppBanner } from "@/components/AppBanner";
 import { SHARE_PREVIEW_SIZE, sharePreviewPath } from "@/lib/share-preview";
+import { ayahDisplayText } from "@/lib/word-range";
 
 export const revalidate = 3_600;
 
@@ -96,7 +97,7 @@ export async function generateMetadata({
   return createContentMetadata(route.locale, {
     title,
     // The ayah's own words first: the snippet in search and chats quotes it.
-    description: `${ayahSnippet(ayah.text_uthmani)} — ${translate(route.locale, "quran.deep.ayahDescription", {
+    description: `${ayahSnippet(ayahDisplayText(route.surah, route.ayah, ayah.text_uthmani))} — ${translate(route.locale, "quran.deep.ayahDescription", {
       surah: route.surah,
       ayah: route.ayah,
       name,
@@ -212,7 +213,7 @@ export default async function PublishedAyahPage({
                   })}
                 </span>
               </div>
-              <p className="quran-arabic-text" lang="ar" dir="rtl">{ayah.text_uthmani}</p>
+              <p className="quran-arabic-text" lang="ar" dir="rtl">{ayahDisplayText(route.surah, ayah.number, ayah.text_uthmani)}</p>
             </article>
 
             <nav className="seo-ayah-pagination" aria-label={translate(route.locale, "quran.deep.breadcrumbs")}>

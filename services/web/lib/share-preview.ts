@@ -13,8 +13,11 @@ import sharp, { type OverlayOptions } from "sharp";
 import type { Locale } from "./i18n.ts";
 
 export const SHARE_PREVIEW_SIZE = { width: 1200, height: 630 } as const;
-/** Raise to make chat apps fetch the pictures again after a change of design. */
-export const SHARE_PREVIEW_VERSION = 1;
+/**
+ * Raise to make chat apps fetch the pictures again after a change of design
+ * or text (2: the first ayah of a surah without the basmala).
+ */
+export const SHARE_PREVIEW_VERSION = 2;
 
 const INK = "#F2E5CB";
 const ARABIC_FAMILY = "Amiri Quran";
