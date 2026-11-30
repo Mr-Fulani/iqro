@@ -219,8 +219,9 @@ class IqroHarness {
   }
 
   /// Saves the simulator screen through the driver on the Mac.
-  Future<void> screenshot(String name) async {
-    _shots += 1;
+  /// [again] takes the last screen once more, under its number.
+  Future<void> screenshot(String name, {bool again = false}) async {
+    if (!again) _shots += 1;
     final file = '${_shots.toString().padLeft(2, '0')}-$name';
     if (!_host) {
       debugPrint('IQRO SHOT $file (not saved: no driver)');

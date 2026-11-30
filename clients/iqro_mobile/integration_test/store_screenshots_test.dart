@@ -72,13 +72,21 @@ void main() {
       );
       // The hint by the microphone ("Tap and read aloud") comes 2 s after
       // the text opens and stays 5 s: the screen shows what to do.
+      // If it went before the screen was taken (run 46357156288, Arabic), the
+      // screen is taken again when it next comes, 40 s on.
       final hint = find.byKey(const ValueKey('reader-flow-follow-hint'));
-      await harness.waitUntil(
-        () => tester.widget<AnimatedOpacity>(hint).opacity == 1,
-        what: 'the reading-aloud hint',
-      );
-      await harness.settle(const Duration(milliseconds: 700));
-      await harness.screenshot('reading-aloud');
+      bool hintUp() => tester.widget<AnimatedOpacity>(hint).opacity == 1;
+      for (var take = 0; take < 3; take++) {
+        await harness.waitUntil(
+          hintUp,
+          what: 'the reading-aloud hint',
+          timeout: const Duration(seconds: 70),
+        );
+        await harness.settle(const Duration(milliseconds: 400));
+        await harness.screenshot('reading-aloud', again: take > 0);
+        if (hintUp()) break;
+        debugPrint('IQRO NOTE the hint went before the screen was taken');
+      }
       navigator.pop();
       await harness.settle();
 
