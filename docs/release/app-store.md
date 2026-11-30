@@ -511,8 +511,9 @@ false`), приложение шифрует только соединение H
   проверяющему рабочий вход, который не истекает.
   - имя пользователя — адрес для проверяющего;
   - пароль — шестизначный код для него;
-  - этот же код впишите и в **Notes** (строка `Sign-in code` ниже): Apple просит коды
-    входа именно там, иначе проверка может ждать звонка 3–5 рабочих дней.
+  - в **Notes** код не вставляют: там строка `Sign-in code: the same six digits as in the
+    Password field above.` (ниже). Apple просит указать коды входа в Notes, иначе проверка
+    может ждать звонка 3–5 рабочих дней; ссылка на поле пароля это закрывает.
 
   Вход для проверяющего готовит сессия ios-backend-site: для одного адреса сервер принимает
   постоянный шестизначный код и письмо на этот адрес не отправляет; тем же кодом
@@ -539,9 +540,9 @@ false`), приложение шифрует только соединение H
   >
   > Sign-in is optional. It only syncs bookmarks, notes, the reading plan and course progress
   > between devices. To sign in: More → Personal profile → enter the demo email → Send code →
-  > type the six-digit code; no email is sent to this address. Sign-in code: <тот же код,
-  > что в поле пароля>. The same code confirms account deletion: More → Personal profile →
-  > Danger zone → Delete account.
+  > type the six-digit code; no email is sent to this address. Sign-in code: the same six
+  > digits as in the Password field above. The same code confirms account deletion: More →
+  > Personal profile → Danger zone → Delete account.
   >
   > Microphone and speech recognition: Quran → Text → open a surah → swipe an ayah to the
   > right to open the Arabic text → tap the microphone icon in the top bar → read the notice →
@@ -639,10 +640,11 @@ App Store Connect → IQRO → **Monetization** → **Pricing and Availability**
 
 ## 11. Снимки и отправка на проверку
 
-**Снимки.** Нужны только снимки iPhone 6,9″ (1320×2868): хотя бы один, можно до 10. Если для
-языка своих снимков нет, App Store покажет снимки основного языка; мы делаем на всех четырёх.
-Обязательным Apple сейчас называет класс «iPhone с Dynamic Island» (1206×2622); снимки 6,9″
-— его крупный вариант, Apple уменьшает их сама — это проверим при загрузке. Снимки iPad 13″
+**Снимки.** Хотя бы один, можно до 10. Если для языка своих снимков нет, App Store покажет
+снимки основного языка; мы делаем на всех четырёх. Проверено при загрузке 30.11.2026: слот в
+App Store Connect — **iPhone с Dynamic Island (средний дисплей)**, он принимает только
+1206×2622 (или 1179×2556); наши 1320×2868 JPEG туда не подходят. Загружены те же снимки,
+пересохранённые в PNG 1206×2622 (`make.py --png-1206 <папка>`, см. README набора). Снимки iPad 13″
 не нужны: выпуск только для iPhone. Снимки Google Play не подходят: другой размер и строка
 состояния Android. Набор на 4 языках снят 30.11.2026 на симуляторе с `main` `15c636c3`:
 [app-store-screenshots](app-store-screenshots/README.md), обзор — `overview-ru.jpg` и др.;
@@ -661,8 +663,9 @@ App Store Connect → IQRO → **Monetization** → **Pricing and Availability**
 2. На каждом языке вставьте из [app-store-listing.md](app-store-listing.md) описание,
    ключевые слова и Promotional Text; **Support URL** — `https://iqro.forum/ru/contacts`
    (на других языках `/en/`, `/ar/`, `/tr/`), **Marketing URL** — `https://iqro.forum`.
-3. Перетащите снимки в раздел снимков iPhone 6,9″: на каждом языке 9 файлов из
-   `docs/release/app-store-screenshots/<язык>/` по порядку номеров (ru — для русского и т. д.).
+3. Перетащите снимки в слот **iPhone с Dynamic Island (средний дисплей)**: на каждом языке
+   9 PNG 1206×2622 по порядку номеров (ru — для русского и т. д.), сделанных из
+   `docs/release/app-store-screenshots/<язык>/` командой из README набора.
 4. **Copyright** — `2026 Mr.Fulani (Iqro-Forum project)`.
 
 **Отправка:**

@@ -2,6 +2,7 @@
 
     python3 docs/release/app-store-screenshots/make.py --from <artifact folder>
     python3 docs/release/app-store-screenshots/make.py
+    python3 docs/release/app-store-screenshots/make.py --png-1206 <folder>
 
 The clean screens come from the "App Store screenshots" workflow (artifact
 app-store-screenshots-iphone-6.9, one folder per language with 01-home.png …
@@ -98,6 +99,12 @@ background:#f3ede1;font-family:{FONT}">{body}</div></body></html>"""
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--from", dest="artifact", type=Path, help="the downloaded CI artifact folder")
+    parser.add_argument(
+        "--png-1206",
+        type=Path,
+        help="also write <folder>/<language>/<n>-<name>.png at 1206×2622: the App Store Connect "
+        "slot 'iPhone with Dynamic Island' takes only that size (30.11.2026)",
+    )
     args = parser.parse_args()
     if args.artifact:
         import_screens(args.artifact)
@@ -126,6 +133,13 @@ def main() -> None:
             target = HERE / ("overview.jpg" if not name else f"overview-{name}.jpg")
             page.locator("#sheet").screenshot(path=str(target), type="jpeg", quality=85)
         browser.close()
+    if args.png_1206:
+        for language in LANGUAGES:
+            target = args.png_1206 / language
+            target.mkdir(parents=True, exist_ok=True)
+            for screen in screens(language):
+                image = Image.open(screen).convert("RGB").resize((1206, 2622), Image.LANCZOS)
+                image.save(target / f"{screen.stem}.png", optimize=True)
 
 
 if __name__ == "__main__":

@@ -12,8 +12,16 @@
 
 ## Набор
 
-Папки `ru/`, `en/`, `ar/`, `tr/`. JPEG 1320×2868 — слот «iPhone 6,9″»; меньшие iPhone App Store
-Connect получает из него сам. Прозрачности нет. Загружать по порядку номеров:
+Папки `ru/`, `en/`, `ar/`, `tr/`. JPEG 1320×2868 без прозрачности — исходник. **Загружать —
+PNG 1206×2622**: при вводе 30.11.2026 слот в App Store Connect оказался «iPhone с Dynamic Island
+(средний дисплей)», он принимает только 1206×2622 (или 1179×2556), а 1320×2868 JPEG не берёт.
+Загружены снимки, пересохранённые так (`sips -s format png -z 2622 1206`). То же делает
+
+```bash
+python3 docs/release/app-store-screenshots/make.py --png-1206 <папка>
+```
+
+— PNG ложатся в `<папка>/<язык>/`, в репозиторий их не кладём. Загружать по порядку номеров:
 
 | № | Файл | Экран |
 |---|---|---|
@@ -67,4 +75,5 @@ iPhone 17 Pro Max (или 16 Pro Max, если 17-го в образе нет) �
 python3 docs/release/app-store-screenshots/make.py --from <папка артефакта>
 ```
 
-(нужны Pillow, Python-пакет `playwright` и Chrome).
+(нужны Pillow, Python-пакет `playwright` и Chrome). С `--png-1206 <папка>` — ещё и PNG для
+загрузки в App Store Connect.
