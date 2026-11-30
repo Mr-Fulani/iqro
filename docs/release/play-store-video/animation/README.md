@@ -99,3 +99,8 @@ python3 docs/release/play-store-video/animation/build.py --voice ~/Downloads/н�
 - Курсы «Обучение намазу» и «Таджвид» с подписями из приложения.
 
 Нет слов «точно», «без ошибок», оценок, наград и цен; нет людей и живых существ.
+
+## Версия для iPhone
+
+Режим iPhone (рамка Apple, экраны iOS, значок App Store) включается полем `"platform": "ios"` в файле
+таймингов — см. [app-store-video](../../app-store-video/README.md).

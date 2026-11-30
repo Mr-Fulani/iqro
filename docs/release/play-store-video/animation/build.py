@@ -36,9 +36,18 @@ def page_config(timing, fmt, duration):
     fatiha = json.loads((HERE / "assets/fatiha.json").read_text())["ayahs"]
     names = json.loads((ROOT / "services/backend/src/quran_backend/modules/names/data/asma-al-husna.json")
                        .read_text())["names"]
+    platform = timing.get("platform", "android")
+    bezel = None
+    if platform == "ios":
+        # Рамка iPhone от Apple (Product Bezels) — по лицензии Apple в git не кладётся, лежит у владельца.
+        bezel = Path(timing["bezel"]).expanduser()
+        if not bezel.exists():
+            sys.exit(f"Нет рамки iPhone: {bezel} (см. docs/release/app-store-video/README.md)")
     return {
         "format": fmt,
         "lang": lang,
+        "platform": platform,
+        "bezel": bezel.as_uri() if bezel else None,
         "chips": timing.get("chips"),
         "cues": timing["cues"],
         "voice_offset": timing.get("voice_offset", 0),
@@ -102,17 +111,19 @@ def build(fmt, timing, voice, out_dir, workers, name):
         print(f"[{fmt}] {nframes} кадров, {duration} с — рендер…", flush=True)
         info = render_frames(cfg, [i / FPS for i in range(nframes)], tmp, workers)
         print(f"[{fmt}] слов в аятах: {info['words']}", flush=True)
-        encode(tmp, voice, off, duration, out)
+        encode(tmp, voice, off, duration, out, timing.get("voice_cut"))
     storyboard(out, fmt, out_dir / f"{name}-{NAMES[fmt]}{sfx}-storyboard.jpg", duration)
     print(f"[{fmt}] готово: {out}", flush=True)
 
 
-def encode(frames_dir, voice, off, duration, out):
+def encode(frames_dir, voice, off, duration, out, cut=None):
     delay = int(round(off * 1000))
+    # voice_cut: черновик со старым голосом — голос обрывается (с затуханием) на этой секунде файла озвучки
+    trim = f"atrim=end={cut},afade=t=out:st={cut - 0.25:.2f}:d=0.25," if cut else ""
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{frames_dir}/%05d.jpg", "-i", str(voice),
         "-filter_complex",
-        f"[1:a]adelay={delay}:all=1,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,apad[a]",
+        f"[1:a]{trim}adelay={delay}:all=1,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,apad[a]",
         "-map", "0:v", "-map", "[a]", "-t", f"{duration}",
         "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(FPS),
         "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-movflags", "+faststart", str(out),
