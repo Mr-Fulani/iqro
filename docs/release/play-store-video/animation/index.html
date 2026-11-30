@@ -141,6 +141,15 @@ hr.sep { border: 0; border-top: 3px solid #E4E0D6; margin: 40px 0 30px; }
 .phone .scr { position: relative; width: 100%; height: 100%; border-radius: 52px; overflow: hidden; background: #fff; }
 .phone .scr img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
 #s6 .phone { left: 182px; top: 25px; }
+/* iPhone: официальная рамка Apple (Product Bezels) поверх снимка; без тени, наклона и поворота — правила Apple */
+body.ios #s6 .phone { left: 217px; top: 25px; width: 465.5px; height: 950px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+body.ios .phone .scr { position: absolute; left: 23.75px; top: 20.9px; width: 418px; height: 908.2px; border-radius: 64px; background: #000; }
+body.ios .phone .bezel { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; }
+/* уведомление iOS: заголовок и «сейчас» справа, текст ниже */
+body.ios #notif .t1 { display: none; }
+body.ios #notif .t2 { margin-top: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+body.ios #notif .t2 i { font-style: normal; font-size: 26px; font-weight: 500; color: #6d746f; }
+body.ios #notif > div { flex: 1; }
 .list .it { display: flex; align-items: center; gap: 26px; font-family: "PT Serif", serif; font-weight: 700; font-size: 64px; line-height: 1.12; margin: 10px 0; }
 .list .it b { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--gold2); }
 body.v .list .it { font-size: 58px; margin: 6px 0; }
@@ -195,6 +204,11 @@ body.h #s8 .txt { left: 830px; width: 900px; top: 300px; }
 #s8 .name { font-family: "PT Serif", serif; font-weight: 700; font-size: 190px; letter-spacing: 18px; line-height: 1; color: var(--cream); }
 #s8 .cta { font-family: "PT Serif", serif; font-size: 62px; color: var(--goldl); margin-top: 34px; }
 #s8 .badge { width: 520px; margin-top: 50px; }
+/* значок App Store: не крупнее заголовка, вокруг — четверть его высоты свободно, без анимации */
+body.ios #s8 .badge { width: 420px; margin-top: 56px; }
+#legal { position: absolute; left: 60px; right: 60px; bottom: 54px; text-align: center; font-size: 22px; line-height: 1.35; color: rgba(246,242,233,.55); display: none; }
+body.ios #legal { display: block; }
+body.h #legal { bottom: 36px; font-size: 20px; }
 #s8 .glow8 { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(246,227,180,.45) 0%, rgba(246,227,180,0) 65%); }
 </style>
 </head>
@@ -337,6 +351,7 @@ body.h #s8 .txt { left: 830px; width: 900px; top: 300px; }
     <img class="seal" id="seal" src="../../../../services/web/public/iqro-wax-seal.png" alt="">
     <div class="txt"><div class="name" id="nm8"></div><div class="cta" id="cta8">Скачайте в Google Play</div>
       <img class="badge" id="badge8" src="../../../../services/web/public/images/store/google-play-ru.webp" alt=""></div>
+    <div id="legal">Apple, логотип Apple, iPhone и App Store — товарные знаки Apple Inc., зарегистрированные в США и других странах.</div>
   </div>
 </div>
 
@@ -429,7 +444,7 @@ const UI = {
   ru: { days: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], prayers: ['Фаджр', 'Зухр', 'Аср', 'Магриб', 'Иша'], north: 'С' },
   en: { days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], prayers: ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'], north: 'N' },
 };
-let LANG = 'ru';
+let LANG = 'ru', IOS = false;
 let CUE = {}, END = 57.5, FMT = 'v', CHIPS = [.05, .19, .33];
 const W = {};
 
@@ -448,7 +463,21 @@ window.setup = async function (cfg) {
     $('#badge8').src = '../../../../services/web/public/images/store/google-play-en.webp';
     $('#t5c .hl').style.fontSize = FMT === 'v' ? '124px' : '112px';   // «5–10 minutes» в одну строку
   }
-  document.body.className = FMT;
+  IOS = cfg.platform === 'ios';
+  if (IOS) {
+    const shots = '../../app-store-screenshots/' + LANG + '/';
+    $('#sc1').src = shots + '5-mushaf-tajweed.jpg';
+    $('#sc2').src = shots + '6-reader.jpg';
+    let sc3 = $('#sc3');
+    if (!sc3) { sc3 = document.createElement('img'); sc3.id = 'sc3'; sc3.alt = ''; $('#s6 .scr').appendChild(sc3); }
+    sc3.src = shots + '4-reciters.jpg';   // «Любимые чтецы»: вкладка «Аудио», все чтецы
+    $('#s6 .phone').insertAdjacentHTML('beforeend', `<img class="bezel" src="${cfg.bezel}" alt="">`);
+    $('#notif .t2').innerHTML = `<span>${$('#notif .t2').textContent}</span><i>${LANG === 'en' ? 'now' : 'сейчас'}</i>`;
+    $('#cta8').textContent = LANG === 'en' ? 'Download on the App Store' : 'Скачайте в App Store';
+    $('#badge8').src = '../../../../services/web/public/images/store/app-store-' + LANG + '.svg';
+    if (LANG === 'en') $('#legal').textContent = 'Apple, the Apple logo, iPhone and App Store are trademarks of Apple Inc., registered in the U.S. and other countries.';
+  }
+  document.body.className = FMT + (IOS ? ' ios' : '');
   const off = cfg.voice_offset || 0;
   for (const [k, v] of Object.entries(cfg.cues)) CUE[k] = v + off;
   END = cfg.duration;
@@ -706,7 +735,8 @@ window.render = function (t) {
     const at = [0, .02, .44, .58, .72];
     items.forEach((it, i) => { const k = P(t, C['6'] + at[i] * L, .4); st(it, k, `translateX(${(1 - k) * -40}px)`); });
     const kph = P(t, C['6'] - .1, .8);
-    $('#s6 .phone').style.transform = `translateY(${(1 - kph) * 160}px) rotate(${(1 - kph) * 4}deg)`;
+    if (IOS) $('#s6 .phone').style.opacity = kph;   // устройство Apple не двигаем и не поворачиваем — только проявление
+    else $('#s6 .phone').style.transform = `translateY(${(1 - kph) * 160}px) rotate(${(1 - kph) * 4}deg)`;
     const k2 = P(t, C['6'] + .42 * L, .4, E.io), k3 = P(t, C['6'] + .62 * L, .4, E.io);
     $('#sc1').style.transform = `translateX(${-100 * k2}%)`;
     const sc3 = $('#sc3');
@@ -778,7 +808,9 @@ window.render = function (t) {
     g.style.opacity = P(t, C['8'] + .2, .8) * (.8 + .2 * Math.sin(t * 2));
     words([...document.querySelectorAll('#nm8 .w')], t, C['8'] + .35, .09, 40);
     const kc = P(t, C['8'] + 1.0, .5); st($('#cta8'), kc, `translateY(${(1 - kc) * 30}px)`);
-    const kg = P(t, C['8'] + 1.35, .5, E.back); st($('#badge8'), clamp(kg * 1.5), `scale(${.7 + .3 * kg})`);
+    if (IOS) st($('#badge8'), t >= C['8'] + 1.35 ? 1 : 0, 'none');   // значок Apple не анимируют: появляется сразу
+    else { const kg = P(t, C['8'] + 1.35, .5, E.back); st($('#badge8'), clamp(kg * 1.5), `scale(${.7 + .3 * kg})`); }
+    if (IOS) st($('#legal'), P(t, C['8'] + 1.35, .5));
   }
 };
 </script>
