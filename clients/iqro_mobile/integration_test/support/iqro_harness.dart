@@ -114,7 +114,8 @@ class IqroHarness {
       await preferences.setInt('player_hint_count', 5);
       await preferences.setInt('reader_swipe_hint_count', 3);
       await preferences.setBool('reminder_sound_checked', true);
-      await preferences.setBool('recitation_notice_seen', true);
+      // recitation_notice_seen stays unset: the hint by the microphone is
+      // part of the reading-aloud screenshot; no screenshot taps it.
     }
   }
 
@@ -218,8 +219,9 @@ class IqroHarness {
   }
 
   /// Saves the simulator screen through the driver on the Mac.
-  Future<void> screenshot(String name) async {
-    _shots += 1;
+  /// [again] takes the last screen once more, under its number.
+  Future<void> screenshot(String name, {bool again = false}) async {
+    if (!again) _shots += 1;
     final file = '${_shots.toString().padLeft(2, '0')}-$name';
     if (!_host) {
       debugPrint('IQRO SHOT $file (not saved: no driver)');
