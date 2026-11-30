@@ -2,8 +2,7 @@
   "lang": "ru",
   "platform": "ios",
   "bezel": "~/Downloads/Media for IQRO/apple-bezel/iPhone 18 Pro Max - Black - Portrait.png",
-  "voice": "~/Downloads/Media for IQRO/voice-2026-11-22T10_28.mp3",
-  "voice_cut": 51.21,
+  "voice": "~/Downloads/Media for IQRO/voice-iphone-ru-2026-11-30.wav",
   "voice_offset": 0.3,
   "tail": 3.0,
   "cues": {

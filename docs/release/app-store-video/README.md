@@ -61,19 +61,25 @@ Apple разрешает только запись экрана, 15–30 с) —
 Новинки с прошлого ролика (знакомство при первом запуске, 200+ чтецов) в ролик не добавлены, чтобы не
 удлинять его: колесо имён уже есть, «любимые чтецы» остаются.
 
-## Озвучка: что записать владельцу
+## Озвучка
 
-Записать в ElevenLabs **только последнюю фразу** тем же голосом и с теми же настройками, что
-22.11.2026 («Stanislav», в тексте для синтезатора название — арабскими буквами):
+Владелец 30.11.2026 записал в ElevenLabs только последнюю фразу тем же голосом («Stanislav»,
+s65 sim80 v4), текст для синтезатора:
 
-- ru: `اِقْرَأْ. Скачайте в App Store.`
-- en: `IQRO. Download on the App Store.` (если в английской озвучке название тоже писали
-  арабскими буквами — так же: `اِقْرَأْ. Download on the App Store.`)
+- ru: `اِقْرَأْ. Скачайте в App Store.` → `~/Downloads/Media for IQRO/voice-iphone-final-ru-2026-11-30.mp3`
+- en: `IQRO. Download on the App Store.` → `voice-iphone-final-en-2026-11-30.mp3`
 
-Остальное берётся из прежних файлов: `~/Downloads/Media for IQRO/voice-2026-11-22T10_28.mp3` (ru) и
-`voice-en-2026-11-22T11_54.mp3` (en). Новую фразу подклеиваем вместо старой с секунды `8` из
-тайминга. Если владелец решит перезаписать весь текст — после записи заново найти начала фраз
-(см. [README анимации](../play-store-video/animation/README.md#как-заменить-голос)).
+Рабочие файлы озвучки — `voice-iphone-{ru,en}-2026-11-30.wav` там же: прежняя озвучка от 22.11.2026
+до паузы перед фразой 8 (51,21 с ru, 51,19 с en) и новая фраза следом; громкость новой фразы
+подогнана к прежней (ru +0,4 дБ, en −1,1 дБ). Начала фраз не сдвинулись, `cues` — прежние.
+Склеить заново:
+
+```bash
+M="$HOME/Downloads/Media for IQRO"
+ffmpeg -i "$M/voice-2026-11-22T10_28.mp3" -i "$M/voice-iphone-final-ru-2026-11-30.mp3" -filter_complex \
+  "[0:a]atrim=end=51.21,asetpts=PTS-STARTPTS[a];[1:a]volume=0.4dB,asetpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=0:a=1[o]" \
+  -map "[o]" -ar 44100 -ac 1 "$M/voice-iphone-ru-2026-11-30.wav"
+```
 
 ## Сборка
 
@@ -84,11 +90,16 @@ python3 build.py --timing ../../app-store-video/timing-en.json --out "$HOME/Down
 ```
 
 В `timing-ru.json` / `timing-en.json`: `"platform": "ios"` включает режим iPhone в `index.html`,
-`bezel` — путь к рамке Apple, `voice` — файл озвучки, `cues` — начала фраз. `voice_cut` — только для
-черновика: старый голос обрывается перед фразой «Скачайте в Google Play». С новой озвучкой
-`voice_cut` убрать и вписать новые `cues`.
+`bezel` — путь к рамке Apple, `voice` — файл озвучки, `cues` — начала фраз. `voice_cut` (необязательное) —
+секунда, на которой голос обрывается: так собирался черновик со старым голосом без «Google Play».
 
-## Черновики (30.11.2026)
+## Готовые ролики (30.11.2026)
 
-`~/Downloads/Media for IQRO/iqro-iphone-promo-draft-{vertical,horizontal}{,-en}.mp4` и раскадровки
-`*-storyboard.jpg` — старый голос, финал без слов.
+В `~/Downloads/Media for IQRO/` (в git не кладутся), около 57 секунд, H.264 30 к/с, звук AAC 48 кГц,
+голос −16 LUFS:
+
+- `iqro-iphone-promo-vertical.mp4`, `iqro-iphone-promo-vertical-en.mp4` — 1080×1920, Reels, Shorts, сторис;
+- `iqro-iphone-promo-horizontal.mp4`, `iqro-iphone-promo-horizontal-en.mp4` — 1920×1080, YouTube;
+- `*-storyboard.jpg` — раскадровки.
+
+Черновики со старым голосом — `iqro-iphone-promo-draft-*`.
