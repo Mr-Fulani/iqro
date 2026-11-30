@@ -119,7 +119,7 @@ def build(fmt, timing, voice, out_dir, workers, name):
 def encode(frames_dir, voice, off, duration, out, cut=None):
     delay = int(round(off * 1000))
     # voice_cut: черновик со старым голосом — голос обрывается (с затуханием) на этой секунде файла озвучки
-    trim = f"atrim=end={cut},afade=t=out:st={cut - .25}:d=.25," if cut else ""
+    trim = f"atrim=end={cut},afade=t=out:st={cut - 0.25:.2f}:d=0.25," if cut else ""
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{frames_dir}/%05d.jpg", "-i", str(voice),
         "-filter_complex",
