@@ -113,6 +113,18 @@ void main() {
       // The reciters: the catalog's people, from "All reciters" down.
       await harness.openTab(l10n.navAudio);
       final all = find.text(l10n.allReciters);
+      // The catalog request can fail on the server (run 46362549748,
+      // English): its "Try again" asks once more, three times at most.
+      final noAudio = find.text(l10n.noAudio);
+      await harness.waitUntil(
+        () => all.evaluate().isNotEmpty || noAudio.evaluate().isNotEmpty,
+        what: 'the reciters',
+      );
+      for (var i = 0; i < 3 && noAudio.evaluate().isNotEmpty; i++) {
+        debugPrint('IQRO NOTE the reciters failed to load; trying again');
+        await harness.tap(find.text(l10n.retry), what: 'Try again');
+        await harness.settle(const Duration(seconds: 3));
+      }
       await harness.waitFor(all, what: 'the reciters');
       await harness.waitForLoaded(
         scope: find.byType(AudioScreen),
