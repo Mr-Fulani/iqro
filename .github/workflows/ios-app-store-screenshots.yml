@@ -1,6 +1,6 @@
 name: App Store screenshots
 
-# The eight screens of the Google Play set, from the simulator, in Russian,
+# Nine screens (reading aloud, tajweed course, reciters first), from the simulator, in Russian,
 # English, Arabic and Turkish, for iPhone 6.9″ (1320×2868). The app ships for
 # iPhone only, so no iPad set. Raw screens in the artifact; captions and the folder in the repo
 # come from docs/release/app-store-screenshots/make.py.

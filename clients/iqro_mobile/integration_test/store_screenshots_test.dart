@@ -1,5 +1,5 @@
-// The App Store screenshots: the eight screens of the Google Play set
-// (docs/release/play-store-screenshots/README.md) in one language, on the
+// The App Store screenshots: nine screens in one language, reading aloud,
+// the tajweed course and the reciters first (the owner, 30.11.2026), on the
 // simulator the "App Store screenshots" workflow starts. The language comes
 // from the driver (IQRO_LOCALE). flutter drive reinstalls the app for every
 // run: only the guest session in the Keychain and what the server keeps carry
@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:iqro_mobile/app/app_shell.dart';
 import 'package:iqro_mobile/app/providers.dart';
 import 'package:iqro_mobile/core/storage/preferences_store.dart';
+import 'package:iqro_mobile/features/audio/audio_screen.dart';
 import 'package:iqro_mobile/features/courses/course_catalog_screen.dart';
 import 'package:iqro_mobile/features/prayer/prayer_places.dart';
 import 'package:iqro_mobile/features/prayer/prayer_screen.dart';
@@ -58,6 +59,66 @@ void main() {
       await harness.settle(const Duration(seconds: 7));
       await harness.screenshot('home');
 
+      // Reading aloud, the app's first feature (owner, 30.11.2026); listening
+      // itself needs a microphone the simulator in CI does not have
+      // (README.md).
+      final navigator = Navigator.of(
+        tester.element(find.byType(AppShell, skipOffstage: false).first),
+      );
+      navigator.push(ReaderFlowScreen.route(surah: 1, ayah: 1));
+      await harness.waitFor(
+        find.byKey(const ValueKey('reader-flow-follow')),
+        what: 'reading aloud',
+      );
+      // The hint by the microphone ("Tap and read aloud") comes 2 s after
+      // the text opens and stays 5 s: the screen shows what to do.
+      final hint = find.byKey(const ValueKey('reader-flow-follow-hint'));
+      await harness.waitUntil(
+        () => tester.widget<AnimatedOpacity>(hint).opacity == 1,
+        what: 'the reading-aloud hint',
+      );
+      await harness.settle(const Duration(milliseconds: 700));
+      await harness.screenshot('reading-aloud');
+      navigator.pop();
+      await harness.settle();
+
+      harness.router.go('/app');
+      harness.router.push('/courses');
+      await harness.waitFor(
+        find.byKey(const ValueKey('courses-salah')),
+        what: 'the courses',
+      );
+      await harness.waitForLoaded(
+        scope: find.byType(CourseCatalogScreen),
+        what: 'the course covers',
+      );
+      await _reopenWhile(
+        harness,
+        find.text(harness.l10n.coursesOfflineBanner),
+        '/courses',
+        what: 'the courses',
+      );
+      await harness.settle(const Duration(seconds: 2));
+      await harness.screenshot('courses');
+      harness.back();
+
+      // The reciters: the catalog's people, from "All reciters" down.
+      await harness.openTab(l10n.navAudio);
+      final all = find.text(l10n.allReciters);
+      await harness.waitFor(all, what: 'the reciters');
+      await harness.waitForLoaded(
+        scope: find.byType(AudioScreen),
+        what: 'the reciters',
+      );
+      await Scrollable.ensureVisible(
+        tester.element(all.first),
+        alignment: 0.02,
+      );
+      await harness.settle(const Duration(seconds: 4));
+      await harness.screenshot('reciters');
+      await harness.openTab(l10n.navHome);
+      await harness.settle();
+
       // The Mushaf opens on the page asked for only once the editions are
       // known (mushaf_screen.dart); the Quran tab loads them.
       await harness.openTab(l10n.navQuran);
@@ -68,15 +129,6 @@ void main() {
       await _mushafPage(harness, 3);
       await harness.settle(const Duration(seconds: 2));
       await harness.screenshot('mushaf-tajweed');
-      harness.back();
-
-      harness.router.push('/names');
-      await harness.waitFor(
-        find.byKey(const ValueKey('names-number')),
-        what: 'the Names of Allah',
-      );
-      await harness.settle(const Duration(seconds: 3));
-      await harness.screenshot('names-of-allah');
       harness.back();
 
       if (harness.locale == 'ar') {
@@ -110,20 +162,14 @@ void main() {
         await harness.settle();
       }
 
-      // Reading aloud; listening itself needs a microphone the simulator in
-      // CI does not have (README.md).
-      final navigator = Navigator.of(
-        tester.element(find.byType(AppShell, skipOffstage: false).first),
-      );
-      navigator.push(ReaderFlowScreen.route(surah: 1, ayah: 1));
+      harness.router.push('/names');
       await harness.waitFor(
-        find.byKey(const ValueKey('reader-flow-follow')),
-        what: 'reading aloud',
+        find.byKey(const ValueKey('names-number')),
+        what: 'the Names of Allah',
       );
-      await harness.settle(const Duration(seconds: 2));
-      await harness.screenshot('reading-aloud');
-      navigator.pop();
-      await harness.settle();
+      await harness.settle(const Duration(seconds: 3));
+      await harness.screenshot('names-of-allah');
+      harness.back();
 
       harness.router.go('/prayer');
       await harness.waitFor(find.byType(PrayerScreen), what: 'prayer times');
@@ -131,22 +177,14 @@ void main() {
         scope: find.byType(PrayerScreen),
         what: 'the prayer times',
       );
+      await _reopenWhile(
+        harness,
+        find.text(harness.l10n.prayerCalculationFailed),
+        '/prayer',
+        what: 'the prayer times',
+      );
       await harness.settle(const Duration(seconds: 2));
       await harness.screenshot('prayer-qibla');
-
-      harness.router.go('/app');
-      harness.router.push('/courses');
-      await harness.waitFor(
-        find.byKey(const ValueKey('courses-salah')),
-        what: 'the courses',
-      );
-      await harness.waitForLoaded(
-        scope: find.byType(CourseCatalogScreen),
-        what: 'the course covers',
-      );
-      await harness.settle(const Duration(seconds: 2));
-      await harness.screenshot('courses');
-      harness.back();
 
       final preferences = harness.container.read(
         appPreferencesProvider.notifier,
@@ -195,6 +233,27 @@ Future<void> _openAnnouncement(IqroHarness harness) async {
     await harness.tap(close, what: 'the announcement close button');
     await harness.waitForNone(close, what: 'the announcement closed');
     await harness.settle(const Duration(seconds: 2));
+  }
+}
+
+/// A screen whose request to the server failed ([failed] shows) is opened
+/// again, three times at most: a passing network fault is not a screenshot.
+Future<void> _reopenWhile(
+  IqroHarness harness,
+  Finder failed,
+  String path, {
+  required String what,
+}) async {
+  for (var i = 0; i < 3 && failed.evaluate().isNotEmpty; i++) {
+    debugPrint('IQRO NOTE $what failed to load; opening $path again');
+    harness.router.go('/app');
+    await harness.settle(const Duration(seconds: 3));
+    harness.router.push(path);
+    await harness.settle(const Duration(seconds: 2));
+    await harness.waitForLoaded(scope: find.byType(Scaffold).last, what: what);
+  }
+  if (failed.evaluate().isNotEmpty) {
+    throw TestFailure('$what did not load from the server');
   }
 }
 

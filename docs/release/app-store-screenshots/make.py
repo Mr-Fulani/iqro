@@ -5,10 +5,11 @@
 
 The clean screens come from the "App Store screenshots" workflow (artifact
 app-store-screenshots-iphone-6.9, one folder per language with 01-home.png …
-08-mushaf-night.png). --from copies them here as <language>/<n>-<name>.jpg:
+09-mushaf-night.png; reading aloud, the tajweed course and the reciters come
+first, as the owner asked on 30.11.2026). --from copies them here as <language>/<n>-<name>.jpg:
 1320×2868, no transparency, as App Store Connect takes for the iPhone 6.9″ slot.
-Then, as for Google Play (../play-store-screenshots/make.py), it writes
-<language>/captions/ — the first three screens with a short caption — and
+Then it writes <language>/captions/ — the first three screens with a short
+caption — and
 overview-<language>.jpg plus overview.jpg. Needs Pillow, the Python package
 `playwright` and an installed Chrome.
 """
@@ -25,12 +26,13 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parent
 LANGUAGES = ("ru", "en", "ar", "tr")
 WIDTH, HEIGHT = 1320, 2868
-# The same captions as the Google Play set.
+SCREENS = 9
+# Captions of screens 1–3: Home, reading aloud, the courses (tajweed).
 CAPTIONS = {
-    "ru": ("Коран, намаз и знания — в одном приложении", "Мусхаф с цветным таджвидом", "99 имён Аллаха со значением"),
-    "en": ("Quran, prayer and learning in one app", "Mushaf with colour-coded tajweed", "99 Names of Allah with meanings"),
-    "ar": ("القرآن والصلاة والعلم في تطبيق واحد", "مصحف بألوان التجويد", "أسماء الله الحسنى ومعانيها"),
-    "tr": ("Kur’an, namaz ve ilim tek uygulamada", "Tecvid renkli Mushaf", "Esmâü’l-Hüsnâ ve anlamları"),
+    "ru": ("Коран, намаз и знания — в одном приложении", "Читайте вслух — IQRO сразу покажет ошибку", "Курс таджвида: правила шаг за шагом"),
+    "en": ("Quran, prayer and learning in one app", "Read aloud — IQRO shows a slip at once", "A tajweed course, rule by rule"),
+    "ar": ("القرآن والصلاة والعلم في تطبيق واحد", "اقرأ بصوتك فينبّهك IQRO إلى الخطأ فورًا", "دورة التجويد: الأحكام خطوة بخطوة"),
+    "tr": ("Kur’an, namaz ve ilim tek uygulamada", "Sesli okuyun — IQRO hatayı hemen gösterir", "Tecvid kursu: kurallar adım adım"),
 }
 TITLES = {"ru": "Русский", "en": "English", "ar": "العربية", "tr": "Türkçe"}
 FONT = '-apple-system, "SF Pro Display", "SF Arabic", "Geeza Pro", "Helvetica Neue", Arial, sans-serif'
@@ -44,11 +46,11 @@ def import_screens(artifact: Path) -> None:
             sys.exit(f"{source}: not a passed {language} run (test.log); take a green workflow run")
         shots = sorted(source.glob("[0-9][0-9]-*.png"))
         shots = [shot for shot in shots if "-timeout-" not in shot.name]
-        if len(shots) != 8:
-            sys.exit(f"{source}: expected 8 screens, found {len(shots)}")
+        if len(shots) != SCREENS:
+            sys.exit(f"{source}: expected {SCREENS} screens, found {len(shots)}")
         target = HERE / language
         target.mkdir(exist_ok=True)
-        for old in target.glob("[1-8]-*.jpg"):
+        for old in target.glob("[1-9]-*.jpg"):
             old.unlink()
         for shot in shots:
             number, name = re.match(r"0?(\d+)-(.+)\.png", shot.name).groups()
@@ -59,7 +61,7 @@ def import_screens(artifact: Path) -> None:
 
 
 def screens(language: str) -> list[Path]:
-    return sorted((HERE / language).glob("[1-8]-*.jpg"))
+    return sorted((HERE / language).glob("[1-9]-*.jpg"))
 
 
 def data_uri(path: Path) -> str:
@@ -106,11 +108,13 @@ def main() -> None:
         for language in LANGUAGES:
             folder = HERE / language / "captions"
             folder.mkdir(exist_ok=True)
+            for old in folder.glob("*.jpg"):
+                old.unlink()
             for screen, caption in zip(screens(language), CAPTIONS[language]):
                 page.set_content(captioned(language, screen, caption))
                 page.wait_for_timeout(300)
                 page.screenshot(path=str(folder / screen.name), type="jpeg", quality=90)
-        page.set_viewport_size({"width": 2400, "height": 1200})
+        page.set_viewport_size({"width": 2700, "height": 1200})
         sheets = {language: [(TITLES[language], screens(language))] for language in LANGUAGES}
         sheets[""] = [(TITLES[language], screens(language)) for language in LANGUAGES]
         sheets["captions"] = [

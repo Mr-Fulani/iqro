@@ -114,7 +114,8 @@ class IqroHarness {
       await preferences.setInt('player_hint_count', 5);
       await preferences.setInt('reader_swipe_hint_count', 3);
       await preferences.setBool('reminder_sound_checked', true);
-      await preferences.setBool('recitation_notice_seen', true);
+      // recitation_notice_seen stays unset: the hint by the microphone is
+      // part of the reading-aloud screenshot; no screenshot taps it.
     }
   }
 
