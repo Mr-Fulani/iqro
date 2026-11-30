@@ -72,7 +72,7 @@ Store — ещё через 1,5–3 недели, вместе с исправл
 | 3 | Решения Р9–Р11 | владелец | отправка | Р1–Р8 решены |
 | 4 | Анкеты App Information, App Privacy, Age Rating, App Review Information | владелец по разделу 9 | App Store | не сделано |
 | 5 | Цена 0, страны без China mainland и **без United States** (Р4), Mac и Vision Pro выключить, DSA — «не трейдер» (Р5) | владелец по разделу 10 | App Store | не сделано |
-| 6 | Тексты на 4 языках и 8 снимков на 4 языках | владелец по разделу 11; тексты — [app-store-listing.md](app-store-listing.md), снимки — [app-store-screenshots](app-store-screenshots/README.md) | App Store | тексты и снимки готовы 30.11.2026, в App Store Connect не загружены |
+| 6 | Тексты на 4 языках и 9 снимков на 4 языках | владелец по разделу 11; тексты — [app-store-listing.md](app-store-listing.md), снимки — [app-store-screenshots](app-store-screenshots/README.md) | App Store | тексты и снимки готовы 30.11.2026, в App Store Connect не загружены |
 | 7 | Выбрать сборку и **Submit for Review**, выпуск вручную в день Android | владелец по разделу 11 | App Store | после 1–6 |
 
 Всё идёт одним выпуском: iPhone вместе со следующим Android (раздел 13).
@@ -101,7 +101,7 @@ Store — ещё через 1,5–3 недели, вместе с исправл
 | Сайт | политика конфиденциальности, контакты и источники на 4 языках |
 | Тексты страницы App Store | обновлены 30.11.2026 под 1.0.20, в лимитах Apple на 4 языках, без Android и Google |
 | Проверка чтения вслух | с 1.0.20 на iPhone — модель в телефоне (слова, буквы, огласовки), распознавание Apple — запасной путь (PR #358) |
-| Снимки App Store | 8 экранов × 4 языка, 1320×2868, сняты 30.11.2026 на `main` `15c636c3` |
+| Снимки App Store | 9 экранов × 4 языка, впереди проверка чтения вслух, курс таджвида и чтецы, 1320×2868, сняты 30.11.2026 на `main` `15c636c3` |
 
 ## 1. Вступить в Apple Developer Program
 
@@ -661,7 +661,7 @@ App Store Connect → IQRO → **Monetization** → **Pricing and Availability**
 2. На каждом языке вставьте из [app-store-listing.md](app-store-listing.md) описание,
    ключевые слова и Promotional Text; **Support URL** — `https://iqro.forum/ru/contacts`
    (на других языках `/en/`, `/ar/`, `/tr/`), **Marketing URL** — `https://iqro.forum`.
-3. Перетащите снимки в раздел снимков iPhone 6,9″: на каждом языке 8 файлов из
+3. Перетащите снимки в раздел снимков iPhone 6,9″: на каждом языке 9 файлов из
    `docs/release/app-store-screenshots/<язык>/` по порядку номеров (ru — для русского и т. д.).
 4. **Copyright** — `2026 Mr.Fulani (Iqro-Forum project)`.
 
