@@ -18,9 +18,9 @@ const _sections = [
   'dua',
   'courses',
   'memorization',
-  'qibla',
+  'recitation',
   'favorites',
-  'calendar',
+  'qibla',
   'notes',
   'all',
 ];

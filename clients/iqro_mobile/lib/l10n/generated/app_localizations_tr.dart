@@ -26,6 +26,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeAllSections => 'Tüm bölümler';
 
   @override
+  String get homeReadingPractice => 'Okuma alıştırması';
+
+  @override
   String get bookmarks => 'Yer işaretleri';
 
   @override
