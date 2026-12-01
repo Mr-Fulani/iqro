@@ -52,6 +52,35 @@ int _distance(String a, String b) {
   return previous.last;
 }
 
+/// The letters some surahs open with (الٓمٓ, الٓر, كٓهيعٓصٓ…), as their
+/// bare letters: each is read by its name, «alif lam ra».
+const _openingLetters = <String>{
+  'الم', 'المص', 'الر', 'المر', 'كهيعص', 'طه', 'طسم', 'طس', 'يس', 'ص', //
+  'حم', 'عسق', 'ق', 'ن',
+};
+
+/// The names a letter is read by, as bare letters: a recogniser writes
+/// «راء» or «را», and so on.
+const _letterNames = <String, String>{
+  'ا': 'الف', 'ل': 'لام', 'م': 'ميم', 'ص': 'صاد', 'ر': 'را', 'ك': 'كاف', //
+  'ه': 'ها', 'ي': 'يا', 'ع': 'عين', 'ط': 'طا', 'س': 'سين', 'ح': 'حا',
+  'ق': 'قاف', 'ن': 'نون',
+};
+
+/// A vowel, a tanwin, a shadda or a sukun: the opening letters have none.
+final _vowelled = RegExp('[\u064B-\u0652\u0670]');
+
+/// The names [word] is read by, letter by letter, when it is the letters a
+/// surah opens with; else null. «أَلَمْ» has the letters of «الٓمٓ» but its
+/// vowels too: it is a word.
+List<String>? openingLetterNames(String word) {
+  final letters = normalizeArabic(word);
+  if (!_openingLetters.contains(letters) || _vowelled.hasMatch(word)) {
+    return null;
+  }
+  return [for (final letter in letters.split('')) _letterNames[letter]!];
+}
+
 /// What a transcript did to the place: the index of the last word read
 /// rightly, when the place moved on to it, and how many words heard since
 /// are not the one expected.
@@ -64,21 +93,37 @@ typedef RecitationHearing = ({int? reached, int misses});
 /// may say the last word again, or go back and read from two words in a row
 /// that came before; to start elsewhere he is put there with [moveTo].
 ///
+/// With [lossy] (Apple's recognition, iPhone): Apple leaves out a word now
+/// and then, or writes another in its place, though it was read, and
+/// writes the letters a surah opens with (الٓر) as it likes. One word not
+/// heard, or heard as another, is stepped over when the reader's next words
+/// are the ones after it; the opening letters are taken by their names, and
+/// what is written in their place is no mistake while reading goes on.
+/// Google's recognition on Android keeps the words: it is checked as before.
+///
 /// A recogniser reports a phrase as it grows and may rewrite its last
 /// words, so each transcript is read again from where its phrase began.
 class RecitationMatcher {
-  RecitationMatcher(List<String> words) {
+  RecitationMatcher(List<String> words, {this.lossy = false}) {
     for (final (index, word) in words.indexed) {
       final letters = normalizeArabic(word);
       // A sign that stands alone is not read aloud.
       if (letters.isEmpty) continue;
       _words.add(letters);
       _indexes.add(index);
+      _names.add(lossy ? openingLetterNames(word) : null);
     }
   }
 
   final _words = <String>[];
   final _indexes = <int>[];
+
+  /// The recogniser loses words a reader read (Apple's).
+  final bool lossy;
+
+  /// The names of the letters of the words a surah opens with; null for
+  /// other words.
+  final _names = <List<String>?>[];
 
   /// The word expected next, among the words that have letters.
   var _next = 0;
@@ -185,9 +230,18 @@ class RecitationMatcher {
     var misses = 0;
     var missedFrom = 0;
     var back = false;
+    // Of the opening letters waited on: the names heard, and the other
+    // words heard while they are read.
+    var named = 0;
+    var unnamed = 0;
     for (var index = 0; index < heard.length; index++) {
       if (at >= _words.length) break;
-      if (similarArabic(heard[index], _words[at])) {
+      final waited = at;
+      // The opening letters are short, and the name of one of them is
+      // close to them («الف» to «الر»): only they are taken for them.
+      if (_names[at] == null
+          ? similarArabic(heard[index], _words[at])
+          : heard[index] == _words[at]) {
         at += 1;
         misses = 0;
       } else if (index + 1 < heard.length &&
@@ -210,12 +264,63 @@ class RecitationMatcher {
                 similarArabic(heard[index], word),
           )) {
         // The isti'adha or the basmala, before the first word.
+      } else if (lossy && misses <= 1
+              ? _afterNext(heard, index, at, misses: misses)
+              : null
+          case final taken?) {
+        // The word expected, not heard or heard as another, then the one
+        // after it: the recogniser lost a word the reader read. Or the one
+        // after it is the last word heard, and the next is to tell.
+        if (taken > 0) {
+          at += 1 + taken;
+          index += taken - 1;
+          misses = 0;
+        }
+      } else if (_names[at] case final names?) {
+        if (named < names.length && similarArabic(heard[index], names[named])) {
+          named += 1;
+          if (named == names.length) at += 1;
+        } else if (unnamed < names.length + 2) {
+          // A letter's name the recogniser wrote as a word of its own.
+          unnamed += 1;
+        } else {
+          if (misses == 0) missedFrom = index;
+          misses += 1;
+        }
       } else {
         if (misses == 0) missedFrom = index;
         misses += 1;
       }
+      if (at != waited) {
+        named = 0;
+        unnamed = 0;
+      }
     }
     return (at: at, misses: misses, missedFrom: missedFrom, back: back);
+  }
+
+  /// How many words heard, from the one at [index], are the words after
+  /// the word at [at] that is waited for: one, the word after it; two, it
+  /// and the word after that. Where a word was heard as another already
+  /// ([misses]), or the word after is of one or two letters (مِن, فِى, لَا),
+  /// heard often, it must be two. Null when they are not; 0 when the word
+  /// after it is the last word heard and two are needed, so far.
+  int? _afterNext(
+    List<String> heard,
+    int index,
+    int at, {
+    required int misses,
+  }) {
+    if (at + 1 >= _words.length ||
+        !similarArabic(heard[index], _words[at + 1])) {
+      return null;
+    }
+    if (misses == 0 && _words[at + 1].length > 2) return 1;
+    if (index + 1 >= heard.length) return 0;
+    return at + 2 < _words.length &&
+            similarArabic(heard[index + 1], _words[at + 2])
+        ? 2
+        : null;
   }
 
   /// The word, of the few before the word at [at] that is waited for, that

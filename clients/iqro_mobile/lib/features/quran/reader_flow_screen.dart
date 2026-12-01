@@ -654,7 +654,9 @@ class _FlowPageState extends ConsumerState<_FlowPage>
     final start = words.indexWhere((word) => word.ayah >= _ayah);
     _followWords = words;
     _followTexts = texts;
-    _matcher = RecitationMatcher(texts)..moveTo(start < 0 ? 0 : start);
+    // Apple's recognition loses words a reader read; Google's keeps them.
+    _matcher = RecitationMatcher(texts, lossy: apple)
+      ..moveTo(start < 0 ? 0 : start);
     // On Android and iOS a model on the phone listens: the sound stays
     // there and no network is needed. Elsewhere, and where the model cannot
     // (it did not load, or its table has not this surah's words as the
@@ -749,7 +751,12 @@ class _FlowPageState extends ConsumerState<_FlowPage>
       // One word that is not the one expected may be the recogniser's
       // slip, which its next words put right: a mistake only if they do
       // not come.
-      _missTimer = Timer(recitationMissPause, _markWrong);
+      _missTimer = Timer(
+        defaultTargetPlatform == TargetPlatform.iOS
+            ? recitationMissPauseApple
+            : recitationMissPause,
+        _markWrong,
+      );
     }
   }
 
