@@ -428,9 +428,11 @@ const recitationGold = Color(0xFFC49647);
 
 /// How many words in a row that are not the one expected are a mistake
 /// at once, and how long a single one waits for the recogniser's next
-/// words to put it right before it is one too.
+/// words to put it right before it is one too: longer on iOS, where
+/// Apple's words come later and a word lost is told by the two after it.
 const recitationMissesAtOnce = 2;
-const recitationMissPause = Duration(seconds: 3);
+const recitationMissPause = Duration(milliseconds: 1500);
+const recitationMissPauseApple = Duration(seconds: 3);
 
 /// The red of a word left out or said as another.
 const recitationWrong = Color(0xFFC62828);

@@ -87,33 +87,39 @@ List<String>? openingLetterNames(String word) {
 typedef RecitationHearing = ({int? reached, int misses});
 
 /// Checks a recitation against [words], word by word, for a reader who
-/// tests himself: the place moves on to the word expected next. A phone's
-/// recogniser (Apple's above all) leaves out a word now and then, or writes
-/// another in its place, though it was read: one word not heard, or heard
-/// as another, is stepped over when the reader's next word is the one after
-/// it. Words that do not go on with the text are not stepped over: the
-/// place waits at the word expected, and [RecitationHearing.misses] counts
-/// the words heard instead. The letters a surah opens with (الٓر) are read
-/// by their names, which a recogniser writes as it likes. A reader may say
-/// the last word again, or go back and read from two words in a row that
-/// came before; to start elsewhere he is put there with [moveTo].
+/// tests himself: the place moves on only to the word expected next. A word
+/// left out or said as another is not stepped over: the place waits at it,
+/// and [RecitationHearing.misses] counts the words heard instead. A reader
+/// may say the last word again, or go back and read from two words in a row
+/// that came before; to start elsewhere he is put there with [moveTo].
+///
+/// With [lossy] (Apple's recognition, iPhone): Apple leaves out a word now
+/// and then, or writes another in its place, though it was read, and
+/// writes the letters a surah opens with (الٓر) as it likes. One word not
+/// heard, or heard as another, is stepped over when the reader's next words
+/// are the ones after it; the opening letters are taken by their names, and
+/// what is written in their place is no mistake while reading goes on.
+/// Google's recognition on Android keeps the words: it is checked as before.
 ///
 /// A recogniser reports a phrase as it grows and may rewrite its last
 /// words, so each transcript is read again from where its phrase began.
 class RecitationMatcher {
-  RecitationMatcher(List<String> words) {
+  RecitationMatcher(List<String> words, {this.lossy = false}) {
     for (final (index, word) in words.indexed) {
       final letters = normalizeArabic(word);
       // A sign that stands alone is not read aloud.
       if (letters.isEmpty) continue;
       _words.add(letters);
       _indexes.add(index);
-      _names.add(openingLetterNames(word));
+      _names.add(lossy ? openingLetterNames(word) : null);
     }
   }
 
   final _words = <String>[];
   final _indexes = <int>[];
+
+  /// The recogniser loses words a reader read (Apple's).
+  final bool lossy;
 
   /// The names of the letters of the words a surah opens with; null for
   /// other words.
@@ -258,7 +264,7 @@ class RecitationMatcher {
                 similarArabic(heard[index], word),
           )) {
         // The isti'adha or the basmala, before the first word.
-      } else if (misses <= 1
+      } else if (lossy && misses <= 1
               ? _afterNext(heard, index, at, misses: misses)
               : null
           case final taken?) {
