@@ -87,8 +87,8 @@ void main() {
                                 tiles: [
                                   for (final (id, title) in [
                                     ('dua', l10n.dua),
+                                    ('recitation', l10n.homeReadingPractice),
                                     ('qibla', l10n.qibla),
-                                    ('calendar', l10n.hijriCalendar),
                                     ('all', l10n.homeAllSections),
                                   ])
                                     HomeSectionTile(
@@ -124,7 +124,7 @@ void main() {
             await tap(find.byKey(const ValueKey('home-prayer-reminders')));
             await tap(find.text(l10n.read));
             await tap(find.text(l10n.dailyGoal));
-            for (final id in ['dua', 'qibla', 'calendar', 'all']) {
+            for (final id in ['dua', 'recitation', 'qibla', 'all']) {
               await tap(find.byKey(ValueKey('home-section-$id')));
             }
             expect(actions, [
@@ -134,8 +134,8 @@ void main() {
               'read',
               'plan',
               'dua',
+              'recitation',
               'qibla',
-              'calendar',
               'all',
             ]);
             expect(tester.takeException(), isNull);

@@ -124,6 +124,53 @@
       "strokeLinejoin": "round"
     }
   ],
+  "recitation": [
+    {
+      "tag": "path",
+      "d": "M 25.6 13.33 C 25.6 9.8 28.47 6.93 32 6.93 C 35.53 6.93 38.4 9.8 38.4 13.33 L 38.4 21.33 C 38.4 24.87 35.53 27.73 32 27.73 C 28.47 27.73 25.6 24.87 25.6 21.33 Z",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": 4.27,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    {
+      "tag": "path",
+      "d": "M 18.67 20.27 C 18.67 27.63 24.64 33.6 32 33.6 C 39.36 33.6 45.33 27.63 45.33 20.27",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": 4.27,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    {
+      "tag": "path",
+      "d": "M 32 33.6 L 32 39.47",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": 4.27,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    {
+      "tag": "path",
+      "d": "M 10.67 44.8 C 17.6 41.87 24.8 42.13 32 46.4 C 39.2 42.13 46.4 41.87 53.33 44.8 L 53.33 56.53 C 46.4 53.6 39.2 53.87 32 58.13 C 24.8 53.87 17.6 53.6 10.67 56.53 Z",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": 4.27,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    {
+      "tag": "path",
+      "d": "M 32 46.4 L 32 58.13",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": 4.27,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    }
+  ],
   "qibla": [
     {
       "tag": "path",

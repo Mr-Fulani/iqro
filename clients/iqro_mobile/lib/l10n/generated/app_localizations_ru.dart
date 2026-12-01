@@ -26,6 +26,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeAllSections => 'Все разделы';
 
   @override
+  String get homeReadingPractice => 'Тренировка чтения';
+
+  @override
   String get bookmarks => 'Закладки';
 
   @override

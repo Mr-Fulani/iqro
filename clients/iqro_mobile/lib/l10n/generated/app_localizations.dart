@@ -132,6 +132,12 @@ abstract class AppLocalizations {
   /// **'All sections'**
   String get homeAllSections;
 
+  /// No description provided for @homeReadingPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading practice'**
+  String get homeReadingPractice;
+
   /// No description provided for @bookmarks.
   ///
   /// In en, this message translates to:

@@ -14,6 +14,7 @@ import '../calendar/hijri_calendar_service.dart';
 import '../plan/palm_growth.dart';
 import '../prayer/prayer_repository.dart';
 import '../quran/quran_models.dart';
+import '../quran/reader_flow_screen.dart';
 import 'home_view_data.dart';
 import 'home_dashboard_cards.dart';
 import 'home_plan_progress.dart';
@@ -133,10 +134,17 @@ class HomeScreen extends ConsumerWidget {
         title: context.l10n.memorization,
         onTap: () => context.push('/memorization'),
       ),
+      // The plain text with the microphone, from the place the reading
+      // stopped at; the Hijri calendar stays in More.
       HomeSectionTile(
-        id: 'qibla',
-        title: context.l10n.qibla,
-        onTap: () => context.push('/prayer?qibla=1'),
+        id: 'recitation',
+        title: context.l10n.homeReadingPractice,
+        onTap: () => Navigator.of(context).push(
+          ReaderFlowScreen.route(
+            surah: position?.surah ?? 1,
+            ayah: position?.ayah ?? 1,
+          ),
+        ),
       ),
       HomeSectionTile(
         id: 'favorites',
@@ -144,9 +152,9 @@ class HomeScreen extends ConsumerWidget {
         onTap: () => context.push('/favorites'),
       ),
       HomeSectionTile(
-        id: 'calendar',
-        title: context.l10n.hijriCalendar,
-        onTap: () => context.push('/calendar'),
+        id: 'qibla',
+        title: context.l10n.qibla,
+        onTap: () => context.push('/prayer?qibla=1'),
       ),
       HomeSectionTile(
         id: 'notes',

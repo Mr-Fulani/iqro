@@ -4,6 +4,7 @@
   "homeDownloads": "Downloads",
   "homeSections": "Sections",
   "homeAllSections": "All sections",
+  "homeReadingPractice": "Reading practice",
   "@homePrayerIn": {"placeholders": {"time": {"type": "String"}}},
   "bookmarks": "Bookmarks",
   "emptyBookmarks": "No bookmarks yet. Save an ayah using the bookmark icon in the reader.",

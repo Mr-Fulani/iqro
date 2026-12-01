@@ -6,7 +6,8 @@
 //
 // Real fonts come from the Flutter SDK (Roboto, Material icons) and macOS
 // (Georgia for `serif`, SF Arabic); the portrait is the site's own file.
-// Without SCREENSHOT_DIR the test is skipped: CI checks behaviour elsewhere.
+// Without SCREENSHOT_DIR the screenshots are skipped; the order of the
+// section tiles is checked always.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -28,6 +29,7 @@ import 'package:iqro_mobile/core/theme/iqro_theme.dart';
 import 'package:iqro_mobile/features/announcements/announcement_controller.dart';
 import 'package:iqro_mobile/features/announcements/announcement_logic.dart';
 import 'package:iqro_mobile/features/announcements/announcement_parts.dart';
+import 'package:iqro_mobile/features/quran/reader_flow_screen.dart';
 import 'package:iqro_mobile/features/announcements/news_screen.dart';
 import 'package:iqro_mobile/features/calendar/calendar_catalog.dart';
 import 'package:iqro_mobile/features/calendar/hijri_calendar_service.dart';
@@ -258,6 +260,56 @@ void main() {
   setUpAll(() async {
     await initializeDateFormatting();
     if (_directory.isNotEmpty) await _loadFonts();
+  });
+
+  // The owner's order: reading practice in Qibla's place, Qibla in the
+  // Hijri calendar's; the calendar itself stays in More.
+  testWidgets('the section tiles, row by row', (tester) async {
+    await _pumpApp(tester, location: '/app?tab=0', active: const []);
+    final tiles = find.byWidgetPredicate(
+      (widget) =>
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith('home-section-'),
+    );
+    final ids =
+        [
+          for (final element in tiles.evaluate())
+            (
+              id: (element.widget.key! as ValueKey<String>).value.substring(13),
+              at: tester.getTopLeft(find.byWidget(element.widget)),
+            ),
+        ]..sort(
+          (a, b) => a.at.dy != b.at.dy
+              ? a.at.dy.compareTo(b.at.dy)
+              : a.at.dx.compareTo(b.at.dx),
+        );
+    expect(ids.map((tile) => tile.id), [
+      'mushaf',
+      'dua',
+      'courses',
+      'memorization',
+      'recitation',
+      'favorites',
+      'qibla',
+      'notes',
+      'all',
+    ]);
+    final l10n = AppLocalizations.of(tester.element(tiles.first));
+    expect(find.text(l10n.homeReadingPractice), findsOneWidget);
+    expect(find.text(l10n.hijriCalendar), findsNothing);
+
+    // The tile opens the plain text with the microphone where reading stopped.
+    final practice = find.byKey(const ValueKey('home-section-recitation'));
+    await tester.ensureVisible(practice);
+    await tester.pumpAndSettle();
+    await tester.tap(practice);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final flow = tester.widget<ReaderFlowScreen>(find.byType(ReaderFlowScreen));
+    expect((flow.surah, flow.initialAyah), (18, 10));
+    // Its text needs the Quran repositories this Home harness leaves out;
+    // reader_swipe_widget_test covers the screen itself.
+    tester.takeException();
   });
 
   testWidgets('day, light', (tester) async {

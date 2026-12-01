@@ -26,6 +26,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAllSections => 'All sections';
 
   @override
+  String get homeReadingPractice => 'Reading practice';
+
+  @override
   String get bookmarks => 'Bookmarks';
 
   @override

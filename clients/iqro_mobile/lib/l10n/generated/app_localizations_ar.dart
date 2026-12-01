@@ -26,6 +26,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeAllSections => 'كل الأقسام';
 
   @override
+  String get homeReadingPractice => 'تدريب التلاوة';
+
+  @override
   String get bookmarks => 'العلامات المرجعية';
 
   @override
