@@ -123,6 +123,17 @@ void main() {
     expect(config.fallbackDownloadUrl, contains('play.google.com/store/apps'));
   });
 
+  test('accepts the site link that picks the store by device', () {
+    final config = AppConfig.validate(
+      apiBaseUrl: 'https://iqro.forum',
+      fallbackDownloadUrl: 'https://iqro.forum/download',
+      environment: 'production',
+      releaseMode: true,
+    );
+
+    expect(config.fallbackDownloadUrl, 'https://iqro.forum/download');
+  });
+
   test('rejects an unapproved download host', () {
     expect(
       () => AppConfig.validate(

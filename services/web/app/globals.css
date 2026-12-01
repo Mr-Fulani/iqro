@@ -7081,6 +7081,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 .home-app-card {
+  /* The shared link iqro.forum/download lands computers here (/ru#app). */
+  scroll-margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -381,7 +381,7 @@ export default function ProfilePage() {
   const shareDestination = (): string =>
     referralLink?.short_url ||
     shareConfig?.campaign?.canonical_download_url ||
-    window.location.origin;
+    `${window.location.origin}/download`;
 
   const copyShareLink = async () => {
     try {

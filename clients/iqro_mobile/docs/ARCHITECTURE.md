@@ -126,7 +126,7 @@ Quran-текст всегда получает RTL и отдельную тип�
 ```text
 API_BASE_URL      корень backend без /api/v1
 APP_ENV           local или production
-APP_DOWNLOAD_URL  fallback URL для системного share sheet
+APP_DOWNLOAD_URL  fallback URL для системного share sheet (https://iqro.forum/download)
 ```
 
 В коде и Git нет API-ключей или серверных секретов. Production build должен получать

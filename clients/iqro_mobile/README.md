@@ -138,7 +138,9 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
 - local используется по умолчанию только в debug-режиме;
 - release-сборка без явных `APP_ENV` и `API_BASE_URL` намеренно не завершит
   инициализацию, а production принимает только `https://iqro.forum`;
-- `APP_DOWNLOAD_URL` задаёт встроенную запасную ссылку для функции «Поделиться».
+- `APP_DOWNLOAD_URL` задаёт встроенную запасную ссылку для функции «Поделиться»
+  (по умолчанию `https://iqro.forum/download`: сайт ведёт телефон получателя в Google Play
+  или App Store, а компьютер — на блок со значками магазинов).
 
 Debug APK подписывается стандартным отладочным ключом. Release-сборка не использует
 debug-подпись: CI или локальный защищённый контур должен передать `android/key.properties`

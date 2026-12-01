@@ -233,7 +233,7 @@ export default function HomePage({
       <HomeSections />
 
       {process.env.NEXT_PUBLIC_IOS_APP_STORE_URL?.trim() || process.env.NEXT_PUBLIC_ANDROID_PLAY_STORE_URL?.trim() ? (
-        <section className="surface home-app-card" data-testid="home-app-card">
+        <section className="surface home-app-card" id="app" data-testid="home-app-card">
           <div>
             <h2 className="surface-title">{t("footer.mobileAppTitle")}</h2>
             <p className="surface-subtitle">{t("footer.mobileAppDescription")}</p>

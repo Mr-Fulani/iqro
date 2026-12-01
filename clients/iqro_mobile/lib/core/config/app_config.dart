@@ -29,7 +29,7 @@ class AppConfig {
       apiBaseUrl: apiBaseUrl,
       fallbackDownloadUrl: const String.fromEnvironment(
         'APP_DOWNLOAD_URL',
-        defaultValue: 'https://iqro.forum',
+        defaultValue: 'https://iqro.forum/download',
       ),
       environment: const String.fromEnvironment('APP_ENV'),
       releaseMode: releaseMode,

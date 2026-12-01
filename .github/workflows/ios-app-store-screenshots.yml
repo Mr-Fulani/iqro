@@ -54,7 +54,7 @@ jobs:
           --target=integration_test/store_screenshots_test.dart
           --dart-define=API_BASE_URL=https://iqro.forum
           --dart-define=APP_ENV=production
-          --dart-define=APP_DOWNLOAD_URL=https://iqro.forum
+          --dart-define=APP_DOWNLOAD_URL=https://iqro.forum/download
       - name: Screenshots in four languages
         timeout-minutes: 70
         env:
