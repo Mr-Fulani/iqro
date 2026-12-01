@@ -13,8 +13,9 @@
 этого входа нет (см. [app-store.md](app-store.md), раздел 14).
 
 Лимиты App Store Connect: Name и Subtitle — до 30 знаков, Promotional Text — до 170,
-Description — до 4000, Keywords — до 100 (держим до 100 байт в UTF-8 на случай подсчёта
-в байтах; слова через запятую без пробелов, слова из названия и подзаголовка не повторяем).
+Description — до 4000, Keywords — до 100 **байт** в UTF-8 (так в справке Apple: кириллица и
+арабские буквы — по 2 байта, поэтому в ru и ar влезает около 50 знаков; слова через запятую без
+пробелов, слова из названия и подзаголовка не повторяем: App Store и так ищет по ним).
 Promotional Text можно менять без новой версии. При правке считайте снова.
 
 Счёт 30.11.2026 (знаки, в скобках — байты UTF-8):
@@ -37,6 +38,20 @@ Store Connect сейчас — варианты ниже.
 
 Шапка страницы («Заголовок и результаты поиска», iOS 27+) — к следующей версии:
 [app-store-header](app-store-header/README.md), 4 языка, в App Store Connect не загружена.
+
+### Ключевые слова к следующей версии (подготовлено 01.12.2026)
+
+Вписать в App Store Connect вместе со следующей версией (ключевые слова меняются только с версией).
+
+| Язык | Сейчас | Следующая версия | Байт | Почему |
+|---|---|---|---|---|
+| en-US | `reciter,quran reading,hifz,koran,salah,adhan,dua,surah,islam,muslim,qibla,namaz,azan,tafsir,hijri` | `reciter,reading,prayer,hifz,koran,mushaf,adhan,dua,surah,islam,muslim,qibla,namaz,azan,tafsir,hijri` | 99 | «salah» и «quran» уже в названии; «prayer» после смены названия на «Salah» больше нигде нет, а «prayer times» ищут часто; добавлен «mushaf» |
+| tr | `kari,hafız,kuran,ezan,dua,sure,islam,hicri,kıble,ezber,hatim,tefsir,esma,kıraat` | `kari,hafız,kuran,ezan,dua,sure,islam,hicri,kıble,ezber,hatim,tefsir,esma,kıraat,mushaf,vakti` | 95 | было 18 байт свободно; «vakti» вместе с «Namaz» из названия даёт «namaz vakti» |
+| ru | без изменений | — | 93 | места нет; менять слова — по статистике поиска |
+| ar | без изменений | — | 93 | то же |
+
+Через 2–4 недели после выхода посмотреть в App Analytics («Источники» → поиск в App Store), по
+каким словам приходят, и тогда решить, какие слова ru и ar заменить.
 
 Нельзя: упоминать Android и другие платформы, цены, «лучший» и «№1», чужие названия
 приложений в ключевых словах (правило 2.3).
