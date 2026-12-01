@@ -2,7 +2,13 @@ import { expect, test, type Locator } from "@playwright/test";
 
 // playwright.config.ts sets NEXT_PUBLIC_IOS_APP_STORE_URL; the switched-off
 // state is covered by lib/store-badge.test.ts.
-const STORE_URL = "https://apps.apple.com/app/iqro/id6740000000";
+// The badge links to the App Store of the site language's country (lib/store-badge.ts).
+const STORE_URLS: Record<string, string> = {
+  ru: "https://apps.apple.com/ru/app/id6740000000",
+  en: "https://apps.apple.com/gb/app/id6740000000",
+  ar: "https://apps.apple.com/sa/app/id6740000000",
+  tr: "https://apps.apple.com/tr/app/id6740000000",
+};
 const LABELS = {
   ru: "Загрузите в App Store",
   en: "Download on the App Store",
@@ -11,7 +17,7 @@ const LABELS = {
 };
 
 async function expectBadge(badge: Locator, locale: string, label: string) {
-  await expect(badge).toHaveAttribute("href", STORE_URL);
+  await expect(badge).toHaveAttribute("href", STORE_URLS[locale]);
   await expect(badge).toHaveAttribute("target", "_blank");
   await expect(badge).toHaveAttribute("rel", /noopener/);
   await expect(badge.getByRole("img", { name: label })).toHaveAttribute("src", `/images/store/app-store-${locale}.svg`);
