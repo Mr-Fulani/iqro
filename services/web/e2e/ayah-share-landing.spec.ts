@@ -6,7 +6,8 @@ import sharp from "sharp";
 // of the ayah. playwright.config.ts sets both store URLs.
 const AYAH_PATH = "/ru/quran/madani-hafs/surah/1/ayah/5";
 const PLAY_URL = "https://play.google.com/store/apps/details?id=forum.iqro.app";
-const APP_STORE_URL = "https://apps.apple.com/app/iqro/id6740000000";
+// The Russian page links to the Russian App Store (lib/store-badge.ts).
+const APP_STORE_URL = "https://apps.apple.com/ru/app/id6740000000";
 
 // A describe group cannot switch the browser; the phone's size and user agent are enough.
 function withoutBrowserType<T extends { defaultBrowserType?: string }>(device: T): Omit<T, "defaultBrowserType"> {

@@ -9,6 +9,7 @@ import {
   appBannerStoreUrl,
   type AppBannerPlatform,
 } from "../lib/app-banner";
+import { appStoreLink } from "../lib/store-badge";
 
 /**
  * «IQRO в приложении» at the top of a shared ayah or du'a on a phone: a strip
@@ -16,7 +17,7 @@ import {
  * the App Store link is set, get nothing. Closed, it stays away for 14 days.
  */
 export function AppBanner() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [banner, setBanner] = useState<{ platform: AppBannerPlatform; href: string } | null>(null);
 
   // The device is known only in the browser; the server HTML has no banner.
@@ -24,7 +25,7 @@ export function AppBanner() {
     const platform = appBannerPlatform(navigator.userAgent, navigator.maxTouchPoints);
     const href = appBannerStoreUrl(platform, {
       playStoreUrl: process.env.NEXT_PUBLIC_ANDROID_PLAY_STORE_URL,
-      appStoreUrl: process.env.NEXT_PUBLIC_IOS_APP_STORE_URL,
+      appStoreUrl: appStoreLink(locale, process.env.NEXT_PUBLIC_IOS_APP_STORE_URL) ?? undefined,
     });
     if (!platform || !href) return;
     let stored: string | null = null;
@@ -35,7 +36,7 @@ export function AppBanner() {
     }
     if (appBannerDismissed(stored, Date.now())) return;
     setBanner({ platform, href });
-  }, []);
+  }, [locale]);
 
   if (!banner) return null;
 

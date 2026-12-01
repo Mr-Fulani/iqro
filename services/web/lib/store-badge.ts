@@ -23,9 +23,22 @@ export function googlePlayBadge(locale: Locale, storeUrl: string | undefined): S
   return { href, src: `/images/store/google-play-${locale}.webp`, ...BADGE_SIZES[locale] };
 }
 
+// The App Store country each site language links to. A link without a country opens
+// the US store on a computer, and IQRO is not sold in the US, so the page is "not found".
+// On an iPhone the App Store app still opens the visitor's own country.
+const APP_STORE_COUNTRIES: Record<Locale, string> = { ru: "ru", en: "gb", ar: "sa", tr: "tr" };
+
+/** The App Store page in the country of the site language, or null while no URL is set. */
+export function appStoreLink(locale: Locale, storeUrl: string | undefined): string | null {
+  const url = storeUrl?.trim();
+  if (!url) return null;
+  const id = appStoreAppId(url);
+  return id ? `https://apps.apple.com/${APP_STORE_COUNTRIES[locale]}/app/id${id}` : url;
+}
+
 /** The App Store badge, or null until the app is out in the App Store (no URL set). */
 export function appStoreBadge(locale: Locale, storeUrl: string | undefined): StoreBadge | null {
-  const href = storeUrl?.trim();
+  const href = appStoreLink(locale, storeUrl);
   if (!href) return null;
   return { href, src: `/images/store/app-store-${locale}.svg`, width: APP_STORE_BADGE_WIDTHS[locale], height: 40 };
 }
