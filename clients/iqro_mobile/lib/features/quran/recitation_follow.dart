@@ -430,7 +430,7 @@ const recitationGold = Color(0xFFC49647);
 /// at once, and how long a single one waits for the recogniser's next
 /// words to put it right before it is one too.
 const recitationMissesAtOnce = 2;
-const recitationMissPause = Duration(milliseconds: 1500);
+const recitationMissPause = Duration(seconds: 3);
 
 /// The red of a word left out or said as another.
 const recitationWrong = Color(0xFFC62828);

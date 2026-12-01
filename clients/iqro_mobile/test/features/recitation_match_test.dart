@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iqro_mobile/features/quran/recitation_follow.dart';
 import 'package:iqro_mobile/features/quran/recitation_match.dart';
 
 /// Al-Fatiha as the Mushaf writes it.
@@ -91,12 +92,21 @@ void main() {
       expect(matcher.hear('الرحيم الحمد لله').reached, 5);
     });
 
-    test('a word left out is not stepped over', () {
+    test('a word the recogniser did not hear is stepped over when the '
+        'next one is read', () {
       final matcher = RecitationMatcher(_fatiha);
       expect(matcher.hear('بسم الله').reached, 1);
-      // «ٱلرَّحْمَٰنِ» left out.
-      expect(matcher.hear('بسم الله الرحيم'), (reached: null, misses: 1));
-      expect(matcher.hear('بسم الله الرحيم الحمد'), (reached: null, misses: 2));
+      // «ٱلرَّحْمَٰنِ» not heard.
+      expect(matcher.hear('بسم الله الرحيم'), (reached: 3, misses: 0));
+      expect(matcher.hear('بسم الله الرحيم الحمد').reached, 4);
+    });
+
+    test('a word left out, then words that do not go on, is waited on', () {
+      final matcher = RecitationMatcher(_fatiha);
+      expect(matcher.hear('بسم الله').reached, 1);
+      // «ٱلرَّحْمَٰنِ» left out, then words from elsewhere.
+      expect(matcher.hear('بسم الله كتاب'), (reached: null, misses: 1));
+      expect(matcher.hear('بسم الله كتاب نور'), (reached: null, misses: 2));
       expect(matcher.expected, 2);
       // Read rightly, from the word left out: on it goes.
       expect(matcher.hear(''), (reached: null, misses: 0));
@@ -123,11 +133,20 @@ void main() {
       // «لِلَّهِ» comes after all: the word between was one too many.
       expect(matcher.hear('الحمد كتاب لله'), (reached: 5, misses: 0));
       expect(matcher.hear('الحمد كتاب لله نور'), (reached: null, misses: 1));
+      // «رَبِّ» heard as «نور», then the word after it: the next word is
+      // to tell whether the reader goes on.
       expect(matcher.hear('الحمد كتاب لله نور العالمين'), (
         reached: null,
-        misses: 2,
+        misses: 1,
+      ));
+      expect(matcher.hear('الحمد كتاب لله نور العالمين قلم'), (
+        reached: null,
+        misses: 3,
       ));
       expect(matcher.expected, 6);
+      // He does: «نور» was the recogniser's.
+      final other = RecitationMatcher(_fatiha)..moveTo(4);
+      expect(other.hear('الحمد لله نور العالمين الرحمن').reached, 8);
     });
 
     test('the isti\'adha and the basmala before the first word are no '
@@ -148,7 +167,13 @@ void main() {
       final other = RecitationMatcher(_fatiha);
       expect(other.hear('الله الرحمن'), (reached: null, misses: 0));
       expect(other.hear('الله الرحمن الحمد'), (reached: null, misses: 1));
-      expect(other.hear('الله الرحمن الحمد لله'), (reached: null, misses: 2));
+      // «لله» is a letter from «ٱللَّهِ», the word after the first: not
+      // taken for it, as the word after «لله» is not «ٱلرَّحْمَٰنِ».
+      expect(other.hear('الله الرحمن الحمد لله'), (reached: null, misses: 1));
+      expect(other.hear('الله الرحمن الحمد لله رب'), (
+        reached: null,
+        misses: 3,
+      ));
       expect(other.expected, 0);
       expect(other.hear(''), (reached: null, misses: 0));
       expect(other.hear('بسم الله').reached, 1);
@@ -259,9 +284,9 @@ void main() {
 
     test('a miss names the word heard in place of the one waited on', () {
       final matcher = RecitationMatcher(_mulk3)..moveTo(3);
-      // «سَمَٰوَٰتٍ» left out, the words after it read.
-      expect(matcher.hear('طباقا ما ترى'), (reached: null, misses: 3));
-      expect(matcher.heardInstead, 'طباقا');
+      // «سَمَٰوَٰتٍ» and «طِبَاقًا» left out, the words after them read.
+      expect(matcher.hear('ما ترى في'), (reached: null, misses: 3));
+      expect(matcher.heardInstead, 'ما');
       expect(matcher.hear(''), (reached: null, misses: 0));
       expect(matcher.hear('سماوات').reached, 3);
       expect(matcher.heardInstead, isNull);
@@ -308,18 +333,131 @@ void main() {
         expect(matcher.expected, 6);
       });
 
-      test('a word left out on the way back is a mistake', () {
+      test('words left out on the way back are a mistake', () {
         final matcher = RecitationMatcher(_mulk3);
         const read = 'الذي خلق سبع سماوات طباقا';
         expect(matcher.hear(read).reached, 4);
-        // Back to «خَلَقَ», «سَمَٰوَٰتٍ» left out: it is waited on.
+        // Back to «خَلَقَ», «سَمَٰوَٰتٍ» and «طِبَاقًا» left out: it is
+        // waited on.
         expect(matcher.hear('$read خلق سبع'), (reached: 2, misses: 0));
-        expect(matcher.hear('$read خلق سبع طباقا ما'), (
+        expect(matcher.hear('$read خلق سبع ما ترى'), (
           reached: null,
           misses: 2,
         ));
         expect(matcher.expected, 3);
       });
+    });
+  });
+
+  // 11:1–3 as the screen has them (the basmala stands above the surah).
+  group('Hud 11:1–3 on an iPhone (Apple\'s recognition), 01.12.2026', () {
+    final hud =
+        'الٓر كِتَٰبٌ أُحْكِمَتْ ءَايَٰتُهُۥ ثُمَّ فُصِّلَتْ مِن لَّدُنْ حَكِيمٍ خَبِيرٍ '
+                'أَلَّا تَعْبُدُوٓا۟ إِلَّا ٱللَّهَ ۚ إِنَّنِى لَكُم مِّنْهُ نَذِيرٌ وَبَشِيرٌ '
+                'وَأَنِ ٱسْتَغْفِرُوا۟ رَبَّكُمْ ثُمَّ تُوبُوٓا۟ إِلَيْهِ يُمَتِّعْكُم مَّتَٰعًا حَسَنًا '
+                'إِلَىٰٓ أَجَلٍ مُّسَمًّى'
+            .split(' ');
+    // Places in [hud]: 0 الٓر, 2 أُحْكِمَتْ, 7 لَّدُنْ, 8 حَكِيمٍ, 9 خَبِيرٍ,
+    // 14 the pause sign, 20 وَأَنِ, 23 ثُمَّ, 24 تُوبُوٓا۟, 25 إِلَيْهِ,
+    // 26 يُمَتِّعْكُم, 27 مَّتَٰعًا, 28 حَسَنًا, 30 أَجَلٍ.
+
+    test('the opening letters, heard as «علي», then the next word', () {
+      final matcher = RecitationMatcher(hud);
+      expect(matcher.hear('بسم الله الرحمن الرحيم علي'), (
+        reached: null,
+        misses: 0,
+      ));
+      expect(matcher.heardInstead, isNull);
+      expect(matcher.hear('بسم الله الرحمن الرحيم علي كتاب'), (
+        reached: 1,
+        misses: 0,
+      ));
+    });
+
+    test('the opening letters by their names', () {
+      for (final names in ['ألف لام راء', 'الف لام را', 'الر']) {
+        final matcher = RecitationMatcher(hud);
+        expect(matcher.hear(names), (reached: 0, misses: 0), reason: names);
+        expect(matcher.hear('$names كتاب').reached, 1, reason: names);
+      }
+    });
+
+    test('the opening letters do not take any words at all', () {
+      final matcher = RecitationMatcher(hud);
+      expect(
+        matcher.hear('قال نور شمس قمر نجم سماء ماء ارض').misses,
+        greaterThanOrEqualTo(recitationMissesAtOnce),
+      );
+      expect(matcher.expected, 0);
+    });
+
+    test('«أُحْكِمَتْ» heard as «ماك», the reader reading on', () {
+      final matcher = RecitationMatcher(hud);
+      expect(matcher.hear('الر كتاب').reached, 1);
+      expect(matcher.hear('الر كتاب ماك'), (reached: null, misses: 1));
+      // One word on is not enough to tell: the miss waits, not two.
+      expect(matcher.hear('الر كتاب ماك ءاياته'), (reached: null, misses: 1));
+      expect(matcher.hear('الر كتاب ماك ءاياته ثم'), (reached: 4, misses: 0));
+      expect(matcher.heardInstead, isNull);
+    });
+
+    test('«لَّدُنْ» not heard: «حكيم» is the next word', () {
+      final matcher = RecitationMatcher(hud);
+      expect(matcher.hear('الر كتاب احكمت اياته ثم فصلت من').reached, 6);
+      expect(matcher.hear('الر كتاب احكمت اياته ثم فصلت من حكيم'), (
+        reached: 8,
+        misses: 0,
+      ));
+      expect(
+        matcher.hear('الر كتاب احكمت اياته ثم فصلت من حكيم خبير').reached,
+        9,
+      );
+    });
+
+    test('«تُوبُوٓا۟» not heard: «إليه» is the next word', () {
+      final matcher = RecitationMatcher(hud)..moveTo(20);
+      expect(matcher.hear('وان استغفروا ربكم ثم').reached, 23);
+      expect(matcher.hear('وان استغفروا ربكم ثم إليه'), (
+        reached: 25,
+        misses: 0,
+      ));
+    });
+
+    test('«مَّتَٰعًا» not heard: «حسنا» is the next word', () {
+      final matcher = RecitationMatcher(hud)..moveTo(20);
+      expect(
+        matcher.hear('وان استغفروا ربكم ثم توبوا اليه يمتعكم').reached,
+        26,
+      );
+      expect(matcher.hear('يمتعكم حسنا'), (reached: 28, misses: 0));
+      expect(matcher.hear('يمتعكم حسنا الى اجل').reached, 30);
+    });
+
+    test('a word left out before a word of two letters waits for the '
+        'word after that', () {
+      final matcher = RecitationMatcher(hud);
+      expect(matcher.hear('الر كتاب احكمت اياته ثم').reached, 4);
+      // «فُصِّلَتْ» not heard; «مِن» is short and heard often.
+      expect(matcher.hear('الر كتاب احكمت اياته ثم من'), (
+        reached: null,
+        misses: 0,
+      ));
+      expect(matcher.hear('الر كتاب احكمت اياته ثم من لدن').reached, 7);
+    });
+  });
+
+  group('openingLetterNames', () {
+    test('the opening letters of a surah, by name', () {
+      expect(openingLetterNames('الٓر'), ['الف', 'لام', 'را']);
+      expect(openingLetterNames('الٓمٓ'), ['الف', 'لام', 'ميم']);
+      expect(openingLetterNames('كٓهيعٓصٓ'), ['كاف', 'ها', 'يا', 'عين', 'صاد']);
+      expect(openingLetterNames('طه'), ['طا', 'ها']);
+      expect(openingLetterNames('نٓ'), ['نون']);
+    });
+
+    test('a word with the same letters and its vowels is a word', () {
+      expect(openingLetterNames('أَلَمْ'), isNull);
+      expect(openingLetterNames('كِتَٰبٌ'), isNull);
     });
   });
 }
