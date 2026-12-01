@@ -103,3 +103,7 @@ python3 build.py --timing ../../app-store-video/timing-en.json --out "$HOME/Down
 - `*-storyboard.jpg` — раскадровки.
 
 Черновики со старым голосом — `iqro-iphone-promo-draft-*`.
+
+## Тексты для соцсетей
+
+Названия, описания и хештеги на русском и английском — [social.md](social.md).
