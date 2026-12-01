@@ -60,6 +60,11 @@ jobs:
         run: flutter analyze
       - name: Tests
         run: flutter test
+      - name: Python for the recitation model check
+        # ONNX Runtime 1.20 (iOS) has wheels up to Python 3.13 only.
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Recitation model opens in the ONNX Runtime of each app
         run: |
           # A model a phone's runtime cannot open sends it to speech recognition
