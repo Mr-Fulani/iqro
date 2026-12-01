@@ -285,7 +285,7 @@ def test_refresh_falls_back_to_full_check_when_content_sync_has_no_matching_reso
         return False
 
     monkeypatch.setattr(
-        "quran_backend.modules.audio.quran_foundation_sync._refresh_recitation_version",
+        "quran_backend.modules.audio.quran_foundation_sync.refresh_recitation_version",
         fake_refresh,
     )
     now = datetime(2026, 8, 22, 12, tzinfo=UTC)
@@ -332,7 +332,7 @@ def test_refresh_falls_back_to_full_check_when_content_sync_is_not_permitted(
         return False
 
     monkeypatch.setattr(
-        "quran_backend.modules.audio.quran_foundation_sync._refresh_recitation_version",
+        "quran_backend.modules.audio.quran_foundation_sync.refresh_recitation_version",
         fake_refresh,
     )
 

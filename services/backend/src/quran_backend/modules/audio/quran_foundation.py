@@ -12,6 +12,13 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 
+from quran_backend.modules.audio.mp3_duration import (
+    FRAME_PROBE_BYTES,
+    ID3_HEADER_BYTES,
+    id3_tag_length,
+    mp3_duration_ms,
+)
+
 
 class QuranFoundationError(RuntimeError):
     """A safe, credential-free Quran.Foundation integration error."""
@@ -591,6 +598,52 @@ class QuranFoundationClient:
 
     def get_external_ayah_audio_size(self, url: str) -> int:
         return self._get_external_audio_size(url, allowed_hosts=ALLOWED_AYAH_AUDIO_HOSTS)
+
+    def get_external_audio_duration_ms(self, url: str, *, size_bytes: int) -> int:
+        """The real length of a chapter MP3, read from its first frames."""
+
+        head = self._read_external_audio_range(url, 0, ID3_HEADER_BYTES)
+        offset = id3_tag_length(head)
+        frames = self._read_external_audio_range(url, offset, FRAME_PROBE_BYTES)
+        duration_ms = mp3_duration_ms(frames, audio_offset=offset, size_bytes=size_bytes)
+        if not duration_ms:
+            raise QuranFoundationError("Unable to read the length of the external audio asset.")
+        return duration_ms
+
+    def _read_external_audio_range(self, url: str, start: int, length: int) -> bytes:
+        parsed = urlsplit(url)
+        if (
+            parsed.scheme != "https"
+            or parsed.hostname not in ALLOWED_AUDIO_HOSTS
+            or parsed.username is not None
+            or parsed.password is not None
+        ):
+            raise QuranFoundationError("Quran.Foundation returned an unapproved audio origin.")
+        request = urllib.request.Request(  # noqa: S310 - validated HTTPS audio origin
+            url,
+            headers={
+                "Accept": "audio/*",
+                "Range": f"bytes={start}-{start + length - 1}",
+                "User-Agent": USER_AGENT,
+            },
+        )
+        try:
+            with urllib.request.urlopen(  # noqa: S310 - validated HTTPS audio origin
+                request,
+                timeout=self.timeout_seconds,
+            ) as response:
+                final_url = response.geturl()
+                status = response.status
+                data = bytes(response.read(length))
+        except (urllib.error.HTTPError, OSError, TimeoutError) as exc:
+            raise QuranFoundationError("Unable to inspect the external audio asset.") from exc
+        if urlsplit(final_url).hostname not in ALLOWED_AUDIO_HOSTS:
+            raise QuranFoundationError(
+                "The external audio asset redirected to an unapproved origin."
+            )
+        if status != 206 and start:
+            raise QuranFoundationError("The external audio host ignored a byte range request.")
+        return data
 
     def _get_external_audio_size(self, url: str, *, allowed_hosts: set[str]) -> int:
         parsed = urlsplit(url)
