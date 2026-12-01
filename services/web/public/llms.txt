@@ -1,6 +1,6 @@
 # IQRO
 
-> IQRO (https://iqro.forum) is a website and Android app for reading, listening to and studying the Quran: a Mushaf with colour-coded tajweed, translations and tafsir, reciter audio, the 99 names of Allah, prayer times with Qibla direction, and step-by-step courses on salah and tajweed.
+> IQRO (https://iqro.forum) is a website and an app for Android and iPhone for reading, listening to and studying the Quran: a Mushaf with colour-coded tajweed, translations and tafsir, reciter audio, the 99 names of Allah, prayer times with Qibla direction, and step-by-step courses on salah and tajweed.
 
 The site is available in four languages with the same sections under each prefix: Russian (`/ru`), English (`/en`), Arabic (`/ar`) and Turkish (`/tr`). The links below point to the English version; replace `/en` with another prefix for the other languages. Reading, listening and the courses are open without an account; an account is only for syncing bookmarks and progress between devices.
 
@@ -27,7 +27,8 @@ The site is available in four languages with the same sections under each prefix
 ## Mobile app
 
 - [IQRO for Android on Google Play](https://play.google.com/store/apps/details?id=forum.iqro.app): the same Quran, audio, courses and prayer times on the phone, with downloaded pages and audio available offline
-- Recitation check (app only): read an ayah aloud and the app follows you word by word and stops on a mistake. On Android it runs on the phone itself and needs no internet connection. It is not available on the website.
+- [IQRO for iPhone on the App Store](https://apps.apple.com/app/id6840308908): the same app for iPhone
+- Recitation check (app only): read an ayah aloud and the app follows you word by word and stops on a mistake. On Android and iPhone it runs on the phone itself and needs no internet connection. It is not available on the website.
 
 ## Optional
 
