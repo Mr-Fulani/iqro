@@ -127,6 +127,14 @@ user agent и PII, затем выполняется 302 на `canonical_downloa
 endpoint не является open redirect. Отозванный, выключенный, неизвестный или просроченный код даёт
 404 `referral_link_unavailable`.
 
+В production шлюз (`ops/gateway/default.conf`, `location /r/`) отдаёт `/r/` backend'у; без этого
+блока короткие ссылки попадали на сайт и давали 404. В `canonical_download_url` кампании ставьте
+`https://iqro.forum/download`: эта страница сайта сама выбирает магазин по устройству получателя —
+Android → Google Play, iPhone/iPad → App Store страны языка (ru/gb/sa/tr), компьютер → главная
+сайта на блоке со значками обоих магазинов (`/{locale}#app`). Query-параметры `referral_code` и
+`campaign` `/download` не передаёт дальше: клик уже посчитан здесь, а приложение install referrer
+не читает.
+
 ## Модель данных и инварианты
 
 - `ShareCampaign`: стабильный key, active/window, доверенные URL, приоритет, reward points и

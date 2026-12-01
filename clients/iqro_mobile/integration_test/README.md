@@ -71,7 +71,7 @@ its videos.
 On a Mac with Xcode, from `clients/iqro_mobile`:
 
 ```bash
-bundle exec flutter build ios --simulator --debug --target=integration_test/app_smoke_test.dart --dart-define=API_BASE_URL=https://iqro.forum --dart-define=APP_ENV=production --dart-define=APP_DOWNLOAD_URL=https://iqro.forum
+bundle exec flutter build ios --simulator --debug --target=integration_test/app_smoke_test.dart --dart-define=API_BASE_URL=https://iqro.forum --dart-define=APP_ENV=production --dart-define=APP_DOWNLOAD_URL=https://iqro.forum/download
 ```
 
 ```bash

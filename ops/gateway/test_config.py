@@ -165,6 +165,14 @@ class GatewayConfigTests(unittest.TestCase):
         self.assertIn("proxy_pass http://quran_web;", web_auth)
         self.assertNotIn("proxy_cache ", web_auth)
 
+    def test_referral_short_links_reach_the_backend_uncached(self) -> None:
+        # The backend builds short links as https://iqro.forum/r/<code>; without this
+        # block they fell through to the site and answered 404.
+        referral = self.config.split("location /r/ {", maxsplit=1)[1].split("}", maxsplit=1)[0]
+        self.assertIn("proxy_pass http://quran_backend;", referral)
+        self.assertIn("limit_req zone=quran_api_rate", referral)
+        self.assertNotIn("proxy_cache ", referral)
+
     def test_quran_foundation_fonts_are_allowed_by_gateway_csp(self) -> None:
         security_headers = SECURITY_HEADERS.read_text(encoding="utf-8")
         self.assertIn(

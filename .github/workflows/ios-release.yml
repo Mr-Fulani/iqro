@@ -141,7 +141,7 @@ jobs:
             --build-name="$BUILD_NAME"
             --dart-define=API_BASE_URL=https://iqro.forum
             --dart-define=APP_ENV=production
-            --dart-define=APP_DOWNLOAD_URL=https://iqro.forum
+            --dart-define=APP_DOWNLOAD_URL=https://iqro.forum/download
             --dart-define-from-file=config/firebase.json
           )
           if [ -n "$SENTRY_DSN" ]; then args+=("--dart-define=SENTRY_DSN=$SENTRY_DSN"); fi

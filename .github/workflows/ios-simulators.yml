@@ -62,7 +62,7 @@ jobs:
           --target=integration_test/app_smoke_test.dart
           --dart-define=API_BASE_URL=https://iqro.forum
           --dart-define=APP_ENV=production
-          --dart-define=APP_DOWNLOAD_URL=https://iqro.forum
+          --dart-define=APP_DOWNLOAD_URL=https://iqro.forum/download
       - name: iPhone 6.9″ — main screens
         id: iphone
         timeout-minutes: 30
