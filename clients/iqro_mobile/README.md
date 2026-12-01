@@ -712,7 +712,9 @@ Mushaf run on…» в `test/features/reader_swipe_widget_test.dart`.
   (`follow_core.dart`). Звук никуда не передаётся, интернет не нужен. ONNX Runtime: на Android —
   `onnxruntime-android` 1.32 (Gradle); на iOS — 1.20 из официального пакета NuGet
   `Microsoft.ML.OnnxRuntime` (`ios/onnxruntime-c.podspec`: pod с CocoaPods качается с
-  download.onnxruntime.ai, а тот с 20.11.2026 не работает; 1.20 — последняя для iOS 15.0), статически в
+  download.onnxruntime.ai, а тот с 20.11.2026 не работает; 1.20 — последняя для iOS 15.0; свёртки модели
+  с весами int8 она открывает только с 1.24, поэтому веса записаны как uint8 —
+  `assets/recitation_model/README.md`), статически в
   приложении; адрес `OrtGetApiBase` Dart получает от приложения по каналу `forum.iqro.app/recitation_model`.
   На iOS модель работает в 2 потока (два быстрых ядра), на Android — в 4. Модель добавляет к приложению
   около 25 МБ.

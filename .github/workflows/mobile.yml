@@ -60,6 +60,17 @@ jobs:
         run: flutter analyze
       - name: Tests
         run: flutter test
+      - name: Recitation model opens in the ONNX Runtime of each app
+        run: |
+          # A model a phone's runtime cannot open sends it to speech recognition
+          # without a word (tool/recitation_model/uint8_conv_weights.py).
+          android=$(grep -oP 'onnxruntime-android:\K[0-9.]+' android/app/build.gradle.kts)
+          ios=$(grep -oP "s\.version = '\K[0-9.]+" ios/onnxruntime-c.podspec)
+          for version in "$android" "$ios"; do
+            python3 -m venv "/tmp/ort-$version"
+            "/tmp/ort-$version/bin/pip" install --quiet "onnxruntime==$version" numpy
+            "/tmp/ort-$version/bin/python" tool/recitation_model/opens_in_runtime.py assets/recitation_model/model-int8.onnx
+          done
       - name: Android local debug build
         run: >-
           flutter build apk
