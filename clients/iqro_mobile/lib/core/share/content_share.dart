@@ -83,6 +83,12 @@ String contentShareText(ContentShare share) {
   return blocks.where((block) => block.isNotEmpty).join('\n\n');
 }
 
+/// The subject (an email's subject line) for the message. The title already
+/// opens the text, and on iPhone messengers such as Telegram print the subject
+/// above the text too, so there the title would show twice: no subject on iOS.
+String? contentShareSubject(ContentShare share, TargetPlatform platform) =>
+    platform == TargetPlatform.iOS ? null : share.title;
+
 /// Opens the share sheet: the picture of the text on silk, one card or a
 /// series, in the shape and colour the user picks; «Share» sends the cards
 /// with the message. A text too long for a series, or a picture that cannot
@@ -721,7 +727,7 @@ class _ShareCardSheetState extends State<ShareCardSheet> {
     final result = await SharePlus.instance.share(
       ShareParams(
         text: contentShareText(widget.share),
-        subject: widget.share.title,
+        subject: contentShareSubject(widget.share, defaultTargetPlatform),
         title: widget.share.title,
         files: files.isEmpty ? null : files,
         sharePositionOrigin: widget.origin,

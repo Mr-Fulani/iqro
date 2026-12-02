@@ -77,6 +77,11 @@ void main() {
     );
   });
 
+  test('on iPhone the title goes only in the text, not as a subject too', () {
+    expect(contentShareSubject(share, TargetPlatform.iOS), isNull);
+    expect(contentShareSubject(share, TargetPlatform.android), share.title);
+  });
+
   test('links point at the public site whatever API the build uses', () {
     expect(
       ayahShareUrl('ar', 1, 7),
