@@ -848,6 +848,71 @@ void main() {
 
   // The window stood on a transparent sheet: beside an iPhone's Home
   // indicator a strip of the page showed under its straight bottom edge.
+  testWidgets('in a surah without ayah timings the ayah menu says that the '
+      'whole surah plays', (tester) async {
+    final harness = await _pump(tester, tajweed: true, signedIn: true);
+    harness.audio.untimed = true;
+    harness.quran.surahAyahs = const <QuranAyah>[
+      QuranAyah(
+        id: 'ayah-112-4',
+        surahNumber: 112,
+        number: 4,
+        textUthmani: 'وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ',
+        pages: <int>[1],
+      ),
+    ];
+    await _settleFoundation(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    final canvas = find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is CustomPaint && widget.painter is FoundationPagePainter,
+        )
+        .evaluate()
+        .where((element) {
+          final box = element.renderObject! as RenderBox;
+          final left = box.localToGlobal(Offset.zero).dx;
+          return left >= 0 && left < box.size.width;
+        })
+        .single;
+    final number =
+        ((canvas.widget as CustomPaint).painter! as FoundationPagePainter)
+            .layout
+            .words
+            .firstWhere((word) => word.position == null);
+    await tester.tapAt(
+      (canvas.renderObject! as RenderBox).localToGlobal(number.rect.center),
+    );
+    await _settleFoundation(tester);
+    await _settleFoundation(tester);
+    final note = find.byKey(const ValueKey('ayah-sheet-surah-plays-whole'));
+    expect(note, findsNothing);
+    await tester.tap(find.text('Слушать'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(note, findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AyahActionSheet),
+        matching: find.text(
+          'У этого чтеца в этой суре нет разметки аятов — играет вся сура.',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the ayah menu window reaches the bottom of the screen', (
     tester,
   ) async {
@@ -1343,6 +1408,9 @@ final _recitation = Recitation(
 class _AudioRepository implements AudioRepository {
   Completer<List<Recitation>>? pending;
   int? requestedSurah;
+
+  /// Plays like a reciter whose timings were withheld for every surah.
+  bool untimed = false;
   String? requestedRecitation;
   var more = const <Recitation>[];
   @override
@@ -1379,16 +1447,18 @@ class _AudioRepository implements AudioRepository {
         offlineDownloadAllowed: false,
       ),
       // A timed reciter: an untimed surah would play whole and say so.
-      segments: <AudioSegment>[
-        for (var ayah = 1; ayah <= 286; ayah += 1)
-          AudioSegment(
-            ayahId: '$surah:$ayah',
-            surah: surah,
-            ayah: ayah,
-            start: Duration(milliseconds: (ayah - 1) * 1000),
-            end: Duration(milliseconds: ayah * 1000),
-          ),
-      ],
+      segments: untimed
+          ? const <AudioSegment>[]
+          : <AudioSegment>[
+              for (var ayah = 1; ayah <= 286; ayah += 1)
+                AudioSegment(
+                  ayahId: '$surah:$ayah',
+                  surah: surah,
+                  ayah: ayah,
+                  start: Duration(milliseconds: (ayah - 1) * 1000),
+                  end: Duration(milliseconds: ayah * 1000),
+                ),
+            ],
     );
   }
 

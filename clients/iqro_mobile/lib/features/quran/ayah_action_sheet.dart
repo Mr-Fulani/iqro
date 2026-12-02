@@ -68,6 +68,9 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
   Object? _error;
   var _loading = true;
   var _audioLoading = false;
+  // The reciter has no ayah timings in this surah, so it plays whole. Said here:
+  // a snack bar would sit under this open sheet.
+  var _surahPlaysWhole = false;
   var _bookmarkLoading = false;
   var _detailsSaving = false;
   var _copyFeedback = _CopyAyahFeedback.idle;
@@ -122,6 +125,7 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
       _error = null;
       _loading = true;
       _audioLoading = false;
+      _surahPlaysWhole = false;
       _bookmarkLoading = false;
       _detailsSaving = false;
       _bookmarked = false;
@@ -153,11 +157,14 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
     final loadedThis =
         !audio.hasError &&
         audio.surah == widget.reference.surah &&
-        audio.ayah == widget.reference.ayah &&
         audio.recitationId == _recitationId &&
-        audio.rangeStartAyah == widget.reference.ayah &&
-        audio.rangeEndAyah == widget.reference.ayah &&
-        audio.active;
+        audio.active &&
+        // An untimed surah this menu started plays whole, without a range.
+        (_surahPlaysWhole
+            ? audio.rangeStartAyah == null
+            : audio.ayah == widget.reference.ayah &&
+                  audio.rangeStartAyah == widget.reference.ayah &&
+                  audio.rangeEndAyah == widget.reference.ayah);
     final playingThis = loadedThis && audio.playing;
     return SafeArea(
       top: false,
@@ -251,7 +258,7 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
   }
 
   Widget _actionRow(bool playingThis, bool loadedThis) {
-    return Row(
+    final row = Row(
       children: <Widget>[
         Expanded(
           child: FilledButton.icon(
@@ -276,6 +283,19 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
           isSelected: _bookmarked,
           selectedIcon: const Icon(Icons.bookmark),
           icon: const Icon(Icons.bookmark_border),
+        ),
+      ],
+    );
+    if (!_surahPlaysWhole) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        row,
+        const SizedBox(height: 10),
+        Text(
+          context.l10n.surahPlaysWhole,
+          key: const ValueKey('ayah-sheet-surah-plays-whole'),
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
       ],
     );
@@ -1037,7 +1057,10 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
     final repository = ref.read(audioRepositoryProvider);
     final surahName = '${context.l10n.surah} ${widget.reference.surah}';
     final request = ++_audioRequest;
-    setState(() => _audioLoading = true);
+    setState(() {
+      _audioLoading = true;
+      _surahPlaysWhole = false;
+    });
     try {
       final playback = await repository.playback(
         recitationId: recitation.id,
@@ -1063,10 +1086,8 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
         startAyah: widget.reference.ayah,
         endAyah: widget.reference.ayah,
       );
-      if (playback.segments.isEmpty && mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.surahPlaysWhole)));
+      if (mounted) {
+        setState(() => _surahPlaysWhole = playback.segments.isEmpty);
       }
     } on AccountScopeChanged {
       return;

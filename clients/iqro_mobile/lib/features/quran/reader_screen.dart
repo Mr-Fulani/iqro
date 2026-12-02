@@ -80,6 +80,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   var _contentInitialized = false;
   var _contentLoading = false;
   int? _audioLoadingAyah;
+  // The ayah whose ▶ started a whole untimed surah: its card stays the one
+  // that pauses it, since that playback has no current ayah.
+  int? _wholeSurahAyah;
   List<QuranTranslationEdition> _translationEditions = const [];
   List<QuranTafsirEdition> _tafsirEditions = const [];
   int? _translationSourceId;
@@ -636,7 +639,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
           final audioActive =
               audio.active &&
               audio.surah == ayah.surahNumber &&
-              audio.ayah == ayah.number;
+              (audio.ayah == ayah.number ||
+                  (audio.ayah == null && _wholeSurahAyah == ayah.number));
           final page = pageOf(ayah);
           final pageEnded =
               index > 1 && page != null && page != pageOf(items[index - 2]);
@@ -1043,7 +1047,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         .read(appPreferencesProvider)
         .mushafRecitationId;
     final request = ++_audioRequest;
-    setState(() => _audioLoadingAyah = ayah.number);
+    setState(() {
+      _audioLoadingAyah = ayah.number;
+      _wholeSurahAyah = null;
+    });
     try {
       final recitations = await repository.recitationsForRole(
         AudioRecitationRole.ayahPlayback,
@@ -1094,6 +1101,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         endAyah: ayah.number,
       );
       if (playback.segments.isEmpty && mounted) {
+        setState(() => _wholeSurahAyah = ayah.number);
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(context.l10n.surahPlaysWhole)));
