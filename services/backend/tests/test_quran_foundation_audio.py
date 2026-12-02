@@ -67,6 +67,11 @@ class FakeQuranFoundationClient:
         assert url.startswith("https://download.quranicaudio.com/")
         return 192_000
 
+    def get_external_audio_duration_ms(self, url: str, *, size_bytes: int) -> int:
+        assert url.startswith("https://download.quranicaudio.com/")
+        assert size_bytes == 192_000
+        return 10_000
+
 
 class StaleMetadataSizeClient(FakeQuranFoundationClient):
     def get_chapter_audio(

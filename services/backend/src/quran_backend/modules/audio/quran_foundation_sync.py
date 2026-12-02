@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass
 from datetime import timedelta
@@ -7,7 +8,7 @@ from typing import Any
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -22,12 +23,16 @@ from quran_backend.modules.audio.quran_foundation import (
     QuranFoundationSyncResult,
 )
 from quran_backend.modules.audio.quran_foundation_importer import (
+    QF_TIMING_SOURCE_NAME,
+    QuranFoundationAudioSource,
+    QuranFoundationTimelineMismatchError,
     import_quran_foundation_recitation,
     prepare_quran_foundation_recitation,
 )
 from quran_backend.modules.core.content_revalidation import enqueue_audio_content_change
 
 SOURCE_ID_PATTERN = re.compile(r"^qf-(?P<source_id>[1-9][0-9]*)-")
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,6 +101,30 @@ def refresh_quran_foundation_audio(
             checked += 1
             changed += int(recitation_changed)
             withdrawn += int(recitation_withdrawn)
+        except QuranFoundationTimelineMismatchError as exc:
+            # QF serves timestamps of another recording: keep the published version
+            # (it may carry timings fixed by retime_quran_foundation_recitation).
+            checked += 1
+            logger.warning(
+                "Quran.Foundation timestamps do not fit the audio files; kept %s",
+                recitation.code,
+                extra={
+                    "event": "quran_foundation_timeline_mismatch",
+                    "source_reciter_id": source_id,
+                    "detail": str(exc),
+                },
+            )
+            state.last_success_at = current_time
+            state.consecutive_failures = 0
+            state.last_error_code = "timeline_mismatch"
+            state.save(
+                update_fields=[
+                    "last_success_at",
+                    "consecutive_failures",
+                    "last_error_code",
+                    "updated_at",
+                ]
+            )
         except QuranFoundationError:
             failures += 1
             state.consecutive_failures += 1
@@ -159,7 +188,7 @@ def _refresh_one(
     if resource_deleted:
         recitation_withdrawn = _withdraw_recitation(recitation)
     elif should_refresh:
-        recitation_changed = _refresh_recitation_version(
+        recitation_changed = refresh_recitation_version(
             context.client,
             source_id=source_id,
             recitation=recitation,
@@ -256,19 +285,23 @@ def _matching_content_sync_resource(
     return matches[0] if len(matches) == 1 else None
 
 
-def _refresh_recitation_version(
-    client: QuranFoundationClient,
+def refresh_recitation_version(  # noqa: PLR0913
+    client: QuranFoundationAudioSource,
     *,
     source_id: int,
     recitation: RecitationEdition,
     current_time: Any,
     environment: str,
+    timing_source_name: str = QF_TIMING_SOURCE_NAME,
 ) -> bool:
+    """Publish a new version when audio or timings changed and withdraw the old one."""
+
     prepared = prepare_quran_foundation_recitation(
         client,
         reciter_id=source_id,
         surah_numbers=list(range(1, 115)),
         quran_version=recitation.quran_edition_version,
+        timing_source_name=timing_source_name,
     )
     current_timing_checksum = (
         recitation.timing_versions.order_by("-created_at")
@@ -295,6 +328,13 @@ def _refresh_recitation_version(
         locked = RecitationEdition.objects.select_for_update().get(pk=recitation.pk)
         locked.withdraw()
         locked.save(update_fields=["status", "updated_at"])
+        # The new version covers the same surahs; without this, installed apps would ask
+        # memorizers to pick their reciter again. The revision bump makes devices refetch.
+        locked.memorization_plans.update(
+            recitation=result.recitation,
+            revision=F("revision") + 1,
+            updated_at=current_time,
+        )
         enqueue_audio_content_change(
             action="withdrawn",
             recitation_id=locked.id,

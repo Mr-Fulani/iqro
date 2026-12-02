@@ -33,6 +33,16 @@ from quran_backend.modules.core.content_revalidation import enqueue_audio_conten
 from quran_backend.modules.quran.models import Ayah, QuranEditionVersion
 
 DEVELOPER_TERMS_URL = "https://api-docs.quran.foundation/legal/developer-terms/"
+QF_TIMING_SOURCE_NAME = "Quran.Foundation chapter audio timestamps"
+# The last ayah may end a little after the file (encoder padding) and the file may
+# carry an untimed tail (silence, a closing dua). Beyond these, the timestamps belong
+# to another recording of the surah and would start playback in the wrong ayah.
+MAX_TIMELINE_OVERRUN_MS = 3_000
+MAX_UNTIMED_TAIL_MS = 120_000
+
+
+class QuranFoundationTimelineMismatchError(QuranFoundationError):
+    """Chapter timestamps that belong to another recording than the linked file."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +75,7 @@ class PreparedRecitation:
     source_checksum_sha256: str
     timing_checksum_sha256: str
     tracks: tuple[PreparedTrack, ...]
+    timing_source_name: str = QF_TIMING_SOURCE_NAME
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,14 +95,17 @@ class QuranFoundationAudioSource(Protocol):
 
     def get_external_audio_size(self, url: str) -> int: ...
 
+    def get_external_audio_duration_ms(self, url: str, *, size_bytes: int) -> int: ...
 
-def prepare_quran_foundation_recitation(
+
+def prepare_quran_foundation_recitation(  # noqa: PLR0913
     client: QuranFoundationAudioSource,
     *,
     reciter_id: int,
     surah_numbers: list[int],
     quran_version: QuranEditionVersion,
     localized_catalogs: Mapping[str, list[dict[str, Any]]] | None = None,
+    timing_source_name: str = QF_TIMING_SOURCE_NAME,
 ) -> PreparedRecitation:
     if not surah_numbers or any(number < 1 or number > 114 for number in surah_numbers):
         raise QuranFoundationError("Surah numbers must be between 1 and 114.")
@@ -126,10 +140,14 @@ def prepare_quran_foundation_recitation(
     for surah_number in sorted(surah_numbers):
         audio_file = client.get_chapter_audio(reciter_id, surah_number)
         audio_file = dict(audio_file)
-        audio_file["file_size"] = client.get_external_audio_size(
-            str(audio_file.get("audio_url", ""))
+        audio_url = str(audio_file.get("audio_url", ""))
+        audio_file["file_size"] = client.get_external_audio_size(audio_url)
+        file_duration_ms = client.get_external_audio_duration_ms(
+            audio_url,
+            size_bytes=audio_file["file_size"],
         )
         track, timing_payload = _prepare_track(audio_file, surah_number, ayahs)
+        _ensure_timeline_fits_file(track, file_duration_ms)
         tracks.append(track)
         canonical_audio.append(
             {
@@ -157,6 +175,7 @@ def prepare_quran_foundation_recitation(
         ),
         timing_checksum_sha256=_checksum(canonical_timings),
         tracks=tuple(tracks),
+        timing_source_name=timing_source_name,
     )
 
 
@@ -247,7 +266,7 @@ def import_quran_foundation_recitation(
     timing_version = AudioTimingVersion.objects.create(
         recitation_edition=recitation,
         version=content_version,
-        source_name="Quran.Foundation chapter audio timestamps",
+        source_name=prepared.timing_source_name,
         source_version=f"content-api-v4-{environment_name}",
         source_checksum_sha256=prepared.timing_checksum_sha256,
         verified_at=timezone.now(),
@@ -356,6 +375,18 @@ def _prepare_track(
         ),
         {"surah": surah_number, "segments": canonical},
     )
+
+
+def _ensure_timeline_fits_file(track: PreparedTrack, file_duration_ms: int) -> None:
+    timeline_end_ms = track.segments[-1].end_ms
+    if (
+        timeline_end_ms - file_duration_ms > MAX_TIMELINE_OVERRUN_MS
+        or file_duration_ms - timeline_end_ms > MAX_UNTIMED_TAIL_MS
+    ):
+        raise QuranFoundationTimelineMismatchError(
+            f"Surah {track.surah_number} timestamps do not match its audio file: "
+            f"the last ayah ends at {timeline_end_ms} ms, the file lasts {file_duration_ms} ms."
+        )
 
 
 def prepare_ayah_timeline(
