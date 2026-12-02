@@ -47,8 +47,8 @@ RUN apk add --no-cache \
         ca-certificates \
         ffmpeg \
         rsvg-convert \
-        'libcrypto3>=3.5.8-r0' \
-        'libssl3>=3.5.8-r0' \
+        'libcrypto3>=3.5.10-r0' \
+        'libssl3>=3.5.10-r0' \
         'zlib>=1.3.2-r1' \
         'musl>=1.2.6-r3' \
         'musl-utils>=1.2.6-r3' \
