@@ -40,7 +40,7 @@ export function MobileNavigation() {
     { href: "/audio", label: t("nav.audio"), icon: "audio" },
   ] as const;
   // Everything reached from the More screen keeps its tab lit.
-  const moreRoutes = ["/more", "/settings", "/news", "/prayer", "/courses", "/salah", "/tajweed", "/calendar", "/dua", "/names", "/memorization", "/notes", "/profile"];
+  const moreRoutes = ["/more", "/settings", "/news", "/prayer", "/courses", "/salah", "/tajweed", "/calendar", "/dua", "/names", "/memorization", "/notes", "/notifications", "/profile"];
   const active = (href: string) => route === href || (href !== "/" && route.startsWith(`${href}/`));
   const moreActive = moreRoutes.some(active);
 

@@ -111,6 +111,7 @@
 | [Вход через Google](google-sign-in/README.md) | сайт и приложение | 3 |
 | [Первый запуск приложения](first-launch/README.md) | приложение | 3 |
 | [«Что нового» в IQRO](announcements/README.md) | сайт и приложение | 3 |
+| [«Ещё»: связь с нами, соцсети, отзыв и все уведомления](more-tab/README.md) | сайт и приложение | 3 + 8 кадров 9:16 |
 | [IQRO в Google Play](google-play-badge/README.md) | сайт | 2 |
 | [IQRO в App Store](app-store-badge/README.md) — после выхода в App Store | сайт | 2 |
 | [Поделиться IQRO: ссылка ведёт в приложение](share-app/README.md) | сайт и приложение | 2 |

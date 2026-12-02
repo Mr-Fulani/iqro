@@ -293,6 +293,14 @@ class PreferencesStore {
   Future<void> writeAppUpdateRecord(String value) =>
       _preferences.setString('iqro_app_update_v1', value);
 
+  /// Whether this device has asked the store's own rating window
+  /// (`store_review_prompt.dart`): it is asked once.
+  bool get storeReviewAsked =>
+      _preferences.getBool('iqro_store_review_asked_v1') ?? false;
+
+  Future<void> markStoreReviewAsked() =>
+      _preferences.setBool('iqro_store_review_asked_v1', true);
+
   AppPreferences _read({
     required String? recitationOwnerId,
     required bool accountScoped,

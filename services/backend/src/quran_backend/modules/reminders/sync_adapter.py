@@ -17,7 +17,7 @@ from quran_backend.modules.reminders.exceptions import (
     ReminderRevisionConflictError,
 )
 from quran_backend.modules.reminders.models import RetiredReminderId
-from quran_backend.modules.reminders.selectors import reminder_queryset
+from quran_backend.modules.reminders.selectors import reminder_queryset, visible_reminders
 from quran_backend.modules.reminders.services import (
     create_reminder,
     delete_reminder,
@@ -99,8 +99,12 @@ def full_resync_reminders(
     *,
     after: uuid.UUID | None,
     limit: int,
+    include_occasions: bool = False,
 ) -> list[dict[str, Any]]:
-    queryset = reminder_queryset().filter(user=user).order_by("id")
+    queryset = visible_reminders(
+        reminder_queryset().filter(user=user),
+        include_occasions=include_occasions,
+    ).order_by("id")
     if after is not None:
         queryset = queryset.filter(id__gt=after)
     return [reminder_sync_snapshot(reminder) for reminder in queryset[:limit]]

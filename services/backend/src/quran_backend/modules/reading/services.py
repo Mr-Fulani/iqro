@@ -38,6 +38,7 @@ from quran_backend.modules.reading.models import (
     UserSyncCursor,
 )
 from quran_backend.modules.reading.policies import bookmark_id_policy
+from quran_backend.modules.reminders.models import ReminderType
 from quran_backend.modules.reminders.sync_adapter import (
     apply_reminder_sync_operation,
     current_reminder_sync_entity,
@@ -453,7 +454,13 @@ def _apply_sync_operation(
 
 
 @transaction.atomic
-def pull_changes(user: User, *, cursor: int, limit: int) -> dict[str, Any]:
+def pull_changes(
+    user: User,
+    *,
+    cursor: int,
+    limit: int,
+    include_occasions: bool = False,
+) -> dict[str, Any]:
     cursor_state = UserSyncCursor.objects.select_for_update().filter(user=user).first()
     server_cursor = cursor_state.value if cursor_state else 0
     minimum_valid_cursor = cursor_state.minimum_valid_cursor if cursor_state else 0
@@ -483,10 +490,21 @@ def pull_changes(user: User, *, cursor: int, limit: int) -> dict[str, Any]:
                 "server_updated_at": change.updated_at.isoformat(),
             }
             for change in changes
+            if include_occasions or not _is_occasion_reminder(change)
         ],
         "next_cursor": next_cursor,
         "has_more": has_more,
     }
+
+
+def _is_occasion_reminder(change: SyncChange) -> bool:
+    """Older apps read an unknown reminder type as a daily reading reminder."""
+
+    snapshot = change.snapshot if isinstance(change.snapshot, dict) else {}
+    return (
+        change.entity_type == SyncEntityType.REMINDER
+        and snapshot.get("reminder_type") == ReminderType.OCCASION
+    )
 
 
 @transaction.atomic
@@ -495,6 +513,7 @@ def full_resync_page(
     *,
     limit: int,
     page_token: str | None,
+    include_occasions: bool = False,
 ) -> dict[str, Any]:
     cursor_state = UserSyncCursor.objects.select_for_update().filter(user=user).first()
     current_cursor = cursor_state.value if cursor_state else 0
@@ -529,6 +548,7 @@ def full_resync_page(
             user=user,
             after=current_after,
             limit=remaining + 1,
+            include_occasions=include_occasions,
         )
         if len(page) > remaining:
             page = page[:remaining]
@@ -550,6 +570,7 @@ def full_resync_page(
                 user=user,
                 after=None,
                 limit=1,
+                include_occasions=include_occasions,
             ):
                 next_phase = candidate_phase
                 break
@@ -635,6 +656,7 @@ def _full_resync_entities(
     user: User,
     after: uuid.UUID | None,
     limit: int,
+    include_occasions: bool = False,
 ) -> list[dict[str, Any]]:
     if phase == SyncEntityType.READING_POSITION:
         return [
@@ -652,7 +674,12 @@ def _full_resync_entities(
             for annotation in _full_resync_annotations(user, after=after, limit=limit)
         ]
     if phase == SyncEntityType.REMINDER:
-        return full_resync_reminders(user, after=after, limit=limit)
+        return full_resync_reminders(
+            user,
+            after=after,
+            limit=limit,
+            include_occasions=include_occasions,
+        )
     raise RuntimeError(f"Unsupported full-resync phase: {phase}")
 
 

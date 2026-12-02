@@ -10,6 +10,7 @@ import '../core/background/background_work.dart';
 import '../core/theme/iqro_theme.dart';
 import '../core/widgets/home_widget_routes.dart';
 import '../features/app_update/app_update_controller.dart';
+import '../features/more/store_review_prompt.dart';
 import '../features/plan/plan_repository.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'account_scoped_maintenance.dart';
@@ -38,6 +39,7 @@ class _IqroAppState extends ConsumerState<IqroApp> with WidgetsBindingObserver {
   late Uri _previousAudioUri;
   var _backgroundWorkRequested = false;
   Timer? _cacheMaintenance;
+  Timer? _storeReview;
   Timer? _reminderRenewal;
   void Function()? _renewReminders;
 
@@ -80,6 +82,30 @@ class _IqroAppState extends ConsumerState<IqroApp> with WidgetsBindingObserver {
       _requestMaintenance();
       _checkForAppUpdate();
       _scheduleCacheMaintenance();
+      _scheduleStoreReview();
+    });
+  }
+
+  /// After a week of the reading goal met, the store's rating window, once,
+  /// a little after Home has opened and only while Home is still in front:
+  /// never over the reader or a lesson.
+  void _scheduleStoreReview() {
+    _storeReview = Timer(const Duration(seconds: 8), () async {
+      try {
+        if (ref.read(preferencesStoreProvider).storeReviewAsked) return;
+        final scope = ref.read(localDatabaseProvider).accountScope.current;
+        if (scope == null) return;
+        final plan = await ref
+            .read(planRepositoryProvider)
+            .cached(accountScope: scope);
+        if (!mounted || !readingEarnsStoreReview(plan)) return;
+        final uri = _router.routeInformationProvider.value.uri;
+        final tab = uri.queryParameters['tab'];
+        if (uri.path != '/app' || (tab != null && tab != '0')) return;
+        await ref.read(storeReviewPromptProvider).askOnce();
+      } on Object {
+        // A nicety: nothing to tell the user.
+      }
     });
   }
 
@@ -270,6 +296,7 @@ class _IqroAppState extends ConsumerState<IqroApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     _cacheMaintenance?.cancel();
+    _storeReview?.cancel();
     _reminderRenewal?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _router.routerDelegate.removeListener(_handleAudioNavigation);

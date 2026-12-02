@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iqro_mobile/features/plan/plan_repository.dart';
 import 'package:iqro_mobile/app/providers.dart';
 import 'package:iqro_mobile/core/auth/account_scope.dart';
 import 'package:iqro_mobile/core/notifications/notification_gateway.dart';
@@ -41,6 +42,7 @@ void main() {
             (ref) => AppPreferencesController(store, FakePlanRepository()),
           ),
           localDatabaseProvider.overrideWithValue(database),
+          planProvider.overrideWith((ref) => _NoPlan()),
           prayerRepositoryProvider.overrideWithValue(_Prayer()),
           // No account yet: the permission is asked all the same.
           reminderProvider.overrideWith(
@@ -205,6 +207,14 @@ class _Database implements LocalDatabase {
   @override
   final accountScope = AccountScope.forTesting('reminders');
 
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// No reading plan here: the after-prayer switch stays off.
+class _NoPlan extends StateNotifier<AsyncValue<DailyPlan>>
+    implements PlanController {
+  _NoPlan() : super(AsyncError(StateError('offline'), StackTrace.empty));
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

@@ -5,9 +5,11 @@ import { useI18n } from "../lib/i18n-context";
 import { appStoreBadge } from "../lib/store-badge";
 
 /** Apple's "Download on the App Store" badge; renders nothing until the store URL is set. */
-export function AppStoreBadge() {
+export function AppStoreBadge({ href }: { href?: string | null } = {}) {
   const { locale, t } = useI18n();
-  const badge = appStoreBadge(locale, process.env.NEXT_PUBLIC_IOS_APP_STORE_URL);
+  const found = appStoreBadge(locale, process.env.NEXT_PUBLIC_IOS_APP_STORE_URL);
+  // `href` sends the badge elsewhere in the same store (the reviews, for «Оценить IQRO»).
+  const badge = found && href ? { ...found, href } : found;
   if (!badge) return null;
   return (
     <a

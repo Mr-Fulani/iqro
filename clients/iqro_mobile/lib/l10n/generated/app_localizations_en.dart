@@ -3892,4 +3892,107 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recitationNoNetwork =>
       'No connection to the speech recognition service. Check the internet.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsSubtitle =>
+      'Everything IQRO reminds you of, in one place';
+
+  @override
+  String get notificationsMoreHint => 'Prayer, adhan, Friday, review';
+
+  @override
+  String get afterPrayerReadingSection => 'Reading after prayer';
+
+  @override
+  String get afterPrayerReadingSwitch => 'Remind me of the plan';
+
+  @override
+  String get afterPrayerReadingHint =>
+      'The prayer notification says how many pages to read after it. The same switch as on the site.';
+
+  @override
+  String get afterPrayerReadingPagesOnly =>
+      'Works when the daily goal is in pages.';
+
+  @override
+  String get fridaySection => 'Friday';
+
+  @override
+  String get occasionFridayKahf => 'Surah al-Kahf';
+
+  @override
+  String get occasionFridayKahfHint => 'On Friday, an hour after sunrise';
+
+  @override
+  String get occasionFridayLastHour => 'The last hour before Maghrib';
+
+  @override
+  String get occasionFridayLastHourHint =>
+      'A time when du‘a is answered · an hour before Maghrib';
+
+  @override
+  String get salawatSection => 'Salawat upon the Prophet ﷺ';
+
+  @override
+  String get occasionFridaySalawat => 'Every hour on Friday';
+
+  @override
+  String get occasionFridaySalawatHint =>
+      'From Fajr to Maghrib: a short salawat and a vibration';
+
+  @override
+  String get phoneNotificationSettings => 'Phone notification settings';
+
+  @override
+  String get phoneNotificationSettingsHint => 'Sound, banners, Do Not Disturb';
+
+  @override
+  String get moreContactSection => 'Get in touch';
+
+  @override
+  String get moreAppSection => 'App';
+
+  @override
+  String get contactUs => 'Contact us';
+
+  @override
+  String get contactUsHint => 'A question, a mistake or a wish';
+
+  @override
+  String get contactSheetBody =>
+      'Write to us by email. Once you sign in, you can write right in the app.';
+
+  @override
+  String get contactByEmail => 'Write an email';
+
+  @override
+  String get contactSignIn => 'Sign in to write in the app';
+
+  @override
+  String get followUs => 'Follow us';
+
+  @override
+  String get followUsHint => 'Telegram, Instagram, YouTube and more';
+
+  @override
+  String get socialSheetTitle => 'IQRO on social media';
+
+  @override
+  String get socialSheetBody => 'Follow us to hear IQRO news first.';
+
+  @override
+  String get socialUnavailable =>
+      'The list could not be loaded. Check the internet.';
+
+  @override
+  String get rateApp => 'Rate IQRO';
+
+  @override
+  String get rateAppHintAndroid => 'A review on Google Play';
+
+  @override
+  String get rateAppHintIos => 'A review on the App Store';
 }

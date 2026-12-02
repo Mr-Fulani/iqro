@@ -1243,7 +1243,15 @@ export type ReminderSchedule =
       prayer_event: "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
       prayer_offset_minutes: number;
     }
-  | { kind: "local_time"; local_time: string };
+  | { kind: "local_time"; local_time: string }
+  | { kind: "occasion"; occasion: ReminderOccasion };
+
+/** Days IQRO reminds of on its own schedule (from that day's prayer times). */
+export type ReminderOccasion = "friday_kahf" | "friday_last_hour" | "friday_salawat";
+
+// The server sends "occasion" reminders only to a client that names the feature,
+// because older apps would misread them.
+const REMINDER_FEATURE_HEADERS = { "X-IQRO-Reminder-Features": "occasion" } as const;
 
 export type ReminderTimezone =
   | { mode: "device_local" }
@@ -1251,7 +1259,7 @@ export type ReminderTimezone =
 
 export type Reminder = {
   id: string;
-  reminder_type: "prayer" | "quran_reading" | "quran_review";
+  reminder_type: "prayer" | "quran_reading" | "quran_review" | "occasion";
   schedule: ReminderSchedule | null;
   review_target: {
     start: { id: string; surah_number: number; ayah_number: number };
@@ -1286,7 +1294,7 @@ export type WebPushStatus = {
   locale: SupportedLocale | null;
   prayer_location_configured: boolean;
   prayer_profile_configured: boolean;
-  supported_reminder_types: Array<"prayer" | "quran_reading" | "quran_review">;
+  supported_reminder_types: Array<"prayer" | "quran_reading" | "quran_review" | "occasion">;
 };
 
 export type WebPushSubscriptionInput = {
@@ -2651,6 +2659,7 @@ export class ApiClient {
   public async syncPush(operations: SyncOperation[]): Promise<SyncPushResponse> {
     return this.request<SyncPushResponse>("/api/v1/sync/push", {
       method: "POST",
+      headers: REMINDER_FEATURE_HEADERS,
       body: JSON.stringify({ operations }),
     });
   }
@@ -2665,7 +2674,9 @@ export class ApiClient {
     if (options.full_resync) params.set("full_resync", "true");
     else if (options.cursor !== undefined) params.set("cursor", String(options.cursor));
     if (options.page_token) params.set("page_token", options.page_token);
-    return this.request<SyncPullResponse>(`/api/v1/sync/pull?${params.toString()}`);
+    return this.request<SyncPullResponse>(`/api/v1/sync/pull?${params.toString()}`, {
+      headers: REMINDER_FEATURE_HEADERS,
+    });
   }
 
   public getPendingSyncCount(): number {
@@ -3033,7 +3044,7 @@ export class ApiClient {
   // Local reminder rules
   // -------------------------------------------------------------------------
   public async getReminders(): Promise<ReminderSnapshot> {
-    return this.request<ReminderSnapshot>("/api/v1/me/reminders");
+    return this.request<ReminderSnapshot>("/api/v1/me/reminders", { headers: REMINDER_FEATURE_HEADERS });
   }
 
   public async getWebPushStatus(): Promise<WebPushStatus> {
@@ -3054,7 +3065,7 @@ export class ApiClient {
   }
 
   public async getReminder(reminderId: string): Promise<Reminder> {
-    return this.request<Reminder>(`/api/v1/me/reminders/${reminderId}`);
+    return this.request<Reminder>(`/api/v1/me/reminders/${reminderId}`, { headers: REMINDER_FEATURE_HEADERS });
   }
 
   public async createReminder(data: {
@@ -3080,6 +3091,7 @@ export class ApiClient {
     try {
       const reminder = await this.request<Reminder>("/api/v1/me/reminders", {
         method: "POST",
+        headers: REMINDER_FEATURE_HEADERS,
         body: JSON.stringify({
           ...data,
           id: entityId,
@@ -3120,6 +3132,7 @@ export class ApiClient {
     try {
       const reminder = await this.request<Reminder>(`/api/v1/me/reminders/${reminderId}`, {
         method: "PATCH",
+        headers: REMINDER_FEATURE_HEADERS,
         body: JSON.stringify({ ...data, client_updated_at: now }),
       });
       this.clearQueuedEntity("reminder", reminderId);
@@ -3143,6 +3156,7 @@ export class ApiClient {
     try {
       const reminder = await this.request<Reminder>(`/api/v1/me/reminders/${reminderId}`, {
         method: "DELETE",
+        headers: REMINDER_FEATURE_HEADERS,
         body: JSON.stringify({
           base_revision: baseRevision,
           client_updated_at: now,

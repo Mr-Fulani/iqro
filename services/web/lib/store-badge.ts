@@ -47,3 +47,23 @@ export function appStoreBadge(locale: Locale, storeUrl: string | undefined): Sto
 export function appStoreAppId(storeUrl: string | undefined): string | null {
   return storeUrl?.trim().match(/^https:\/\/apps\.apple\.com\/(?:[^?#]*\/)?id(\d+)(?:[/?#]|$)/)?.[1] ?? null;
 }
+
+/** The app's reviews on Google Play (the «Оценить IQRO» row), or null while no URL is set. */
+export function googlePlayReviewLink(storeUrl: string | undefined): string | null {
+  const href = storeUrl?.trim();
+  if (!href) return null;
+  try {
+    const url = new URL(href);
+    url.searchParams.set("showAllReviews", "true");
+    return url.toString();
+  } catch {
+    return href;
+  }
+}
+
+/** The App Store's "write a review" page in the site language's country, or null while no URL is set. */
+export function appStoreReviewLink(locale: Locale, storeUrl: string | undefined): string | null {
+  const id = appStoreAppId(storeUrl);
+  if (id) return `https://apps.apple.com/${APP_STORE_COUNTRIES[locale]}/app/id${id}?action=write-review`;
+  return appStoreLink(locale, storeUrl);
+}

@@ -34,12 +34,16 @@ class _PlannedReminderNotification {
     required this.scheduledDate,
     this.matchDateTimeComponents,
     this.endsPlan = false,
+    this.readingPages,
   });
 
   final int id;
   final ReminderRule rule;
   final tz.TZDateTime scheduledDate;
   final DateTimeComponents? matchDateTimeComponents;
+
+  /// The pages to read after this prayer, from the after-prayer plan.
+  final int? readingPages;
 
   /// The note that the prayer reminders run out unless the app is opened.
   final bool endsPlan;
@@ -307,12 +311,14 @@ class NotificationGateway {
     required PrayerRepository prayerRepository,
     required String locale,
     required AccountScopeSnapshot accountScope,
+    Map<String, int>? afterPrayerPages,
   }) => _serialize(
     () => _reschedule(
       rules: rules,
       prayerRepository: prayerRepository,
       locale: locale,
       accountScope: accountScope,
+      afterPrayerPages: afterPrayerPages,
     ),
   );
 
@@ -321,6 +327,7 @@ class NotificationGateway {
     required PrayerRepository prayerRepository,
     required String locale,
     required AccountScopeSnapshot accountScope,
+    Map<String, int>? afterPrayerPages,
   }) async {
     final scope = accountScope;
     _database.ensureCurrent(scope);
@@ -352,7 +359,9 @@ class NotificationGateway {
 
     for (final rule in rules.where(
       (item) =>
-          item.active && item.isEnabled && item.type != ReminderType.prayer,
+          item.active &&
+          item.isEnabled &&
+          !reminderFollowsPrayerTimes(item.type),
     )) {
       final location = _locationFor(rule);
       // iOS keeps 64 pending requests at most: a rule for every day takes
@@ -399,7 +408,17 @@ class NotificationGateway {
               item.active && item.isEnabled && item.type == ReminderType.prayer,
         )
         .toList(growable: false);
-    if (prayerRules.isNotEmpty) {
+    final occasionRules = rules
+        .where(
+          (item) =>
+              item.active &&
+              item.isEnabled &&
+              item.type == ReminderType.occasion &&
+              item.schedule.occasion != null,
+        )
+        .toList(growable: false);
+    final anchored = prayerRules.isNotEmpty || occasionRules.isNotEmpty;
+    if (anchored) {
       final schedules = await prayerRepository.calculateHorizon(
         days: prayerSchedulingHorizonDays,
         accountScope: scope,
@@ -434,13 +453,43 @@ class NotificationGateway {
           final occurrence =
               '${schedule.date.year}-${schedule.date.month}-${schedule.date.day}:$prayerEvent';
           final id = reminderNotificationId(rule.id, occurrence);
+          final pages = afterPrayerPages?[prayerEvent] ?? 0;
           candidates.add(
             _PlannedReminderNotification(
               id: id,
               rule: rule,
               scheduledDate: scheduledDate,
+              // Only the call at the prayer time names the reading after it.
+              readingPages: rule.schedule.prayerOffsetMinutes == 0 && pages > 0
+                  ? pages
+                  : null,
             ),
           );
+        }
+      }
+      for (final rule in occasionRules) {
+        final occasion = rule.schedule.occasion!;
+        for (final schedule in schedules) {
+          final location = _safeLocation(schedule.timezone);
+          final now = tz.TZDateTime.now(location);
+          for (final instant in occasionInstants(
+            occasion,
+            date: schedule.date,
+            timesUtc: schedule.timesUtc,
+          )) {
+            final scheduledDate = tz.TZDateTime.from(instant, location);
+            if (!scheduledDate.isAfter(now)) continue;
+            candidates.add(
+              _PlannedReminderNotification(
+                id: reminderNotificationId(
+                  rule.id,
+                  '${occasion.value}:${instant.toUtc().toIso8601String()}',
+                ),
+                rule: rule,
+                scheduledDate: scheduledDate,
+              ),
+            );
+          }
         }
       }
     }
@@ -454,13 +503,13 @@ class NotificationGateway {
         candidates,
         isIOS: Platform.isIOS,
         repeats: (item) => item.matchDateTimeComponents != null,
-        reserved: prayerRules.isEmpty ? 0 : 1,
+        reserved: anchored ? 1 : 0,
       ),
     ];
     // Prayer notifications are planned ahead only so far, and the plan is
     // renewed when the app opens: without it they would stop unnoticed.
     final lastPrayer = selected
-        .where((item) => item.rule.type == ReminderType.prayer)
+        .where((item) => reminderFollowsPrayerTimes(item.rule.type))
         .lastOrNull;
     if (lastPrayer != null) {
       final location = lastPrayer.scheduledDate.location;
@@ -481,6 +530,14 @@ class NotificationGateway {
         Platform.isIOS &&
             selected.any((item) => item.rule.signal == ReminderSignal.vibration)
         ? await installReminderVibrationSound()
+        : null;
+    final salawatSound =
+        Platform.isIOS &&
+            selected.any(
+              (item) =>
+                  item.rule.schedule.occasion == ReminderOccasion.fridaySalawat,
+            )
+        ? await installReminderSound(salawatReminderSound)
         : null;
     _database.ensureCurrent(scope);
     final plannedIds = selected.map((item) => item.id).toSet();
@@ -522,24 +579,31 @@ class NotificationGateway {
       await _plugin.zonedSchedule(
         id: item.id,
         title: item.endsPlan ? copy.planEndTitle : copy.titleFor(item.rule),
-        body: item.endsPlan ? copy.planEndBody : copy.bodyFor(item.rule),
+        body: item.endsPlan
+            ? copy.planEndBody
+            : copy.bodyFor(item.rule, readingPages: item.readingPages),
         scheduledDate: item.scheduledDate,
         // The note rings, vibrates or stays silent as the prayers do, never
         // with the adhan and never Time Sensitive.
-        notificationDetails: reminderNotificationDetails(
-          item.rule.signal,
-          item.endsPlan
-              ? ReminderAdhan.none
-              : item.rule.adhanFor(selectedAdhan),
-          vibrationSound: vibrationSound,
-          timeSensitive: !item.endsPlan && isPrayerCall(item.rule),
-        ),
+        notificationDetails:
+            !item.endsPlan &&
+                item.rule.schedule.occasion == ReminderOccasion.fridaySalawat
+            ? salawatNotificationDetails(sound: salawatSound)
+            : reminderNotificationDetails(
+                item.rule.signal,
+                item.endsPlan
+                    ? ReminderAdhan.none
+                    : item.rule.adhanFor(selectedAdhan),
+                vibrationSound: vibrationSound,
+                timeSensitive: !item.endsPlan && isPrayerCall(item.rule),
+              ),
         androidScheduleMode: mode,
         matchDateTimeComponents: item.matchDateTimeComponents,
         payload: _payloadFor(
           item.rule,
           ownerId: scope.userId,
           generation: generation,
+          route: item.readingPages != null ? '/after-prayer' : null,
         ),
       );
     }
@@ -555,9 +619,7 @@ class NotificationGateway {
     await _database.writeState('reminder_notification_plan', <String, Object?>{
       'ids': plannedIds.toList(growable: false),
       'updated_at': DateTime.now().toUtc().toIso8601String(),
-      'prayer_horizon_days': prayerRules.isEmpty
-          ? 0
-          : prayerSchedulingHorizonDays,
+      'prayer_horizon_days': anchored ? prayerSchedulingHorizonDays : 0,
       'candidate_count': candidates.length,
       'capacity_limit': Platform.isIOS ? iosPendingNotificationLimit : null,
       'timezone': tz.local.name,
@@ -670,17 +732,22 @@ class NotificationGateway {
     ReminderType.quranReading => '/app?tab=1',
     ReminderType.quranReview =>
       '/reader/${rule.reviewTarget?.start.surah ?? 1}?ayah=${rule.reviewTarget?.start.ayah ?? 1}',
+    ReminderType.occasion => switch (rule.schedule.occasion) {
+      ReminderOccasion.fridayKahf => '/reader/18?ayah=1',
+      _ => '/dua',
+    },
   };
 
   String _payloadFor(
     ReminderRule rule, {
     required String ownerId,
     required int generation,
+    String? route,
   }) => jsonEncode(<String, Object?>{
     'version': 1,
     'owner_id': ownerId,
     'generation': generation,
-    'route': _routeFor(rule),
+    'route': route ?? _routeFor(rule),
   });
 
   @visibleForTesting
@@ -762,6 +829,73 @@ bool isPrayerCall(ReminderRule rule) =>
     rule.type == ReminderType.prayer &&
     rule.signal == ReminderSignal.sound &&
     rule.schedule.prayerOffsetMinutes == 0;
+
+/// Reminders planned from the day's prayer times, renewed with them.
+bool reminderFollowsPrayerTimes(ReminderType type) =>
+    type == ReminderType.prayer || type == ReminderType.occasion;
+
+/// When an [occasion] sounds on [date], from that day's prayer times; none
+/// on other days. The same rule as the site's (`occasion_instants`).
+List<DateTime> occasionInstants(
+  ReminderOccasion occasion, {
+  required DateTime date,
+  required Map<String, DateTime> timesUtc,
+}) {
+  if (date.weekday != DateTime.friday) return const <DateTime>[];
+  const hour = Duration(hours: 1);
+  final fajr = timesUtc['fajr'];
+  final sunrise = timesUtc['sunrise'];
+  final maghrib = timesUtc['maghrib'];
+  switch (occasion) {
+    case ReminderOccasion.fridayKahf:
+      return sunrise == null
+          ? const <DateTime>[]
+          : <DateTime>[sunrise.add(hour)];
+    case ReminderOccasion.fridayLastHour:
+      return maghrib == null
+          ? const <DateTime>[]
+          : <DateTime>[maghrib.subtract(hour)];
+    case ReminderOccasion.fridaySalawat:
+      if (fajr == null || maghrib == null) return const <DateTime>[];
+      // Every hour after Fajr, the last one before Maghrib.
+      return <DateTime>[
+        for (
+          var instant = fajr.add(hour);
+          instant.isBefore(maghrib);
+          instant = instant.add(hour)
+        )
+          instant,
+      ];
+  }
+}
+
+/// The hourly Friday salawat: a short recording and a short vibration, on
+/// a channel of its own (Android fixes a channel's sound). [sound] is the
+/// recording installed for iOS (see [installReminderSound]).
+@visibleForTesting
+NotificationDetails salawatNotificationDetails({String? sound}) =>
+    NotificationDetails(
+      android: AndroidNotificationDetails(
+        'iqro_reminders_salawat',
+        'IQRO Friday salawat',
+        channelDescription: 'A short salawat every hour on Friday',
+        icon: 'iqro_status_icon',
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+        playSound: true,
+        sound: const RawResourceAndroidNotificationSound('salawat_short'),
+        enableVibration: true,
+        vibrationPattern: Int64List.fromList(<int>[0, 250]),
+        visibility: NotificationVisibility.public,
+      ),
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+        sound: sound,
+      ),
+    );
 
 /// How a reminder sounds. [vibrationSound] is the silent sound a vibrating
 /// reminder needs on iOS (see [reminderVibrationSound]); without it that
@@ -963,7 +1097,15 @@ class ReminderNotificationCopy {
 
   final String locale;
 
-  String titleFor(ReminderRule rule) => switch ((locale, rule.type)) {
+  String titleFor(ReminderRule rule) {
+    final occasion = rule.schedule.occasion;
+    if (rule.type == ReminderType.occasion && occasion != null) {
+      return occasionCopy(occasion).title;
+    }
+    return _typeTitle(rule);
+  }
+
+  String _typeTitle(ReminderRule rule) => switch ((locale, rule.type)) {
     ('ru', ReminderType.prayer) => 'Время намаза',
     ('ru', ReminderType.quranReview) => 'Повторение Корана',
     ('ru', _) => 'Время чтения Корана',
@@ -978,14 +1120,83 @@ class ReminderNotificationCopy {
     _ => 'Time to read the Quran',
   };
 
-  String bodyFor(ReminderRule rule) {
+  /// The words of an occasion, the same as the site's
+  /// (services/backend/.../reminders/occasion_copy.py).
+  ({String title, String body}) occasionCopy(ReminderOccasion occasion) =>
+      switch ((locale, occasion)) {
+        ('ru', ReminderOccasion.fridayKahf) => (
+          title: 'Сура «Аль-Кахф»',
+          body: 'Пятница — время прочитать суру «Аль-Кахф».',
+        ),
+        ('ru', ReminderOccasion.fridayLastHour) => (
+          title: 'Последний час пятницы',
+          body: 'До Магриба час — время, когда дуа принимается.',
+        ),
+        ('ru', ReminderOccasion.fridaySalawat) => (
+          title: 'Салават Пророку ﷺ',
+          body: 'Аллахумма салли ‘аля Мухаммад.',
+        ),
+        ('ar', ReminderOccasion.fridayKahf) => (
+          title: 'سورة الكهف',
+          body: 'إنه يوم الجمعة: وقت قراءة سورة الكهف.',
+        ),
+        ('ar', ReminderOccasion.fridayLastHour) => (
+          title: 'آخر ساعة من الجمعة',
+          body: 'ساعة قبل المغرب: وقت ترجى فيه إجابة الدعاء.',
+        ),
+        ('ar', ReminderOccasion.fridaySalawat) => (
+          title: 'الصلاة على النبي ﷺ',
+          body: 'اللهم صل على محمد.',
+        ),
+        ('tr', ReminderOccasion.fridayKahf) => (
+          title: 'Kehf Suresi',
+          body: "Bugün cuma: Kehf Suresi'ni okuma vakti.",
+        ),
+        ('tr', ReminderOccasion.fridayLastHour) => (
+          title: 'Cumanın son saati',
+          body: 'Akşamdan bir saat önce: duaların kabul edildiği vakit.',
+        ),
+        ('tr', ReminderOccasion.fridaySalawat) => (
+          title: 'Peygamberimize ﷺ salavat',
+          body: 'Allahümme salli ala Muhammed.',
+        ),
+        (_, ReminderOccasion.fridayKahf) => (
+          title: 'Surah al-Kahf',
+          body: 'It is Friday: time to read Surah al-Kahf.',
+        ),
+        (_, ReminderOccasion.fridayLastHour) => (
+          title: 'The last hour of Friday',
+          body: 'An hour before Maghrib: a time when du‘a is answered.',
+        ),
+        (_, ReminderOccasion.fridaySalawat) => (
+          title: 'Salawat upon the Prophet ﷺ',
+          body: 'Allahumma salli ‘ala Muhammad.',
+        ),
+      };
+
+  /// [readingPages] adds the reading after the prayer from the plan, in the
+  /// words of the site's prayer notification.
+  String bodyFor(ReminderRule rule, {int? readingPages}) {
+    final occasion = rule.schedule.occasion;
+    if (rule.type == ReminderType.occasion && occasion != null) {
+      return occasionCopy(occasion).body;
+    }
     if (rule.type == ReminderType.prayer) {
       final name = _prayerName(rule.schedule.prayerEvent ?? 'fajr');
-      return switch (locale) {
+      final called = switch (locale) {
         'ru' => 'Наступило время молитвы: $name',
         'ar' => 'حان وقت صلاة $name',
         'tr' => '$name namazının vakti geldi',
         _ => 'It is time for $name prayer',
+      };
+      if (readingPages == null) return called;
+      return switch (locale) {
+        'ru' => '$called. После намаза — $readingPages стр. Корана по плану.',
+        'ar' => '$called. بعدها اقرأ $readingPages صفحات من القرآن وفق خطتك.',
+        'tr' =>
+          '$called. Sonrasında planınızdaki $readingPages Kur’an sayfasını okuyun.',
+        _ =>
+          '$called. Afterwards, read $readingPages Quran pages from your plan.',
       };
     }
     final target = rule.reviewTarget;

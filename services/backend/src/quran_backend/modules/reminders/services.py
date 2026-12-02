@@ -31,7 +31,11 @@ from quran_backend.modules.reminders.models import (
     RetiredReminderId,
 )
 from quran_backend.modules.reminders.policies import reminder_id_policy, reminder_quota_policy
-from quran_backend.modules.reminders.selectors import list_reminders, reminder_queryset
+from quran_backend.modules.reminders.selectors import (
+    list_reminders,
+    reminder_queryset,
+    visible_reminders,
+)
 
 
 def reminder_snapshot(reminder: ReminderRule) -> dict[str, Any]:
@@ -43,6 +47,8 @@ def reminder_snapshot(reminder: ReminderRule) -> dict[str, Any]:
             "prayer_event": reminder.prayer_event,
             "prayer_offset_minutes": reminder.prayer_offset_minutes,
         }
+    elif reminder.occasion is not None:
+        schedule = {"kind": "occasion", "occasion": reminder.occasion}
     else:
         schedule = {
             "kind": "local_time",
@@ -95,8 +101,14 @@ def reminder_sync_snapshot(reminder: ReminderRule) -> dict[str, Any]:
     }
 
 
-def full_reminder_snapshot(user: User) -> dict[str, Any]:
-    reminders = [reminder_snapshot(reminder) for reminder in list_reminders(user)]
+def full_reminder_snapshot(user: User, *, include_occasions: bool = False) -> dict[str, Any]:
+    reminders = [
+        reminder_snapshot(reminder)
+        for reminder in visible_reminders(
+            list_reminders(user),
+            include_occasions=include_occasions,
+        )
+    ]
     return {
         "mode": "full_snapshot",
         "authoritative": True,
@@ -233,6 +245,7 @@ def delete_reminder(
     current.device = None
     current.prayer_event = None
     current.local_time = None
+    current.occasion = None
     current.prayer_offset_minutes = None
     current.start_ayah = None
     current.end_ayah = None
@@ -370,11 +383,20 @@ def _schedule_values(schedule: dict[str, Any]) -> dict[str, Any]:
             # sync, but never persist its former hidden offset.
             "prayer_offset_minutes": 0,
             "local_time": None,
+            "occasion": None,
+        }
+    if schedule["kind"] == "occasion":
+        return {
+            "prayer_event": None,
+            "prayer_offset_minutes": None,
+            "local_time": None,
+            "occasion": str(schedule["occasion"]),
         }
     return {
         "prayer_event": None,
         "prayer_offset_minutes": None,
         "local_time": schedule["local_time"],
+        "occasion": None,
     }
 
 
@@ -406,6 +428,7 @@ def _stored_values(reminder: ReminderRule) -> dict[str, Any]:
         "reminder_type": reminder.reminder_type,
         "prayer_event": reminder.prayer_event,
         "local_time": reminder.local_time,
+        "occasion": reminder.occasion,
         "prayer_offset_minutes": reminder.prayer_offset_minutes,
         "start_ayah": reminder.start_ayah,
         "end_ayah": reminder.end_ayah,
@@ -427,6 +450,7 @@ def _stored_functional_state(reminder: ReminderRule) -> tuple[Any, ...]:
         reminder.reminder_type,
         reminder.prayer_event,
         reminder.local_time,
+        reminder.occasion,
         reminder.prayer_offset_minutes,
         reminder.start_ayah_id,
         reminder.end_ayah_id,
@@ -447,7 +471,8 @@ def _input_functional_state(data: dict[str, Any]) -> tuple[Any, ...]:
     return (
         str(data["reminder_type"]),
         str(schedule["prayer_event"]) if is_prayer else None,
-        None if is_prayer else schedule["local_time"],
+        schedule.get("local_time"),
+        str(schedule["occasion"]) if schedule["kind"] == "occasion" else None,
         0 if is_prayer else None,
         target_data.get("start_ayah_id"),
         target_data.get("end_ayah_id"),
@@ -466,6 +491,7 @@ def _values_functional_state(values: dict[str, Any]) -> tuple[Any, ...]:
         str(values["reminder_type"]),
         values["prayer_event"],
         values["local_time"],
+        values["occasion"],
         values["prayer_offset_minutes"],
         start.id if start is not None else None,
         end.id if end is not None else None,
@@ -480,9 +506,14 @@ def _values_functional_state(values: dict[str, Any]) -> tuple[Any, ...]:
 def _validate_type_schedule(values: dict[str, Any]) -> None:
     reminder_type = values["reminder_type"]
     is_prayer_schedule = values["prayer_event"] is not None
+    is_occasion_schedule = values["occasion"] is not None
     if reminder_type == ReminderType.PRAYER and not is_prayer_schedule:
         raise ValidationError({"schedule": "A prayer reminder requires a prayer schedule."})
-    if reminder_type != ReminderType.PRAYER and is_prayer_schedule:
+    if (reminder_type == ReminderType.OCCASION) != is_occasion_schedule:
+        raise ValidationError(
+            {"schedule": "An occasion reminder requires an occasion schedule, and only it."}
+        )
+    if reminder_type not in (ReminderType.PRAYER, ReminderType.OCCASION) and is_prayer_schedule:
         raise ValidationError({"schedule": "A Quran reminder requires a local-time schedule."})
 
 

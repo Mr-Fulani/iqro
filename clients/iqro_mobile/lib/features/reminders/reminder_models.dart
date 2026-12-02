@@ -1,4 +1,25 @@
-enum ReminderType { prayer, quranReading, quranReview }
+enum ReminderType { prayer, quranReading, quranReview, occasion }
+
+/// A day the Sunnah marks. The day's prayer times fix when it sounds; a new
+/// occasion (white days, fasts) is one more value here and in
+/// [occasionInstants], plus its row on the notifications screen.
+enum ReminderOccasion {
+  /// Friday, an hour after sunrise.
+  fridayKahf('friday_kahf'),
+
+  /// Friday, an hour before Maghrib: the hour when du'a is answered.
+  fridayLastHour('friday_last_hour'),
+
+  /// Friday, every hour after Fajr until Maghrib: a short salawat.
+  fridaySalawat('friday_salawat');
+
+  const ReminderOccasion(this.value);
+
+  final String value;
+
+  static ReminderOccasion? fromValue(Object? value) =>
+      values.where((item) => item.value == value).firstOrNull;
+}
 
 enum ReminderSignal { sound, vibration, silent }
 
@@ -15,6 +36,7 @@ class ReminderSchedule {
     this.prayerEvent,
     this.prayerOffsetMinutes = 0,
     this.localTime,
+    this.occasion,
   });
 
   const ReminderSchedule.prayer({
@@ -29,7 +51,14 @@ class ReminderSchedule {
   const ReminderSchedule.localTime(String localTime)
     : this._(kind: 'local_time', localTime: localTime);
 
+  const ReminderSchedule.occasion(ReminderOccasion occasion)
+    : this._(kind: 'occasion', occasion: occasion);
+
   factory ReminderSchedule.fromJson(Map<String, Object?> json) {
+    final occasion = ReminderOccasion.fromValue(json['occasion']);
+    if (json['kind'] == 'occasion' && occasion != null) {
+      return ReminderSchedule.occasion(occasion);
+    }
     if (json['kind'] == 'prayer') {
       return ReminderSchedule.prayer(
         prayerEvent: json['prayer_event']?.toString() ?? 'fajr',
@@ -46,14 +75,17 @@ class ReminderSchedule {
   final String? prayerEvent;
   final int prayerOffsetMinutes;
   final String? localTime;
+  final ReminderOccasion? occasion;
 
-  Map<String, Object?> toJson() => kind == 'prayer'
-      ? <String, Object?>{
-          'kind': kind,
-          'prayer_event': prayerEvent,
-          'prayer_offset_minutes': prayerOffsetMinutes,
-        }
-      : <String, Object?>{'kind': kind, 'local_time': localTime};
+  Map<String, Object?> toJson() => switch (kind) {
+    'prayer' => <String, Object?>{
+      'kind': kind,
+      'prayer_event': prayerEvent,
+      'prayer_offset_minutes': prayerOffsetMinutes,
+    },
+    'occasion' => <String, Object?>{'kind': kind, 'occasion': occasion?.value},
+    _ => <String, Object?>{'kind': kind, 'local_time': localTime},
+  };
 
   ({int hour, int minute}) get timeParts {
     final parts = (localTime ?? '08:00').split(':');
@@ -138,6 +170,7 @@ class ReminderRule {
       type: switch (json['reminder_type']?.toString()) {
         'prayer' => ReminderType.prayer,
         'quran_review' => ReminderType.quranReview,
+        'occasion' => ReminderType.occasion,
         _ => ReminderType.quranReading,
       },
       schedule: ReminderSchedule.fromJson(rawSchedule),
@@ -194,6 +227,7 @@ class ReminderRule {
     ReminderType.prayer => 'prayer',
     ReminderType.quranReading => 'quran_reading',
     ReminderType.quranReview => 'quran_review',
+    ReminderType.occasion => 'occasion',
   };
 
   Map<String, Object?> get functionalJson => <String, Object?>{
@@ -306,3 +340,16 @@ class ReminderState {
 
 bool reminderRunsOnWeekday(int mask, int weekday) =>
     mask & (1 << (weekday - 1)) != 0;
+
+/// The rule of [occasion] among [rules], if it was ever switched on.
+ReminderRule? occasionRule(
+  List<ReminderRule> rules,
+  ReminderOccasion occasion,
+) => rules
+    .where(
+      (item) =>
+          item.active &&
+          item.type == ReminderType.occasion &&
+          item.schedule.occasion == occasion,
+    )
+    .firstOrNull;

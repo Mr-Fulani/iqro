@@ -3850,4 +3850,105 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recitationNoNetwork =>
       'لا يوجد اتصال بخدمة التعرّف على الكلام. تحقق من الإنترنت.';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsSubtitle => 'كل ما يذكّرك به IQRO في مكان واحد';
+
+  @override
+  String get notificationsMoreHint => 'الصلاة، الأذان، الجمعة، المراجعة';
+
+  @override
+  String get afterPrayerReadingSection => 'القراءة بعد الصلاة';
+
+  @override
+  String get afterPrayerReadingSwitch => 'ذكّرني بالخطة';
+
+  @override
+  String get afterPrayerReadingHint =>
+      'يذكر إشعار الصلاة عدد الصفحات التي تقرؤها بعدها. المفتاح نفسه على الموقع.';
+
+  @override
+  String get afterPrayerReadingPagesOnly =>
+      'يعمل عندما يكون الهدف اليومي بالصفحات.';
+
+  @override
+  String get fridaySection => 'الجمعة';
+
+  @override
+  String get occasionFridayKahf => 'سورة الكهف';
+
+  @override
+  String get occasionFridayKahfHint => 'يوم الجمعة، بعد الشروق بساعة';
+
+  @override
+  String get occasionFridayLastHour => 'الساعة الأخيرة قبل المغرب';
+
+  @override
+  String get occasionFridayLastHourHint =>
+      'وقت ترجى فيه إجابة الدعاء · قبل المغرب بساعة';
+
+  @override
+  String get salawatSection => 'الصلاة على النبي ﷺ';
+
+  @override
+  String get occasionFridaySalawat => 'كل ساعة يوم الجمعة';
+
+  @override
+  String get occasionFridaySalawatHint =>
+      'من الفجر إلى المغرب: صلاة قصيرة على النبي واهتزاز';
+
+  @override
+  String get phoneNotificationSettings => 'إعدادات إشعارات الهاتف';
+
+  @override
+  String get phoneNotificationSettingsHint => 'الصوت واللافتات وعدم الإزعاج';
+
+  @override
+  String get moreContactSection => 'تواصل معنا';
+
+  @override
+  String get moreAppSection => 'التطبيق';
+
+  @override
+  String get contactUs => 'اتصل بنا';
+
+  @override
+  String get contactUsHint => 'سؤال أو خطأ أو اقتراح';
+
+  @override
+  String get contactSheetBody =>
+      'راسلنا عبر البريد. وبعد تسجيل الدخول يمكنك المراسلة داخل التطبيق.';
+
+  @override
+  String get contactByEmail => 'اكتب رسالة بريد';
+
+  @override
+  String get contactSignIn => 'سجّل الدخول للمراسلة في التطبيق';
+
+  @override
+  String get followUs => 'تابعنا';
+
+  @override
+  String get followUsHint => 'تيليغرام وإنستغرام ويوتيوب وغيرها';
+
+  @override
+  String get socialSheetTitle => 'IQRO على وسائل التواصل';
+
+  @override
+  String get socialSheetBody => 'تابعنا لتعرف أخبار IQRO أولاً.';
+
+  @override
+  String get socialUnavailable => 'تعذّر تحميل القائمة. تحقق من الإنترنت.';
+
+  @override
+  String get rateApp => 'قيّم IQRO';
+
+  @override
+  String get rateAppHintAndroid => 'مراجعة على Google Play';
+
+  @override
+  String get rateAppHintIos => 'مراجعة على App Store';
 }

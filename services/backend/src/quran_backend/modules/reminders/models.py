@@ -44,6 +44,25 @@ class ReminderType(models.TextChoices):
     PRAYER = "prayer", "Prayer"
     QURAN_READING = "quran_reading", "Quran reading"
     QURAN_REVIEW = "quran_review", "Quran review"
+    # A day the Sunnah marks (Friday and, later, other days): the occasion
+    # itself fixes when it sounds, so it has no time, prayer or weekdays.
+    OCCASION = "occasion", "Special day"
+
+
+class ReminderOccasion(models.TextChoices):
+    """Each occasion is one switch; its times come from that day's prayers."""
+
+    # Friday, an hour after sunrise.
+    FRIDAY_KAHF = "friday_kahf", "Friday: Surah al-Kahf"
+    # Friday, an hour before Maghrib: the hour when du'a is answered.
+    FRIDAY_LAST_HOUR = "friday_last_hour", "Friday: the last hour"
+    # Friday, every hour from Fajr until Maghrib: a short salawat.
+    FRIDAY_SALAWAT = "friday_salawat", "Friday: salawat"
+
+
+# Clients that do not send this feature never receive occasion reminders:
+# older apps read an unknown type as a daily reading reminder at 08:00.
+OCCASION_FEATURE: Final = "occasion"
 
 
 class ReminderPrayerEvent(models.TextChoices):
@@ -92,6 +111,12 @@ class ReminderRule(BaseModel):
         blank=True,
     )
     local_time = models.TimeField(null=True, blank=True)
+    occasion = models.CharField(
+        max_length=32,
+        choices=ReminderOccasion,
+        null=True,
+        blank=True,
+    )
     prayer_offset_minutes = models.SmallIntegerField(
         null=True,
         blank=True,
@@ -188,6 +213,7 @@ class ReminderRule(BaseModel):
                             prayer_offset_minutes__lte=MAX_PRAYER_OFFSET_MINUTES,
                             start_ayah__isnull=True,
                             end_ayah__isnull=True,
+                            occasion__isnull=True,
                         )
                         | models.Q(
                             reminder_type=ReminderType.QURAN_READING,
@@ -196,6 +222,7 @@ class ReminderRule(BaseModel):
                             prayer_offset_minutes__isnull=True,
                             start_ayah__isnull=True,
                             end_ayah__isnull=True,
+                            occasion__isnull=True,
                         )
                         | models.Q(
                             reminder_type=ReminderType.QURAN_REVIEW,
@@ -204,6 +231,17 @@ class ReminderRule(BaseModel):
                             prayer_offset_minutes__isnull=True,
                             start_ayah__isnull=False,
                             end_ayah__isnull=False,
+                            occasion__isnull=True,
+                        )
+                        | models.Q(
+                            reminder_type=ReminderType.OCCASION,
+                            prayer_event__isnull=True,
+                            local_time__isnull=True,
+                            prayer_offset_minutes__isnull=True,
+                            start_ayah__isnull=True,
+                            end_ayah__isnull=True,
+                            occasion__in=ReminderOccasion.values,
+                            weekdays_mask=ALL_WEEKDAYS_MASK,
                         )
                     )
                     | models.Q(
@@ -213,6 +251,7 @@ class ReminderRule(BaseModel):
                         prayer_offset_minutes__isnull=True,
                         start_ayah__isnull=True,
                         end_ayah__isnull=True,
+                        occasion__isnull=True,
                     )
                 ),
                 name="reminder_schedule_shape",
@@ -252,7 +291,7 @@ class ReminderRule(BaseModel):
         ]
 
     def __str__(self) -> str:
-        schedule = self.prayer_event or self.local_time
+        schedule = self.prayer_event or self.local_time or self.occasion
         return f"{self.user_id}:{self.reminder_type}:{schedule}"
 
     def clean(self) -> None:
@@ -274,6 +313,7 @@ class ReminderRule(BaseModel):
             "device": self.device_id,
             "prayer_event": self.prayer_event,
             "local_time": self.local_time,
+            "occasion": self.occasion,
             "prayer_offset_minutes": self.prayer_offset_minutes,
             "start_ayah": self.start_ayah_id,
             "end_ayah": self.end_ayah_id,
@@ -292,6 +332,11 @@ class ReminderRule(BaseModel):
             errors["is_enabled"] = "A deleted reminder must be disabled."
 
     def _validate_schedule_shape(self, errors: dict[str, str]) -> None:
+        if self.reminder_type == ReminderType.OCCASION:
+            self._validate_occasion_shape(errors)
+            return
+        if self.occasion is not None:
+            errors["occasion"] = "Only an occasion reminder can name an occasion."
         if self.reminder_type == ReminderType.PRAYER:
             if self.prayer_event not in ReminderPrayerEvent.values:
                 errors["prayer_event"] = "A prayer reminder requires one of the five prayers."
@@ -313,6 +358,19 @@ class ReminderRule(BaseModel):
                 self._validate_no_review_range(errors)
             else:
                 self._validate_review_range(errors)
+
+    def _validate_occasion_shape(self, errors: dict[str, str]) -> None:
+        if self.occasion not in ReminderOccasion.values:
+            errors["occasion"] = "An occasion reminder requires a known occasion."
+        if self.prayer_event is not None:
+            errors["prayer_event"] = "An occasion reminder takes its times from the occasion."
+        if self.local_time is not None:
+            errors["local_time"] = "An occasion reminder takes its times from the occasion."
+        if self.prayer_offset_minutes is not None:
+            errors["prayer_offset_minutes"] = "An occasion reminder cannot use a prayer offset."
+        if self.weekdays_mask != ALL_WEEKDAYS_MASK:
+            errors["weekdays_mask"] = "An occasion reminder fixes its own days."
+        self._validate_no_review_range(errors)
 
     def _validate_no_review_range(self, errors: dict[str, str]) -> None:
         if self.start_ayah_id is not None:

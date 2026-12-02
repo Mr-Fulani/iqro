@@ -13,7 +13,7 @@ for (const viewport of [
   test(`mobile screens fit ${viewport.width}px in ${viewport.locale}`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: viewport.width, height: 844 });
-    for (const route of ["", "/quran", "/audio", "/planner", "/memorization", "/prayer", "/calendar", "/dua", "/profile", "/login", "/more", "/settings", "/surahs"]) {
+    for (const route of ["", "/quran", "/audio", "/planner", "/memorization", "/prayer", "/calendar", "/dua", "/profile", "/login", "/more", "/notifications", "/settings", "/surahs"]) {
       await page.goto(`/${viewport.locale}${route}`);
       await expect(page.locator("html")).toHaveAttribute("dir", viewport.direction);
       await expect(page.locator("main")).toBeVisible();
@@ -100,8 +100,9 @@ test("five mobile tabs and More preserve localized destinations and keyboard acc
   await expect(page).toHaveURL("/ru/more");
   await expect(more).toHaveAttribute("aria-current", "page");
   const screen = page.locator(".more-page");
-  // What's new, eight tools, then profile, sharing and settings.
-  await expect(screen.getByRole("link")).toHaveCount(12);
+  // What's new, eight tools, contact us, sharing, then notifications, settings and profile
+  // (follow us and rate IQRO are buttons that open a sheet).
+  await expect(screen.getByRole("link")).toHaveCount(14);
   await expect(screen.getByRole("link", { name: /^Что нового/ })).toHaveAttribute("href", "/ru/news");
   await expect(screen.getByRole("link", { name: "Заметки", exact: true })).toHaveAttribute("href", "/ru/notes");
   await expect(screen.getByRole("link", { name: "Имена Аллаха", exact: true })).toHaveAttribute("href", "/ru/names");

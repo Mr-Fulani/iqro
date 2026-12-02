@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, Fragment, useEffect, useMemo, useState } from "react";
 import {
   api,
   Ayah,
   MemorizationPlan,
   Reminder,
+  ReminderOccasion,
   ReminderTimezone,
   Surah,
   WebPushSubscriptionInput,
@@ -19,6 +20,7 @@ import {
   loadPrayerLocationPreference,
   savePrayerLocationPreference,
 } from "../lib/prayer-location";
+import { isOccasionEnabled, occasionChanges } from "../lib/reminder-occasions";
 
 const WEEKDAYS = [
   [1, "reminder.weekday.mon"],
@@ -39,7 +41,36 @@ const PRAYER_LABELS: Record<string, MessageKey> = {
 };
 
 type PrayerEvent = "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
-type ReminderManagerVariant = "prayer" | "review";
+type ReminderManagerVariant = "prayer" | "review" | "occasion";
+
+// The Friday occasions in the groups the notifications page shows them in.
+const OCCASION_GROUPS: Array<{
+  title: MessageKey;
+  description: MessageKey;
+  items: Array<{ occasion: ReminderOccasion; title: MessageKey; hint: MessageKey }>;
+}> = [
+  {
+    title: "notifications.fridayTitle",
+    description: "notifications.fridayDescription",
+    items: [
+      { occasion: "friday_kahf", title: "notifications.kahfTitle", hint: "notifications.kahfHint" },
+      { occasion: "friday_last_hour", title: "notifications.lastHourTitle", hint: "notifications.lastHourHint" },
+    ],
+  },
+  {
+    title: "notifications.salawatTitle",
+    description: "notifications.salawatDescription",
+    items: [{ occasion: "friday_salawat", title: "notifications.salawatSwitch", hint: "notifications.salawatHint" }],
+  },
+];
+
+// Another ReminderManager on the same page (the notifications page shows several)
+// hears when this one connects or disconnects the browser's notifications.
+const WEB_PUSH_STATUS_EVENT = "iqro-web-push-status-changed";
+
+function announceWebPushStatus(status: WebPushStatus) {
+  window.dispatchEvent(new CustomEvent<WebPushStatus>(WEB_PUSH_STATUS_EVENT, { detail: status }));
+}
 
 const PRAYER_EVENTS = Object.entries(PRAYER_LABELS) as Array<[PrayerEvent, MessageKey]>;
 
@@ -47,9 +78,21 @@ const REMINDER_TYPE_LABELS: Record<Reminder["reminder_type"], MessageKey> = {
   prayer: "reminder.type.prayer",
   quran_reading: "reminder.type.reading",
   quran_review: "reminder.type.review",
+  occasion: "reminder.type.occasion",
 };
 
-export function ReminderManager({ variant }: { variant: ReminderManagerVariant }) {
+/**
+ * The reminder rules of one kind. `embedded` leaves out the heading for a page
+ * that titles the block itself, and the browser-notifications panel unless this
+ * is the prayer block (the notifications page shows that panel once, on top).
+ */
+export function ReminderManager({
+  variant,
+  embedded = false,
+}: {
+  variant: ReminderManagerVariant;
+  embedded?: boolean;
+}) {
   const { session, isLoggedIn } = useAuth();
   const { formatNumber, locale, t } = useI18n();
   const [reminders, setReminders] = useState<Reminder[]>([]);
@@ -75,6 +118,7 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
   const [fixedTimezone, setFixedTimezone] = useState("Europe/Istanbul");
   const [signal, setSignal] = useState<Reminder["signal"]>("sound");
   const [savingPrayerEvent, setSavingPrayerEvent] = useState<PrayerEvent | null>(null);
+  const [savingOccasion, setSavingOccasion] = useState<ReminderOccasion | null>(null);
 
   const [surahs, setSurahs] = useState<Surah[]>([]);
   const [reviewSurah, setReviewSurah] = useState(1);
@@ -99,12 +143,19 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
     () => activeReminders.filter((reminder) => reminder.reminder_type === "quran_review"),
     [activeReminders],
   );
+  const occasionReminders = useMemo(
+    () => activeReminders.filter((reminder) => reminder.reminder_type === "occasion"),
+    [activeReminders],
+  );
   const enabledReminderCount = useMemo(
     () =>
-      (variant === "prayer" ? prayerReminders : quranReminders).filter(
-        (reminder) => reminder.is_enabled,
-      ).length,
-    [prayerReminders, quranReminders, variant],
+      (variant === "prayer"
+        ? prayerReminders
+        : variant === "occasion"
+        ? occasionReminders
+        : quranReminders
+      ).filter((reminder) => reminder.is_enabled).length,
+    [occasionReminders, prayerReminders, quranReminders, variant],
   );
   const prayerDeliveryReady = Boolean(
     webPushConnected &&
@@ -162,6 +213,12 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
       active = false;
     };
   }, [isLoggedIn]);
+
+  useEffect(() => {
+    const update = (event: Event) => setWebPushStatus((event as CustomEvent<WebPushStatus>).detail);
+    window.addEventListener(WEB_PUSH_STATUS_EVENT, update);
+    return () => window.removeEventListener(WEB_PUSH_STATUS_EVENT, update);
+  }, []);
 
   useEffect(() => {
     if (!webPushStatus?.enabled || !webPushSupported) {
@@ -286,7 +343,7 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
   const beginEdit = (reminder: Reminder) => {
     if (
       !reminder.schedule ||
-      reminder.schedule.kind === "prayer" ||
+      reminder.schedule.kind !== "local_time" ||
       reminder.reminder_type !== "quran_review"
     ) return;
     setEditing(reminder);
@@ -447,6 +504,28 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
     }
   };
 
+  const setOccasionEnabled = async (occasion: ReminderOccasion, enabled: boolean) => {
+    setSavingOccasion(occasion);
+    setError(null);
+    setSuccess(null);
+    try {
+      // Occasions are timed from the day's prayer times, so they need the same setup.
+      if (enabled && !(await ensurePrayerDeliveryReady())) return;
+      const saved = await Promise.all(
+        occasionChanges(occasionReminders, occasion, enabled).map((change) =>
+          change.action === "create"
+            ? api.createReminder(change.data)
+            : api.updateReminder(change.id, change.data),
+        ),
+      );
+      setReminders((previous) => saved.reduce(replaceReminder, previous));
+    } catch (reason) {
+      setError(api.normalizeError(reason));
+    } finally {
+      setSavingOccasion(null);
+    }
+  };
+
   const ensurePrayerDeliveryReady = async (forceLocationRefresh = false): Promise<boolean> => {
     if (!webPushConnected) {
       setError(t("reminder.prayerNeedsNotifications"));
@@ -498,6 +577,7 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
       );
       setWebPushStatus(status);
       setWebPushConnected(true);
+      announceWebPushStatus(status);
       setSuccess(t("reminder.prayerLocationSaved"));
       return true;
     } catch (reason) {
@@ -574,6 +654,7 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
       );
       setWebPushStatus(status);
       setWebPushConnected(true);
+      announceWebPushStatus(status);
       setWebPushNotice({ kind: "success", message: t("reminder.webPushEnabled") });
     } catch (reason) {
       if (createdSubscription) await createdSubscription.unsubscribe().catch(() => false);
@@ -594,11 +675,11 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
     setWebPushNotice(null);
     try {
       await api.disableWebPush();
-      setWebPushStatus((current) =>
-        current
-          ? { ...current, enabled: false, timezone_name: null, locale: null }
-          : current,
-      );
+      if (webPushStatus) {
+        const disabled = { ...webPushStatus, enabled: false, timezone_name: null, locale: null };
+        setWebPushStatus(disabled);
+        announceWebPushStatus(disabled);
+      }
       setWebPushConnected(false);
       const registration = await navigator.serviceWorker.getRegistration("/");
       const subscription = await registration?.pushManager.getSubscription();
@@ -613,27 +694,8 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
 
   if (!isLoggedIn) return null;
 
-  return (
-    <section className="surface" id={variant === "prayer" ? "prayer-reminders" : undefined}>
-      <div className="surface-head">
-        <div>
-          <h3 className="surface-title">
-            {t(variant === "prayer" ? "reminder.prayerCenterTitle" : "reminder.title")}
-          </h3>
-          <p className="surface-subtitle">
-            {t(
-              variant === "prayer"
-                ? "reminder.prayerCenterDescription"
-                : "reminder.description",
-            )}
-          </p>
-        </div>
-        <span className="status-chip">{t("reminder.activeCount", { count: enabledReminderCount })}</span>
-      </div>
-
-      {error && <div className="alert alert-error" style={{ marginBottom: 12 }}>{error}</div>}
-      {success && <div className="alert alert-success" style={{ marginBottom: 12 }}>{success}</div>}
-
+  const showWebPushPanel = !embedded || variant === "prayer";
+  const webPushPanel = (
       <div
         style={{
           padding: 16,
@@ -695,6 +757,86 @@ export function ReminderManager({ variant }: { variant: ReminderManagerVariant }
           </button>
         )}
       </div>
+  );
+  const alerts = (
+    <>
+      {error && <div className="alert alert-error" style={{ marginBottom: 12 }}>{error}</div>}
+      {success && <div className="alert alert-success" style={{ marginBottom: 12 }}>{success}</div>}
+    </>
+  );
+
+  if (variant === "occasion") {
+    return (
+      <>
+        {OCCASION_GROUPS.map((group, index) => (
+          <Fragment key={group.title}>
+            <h2 className="more-section-title">{t(group.title)}</h2>
+            <div className="surface" data-testid={`occasion-group-${index}`}>
+              {index === 0 && alerts}
+              {index === 0 && showWebPushPanel && webPushPanel}
+              <p className="surface-subtitle" style={{ marginBottom: 8 }}>{t(group.description)}</p>
+              <div className="prayer-reminder-list">
+                {group.items.map((item) => {
+                  const enabled = isOccasionEnabled(occasionReminders, item.occasion);
+                  return (
+                    <div className="prayer-reminder-row" key={item.occasion}>
+                      <div>
+                        <strong>{t(item.title)}</strong>
+                        <p className="kpi-desc">{t(item.hint)}</p>
+                      </div>
+                      <button
+                        aria-checked={enabled}
+                        aria-label={t(item.title)}
+                        className={`reminder-switch ${
+                          enabled ? (prayerDeliveryReady ? "is-on" : "is-pending") : ""
+                        }`}
+                        disabled={savingOccasion !== null || loading}
+                        onClick={() => void setOccasionEnabled(item.occasion, !enabled)}
+                        role="switch"
+                        type="button"
+                        data-testid={`occasion-${item.occasion}`}
+                      >
+                        <span aria-hidden="true" />
+                        <span className="sr-only">
+                          {savingOccasion === item.occasion
+                            ? t("common.saving")
+                            : t(enabled ? "reminder.disable" : "reminder.enable")}
+                        </span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </Fragment>
+        ))}
+      </>
+    );
+  }
+
+  return (
+    <section className="surface" id={variant === "prayer" ? "prayer-reminders" : undefined}>
+      {!embedded && (
+        <div className="surface-head">
+          <div>
+            <h3 className="surface-title">
+              {t(variant === "prayer" ? "reminder.prayerCenterTitle" : "reminder.title")}
+            </h3>
+            <p className="surface-subtitle">
+              {t(
+                variant === "prayer"
+                  ? "reminder.prayerCenterDescription"
+                  : "reminder.description",
+              )}
+            </p>
+          </div>
+          <span className="status-chip">{t("reminder.activeCount", { count: enabledReminderCount })}</span>
+        </div>
+      )}
+
+      {alerts}
+
+      {showWebPushPanel && webPushPanel}
 
       {variant === "prayer" && (
       <div className="prayer-reminder-panel">
@@ -1009,7 +1151,9 @@ function formatSchedule(reminder: Reminder, t: Translate): string {
   const schedule =
     reminder.schedule.kind === "prayer"
       ? `${t(PRAYER_LABELS[reminder.schedule.prayer_event])} ${formatOffset(reminder.schedule.prayer_offset_minutes, t)}`
-      : reminder.schedule.local_time.slice(0, 5);
+      : reminder.schedule.kind === "local_time"
+      ? reminder.schedule.local_time.slice(0, 5)
+      : t(REMINDER_TYPE_LABELS.occasion);
   const timezone =
     reminder.timezone.mode === "fixed" ? reminder.timezone.name : t("reminder.deviceTimezone");
   const review = reminder.review_target

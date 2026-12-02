@@ -3914,4 +3914,108 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get recitationNoNetwork =>
       'Нет связи со службой распознавания речи. Проверьте интернет.';
+
+  @override
+  String get notificationsTitle => 'Уведомления';
+
+  @override
+  String get notificationsSubtitle =>
+      'Всё, о чём IQRO напоминает, в одном месте';
+
+  @override
+  String get notificationsMoreHint => 'Намаз, азан, пятница, повторение';
+
+  @override
+  String get afterPrayerReadingSection => 'Чтение после намаза';
+
+  @override
+  String get afterPrayerReadingSwitch => 'Напоминать о плане';
+
+  @override
+  String get afterPrayerReadingHint =>
+      'Уведомление о намазе скажет, сколько страниц прочитать после него. Переключатель общий с сайтом.';
+
+  @override
+  String get afterPrayerReadingPagesOnly =>
+      'Работает, когда дневная цель — в страницах.';
+
+  @override
+  String get fridaySection => 'Пятница';
+
+  @override
+  String get occasionFridayKahf => 'Сура «Аль-Кахф»';
+
+  @override
+  String get occasionFridayKahfHint => 'В пятницу, через час после восхода';
+
+  @override
+  String get occasionFridayLastHour => 'Последний час перед Магрибом';
+
+  @override
+  String get occasionFridayLastHourHint =>
+      'Время принятия дуа · за час до Магриба';
+
+  @override
+  String get salawatSection => 'Салават Пророку ﷺ';
+
+  @override
+  String get occasionFridaySalawat => 'Каждый час в пятницу';
+
+  @override
+  String get occasionFridaySalawatHint =>
+      'От Фаджра до Магриба: короткий салават и вибрация';
+
+  @override
+  String get phoneNotificationSettings => 'Настройки уведомлений телефона';
+
+  @override
+  String get phoneNotificationSettingsHint => 'Звук, баннеры, «Не беспокоить»';
+
+  @override
+  String get moreContactSection => 'Связь с нами';
+
+  @override
+  String get moreAppSection => 'Приложение';
+
+  @override
+  String get contactUs => 'Связаться с нами';
+
+  @override
+  String get contactUsHint => 'Вопрос, ошибка или пожелание';
+
+  @override
+  String get contactSheetBody =>
+      'Напишите нам на почту. А если войдёте в аккаунт, переписка будет прямо в приложении.';
+
+  @override
+  String get contactByEmail => 'Написать на почту';
+
+  @override
+  String get contactSignIn => 'Войти и писать в приложении';
+
+  @override
+  String get followUs => 'Подпишитесь';
+
+  @override
+  String get followUsHint => 'Telegram, Instagram, YouTube и др.';
+
+  @override
+  String get socialSheetTitle => 'Мы в соцсетях';
+
+  @override
+  String get socialSheetBody =>
+      'Подпишитесь, чтобы первыми узнавать новости IQRO.';
+
+  @override
+  String get socialUnavailable =>
+      'Не удалось загрузить список. Проверьте интернет.';
+
+  @override
+  String get rateApp => 'Оценить IQRO';
+
+  @override
+  String get rateAppHintAndroid => 'Отзыв в Google Play';
+
+  @override
+  String get rateAppHintIos => 'Отзыв в App Store';
 }

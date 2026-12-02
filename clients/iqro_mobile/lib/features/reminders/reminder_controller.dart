@@ -18,7 +18,10 @@ class ReminderController extends StateNotifier<ReminderState> {
     required LocalDatabase database,
     required AccountScopeSnapshot? accountScope,
     required String Function() locale,
+    Future<Map<String, int>?> Function(AccountScopeSnapshot scope)?
+    afterPrayerPages,
   }) : _repository = repository,
+       _afterPrayerPages = afterPrayerPages,
        _notifications = notifications,
        _prayerRepository = prayerRepository,
        _database = database,
@@ -36,6 +39,8 @@ class ReminderController extends StateNotifier<ReminderState> {
   final LocalDatabase _database;
   final AccountScopeSnapshot? _accountScope;
   final String Function() _locale;
+  final Future<Map<String, int>?> Function(AccountScopeSnapshot scope)?
+  _afterPrayerPages;
 
   /// Set once the stored rules are in [state]. A plan made before that would
   /// read an empty list and cancel every reminder, so it reads them itself.
@@ -111,11 +116,20 @@ class ReminderController extends StateNotifier<ReminderState> {
           ? state.rules
           : await _repository.localRules(accountScope: scope);
       _database.ensureCurrent(scope);
+      Map<String, int>? afterPrayerPages;
+      try {
+        afterPrayerPages = await _afterPrayerPages?.call(scope);
+      } on Object {
+        // Without the plan the prayers are still called, without the reading.
+        afterPrayerPages = null;
+      }
+      _database.ensureCurrent(scope);
       final result = await _notifications.reschedule(
         rules: rules,
         prayerRepository: _prayerRepository,
         locale: _locale(),
         accountScope: scope,
+        afterPrayerPages: afterPrayerPages,
       );
       _database.ensureCurrent(scope);
       state = state.copyWith(
@@ -193,6 +207,20 @@ class ReminderController extends StateNotifier<ReminderState> {
     await create(
       type: ReminderType.prayer,
       schedule: ReminderSchedule.prayer(prayerEvent: event),
+      weekdaysMask: 127,
+      signal: ReminderSignal.sound,
+      timezoneMode: ReminderTimezoneMode.deviceLocal,
+    );
+  }
+
+  /// One switch per occasion: the first switch on makes its rule.
+  Future<void> toggleOccasion(ReminderOccasion occasion, bool enabled) async {
+    final existing = occasionRule(state.rules, occasion);
+    if (existing != null) return toggle(existing, enabled);
+    if (!enabled) return;
+    await create(
+      type: ReminderType.occasion,
+      schedule: ReminderSchedule.occasion(occasion),
       weekdaysMask: 127,
       signal: ReminderSignal.sound,
       timezoneMode: ReminderTimezoneMode.deviceLocal,
