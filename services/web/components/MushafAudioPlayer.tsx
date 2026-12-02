@@ -80,6 +80,8 @@ export function MushafAudioPlayer({
   const [playbackLoading, setPlaybackLoading] = useState(false);
   const [ayahLoading, setAyahLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A surah the reciter has no ayah timings for plays whole; this says why.
+  const [notice, setNotice] = useState<string | null>(null);
   const requestIdRef = useRef(0);
   const handledAyahRequestRef = useRef<number | null>(null);
   const playbackGeneration = useRef(0);
@@ -215,13 +217,15 @@ export function MushafAudioPlayer({
   useEffect(() => {
     if (!preparedPlayback || preparedPlayback.track.surah_number !== selectedSurah
       || preparedPlayback.track.recitation_id !== selectedRecitationId) return;
-    const ayah = selectedAyah?.surah === selectedSurah ? selectedAyah : null;
+    const untimed = !preparedPlayback.segments?.length;
+    const ayah = selectedAyah?.surah === selectedSurah && !untimed ? selectedAyah : null;
     if (ayah && !preparedPlayback.segments?.some((segment) => segment.ayah_number === ayah.ayah)) {
       setPlayerRequest(null);
       setError(t("quran.readerAyahUnavailable"));
       return;
     }
     setError(null);
+    setNotice(untimed && selectedAyah?.surah === selectedSurah ? t("quran.surahPlaysWhole") : null);
     requestIdRef.current += 1;
     setPlayerRequest({
       requestId: requestIdRef.current,
@@ -251,22 +255,25 @@ export function MushafAudioPlayer({
     try {
       const playback = preparedPlayback?.track.surah_number === requestedSurah ? preparedPlayback : await loadPlayback(requestedSurah);
       if (generation !== playbackGeneration.current) return;
-      if (kind === "ayah" && !playback.segments?.some((segment) => segment.surah_number === requestedSurah && segment.ayah_number === requestedAyah!.ayah)) {
+      const untimed = !playback.segments?.length;
+      const playKind = untimed ? "surah" : kind;
+      if (playKind === "ayah" && !playback.segments?.some((segment) => segment.surah_number === requestedSurah && segment.ayah_number === requestedAyah!.ayah)) {
         setError(t("quran.readerAyahUnavailable"));
         return;
       }
+      setNotice(untimed && kind === "ayah" ? t("quran.surahPlaysWhole") : null);
       if (requestedSurah === selectedSurah) setPreparedPlayback(playback);
       requestIdRef.current += 1;
       setPlayerRequest({
         requestId: requestIdRef.current,
         track: playback.track,
         segments: playback.segments || [],
-        kind,
-        startAyah: kind === "ayah" ? requestedAyah?.ayah : undefined,
-        endAyah: kind === "ayah" ? requestedAyah?.ayah : undefined,
-        title: kind === "ayah" && requestedAyah
+        kind: playKind,
+        startAyah: playKind === "ayah" ? requestedAyah?.ayah : undefined,
+        endAyah: playKind === "ayah" ? requestedAyah?.ayah : undefined,
+        title: playKind === "ayah" && requestedAyah
           ? t("common.ayah", { ayah: `${requestedAyah.surah}:${requestedAyah.ayah}` })
-          : t("common.surah", { surah: selectedSurah }),
+          : t("common.surah", { surah: requestedSurah }),
         artist: selectedRecitation
           ? recitationLabel(selectedRecitation)
           : t("audio.qfReciter"),
@@ -299,10 +306,12 @@ export function MushafAudioPlayer({
     try {
       const playback = await loadPlayback(run.surah);
       if (generation !== playbackGeneration.current) return;
-      if (!playback.segments?.some((segment) => segment.surah_number === run.surah && segment.ayah_number === run.start)) {
+      const untimed = !playback.segments?.length;
+      if (!untimed && !playback.segments?.some((segment) => segment.surah_number === run.surah && segment.ayah_number === run.start)) {
         setError(t("quran.readerAyahUnavailable"));
         return;
       }
+      setNotice(untimed ? t("quran.surahPlaysWhole") : null);
       runIndexRef.current = index;
       requestIdRef.current += 1;
       setPageRequestId(requestIdRef.current);
@@ -310,9 +319,9 @@ export function MushafAudioPlayer({
         requestId: requestIdRef.current,
         track: playback.track,
         segments: playback.segments || [],
-        kind: "range",
-        startAyah: run.start,
-        endAyah: run.end,
+        kind: untimed ? "surah" : "range",
+        startAyah: untimed ? undefined : run.start,
+        endAyah: untimed ? undefined : run.end,
         title: surahName?.(run.surah) || t("common.surah", { surah: run.surah }),
         artist: selectedRecitation ? recitationLabel(selectedRecitation) : t("audio.qfReciter"),
         album: t("audio.mushafAlbum"),
@@ -413,6 +422,7 @@ export function MushafAudioPlayer({
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
+      {!error && notice && <div className="alert alert-info">{notice}</div>}
       {recitations.length === 0 && !catalogLoading && !error && (
         <div className="alert alert-info">{t("mushafAudio.none")}</div>
       )}
@@ -439,6 +449,7 @@ export function MushafAudioPlayer({
           loading: catalogLoading || playbackLoading || ayahLoading,
           available: Boolean(selectedRecitationId),
           error,
+          info: notice,
           onPlayAyah: () => startPage(readerAyahKey),
         } : undefined}
       />

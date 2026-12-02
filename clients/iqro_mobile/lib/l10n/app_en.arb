@@ -477,6 +477,14 @@
   "feedbackAccountHint": "Report an issue with text, audio, prayer times or the app.",
   "feedbackSignInRequired": "Sign in to send a request",
   "ayahTimingsMissing": "no ayah timings",
+  "surahPlaysWhole": "This reciter has no ayah timings in this surah, so the whole surah plays.",
+  "@surahPlaysWhole": {
+    "description": "Shown when ayah playback falls back to the whole surah because the reciter has no ayah timings there."
+  },
+  "memorizationSurahUntimed": "This reciter has no ayah timings in this surah. Choose another reciter to memorize it.",
+  "@memorizationSurahUntimed": {
+    "description": "Shown when the memorization reciter has no ayah timings in the plan's surah."
+  },
   "feedbackDescription": "Report inaccuracies in text, timings, or prayer calculations to the religious editorial team.",
   "feedbackCreate": "Create request",
   "feedbackCategory": "Request category",

@@ -680,6 +680,8 @@ export type Recitation = {
     timings_complete: boolean;
     /** The surahs a recitation holds; listening-only recordings may be partial. */
     surah_numbers?: number[];
+    /** Surahs that play whole: the source timed another recording of them. */
+    untimed_surah_numbers?: number[];
   };
   timings: { available: boolean; segment_count: number; complete: boolean };
   capabilities: {

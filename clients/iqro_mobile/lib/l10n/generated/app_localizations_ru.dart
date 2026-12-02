@@ -1456,6 +1456,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ayahTimingsMissing => 'без разметки аятов';
 
   @override
+  String get surahPlaysWhole =>
+      'У этого чтеца в этой суре нет разметки аятов — играет вся сура.';
+
+  @override
+  String get memorizationSurahUntimed =>
+      'У этого чтеца в этой суре нет разметки аятов. Для заучивания выберите другого чтеца.';
+
+  @override
   String get feedbackDescription =>
       'Сообщите религиозной редакции о неточности в тексте, таймкодах или расчётах молитв.';
 

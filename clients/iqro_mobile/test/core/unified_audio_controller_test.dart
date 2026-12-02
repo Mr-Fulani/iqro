@@ -609,12 +609,14 @@ void main() {
       autoplay: false,
     );
 
+    // An ayah the timed surah does not hold. (A surah with no timings at all
+    // plays whole instead; see the untimed-surah test.)
     expect(
       () => controller.loadPlayback(
-        playback: _playback,
+        playback: _rangedPlayback,
         reciter: _reciter,
         surahName: 'Al-Fatiha',
-        startAyah: 1,
+        startAyah: 99,
       ),
       throwsStateError,
     );
@@ -1340,6 +1342,40 @@ void main() {
       }
     },
   );
+
+  test('an ayah of an untimed surah plays the whole surah', () async {
+    final engine = _FakeAudioEngine();
+    final controller = AudioController(engine: engine);
+    addTearDown(controller.dispose);
+    const untimed = SurahPlayback(
+      track: _playbackTrack,
+      segments: <AudioSegment>[],
+    );
+
+    await controller.loadPlayback(
+      playback: untimed,
+      reciter: _reciter,
+      surahName: 'Al-Fatiha',
+      channel: AudioPlaybackChannel.mushaf,
+      startAyah: 2,
+      endAyah: 2,
+    );
+
+    expect(engine.sources, hasLength(1));
+    expect(controller.state.rangeStartAyah, isNull);
+    expect(controller.state.rangeEndAyah, isNull);
+    expect(
+      () => controller.loadPlayback(
+        playback: untimed,
+        reciter: _reciter,
+        surahName: 'Al-Fatiha',
+        channel: AudioPlaybackChannel.memorization,
+        startAyah: 2,
+        endAyah: 2,
+      ),
+      throwsStateError,
+    );
+  });
 
   test('a stale completion cannot pause a newer pending source', () async {
     final engine = _FakeAudioEngine();

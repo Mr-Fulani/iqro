@@ -1435,6 +1435,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ayahTimingsMissing => 'دون توقيت الآيات';
 
   @override
+  String get surahPlaysWhole =>
+      'لا توجد توقيتات للآيات لهذا القارئ في هذه السورة، لذا تُشغَّل السورة كاملة.';
+
+  @override
+  String get memorizationSurahUntimed =>
+      'لا توجد توقيتات للآيات لهذا القارئ في هذه السورة. اختر قارئًا آخر للحفظ.';
+
+  @override
   String get feedbackDescription =>
       'أبلغ هيئة التحرير الدينية عن أي خطأ في النص أو التوقيت أو حساب الصلاة.';
 

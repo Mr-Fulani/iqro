@@ -1063,6 +1063,11 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
         startAyah: widget.reference.ayah,
         endAyah: widget.reference.ayah,
       );
+      if (playback.segments.isEmpty && mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.surahPlaysWhole)));
+      }
     } on AccountScopeChanged {
       return;
     } on Object {

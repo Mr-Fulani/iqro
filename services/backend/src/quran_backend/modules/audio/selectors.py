@@ -140,7 +140,7 @@ RECITATION_SUMMARY_FIELDS = (
     "expected_ayah_count",
     "timed_ayah_count",
 )
-RECITATION_SUMMARY_CACHE_KEY = "audio:public-recitation-summaries:v2"
+RECITATION_SUMMARY_CACHE_KEY = "audio:public-recitation-summaries:v3"
 # Matches the public API's max-age, so cached summaries are never staler than
 # what clients and the gateway edge cache already serve.
 RECITATION_SUMMARY_TTL_SECONDS = 300
@@ -157,19 +157,36 @@ def _recitation_summaries(ids: list[uuid.UUID] | None = None) -> dict[str, Recit
         for row in recitations.values("id", *RECITATION_SUMMARY_FIELDS)
     }
     surah_numbers: dict[str, list[int]] = {key: [] for key in summaries}
+    untimed: dict[str, list[int]] = {key: [] for key in summaries}
     playable = AudioTrack.objects.filter(
         recitation_edition_id__in=[uuid.UUID(key) for key in summaries],
         scope=AudioTrackScope.SURAH,
         renditions__is_default=True,
     ).order_by("surah_number")
-    for recitation_id, surah_number in playable.values_list(
-        "recitation_edition_id", "surah_number"
+    for recitation_id, surah_number, timing_recitation_id, verified_at in playable.values_list(
+        "recitation_edition_id",
+        "surah_number",
+        "timing_version__recitation_edition_id",
+        "timing_version__verified_at",
     ):
-        if surah_number is not None:
-            surah_numbers[str(recitation_id)].append(surah_number)
+        if surah_number is None:
+            continue
+        surah_numbers[str(recitation_id)].append(surah_number)
+        if timing_recitation_id != recitation_id or verified_at is None:
+            untimed[str(recitation_id)].append(surah_number)
     for key, summary in summaries.items():
         summary["surah_numbers"] = surah_numbers[key]
+        summary["untimed_surah_numbers"] = untimed[key]
     return summaries
+
+
+def ayah_roles_available(*, listening_only: bool, timed_ayahs: int) -> bool:
+    """Ayah playback and memorization: offered while any surah has ayah timings.
+
+    Surahs without timings (MP3Quran timed another recording) play whole; clients
+    read them from `coverage.untimed_surah_numbers`.
+    """
+    return not listening_only and timed_ayahs > 0
 
 
 def forget_recitation_summaries() -> None:
@@ -244,15 +261,16 @@ def full_reciter_ids() -> set[uuid.UUID]:
         public_recitation_base()
         .filter(listening_only=False)
         .select_related(None)
-        .only("id", "reciter_id")
+        .only("id", "reciter_id", "listening_only")
     )
     attach_recitation_summaries(recitations)
     return {
         item.reciter_id
         for item in recitations
-        if 0
-        < int(getattr(item, "expected_ayah_count", 0) or 0)
-        <= int(getattr(item, "timed_ayah_count", 0) or 0)
+        if ayah_roles_available(
+            listening_only=item.listening_only,
+            timed_ayahs=int(getattr(item, "timed_ayah_count", 0) or 0),
+        )
     }
 
 

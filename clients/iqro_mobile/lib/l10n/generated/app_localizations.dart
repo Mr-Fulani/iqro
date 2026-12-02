@@ -2700,6 +2700,18 @@ abstract class AppLocalizations {
   /// **'no ayah timings'**
   String get ayahTimingsMissing;
 
+  /// Shown when ayah playback falls back to the whole surah because the reciter has no ayah timings there.
+  ///
+  /// In en, this message translates to:
+  /// **'This reciter has no ayah timings in this surah, so the whole surah plays.'**
+  String get surahPlaysWhole;
+
+  /// Shown when the memorization reciter has no ayah timings in the plan's surah.
+  ///
+  /// In en, this message translates to:
+  /// **'This reciter has no ayah timings in this surah. Choose another reciter to memorize it.'**
+  String get memorizationSurahUntimed;
+
   /// No description provided for @feedbackDescription.
   ///
   /// In en, this message translates to:

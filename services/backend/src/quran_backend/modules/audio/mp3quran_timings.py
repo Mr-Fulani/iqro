@@ -66,6 +66,29 @@ PARALLEL_REQUESTS = 16
 # MP3Quran sometimes ends the last ayah a little past the file's measured end.
 END_TOLERANCE_MS = 2000
 READS_CACHE_KEY = "audio:mp3quran:ayat-timing-reads:v1"
+# Surahs whose MP3Quran timings belong to another recording than the file in the same
+# folder (December 2026 audit: the timeline overruns the file or leaves minutes
+# untimed, or ayah starts miss the reciter's pauses). No other source exists, so these
+# surahs play whole: the import never attaches their timings, and
+# `withhold_mp3quran_surah_timings` republishes readings that already have them.
+WITHHELD_SURAHS: dict[str, frozenset[int]] = {
+    f"https://{MP3QURAN_AUDIO_HOST}/audio/{folder}/": frozenset(surahs)
+    for folder, surahs in {
+        "abdullah-mousa/r1": {17},
+        "ahmad-nufais/r1": {2},
+        "dawood-hamza/r1": {5},
+        "hassan-saleh/r1": {23, 24, 42, 43, 44, 55, 56, 57, 58, 62, 66},
+        "ibrahim-asiri/r1": {9, 10},
+        "issa-sanankoua/r1": {12},
+        "khalid-mohanna/r1": {3, 67},
+        "mahmoud-banna/r2": {6},
+        "majed-zamil/r1": {3, 31},
+        "muhammad-abdulkareem/r1": {4, 41},
+        "muhammad-tablawi/r1": {39},
+        "mustafa-ismail/r2": {7, 16, 69},
+        "yousef-ahmad/r1": {3, 4},
+    }.items()
+}
 READS_CACHE_SECONDS = 6 * 60 * 60
 _MD5 = re.compile(r'"?([0-9a-f]{32})"?\Z')
 # MP3Quran names the riwayah in Arabic ("حفص عن عاصم").
@@ -224,13 +247,21 @@ def cached_timing_read(
     return find_timing_read(rows, folder)
 
 
+def withheld_surahs(recitation: RecitationEdition) -> frozenset[int]:
+    folder = mp3quran_folder(recitation)
+    return WITHHELD_SURAHS.get(folder, frozenset()) if folder else frozenset()
+
+
 def untimed_surah_tracks(recitation: RecitationEdition) -> list[AudioTrack]:
+    """Surah tracks still waiting for timings; withheld surahs never get any."""
     return list(
         AudioTrack.objects.filter(
             recitation_edition=recitation,
             scope=AudioTrackScope.SURAH,
             timing_version__isnull=True,
-        ).order_by("surah_number")
+        )
+        .exclude(surah_number__in=withheld_surahs(recitation))
+        .order_by("surah_number")
     )
 
 

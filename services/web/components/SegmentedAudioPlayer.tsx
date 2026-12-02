@@ -174,6 +174,8 @@ type SegmentedAudioPlayerProps = {
     loading: boolean;
     available: boolean;
     error: string | null;
+    /** A note that is not an error, e.g. the surah plays whole. */
+    info?: string | null;
     onPlayAyah: () => void;
   };
 };
@@ -1116,7 +1118,8 @@ export function SegmentedAudioPlayer({
     </svg>
   );
   const notice = readerControls?.loading ? t("common.loading")
-    : readerControls?.error || error ? t("quran.readerAyahUnavailable") : null;
+    : readerControls?.error || error ? t("quran.readerAyahUnavailable")
+      : readerControls?.info || null;
 
   // Each child below keeps its slot in every presentation, so the <audio>
   // element is never remounted and playback survives a change of view.

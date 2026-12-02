@@ -1446,6 +1446,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ayahTimingsMissing => 'ayet zamanlaması yok';
 
   @override
+  String get surahPlaysWhole =>
+      'Bu kârinin bu surede ayet zamanlaması yok; surenin tamamı çalınır.';
+
+  @override
+  String get memorizationSurahUntimed =>
+      'Bu kârinin bu surede ayet zamanlaması yok. Ezberlemek için başka bir kâri seçin.';
+
+  @override
   String get feedbackDescription =>
       'Metin, zaman kodu veya namaz hesaplamalarındaki hataları dini editör ekibine bildirin.';
 
