@@ -13,11 +13,13 @@ from datetime import UTC, datetime
 from typing import Any
 
 import pytest
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 
 from quran_backend.modules.audio import quran_com_timings
 from quran_backend.modules.audio.models import AudioTimingVersion, QuranFoundationSyncState
 from quran_backend.modules.audio.mp3_duration import id3_tag_length, mp3_duration_ms
+from quran_backend.modules.audio.mp3quran_surah_pairs import Mp3QuranSurahPairs
 from quran_backend.modules.audio.quran_com_timings import (
     QURAN_COM_TIMING_SOURCE_NAME,
     QuranComTimingsSource,
@@ -32,7 +34,11 @@ from quran_backend.modules.audio.quran_foundation_importer import (
     import_quran_foundation_recitation,
     prepare_quran_foundation_recitation,
 )
-from quran_backend.modules.audio.quran_foundation_sync import refresh_quran_foundation_audio
+from quran_backend.modules.audio.quran_foundation_sync import (
+    refresh_quran_foundation_audio,
+    refresh_recitation_version,
+)
+from quran_backend.modules.memorization.models import MemorizationPlan
 from tests.test_quran_foundation_audio import FakeQuranFoundationClient
 from tests.test_quran_foundation_sync import SyncOnlyClient, _complete_qf_recitation
 
@@ -316,6 +322,58 @@ def test_refresh_keeps_the_published_version_when_qf_timestamps_do_not_fit(
 
 
 @pytest.mark.django_db
+def test_a_retimed_version_takes_over_memorization_plans(
+    quran_dataset: dict[str, Any],
+    monkeypatch: Any,
+) -> None:
+    old = import_quran_foundation_recitation(
+        _prepare(FileLengthClient(10_000), quran_dataset),
+        quran_version=quran_dataset["version"],
+        content_version="2026.12.01-production",
+        environment_name="production",
+        publish=True,
+    ).recitation
+    plan = MemorizationPlan.objects.create(
+        user=get_user_model().objects.create_user(email="hafiz@example.com"),
+        start_ayah=quran_dataset["first_ayah"],
+        end_ayah=quran_dataset["second_ayah"],
+        recitation=old,
+        timezone_name="UTC",
+        client_updated_at=datetime(2026, 12, 1, tzinfo=UTC),
+    )
+    monkeypatch.setattr(
+        "urllib.request.urlopen",
+        lambda *_args, **_kwargs: PublicTimingsResponse(
+            _public_payload("https://download.quranicaudio.com/qdc/test/murattal/1.mp3")
+        ),
+    )
+    client = FileLengthClient(9_500)
+    client.timeout_seconds = 5  # type: ignore[attr-defined]
+    retimed = _prepare(QuranComTimingsSource(client), quran_dataset)  # type: ignore[arg-type]
+    monkeypatch.setattr(
+        "quran_backend.modules.audio.quran_foundation_sync.prepare_quran_foundation_recitation",
+        lambda *_args, **_kwargs: retimed,
+    )
+
+    changed = refresh_recitation_version(
+        client,  # type: ignore[arg-type]
+        source_id=7,
+        recitation=old,
+        current_time=datetime(2026, 12, 2, 12, tzinfo=UTC),
+        environment="production",
+    )
+
+    old.refresh_from_db()
+    plan.refresh_from_db()
+    assert changed
+    assert old.status == "withdrawn"
+    assert plan.recitation_id != old.id
+    assert plan.recitation is not None
+    assert plan.recitation.status == "published"
+    assert plan.revision == 2
+
+
+@pytest.mark.django_db
 def test_retime_command_publishes_quran_com_timestamps(
     quran_dataset: dict[str, Any],
     monkeypatch: Any,
@@ -360,3 +418,127 @@ def test_retime_command_needs_a_published_recitation(monkeypatch: Any) -> None:
 
     with pytest.raises(Exception, match="No complete published"):
         call_command("retime_quran_foundation_recitation", "--reciter-id", "158")
+
+
+class AnyHostClient(FileLengthClient):
+    def get_external_audio_size(self, url: str) -> int:
+        assert url.startswith("https://cdn.mp3quran.net/")
+        return 192_000
+
+
+class FakeMp3Quran:
+    def timing_reads(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "id": 54,
+                "rewaya": "حفص عن عاصم",
+                "folder_url": "http://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/",
+            },
+            {
+                "id": 99,
+                "rewaya": "ورش عن نافع",
+                "folder_url": "https://cdn.mp3quran.net/audio/warsh/r1/",
+            },
+        ]
+
+    def surah_timings(self, read_id: int, surah_number: int) -> list[dict[str, Any]]:
+        assert (read_id, surah_number) == (54, 1)
+        return [
+            {"ayah": 0, "start_time": 0, "end_time": 1_500},
+            {"ayah": 1, "start_time": 1_500, "end_time": 5_000},
+            {"ayah": 2, "start_time": 5_020, "end_time": 9_900},
+        ]
+
+    def audio_head(self, url: str) -> Any:  # pragma: no cover - not used here
+        raise AssertionError(url)
+
+
+@pytest.mark.django_db
+def test_a_surah_is_replaced_by_the_mp3quran_file_and_its_timings(
+    quran_dataset: dict[str, Any],
+) -> None:
+    source = Mp3QuranSurahPairs(
+        AnyHostClient(10_000),  # type: ignore[arg-type]
+        {1: 54},
+        mp3quran=FakeMp3Quran(),  # type: ignore[arg-type]
+    )
+
+    prepared = prepare_quran_foundation_recitation(
+        source,
+        reciter_id=7,
+        surah_numbers=[1],
+        quran_version=quran_dataset["version"],
+    )
+
+    track = prepared.tracks[0]
+    assert track.external_url == "https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/001.mp3"
+    assert [(s.ayah_number, s.start_ms, s.end_ms) for s in track.segments] == [
+        (1, 1_500, 5_000),
+        (2, 5_020, 9_900),
+    ]
+
+
+def test_surah_pairs_refuse_a_reading_that_is_not_hafs() -> None:
+    source = Mp3QuranSurahPairs(
+        FakeQuranFoundationClient(),  # type: ignore[arg-type]
+        {1: 99},
+        mp3quran=FakeMp3Quran(),  # type: ignore[arg-type]
+    )
+
+    with pytest.raises(QuranFoundationError, match="no Hafs timing read 99"):
+        source._folder(99)
+
+
+def test_other_surahs_still_come_from_quran_foundation() -> None:
+    source = Mp3QuranSurahPairs(
+        FakeQuranFoundationClient(),  # type: ignore[arg-type]
+        {2: 54},
+        mp3quran=FakeMp3Quran(),  # type: ignore[arg-type]
+    )
+
+    audio = source.get_chapter_audio(7, 1)
+
+    assert audio["audio_url"] == "https://download.quranicaudio.com/qdc/test/murattal/1.mp3"
+
+
+@pytest.mark.django_db
+def test_retime_command_combines_quran_com_and_mp3quran_surahs(
+    quran_dataset: dict[str, Any],
+    monkeypatch: Any,
+) -> None:
+    _complete_qf_recitation(quran_dataset, source_id=3, name="Abdur-Rahman as-Sudais")
+    _complete_qf_recitation(quran_dataset, source_id=174, name="Yasser ad-Dussary")
+    calls: list[dict[str, Any]] = []
+    monkeypatch.setattr(
+        QuranFoundationClient,
+        "from_environment",
+        classmethod(lambda _cls: SyncOnlyClient()),
+    )
+    monkeypatch.setattr(
+        "quran_backend.modules.audio.management.commands."
+        "retime_quran_foundation_recitation.refresh_recitation_version",
+        lambda source, **kwargs: calls.append({"source": source, **kwargs}) or True,
+    )
+
+    call_command(
+        "retime_quran_foundation_recitation",
+        "--reciter-id",
+        "174",
+        "--mp3quran-surah",
+        "3:4,10:54",
+        "--mp3quran-surah",
+        "3:3:54",
+        stdout=io.StringIO(),
+    )
+
+    by_reciter = {call["source_id"]: call for call in calls}
+    assert isinstance(by_reciter[174]["source"], QuranComTimingsSource)
+    assert isinstance(by_reciter[3]["source"], Mp3QuranSurahPairs)
+    assert by_reciter[3]["timing_source_name"] == (
+        "Quran.Foundation chapter audio timestamps; MP3Quran ayat_timing for surahs 3, 4, 10"
+    )
+
+
+def test_retime_command_rejects_a_malformed_surah_pair() -> None:
+    with pytest.raises(Exception, match="RECITER:SURAH"):
+        call_command("retime_quran_foundation_recitation", "--mp3quran-surah", "3-4-54")

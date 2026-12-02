@@ -8,7 +8,7 @@ from typing import Any
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -328,6 +328,13 @@ def refresh_recitation_version(  # noqa: PLR0913
         locked = RecitationEdition.objects.select_for_update().get(pk=recitation.pk)
         locked.withdraw()
         locked.save(update_fields=["status", "updated_at"])
+        # The new version covers the same surahs; without this, installed apps would ask
+        # memorizers to pick their reciter again. The revision bump makes devices refetch.
+        locked.memorization_plans.update(
+            recitation=result.recitation,
+            revision=F("revision") + 1,
+            updated_at=current_time,
+        )
         enqueue_audio_content_change(
             action="withdrawn",
             recitation_id=locked.id,

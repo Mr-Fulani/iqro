@@ -73,7 +73,9 @@ ENVIRONMENTS = {
 }
 
 USER_AGENT = "iqro.forum-backend/0.1 (+https://iqro.forum)"
-ALLOWED_AUDIO_HOSTS = {"download.quranicaudio.com", "audio.qurancdn.com"}
+# cdn.mp3quran.net: single surahs whose QF file and timestamps disagree are replaced
+# with the same reciter's MP3Quran file and timings (mp3quran_surah_pairs.py).
+ALLOWED_AUDIO_HOSTS = {"download.quranicaudio.com", "audio.qurancdn.com", "cdn.mp3quran.net"}
 AYAH_AUDIO_BASE_URL = "https://verses.quran.foundation"
 ALLOWED_AYAH_AUDIO_HOSTS = {
     "mirrors.quranicaudio.com",
