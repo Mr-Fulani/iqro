@@ -220,6 +220,85 @@ def test_published_dua_texts_have_no_brackets() -> None:
             assert not brackets.search(getattr(row, field, "")), (row, field)
 
 
+def _letters(text: str) -> str:
+    return re.sub(r"[\W\d_]+", " ", text).strip().lower()
+
+
+# «86. СЛОВА МОЛЬБЫ …», «107. O ПОЛЬЗЕ …» (the book writes a Latin O there).
+_NUMBERED_HEADING = re.compile(r"(?:^|\s)\d{1,3}\.\s+[\"«]?[A-ZА-ЯЁ]+\s+[A-ZА-ЯЁ,]{3,}")  # noqa: RUF001
+# «… YAPILAN DUÂ:», «… FAZÎLETİ2:», «TEŞEHHÜDDE — TAHIYYATTA — YAPILAN DUÂ:».
+_TRAILING_CAPS_HEADING = re.compile(
+    r"(?:[A-ZА-ЯЁÇĞİÖŞÜÂÎÛ][A-ZА-ЯЁÇĞİÖŞÜÂÎÛ'’\"/-]*[\s,—]+){2,}"  # noqa: RUF001
+    r"[A-ZА-ЯЁÇĞİÖŞÜÂÎÛ'’\"]+\d?:$"  # noqa: RUF001
+)
+
+
+@pytest.mark.django_db
+def test_no_dua_text_carries_the_heading_of_another_chapter() -> None:
+    """A chapter's heading is its title, never the tail of a du'a in another chapter."""
+
+    published = {"collection_version__status": DuaPublicationStatus.PUBLISHED}
+    titles: dict[tuple[str, str], dict[int, str]] = {}
+    for title_row in DuaCategoryTranslation.objects.filter(
+        **{f"category__{key}": value for key, value in published.items()},
+    ).select_related("category__collection_version__collection"):
+        key = (title_row.category.collection_version.collection.slug, title_row.language_code)
+        titles.setdefault(key, {})[title_row.category.source_number] = _letters(title_row.title)
+
+    entry_published = {f"entry__{key}": value for key, value in published.items()}
+    related = ("entry__category", "entry__collection_version__collection")
+    rows = [
+        *DuaEntryTranslation.objects.filter(**entry_published).select_related(*related),
+        *DuaEntryTimeVariant.objects.filter(**entry_published).select_related(*related),
+    ]
+    assert rows
+    for row in rows:
+        collection = row.entry.collection_version.collection.slug
+        own = row.entry.category.source_number
+        for field in ("meaning_text", "transliteration", "note"):
+            text = getattr(row, field)
+            where = (collection, row.entry.source_number, row.language_code, field)
+            assert not _NUMBERED_HEADING.search(text), where
+            assert not _TRAILING_CAPS_HEADING.search(text.rstrip()), where
+            plain = _letters(text)
+            for number, title in titles.get((collection, row.language_code), {}).items():
+                if number != own and len(title) >= 12:
+                    assert title not in plain, (*where, number)
+
+
+@pytest.mark.django_db
+def test_chapter_85_and_86_each_keep_their_own_du_a(api_client: APIClient) -> None:
+    expiation = _hisn_entry(api_client, 196, "ru")
+    assert expiation["category"]["source_number"] == 85
+    assert expiation["translation"]["meaning_text"].endswith(
+        "прошу Тебя о прощении и приношу тебе своё покаяние!"  # noqa: RUF001
+    )
+    assert _hisn_entry(api_client, 196, "tr")["translation"]["meaning_text"].endswith(
+        "sana tevbe ederim."
+    )
+    reply = _hisn_entry(api_client, 197, "ru")
+    assert reply["category"]["source_number"] == 86
+    assert reply["translation"]["meaning_text"] == "И тебя!"
+    assert reply["arabic_text"] == "وَلَكَ"
+
+
+@pytest.mark.django_db
+def test_turkish_chapter_titles_sit_on_their_own_chapters(api_client: APIClient) -> None:
+    response = api_client.get(
+        "/api/v1/dua/categories", {"collection": "hisn-al-muslim", "language": "tr"}
+    )
+    assert response.status_code == 200
+    titles = {item["source_number"]: item["title"] for item in response.json()}
+    assert titles[21] == "TİLÂVET SECDESİNDE YAPILAN DUÂ"
+    assert titles[22] == "TEŞEHHÜDDE (TAHIYYATTA) YAPILAN DUÂ"
+    assert titles[23] == "TEŞEHHÜDDEN SONRA OKUNAN SALAVÂT"
+    assert titles[26] == "İSTİHÂRE DUÂSI"
+    assert titles[27] == "SABAH VE AKŞAM YAPILAN DUÂLAR"
+    assert titles[47].startswith("ÇOCUĞU OLAN KİMSEYİ TEBRİK")
+    assert titles[48] == "ÇOCUKLARIN KORUNMASI İÇİN YAPILAN DUÂ"
+    assert len(set(titles.values())) == len(titles)
+
+
 @pytest.mark.django_db
 def test_bracketed_commentary_becomes_a_note_and_the_count_stays_with_the_counter(
     api_client: APIClient,
