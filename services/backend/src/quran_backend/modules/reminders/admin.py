@@ -42,6 +42,8 @@ class ReminderRuleAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
             return "Удалено"
         if obj.prayer_event:
             return str(obj.prayer_event)
+        if obj.occasion:
+            return str(obj.get_occasion_display())
         return obj.local_time.isoformat(timespec="minutes") if obj.local_time else "Некорректно"
 
     def has_add_permission(self, _request: HttpRequest) -> bool:

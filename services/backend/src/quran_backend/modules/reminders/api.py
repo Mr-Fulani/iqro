@@ -21,6 +21,7 @@ from quran_backend.modules.reminders.push import (
     upsert_web_push_subscription,
     web_push_status,
 )
+from quran_backend.modules.reminders.selectors import accepts_occasions
 from quran_backend.modules.reminders.serializers import (
     ReminderCreateSerializer,
     ReminderDeleteSerializer,
@@ -75,7 +76,12 @@ class ReminderListCreateView(
         },
     )
     def get(self, request: Request) -> Response:
-        return Response(full_reminder_snapshot(_authenticated_user(request)))
+        return Response(
+            full_reminder_snapshot(
+                _authenticated_user(request),
+                include_occasions=accepts_occasions(request),
+            )
+        )
 
     @extend_schema(
         operation_id="reminder_create",

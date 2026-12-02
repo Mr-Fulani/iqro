@@ -4,6 +4,7 @@ import base64
 import binascii
 import json
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
@@ -27,17 +28,25 @@ from quran_backend.modules.prayer_times.timezones import get_prayer_timezone
 from quran_backend.modules.reading.habit_services import get_active_goal, prayer_reading_targets
 from quran_backend.modules.reading.models import PrayerReadingPlan
 from quran_backend.modules.reminders.models import (
+    ReminderOccasion,
     ReminderRule,
     ReminderTimezoneMode,
     ReminderType,
     WebPushSchedule,
     WebPushSubscription,
 )
+from quran_backend.modules.reminders.occasion_copy import OCCASION_MESSAGES
 
 SUPPORTED_WEB_PUSH_TYPES = (
     ReminderType.PRAYER,
     ReminderType.QURAN_REVIEW,
+    ReminderType.OCCASION,
 )
+
+# Reminders anchored to the day's prayer times, renewed when those change.
+PRAYER_ANCHORED_TYPES = (ReminderType.PRAYER, ReminderType.OCCASION)
+
+FRIDAY = 4
 
 
 @dataclass(frozen=True)
@@ -179,7 +188,7 @@ def refresh_user_prayer_schedules(
 ) -> None:
     reminder_ids = ReminderRule.objects.filter(
         user_id=user_id,
-        reminder_type=ReminderType.PRAYER,
+        reminder_type__in=PRAYER_ANCHORED_TYPES,
         deleted_at__isnull=True,
         is_enabled=True,
     ).values_list("id", flat=True)
@@ -187,7 +196,7 @@ def refresh_user_prayer_schedules(
         refresh_reminder_schedules(reminder_id, now=now)
 
 
-def next_local_occurrence(
+def next_local_occurrence(  # noqa: PLR0911 - one branch per schedule kind
     reminder: ReminderRule,
     subscription: WebPushSubscription,
     *,
@@ -201,6 +210,8 @@ def next_local_occurrence(
         return None
     if reminder.reminder_type == ReminderType.PRAYER:
         return _next_prayer_occurrence(reminder, subscription, after=after)
+    if reminder.reminder_type == ReminderType.OCCASION:
+        return _next_occasion_occurrence(reminder, subscription, after=after)
     if reminder.local_time is None:
         return None
     zone_name = (
@@ -229,11 +240,72 @@ def _next_prayer_occurrence(
     *,
     after: datetime,
 ) -> datetime | None:
-    if (
-        reminder.prayer_event is None
-        or subscription.prayer_latitude is None
-        or subscription.prayer_longitude is None
-    ):
+    if reminder.prayer_event is None:
+        return None
+    return _next_anchored_occurrence(
+        reminder,
+        subscription,
+        after=after,
+        times_for_day=lambda local_date, times: (
+            [_prayer_instant(times, str(reminder.prayer_event))]
+            if _weekday_enabled(reminder.weekdays_mask, local_date)
+            else []
+        ),
+    )
+
+
+def _next_occasion_occurrence(
+    reminder: ReminderRule,
+    subscription: WebPushSubscription,
+    *,
+    after: datetime,
+) -> datetime | None:
+    if reminder.occasion is None:
+        return None
+    occasion = str(reminder.occasion)
+    return _next_anchored_occurrence(
+        reminder,
+        subscription,
+        after=after,
+        times_for_day=lambda local_date, times: (
+            occasion_instants(occasion, times) if local_date.weekday() == FRIDAY else []
+        ),
+    )
+
+
+def occasion_instants(occasion: str, times: dict[str, Any]) -> list[datetime]:
+    """When an occasion sounds on its day, from that day's prayer times."""
+
+    hour = timedelta(hours=1)
+    if occasion == ReminderOccasion.FRIDAY_KAHF:
+        return [_prayer_instant(times, "sunrise") + hour]
+    if occasion == ReminderOccasion.FRIDAY_LAST_HOUR:
+        return [_prayer_instant(times, "maghrib") - hour]
+    if occasion == ReminderOccasion.FRIDAY_SALAWAT:
+        # Every hour after Fajr, the last one before Maghrib.
+        fajr = _prayer_instant(times, "fajr")
+        maghrib = _prayer_instant(times, "maghrib")
+        instants: list[datetime] = []
+        candidate = fajr + hour
+        while candidate < maghrib:
+            instants.append(candidate)
+            candidate += hour
+        return instants
+    return []
+
+
+def _prayer_instant(times: dict[str, Any], name: str) -> datetime:
+    return datetime.fromisoformat(str(times[name]["utc"]).replace("Z", "+00:00"))
+
+
+def _next_anchored_occurrence(
+    reminder: ReminderRule,
+    subscription: WebPushSubscription,
+    *,
+    after: datetime,
+    times_for_day: Callable[[date, dict[str, Any]], list[datetime]],
+) -> datetime | None:
+    if subscription.prayer_latitude is None or subscription.prayer_longitude is None:
         return None
     profile = (
         PrayerProfile.objects.select_related("method_config")
@@ -254,8 +326,6 @@ def _next_prayer_occurrence(
     start_date = after_utc.astimezone(zone).date()
     for offset in range(8):
         local_date = start_date + timedelta(days=offset)
-        if not _weekday_enabled(reminder.weekdays_mask, local_date):
-            continue
         try:
             calculation = calculate_prayer_times(
                 {
@@ -278,10 +348,9 @@ def _next_prayer_occurrence(
             )
         except APIException:
             return None
-        event = calculation["times"][reminder.prayer_event]
-        candidate = datetime.fromisoformat(str(event["utc"]).replace("Z", "+00:00"))
-        if candidate > after_utc:
-            return candidate
+        for candidate in times_for_day(local_date, calculation["times"]):
+            if candidate > after_utc:
+                return candidate
     return None
 
 
@@ -409,6 +478,8 @@ def _web_push_eligible(reminder: ReminderRule) -> bool:
         return False
     if reminder.reminder_type == ReminderType.PRAYER:
         return reminder.prayer_event is not None
+    if reminder.reminder_type == ReminderType.OCCASION:
+        return reminder.occasion is not None
     return reminder.local_time is not None
 
 
@@ -552,6 +623,9 @@ def _localized_message(
             }
             return prayer_name, plan_bodies[selected_locale]
         return prayer_name, bodies[selected_locale]
+    if reminder.reminder_type == ReminderType.OCCASION:
+        occasions = OCCASION_MESSAGES.get(locale, OCCASION_MESSAGES["en"])
+        return occasions.get(str(reminder.occasion), occasions[ReminderOccasion.FRIDAY_SALAWAT])
     messages = {
         "ru": {
             "reading": ("Время читать Коран", "Ваше запланированное чтение Корана."),
@@ -580,7 +654,7 @@ def _localized_message(
     return selected["review" if reminder.reminder_type == ReminderType.QURAN_REVIEW else "reading"]
 
 
-def _notification_url(
+def _notification_url(  # noqa: PLR0911 - one destination per reminder kind
     reminder: ReminderRule,
     locale: str,
     *,
@@ -608,6 +682,10 @@ def _notification_url(
             )
             return f"/{locale}/quran?{query}"
         return f"/{locale}/prayer"
+    if reminder.reminder_type == ReminderType.OCCASION:
+        if reminder.occasion == ReminderOccasion.FRIDAY_KAHF:
+            return f"/{locale}/quran?surah=18&ayah=1"
+        return f"/{locale}/dua"
     if reminder.reminder_type == ReminderType.QURAN_REVIEW and reminder.start_ayah is not None:
         query = urlencode(
             {

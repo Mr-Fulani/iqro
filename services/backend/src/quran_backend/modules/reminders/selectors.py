@@ -3,10 +3,27 @@ from __future__ import annotations
 import uuid
 
 from django.db.models import QuerySet
+from rest_framework.request import Request
 
 from quran_backend.modules.accounts.models import User
 from quran_backend.modules.reminders.exceptions import ReminderNotFoundError
-from quran_backend.modules.reminders.models import ReminderRule
+from quran_backend.modules.reminders.models import OCCASION_FEATURE, ReminderRule, ReminderType
+
+# A client lists the reminder kinds it understands; see OCCASION_FEATURE.
+REMINDER_FEATURES_HEADER = "X-IQRO-Reminder-Features"
+
+
+def accepts_occasions(request: Request) -> bool:
+    features = request.headers.get(REMINDER_FEATURES_HEADER, "")
+    return OCCASION_FEATURE in {item.strip() for item in features.split(",")}
+
+
+def visible_reminders(
+    queryset: QuerySet[ReminderRule],
+    *,
+    include_occasions: bool,
+) -> QuerySet[ReminderRule]:
+    return queryset if include_occasions else queryset.exclude(reminder_type=ReminderType.OCCASION)
 
 
 def reminder_queryset(*, for_update: bool = False) -> QuerySet[ReminderRule]:

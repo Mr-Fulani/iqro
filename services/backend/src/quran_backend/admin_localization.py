@@ -515,6 +515,7 @@ FIELD_LABELS: dict[str, str] = {
     "media": "Медиа",
     "show_equalizer": "Показывать эквалайзер",
     "prayer_event": "Намаз",
+    "occasion": "Особый день",
     "prayer_offset_minutes": "Смещение от намаза, минуты",
     "preferred_locale": "Предпочитаемый язык",
     "priority": "Приоритет",

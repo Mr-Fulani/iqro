@@ -583,6 +583,7 @@ def test_openapi_exposes_authenticated_bounded_reminder_contract() -> None:
     for component in (
         "ReminderPrayerScheduleRequest",
         "ReminderLocalTimeScheduleRequest",
+        "ReminderOccasionScheduleRequest",
         "ReminderDeviceLocalTimezoneRequest",
         "ReminderFixedTimezoneRequest",
     ):
@@ -601,6 +602,7 @@ def test_openapi_exposes_authenticated_bounded_reminder_contract() -> None:
         "mapping": {
             "prayer": "#/components/schemas/ReminderPrayerScheduleRequest",
             "local_time": "#/components/schemas/ReminderLocalTimeScheduleRequest",
+            "occasion": "#/components/schemas/ReminderOccasionScheduleRequest",
         },
     }
     assert schema["components"]["schemas"]["ReminderTimezoneRequest"]["discriminator"] == {

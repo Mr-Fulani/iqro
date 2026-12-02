@@ -182,7 +182,7 @@ def test_web_push_api_upserts_reports_and_deletes_device_subscription() -> None:
         "locale": "ru",
         "prayer_location_configured": True,
         "prayer_profile_configured": False,
-        "supported_reminder_types": ["prayer", "quran_review"],
+        "supported_reminder_types": ["prayer", "quran_review", "occasion"],
     }
     assert "endpoint" not in created.json()
     assert status_response.json() == created.json()

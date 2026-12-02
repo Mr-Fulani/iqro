@@ -17,6 +17,7 @@ from quran_backend.modules.reminders.models import (
     MAX_PRAYER_OFFSET_MINUTES,
     MIN_PRAYER_OFFSET_MINUTES,
     ReminderDeliveryMode,
+    ReminderOccasion,
     ReminderPrayerEvent,
     ReminderSignal,
     ReminderTimezoneMode,
@@ -38,13 +39,22 @@ class ReminderLocalTimeScheduleSerializer(StrictFieldsSerializer):
     local_time = serializers.TimeField()
 
 
+class ReminderOccasionScheduleSerializer(StrictFieldsSerializer):
+    kind = serializers.ChoiceField(choices=["occasion"])
+    occasion = serializers.ChoiceField(choices=ReminderOccasion.choices)
+
+
+_SCHEDULE_SERIALIZERS: dict[str, type[serializers.Serializer[Any]]] = {
+    "prayer": ReminderPrayerScheduleSerializer,
+    "local_time": ReminderLocalTimeScheduleSerializer,
+    "occasion": ReminderOccasionScheduleSerializer,
+}
+
+
 @extend_schema_field(
     PolymorphicProxySerializer(
         component_name="ReminderSchedule",
-        serializers={
-            "prayer": ReminderPrayerScheduleSerializer,
-            "local_time": ReminderLocalTimeScheduleSerializer,
-        },
+        serializers=dict[str, Any](_SCHEDULE_SERIALIZERS),
         resource_type_field_name="kind",
     )
 )
@@ -53,10 +63,7 @@ class ReminderScheduleField(serializers.Field[Any, Any, Any, Any]):
         serializer_class = _discriminated_serializer(
             data,
             discriminator="kind",
-            serializers_by_value={
-                "prayer": ReminderPrayerScheduleSerializer,
-                "local_time": ReminderLocalTimeScheduleSerializer,
-            },
+            serializers_by_value=_SCHEDULE_SERIALIZERS,
         )
         serializer = serializer_class(data=data, context=self.context)
         serializer.is_valid(raise_exception=True)
@@ -146,10 +153,10 @@ class ReminderFunctionalSerializer(StrictFieldsSerializer):
         schedule_kind = attrs["schedule"]["kind"]
         target_supplied = "review_target" in attrs and attrs["review_target"] is not None
         errors: dict[str, str] = {}
-        if reminder_type == ReminderType.PRAYER and schedule_kind != "prayer":
-            errors["schedule"] = "A prayer reminder requires a prayer schedule."
-        if reminder_type != ReminderType.PRAYER and schedule_kind != "local_time":
-            errors["schedule"] = "A Quran reminder requires a local-time schedule."
+        if schedule_kind != _schedule_kind_for(reminder_type):
+            errors["schedule"] = _SCHEDULE_KIND_ERRORS[_schedule_kind_for(reminder_type)]
+        if reminder_type == ReminderType.OCCASION and attrs["weekdays_mask"] != ALL_WEEKDAYS_MASK:
+            errors["weekdays_mask"] = "An occasion reminder fixes its own days."
         if reminder_type == ReminderType.QURAN_REVIEW and not target_supplied:
             errors["review_target"] = "A Quran review reminder requires an ayah range."
         if reminder_type != ReminderType.QURAN_REVIEW and target_supplied:
@@ -283,6 +290,21 @@ class WebPushStatusSerializer(serializers.Serializer[Any]):
             choices=[ReminderType.PRAYER, ReminderType.QURAN_READING, ReminderType.QURAN_REVIEW]
         )
     )
+
+
+_SCHEDULE_KIND_ERRORS = {
+    "prayer": "A prayer reminder requires a prayer schedule.",
+    "local_time": "A Quran reminder requires a local-time schedule.",
+    "occasion": "An occasion reminder requires an occasion schedule.",
+}
+
+
+def _schedule_kind_for(reminder_type: str) -> str:
+    if reminder_type == ReminderType.PRAYER:
+        return "prayer"
+    if reminder_type == ReminderType.OCCASION:
+        return "occasion"
+    return "local_time"
 
 
 def _discriminated_serializer(

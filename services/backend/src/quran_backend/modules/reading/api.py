@@ -53,6 +53,7 @@ from quran_backend.modules.reading.throttling import (
     ReadingRateLimitExceeded,
     SyncPushThrottle,
 )
+from quran_backend.modules.reminders.selectors import accepts_occasions
 
 
 def _authenticated_user(request: Request) -> User:
@@ -269,12 +270,14 @@ class SyncPullView(PrivateNoStoreResponseMixin, APIView):
                     _authenticated_user(request),
                     limit=serializer.validated_data["limit"],
                     page_token=serializer.validated_data.get("page_token"),
+                    include_occasions=accepts_occasions(request),
                 )
             else:
                 result = pull_changes(
                     _authenticated_user(request),
                     cursor=serializer.validated_data.get("cursor", 0),
                     limit=serializer.validated_data["limit"],
+                    include_occasions=accepts_occasions(request),
                 )
         except SyncCursorExpiredError as exc:
             return _sync_cursor_expired_response(request, exc)
