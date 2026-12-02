@@ -212,6 +212,8 @@
   "loadOnDemand": "Загружать по запросу",
   "translationUnavailable": "Для этого языка пока не подключён одобренный перевод.",
   "tafsirUnavailable": "Тафсир появится после выбора одобренной редакции.",
+  "tafsirRangeTitle": "Тафсир аятов {from}–{to}",
+  "tafsirSharedNote": "Тафсир аятов {from}–{to} — см. аят {ayah}",
   "bookmarkAdded": "Добавлено в избранное",
   "bookmarkRemoved": "Закладка удалена",
   "listen": "Слушать",

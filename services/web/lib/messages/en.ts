@@ -998,6 +998,8 @@ const en: Messages = {
   "quran.tafsirClose": "Collapse",
   "quran.tafsirRange": "Explanation for ayahs {from}–{to}",
   "quran.tafsirForAyah": "Explanation for ayah {ayah}",
+  "quran.tafsirSharedNote": "Tafsir of ayahs {from}–{to} — see ayah {ayah}",
+  "quran.tafsirGoToAyah": "Go to ayah {ayah}",
   "quran.tafsirSelectAyah": "Select an ayah on the Mushaf page to open its Tafsir.",
   "quran.tafsirAyahUnavailable": "No explanation was found for the selected ayah.",
   "quran.preferenceSyncError": "Settings are saved on this device, but account sync is temporarily unavailable.",

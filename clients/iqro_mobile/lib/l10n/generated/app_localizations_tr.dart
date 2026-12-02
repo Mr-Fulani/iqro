@@ -710,6 +710,16 @@ class AppLocalizationsTr extends AppLocalizations {
       'Tefsir, onaylı bir kaynak seçildikten sonra kullanılabilir.';
 
   @override
+  String tafsirRangeTitle(int from, int to) {
+    return '$from–$to. ayetlerin tefsiri';
+  }
+
+  @override
+  String tafsirSharedNote(int from, int to, int ayah) {
+    return '$from–$to. ayetlerin tefsiri — $ayah. ayete bakın';
+  }
+
+  @override
   String get bookmarkAdded => 'Favorilere eklendi';
 
   @override

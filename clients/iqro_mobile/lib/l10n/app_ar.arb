@@ -212,6 +212,8 @@
   "loadOnDemand": "التحميل عند الطلب",
   "translationUnavailable": "لا توجد ترجمة معتمدة متصلة لهذه اللغة بعد.",
   "tafsirUnavailable": "يتاح التفسير بعد اختيار نسخة معتمدة.",
+  "tafsirRangeTitle": "تفسير الآيات {from}–{to}",
+  "tafsirSharedNote": "تفسير الآيات {from}–{to} — انظر الآية {ayah}",
   "bookmarkAdded": "أُضيف إلى المفضلة",
   "bookmarkRemoved": "تمت إزالة العلامة",
   "listen": "استمع",

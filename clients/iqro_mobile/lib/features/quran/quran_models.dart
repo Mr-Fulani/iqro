@@ -531,6 +531,12 @@ class QuranAyahTafsir {
   int get surah => int.tryParse(verseKey.split(':').first) ?? 0;
   int get ayah => int.tryParse(verseKey.split(':').last) ?? 0;
 
+  /// First and last ayah the explanation covers, as (surah, ayah).
+  (int, int) get rangeStart =>
+      _verseParts(startVerseKey.isEmpty ? verseKey : startVerseKey);
+  (int, int) get rangeEnd =>
+      _verseParts(endVerseKey.isEmpty ? verseKey : endVerseKey);
+
   bool covers(int surah, int ayah) {
     final start = _verseParts(startVerseKey.isEmpty ? verseKey : startVerseKey);
     final end = _verseParts(endVerseKey.isEmpty ? verseKey : endVerseKey);
@@ -538,6 +544,36 @@ class QuranAyahTafsir {
     return currentOrder >= start.$1 * 1000 + start.$2 &&
         currentOrder <= end.$1 * 1000 + end.$2;
   }
+}
+
+/// A tafsir source writes one explanation for a group of ayahs (75:16-19) and
+/// the API repeats it under every ayah of the group. The explanation is shown
+/// once, under the group's first ayah; the other ayahs of the group point there.
+///
+/// Returns the first ayah of the group when the explanation of [surah]:[ayah]
+/// in [bySurahAyah] is already shown under that ayah of the same surah, else
+/// null (the explanation is shown here in full). Same rule as the site's
+/// `tafsirGroupStart`.
+int? tafsirGroupStartAyah(
+  Map<int, QuranAyahTafsir> bySurahAyah,
+  int surah,
+  int ayah,
+) {
+  final record = bySurahAyah[ayah];
+  if (record == null) return null;
+  final start = record.rangeStart;
+  final end = record.rangeEnd;
+  // A group that crosses a surah boundary is shown in full on both sides.
+  if (start.$1 != surah || end.$1 != surah) return null;
+  if (start.$2 >= ayah) return null;
+  final first = bySurahAyah[start.$2];
+  if (first == null ||
+      first.startVerseKey != record.startVerseKey ||
+      first.endVerseKey != record.endVerseKey ||
+      first.text != record.text) {
+    return null;
+  }
+  return start.$2;
 }
 
 (int, int) _verseParts(String key) {

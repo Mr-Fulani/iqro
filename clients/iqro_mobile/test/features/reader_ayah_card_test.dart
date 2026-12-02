@@ -18,6 +18,9 @@ void main() {
     bool active = false,
     ThemeData? theme,
     MushafAyahScript? script,
+    QuranAyahTafsir? tafsir,
+    int? tafsirGroupStart,
+    ValueChanged<int>? onOpenTafsirGroup,
   }) async {
     shared = 0;
     sharedFrom = null;
@@ -45,7 +48,7 @@ void main() {
               audioLoading: false,
               bookmarked: false,
               showTranslation: true,
-              showTafsir: false,
+              showTafsir: tafsir != null,
               translation: const QuranAyahTranslation(
                 verseKey: '2:1',
                 surah: 2,
@@ -53,7 +56,9 @@ void main() {
                 text: 'Алиф. Лям. Мим.',
                 footnotes: <String>[],
               ),
-              tafsir: null,
+              tafsir: tafsir,
+              tafsirGroupStart: tafsirGroupStart,
+              onOpenTafsirGroup: onOpenTafsirGroup,
               contentLoading: false,
               arabicFontSize: 28,
               arabicLineHeight: 2,
@@ -75,6 +80,33 @@ void main() {
       ),
     );
   }
+
+  testWidgets('a group explanation is shown once, the next ayahs point to '
+      'its first ayah', (tester) async {
+    final tafsir = QuranAyahTafsir.fromJson(<String, Object?>{
+      'verse_key': '75:17',
+      'start_verse_key': '75:16',
+      'end_verse_key': '75:19',
+      'text': 'Когда Джибрил приносил Пророку откровение…',
+    });
+
+    await pump(tester, surah: 75, text: 'لَا', tafsir: tafsir);
+    expect(find.text('Тафсир аятов 16–19'), findsOneWidget);
+    expect(find.text(tafsir.text), findsOneWidget);
+
+    int? opened;
+    await pump(
+      tester,
+      surah: 75,
+      text: 'لَا',
+      tafsir: tafsir,
+      tafsirGroupStart: 16,
+      onOpenTafsirGroup: (ayah) => opened = ayah,
+    );
+    expect(find.text(tafsir.text), findsNothing);
+    await tester.tap(find.text('Тафсир аятов 16–19 — см. аят 16'));
+    expect(opened, 16);
+  });
 
   testWidgets('a tajweed Mushaf font lies on paper in the dark theme, the '
       'basmala stays above it', (tester) async {

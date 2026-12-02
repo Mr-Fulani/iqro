@@ -666,6 +666,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               showTafsir: _showTafsir,
               translation: _translations[ayah.number],
               tafsir: _tafsirs[ayah.number],
+              tafsirGroupStart: tafsirGroupStartAyah(
+                _tafsirs,
+                widget.surah,
+                ayah.number,
+              ),
+              onOpenTafsirGroup: (start) => unawaited(_showAyah(items, start)),
               contentLoading: _contentLoading,
               arabicFontSize: presentation.fontSize,
               arabicLineHeight: presentation.lineHeight,
@@ -1552,6 +1558,8 @@ class ReaderAyahCard extends StatelessWidget {
     required this.showTafsir,
     required this.translation,
     required this.tafsir,
+    this.tafsirGroupStart,
+    this.onOpenTafsirGroup,
     required this.contentLoading,
     required this.arabicFontSize,
     required this.arabicLineHeight,
@@ -1585,6 +1593,10 @@ class ReaderAyahCard extends StatelessWidget {
   final bool showTafsir;
   final QuranAyahTranslation? translation;
   final QuranAyahTafsir? tafsir;
+
+  /// The group's first ayah when [tafsir] is shown under it instead of here.
+  final int? tafsirGroupStart;
+  final ValueChanged<int>? onOpenTafsirGroup;
   final bool contentLoading;
   final double arabicFontSize;
   final double arabicLineHeight;
@@ -1609,6 +1621,16 @@ class ReaderAyahCard extends StatelessWidget {
 
   /// The ayah as the selected Mushaf writes it; null draws the plain text.
   final MushafAyahScript? script;
+
+  /// "Tafsir of ayahs 16–19" over an explanation written for a group.
+  String _tafsirTitle(BuildContext context) {
+    final record = tafsir;
+    if (record == null) return context.l10n.tafsir;
+    final start = record.rangeStart;
+    final end = record.rangeEnd;
+    if (start.$1 != end.$1 || start.$2 >= end.$2) return context.l10n.tafsir;
+    return context.l10n.tafsirRangeTitle(start.$2, end.$2);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1759,11 +1781,24 @@ class ReaderAyahCard extends StatelessWidget {
                   ),
                 ),
             ],
-            if (showTafsir) ...<Widget>[
+            if (showTafsir && tafsirGroupStart != null) ...<Widget>[
+              const SizedBox(height: 14),
+              _TafsirGroupNote(
+                key: ValueKey('reader-tafsir-note-${ayah.number}'),
+                text: context.l10n.tafsirSharedNote(
+                  tafsirGroupStart!,
+                  tafsir!.rangeEnd.$2,
+                  tafsirGroupStart!,
+                ),
+                onTap: onOpenTafsirGroup == null
+                    ? null
+                    : () => onOpenTafsirGroup!(tafsirGroupStart!),
+              ),
+            ] else if (showTafsir) ...<Widget>[
               const SizedBox(height: 14),
               _ReaderContentBlock(
                 icon: Icons.auto_stories_outlined,
-                title: context.l10n.tafsir,
+                title: _tafsirTitle(context),
                 text: tafsir?.text,
                 loading: contentLoading,
                 unavailable: context.l10n.tafsirUnavailable,
@@ -1886,6 +1921,52 @@ Widget _onPaper(bool paper, Widget child) => paper
         ),
       )
     : child;
+
+/// Under the second and later ayahs of a group: where its explanation is.
+class _TafsirGroupNote extends StatelessWidget {
+  const _TafsirGroupNote({super.key, required this.text, required this.onTap});
+
+  final String text;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: <Widget>[
+              const IqroIcon(Icons.auto_stories_outlined, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  text,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (onTap != null) ...<Widget>[
+                const SizedBox(width: 8),
+                IqroIcon(
+                  Icons.arrow_upward_rounded,
+                  size: 18,
+                  color: scheme.primary,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _ReaderContentBlock extends StatelessWidget {
   const _ReaderContentBlock({

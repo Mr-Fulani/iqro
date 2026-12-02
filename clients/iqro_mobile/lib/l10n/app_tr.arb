@@ -212,6 +212,8 @@
   "loadOnDemand": "İstek üzerine yükle",
   "translationUnavailable": "Bu dil için onaylı bir meal henüz bağlı değil.",
   "tafsirUnavailable": "Tefsir, onaylı bir kaynak seçildikten sonra kullanılabilir.",
+  "tafsirRangeTitle": "{from}–{to}. ayetlerin tefsiri",
+  "tafsirSharedNote": "{from}–{to}. ayetlerin tefsiri — {ayah}. ayete bakın",
   "bookmarkAdded": "Favorilere eklendi",
   "bookmarkRemoved": "Yer imi kaldırıldı",
   "listen": "Dinle",

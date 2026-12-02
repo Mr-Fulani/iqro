@@ -998,6 +998,8 @@ const ar: Messages = {
   "quran.tafsirClose": "طيّ",
   "quran.tafsirRange": "تفسير الآيات {from}–{to}",
   "quran.tafsirForAyah": "تفسير الآية {ayah}",
+  "quran.tafsirSharedNote": "تفسير الآيات {from}–{to} — انظر الآية {ayah}",
+  "quran.tafsirGoToAyah": "إلى الآية {ayah}",
   "quran.tafsirSelectAyah": "اختر آية في صفحة المصحف لفتح تفسيرها.",
   "quran.tafsirAyahUnavailable": "لم يُعثر على تفسير للآية المختارة.",
   "quran.preferenceSyncError": "حُفظت الإعدادات على هذا الجهاز، لكن مزامنتها مع الحساب غير متاحة مؤقتًا.",

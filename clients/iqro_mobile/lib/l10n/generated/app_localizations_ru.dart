@@ -720,6 +720,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Тафсир появится после выбора одобренной редакции.';
 
   @override
+  String tafsirRangeTitle(int from, int to) {
+    return 'Тафсир аятов $from–$to';
+  }
+
+  @override
+  String tafsirSharedNote(int from, int to, int ayah) {
+    return 'Тафсир аятов $from–$to — см. аят $ayah';
+  }
+
+  @override
   String get bookmarkAdded => 'Добавлено в избранное';
 
   @override

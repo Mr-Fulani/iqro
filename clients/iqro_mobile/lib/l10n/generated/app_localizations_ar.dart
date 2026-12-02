@@ -705,6 +705,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tafsirUnavailable => 'يتاح التفسير بعد اختيار نسخة معتمدة.';
 
   @override
+  String tafsirRangeTitle(int from, int to) {
+    return 'تفسير الآيات $from–$to';
+  }
+
+  @override
+  String tafsirSharedNote(int from, int to, int ayah) {
+    return 'تفسير الآيات $from–$to — انظر الآية $ayah';
+  }
+
+  @override
   String get bookmarkAdded => 'أُضيف إلى المفضلة';
 
   @override

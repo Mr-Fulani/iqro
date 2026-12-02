@@ -716,6 +716,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tafsir is available only after an approved edition is selected.';
 
   @override
+  String tafsirRangeTitle(int from, int to) {
+    return 'Tafsir of ayahs $from–$to';
+  }
+
+  @override
+  String tafsirSharedNote(int from, int to, int ayah) {
+    return 'Tafsir of ayahs $from–$to — see ayah $ayah';
+  }
+
+  @override
   String get bookmarkAdded => 'Added to favorites';
 
   @override
