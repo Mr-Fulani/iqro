@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { forAudience, isFinished } from "../lib/announcements";
+import type { SocialProfile } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { useI18n } from "../lib/i18n-context";
 import { localizedPath } from "../lib/routing";
@@ -9,6 +11,7 @@ import { AnnouncementIcon } from "./announcements/AnnouncementParts";
 import { DuaThematicIcon } from "./DuaThematicIcon";
 import { IntentPrefetchLink } from "./IntentPrefetchLink";
 import { MoreRow } from "./MoreRow";
+import { RateAppSheet, rateLinks, SocialProfilesSheet } from "./MoreSheets";
 
 // The same tools, order, illustrations and tints as the app's More screen
 // (clients/iqro_mobile/lib/features/more/more_screen.dart).
@@ -24,8 +27,11 @@ const TOOLS = [
 ] as const;
 
 /** The phone's More tab as a screen, like the app's. */
-export default function MorePage() {
+export default function MorePage({ socialProfiles = [] }: { socialProfiles?: SocialProfile[] }) {
   const { locale, t } = useI18n();
+  const [sheet, setSheet] = useState<"social" | "rate" | null>(null);
+  const rate = rateLinks(locale);
+  const canRate = Boolean(rate.googlePlay || rate.appStore);
   const { session } = useAuth();
   const announcementState = useAnnouncementState();
   const unreadNews = forAudience(useActiveAnnouncements(locale), session?.user.status === "active").some(
@@ -63,10 +69,45 @@ export default function MorePage() {
         ))}
       </div>
 
-      <h2 className="more-section-title">{t("more.account")}</h2>
+      <h2 className="more-section-title">{t("more.contactSection")}</h2>
+      <div className="more-card more-card-accent">
+        <MoreRow
+          href="/contacts"
+          icon="contact"
+          title={t("more.contactUs")}
+          subtitle={t("more.contactUsHint")}
+          testId="more-contact"
+        />
+      </div>
       <div className="more-card">
-        <MoreRow href="/profile" icon="profile" title={t("more.profile")} subtitle={t("more.profileHint")} />
+        <MoreRow
+          onClick={() => setSheet("social")}
+          icon="follow"
+          title={t("more.follow")}
+          subtitle={t("more.followHint")}
+          testId="more-follow"
+        />
+        {canRate && (
+          <MoreRow
+            onClick={() => setSheet("rate")}
+            icon="rate"
+            title={t("more.rate")}
+            subtitle={t("more.rateHint")}
+            testId="more-rate"
+          />
+        )}
         <MoreRow href="/profile#share-app" icon="share" title={t("more.share")} subtitle={t("more.shareHint")} />
+      </div>
+
+      <h2 className="more-section-title">{t("more.appSection")}</h2>
+      <div className="more-card">
+        <MoreRow
+          href="/notifications"
+          icon="notifications"
+          title={t("more.notifications")}
+          subtitle={t("more.notificationsHint")}
+          testId="more-notifications"
+        />
         <MoreRow
           href="/settings"
           icon="settings"
@@ -74,6 +115,7 @@ export default function MorePage() {
           subtitle={t("settings.language")}
           testId="more-settings"
         />
+        <MoreRow href="/profile" icon="profile" title={t("more.profile")} subtitle={t("more.profileHint")} />
       </div>
 
       <div className="more-soon">
@@ -83,6 +125,9 @@ export default function MorePage() {
         </span>
         <span className="more-soon-chip">{t("more.soon")}</span>
       </div>
+
+      {sheet === "social" && <SocialProfilesSheet profiles={socialProfiles} onClose={() => setSheet(null)} />}
+      {sheet === "rate" && <RateAppSheet onClose={() => setSheet(null)} />}
     </div>
   );
 }

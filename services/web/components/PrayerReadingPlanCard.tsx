@@ -17,6 +17,44 @@ const PRAYERS: Array<{ code: PrayerReadingPrayer; label: MessageKey }> = [
 ];
 const LIMITS = { pages: 604, minutes: 1440, ayahs: 6236 };
 
+/** Turns the after-prayer reading notifications on or off, keeping the plan's pages. */
+export function savePrayerReadingNotifications(day: PrayerReadingDay, enabled: boolean) {
+  return api.setPrayerReadingPlan({
+    pages_per_prayer: day.plan?.pages_per_prayer || 1,
+    notifications_enabled: enabled,
+    timezone_name: day.timezone_name,
+    base_revision: day.plan?.revision || 0,
+  });
+}
+
+/** The after-prayer reading notifications switch (the card and the notifications page). */
+export function PrayerReadingNotificationRow({
+  day,
+  busy,
+  onToggle,
+}: {
+  day: PrayerReadingDay;
+  busy: boolean;
+  onToggle: () => void;
+}) {
+  const { t } = useI18n();
+  const enabled = Boolean(day.plan?.notifications_enabled);
+  return (
+    <div className="prayer-reading-notification-row">
+      <div>
+        <strong>{t("prayerReading.notificationsTitle")}</strong>
+        <p className="kpi-desc">{t("prayerReading.notificationsDescription")}</p>
+      </div>
+      <button type="button" role="switch" aria-checked={enabled}
+        aria-label={t("prayerReading.notificationsToggleLabel")}
+        className={`reminder-switch ${enabled ? "is-on" : ""}`}
+        disabled={busy} onClick={onToggle}>
+        <span aria-hidden="true" /><span className="sr-only">{t(enabled ? "reminder.disable" : "reminder.enable")}</span>
+      </button>
+    </div>
+  );
+}
+
 export function PrayerReadingPlanCard() {
   const { session, isLoading: authLoading } = useAuth();
   const { formatNumber, locale, t } = useI18n();
@@ -93,12 +131,7 @@ export function PrayerReadingPlanCard() {
     if (!day?.goal) return;
     setBusy(true);
     try {
-      await api.setPrayerReadingPlan({
-        pages_per_prayer: day.plan?.pages_per_prayer || 1,
-        notifications_enabled: !day.plan?.notifications_enabled,
-        timezone_name: day.timezone_name,
-        base_revision: day.plan?.revision || 0,
-      });
+      await savePrayerReadingNotifications(day, !day.plan?.notifications_enabled);
       await loadDay();
     } catch (reason) {
       setError(api.normalizeError(reason));
@@ -122,18 +155,7 @@ export function PrayerReadingPlanCard() {
           <strong>{t("planner.dailyGoal")}</strong>
           <span>{formatNumber(Number(day.achieved_amount))} / {formatNumber(Number(day.target_amount))} {unit(metric)}</span>
         </div>
-        <div className="prayer-reading-notification-row">
-          <div>
-            <strong>{t("prayerReading.notificationsTitle")}</strong>
-            <p className="kpi-desc">{t("prayerReading.notificationsDescription")}</p>
-          </div>
-          <button type="button" role="switch" aria-checked={Boolean(day.plan?.notifications_enabled)}
-            aria-label={t("prayerReading.notificationsToggleLabel")}
-            className={`reminder-switch ${day.plan?.notifications_enabled ? "is-on" : ""}`}
-            disabled={busy} onClick={() => void toggleNotifications()}>
-            <span aria-hidden="true" /><span className="sr-only">{t(day.plan?.notifications_enabled ? "reminder.disable" : "reminder.enable")}</span>
-          </button>
-        </div>
+        <PrayerReadingNotificationRow day={day} busy={busy} onToggle={() => void toggleNotifications()} />
         <div className="prayer-reading-slots">
           {PRAYERS.map(({ code, label }) => {
             const entry = day.check_ins.find((item) => item.prayer === code);

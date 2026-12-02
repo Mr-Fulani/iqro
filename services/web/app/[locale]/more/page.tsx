@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MorePage from "../../../components/MorePage";
 import { isLocale } from "../../../lib/i18n";
+import { getPublishedSocialProfilesOrEmpty } from "../../../lib/public-content";
 import { createPageMetadata } from "../../../lib/seo";
 
 export async function generateMetadata({
@@ -19,4 +20,7 @@ export async function generateMetadata({
   });
 }
 
-export default MorePage;
+// The «Подпишитесь» sheet lists the same profiles as the footer (cached per request).
+export default async function Page() {
+  return <MorePage socialProfiles={await getPublishedSocialProfilesOrEmpty()} />;
+}

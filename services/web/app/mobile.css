@@ -2101,6 +2101,59 @@ html.is-mobile-player-open {
   border-top: 1px solid var(--border);
 }
 
+/* A row that opens a sheet (Follow us, Rate IQRO) looks like the link rows. */
+button.more-row {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button.more-row + .more-row,
+.more-row + button.more-row {
+  border-top: 1px solid var(--border);
+}
+
+/* «Связаться с нами» stands out, as the app's tinted card does. */
+.more-card-accent {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  background: var(--primary-subtle);
+}
+
+.more-card-accent .more-row-icon {
+  color: var(--panel);
+  background: var(--primary);
+}
+
+.more-sheet-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.more-sheet-text {
+  margin: 6px 0 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.more-sheet-social .social-links-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.more-sheet-stores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* Each badge keeps its own clear space with a negative margin. */
+  gap: 24px;
+  padding: 12px;
+}
+
 .more-row:focus-visible,
 .more-tool:focus-visible {
   outline: 2px solid var(--primary);

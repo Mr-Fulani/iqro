@@ -3,7 +3,14 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import { SUPPORTED_LOCALES } from "./i18n.ts";
-import { appStoreAppId, appStoreBadge, appStoreLink, googlePlayBadge } from "./store-badge.ts";
+import {
+  appStoreAppId,
+  appStoreBadge,
+  appStoreLink,
+  appStoreReviewLink,
+  googlePlayBadge,
+  googlePlayReviewLink,
+} from "./store-badge.ts";
 import ar from "./messages/ar.ts";
 import en from "./messages/en.ts";
 import ru from "./messages/ru.ts";
@@ -71,4 +78,22 @@ test("the App Store link opens the country of the site language, not the US stor
   }
   assert.equal(appStoreLink("ru", undefined), null);
   assert.equal(appStoreLink("ru", " "), null);
+});
+
+test("the rate links open the reviews, and nothing while a store URL is not set", () => {
+  assert.equal(googlePlayReviewLink(undefined), null);
+  assert.equal(googlePlayReviewLink(" "), null);
+  assert.equal(
+    googlePlayReviewLink(STORE_URL),
+    "https://play.google.com/store/apps/details?id=forum.iqro.app&showAllReviews=true",
+  );
+  assert.equal(appStoreReviewLink("ru", undefined), null);
+  assert.equal(
+    appStoreReviewLink("ru", APP_STORE_URL),
+    "https://apps.apple.com/ru/app/id6740000000?action=write-review",
+  );
+  assert.equal(
+    appStoreReviewLink("en", APP_STORE_URL),
+    "https://apps.apple.com/gb/app/id6740000000?action=write-review",
+  );
 });

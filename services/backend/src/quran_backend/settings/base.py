@@ -556,7 +556,13 @@ CORS_ALLOWED_ORIGINS = env_list("DJANGO_CORS_ALLOWED_ORIGINS")
 MEDIA_CDN_REQUIRED_ORIGINS = env_list("MEDIA_CDN_REQUIRED_ORIGINS")
 CORS_ALLOW_CREDENTIALS = False
 CORS_URLS_REGEX = r"^/api/.*$"
-CORS_ALLOW_HEADERS = (*default_headers, "idempotency-key", "x-request-id")
+CORS_ALLOW_HEADERS = (
+    *default_headers,
+    "idempotency-key",
+    "x-request-id",
+    # Which reminder kinds the client understands (reminders.selectors).
+    "x-iqro-reminder-features",
+)
 CORS_EXPOSE_HEADERS = ("ETag", "Retry-After", "X-Request-ID")
 
 REST_FRAMEWORK: dict[str, Any] = {
