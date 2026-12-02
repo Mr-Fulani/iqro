@@ -266,6 +266,21 @@ def test_quran_com_timestamps_for_another_file_are_refused(monkeypatch: Any) -> 
         QuranComTimingsSource(client).get_chapter_audio(7, 1)  # type: ignore[arg-type]
 
 
+def test_a_quran_com_start_before_the_file_is_moved_to_zero(monkeypatch: Any) -> None:
+    payload = _public_payload("https://download.quranicaudio.com/qdc/test/murattal/1.mp3")
+    payload["audio_file"]["timestamps"][0]["timestamp_from"] = -170
+    monkeypatch.setattr(
+        "urllib.request.urlopen",
+        lambda *_args, **_kwargs: PublicTimingsResponse(payload),
+    )
+    client = FakeQuranFoundationClient()
+    client.timeout_seconds = 5  # type: ignore[attr-defined]
+
+    audio = QuranComTimingsSource(client).get_chapter_audio(7, 1)  # type: ignore[arg-type]
+
+    assert [row["timestamp_from"] for row in audio["timestamps"]] == [0, 4_650]
+
+
 def test_quran_com_rate_limit_is_retried(monkeypatch: Any) -> None:
     answers: list[Any] = [
         urllib.error.HTTPError("https://api.quran.com", 403, "Forbidden", {}, None),  # type: ignore[arg-type]

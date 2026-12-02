@@ -59,7 +59,18 @@ class QuranComTimingsSource:
                 f"quran.com links another audio file for reciter {reciter_id}, "
                 f"chapter {chapter_number}."
             )
-        audio_file["timestamps"] = public.get("timestamps")
+        timestamps = public.get("timestamps")
+        if isinstance(timestamps, list):
+            # Ali Jaber 19:1 starts at -170 ms: the file has no audio before 0.
+            timestamps = [
+                {**row, "timestamp_from": max(0, row["timestamp_from"])}
+                if isinstance(row, dict)
+                and isinstance(row.get("timestamp_from"), int | float)
+                and row["timestamp_from"] < 0
+                else row
+                for row in timestamps
+            ]
+        audio_file["timestamps"] = timestamps
         return audio_file
 
     def _public_chapter_audio(self, reciter_id: int, chapter_number: int) -> dict[str, Any]:
