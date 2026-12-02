@@ -998,6 +998,8 @@ const tr: Messages = {
   "quran.tafsirClose": "Daralt",
   "quran.tafsirRange": "{from}–{to} ayetlerinin açıklaması",
   "quran.tafsirForAyah": "{ayah} ayetinin açıklaması",
+  "quran.tafsirSharedNote": "{from}–{to}. ayetlerin tefsiri — {ayah}. ayete bakın",
+  "quran.tafsirGoToAyah": "{ayah}. ayete git",
   "quran.tafsirSelectAyah": "Tefsirini açmak için Mushaf sayfasında bir ayet seçin.",
   "quran.tafsirAyahUnavailable": "Seçilen ayet için açıklama bulunamadı.",
   "quran.preferenceSyncError": "Ayarlar bu cihaza kaydedildi, ancak hesap eşitlemesi geçici olarak kullanılamıyor.",

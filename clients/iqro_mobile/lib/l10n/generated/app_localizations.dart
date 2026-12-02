@@ -1344,6 +1344,18 @@ abstract class AppLocalizations {
   /// **'Tafsir is available only after an approved edition is selected.'**
   String get tafsirUnavailable;
 
+  /// No description provided for @tafsirRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir of ayahs {from}–{to}'**
+  String tafsirRangeTitle(int from, int to);
+
+  /// No description provided for @tafsirSharedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir of ayahs {from}–{to} — see ayah {ayah}'**
+  String tafsirSharedNote(int from, int to, int ayah);
+
   /// No description provided for @bookmarkAdded.
   ///
   /// In en, this message translates to:

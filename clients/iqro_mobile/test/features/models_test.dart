@@ -436,6 +436,78 @@ void main() {
     expect(tafsir.covers(2, 6), isFalse);
   });
 
+  group('tafsirGroupStartAyah', () {
+    QuranAyahTafsir record(
+      int ayah,
+      String start,
+      String end, [
+      String? text,
+    ]) => QuranAyahTafsir.fromJson(<String, Object?>{
+      'verse_key': '75:$ayah',
+      'start_verse_key': start,
+      'end_verse_key': end,
+      'text': text ?? 'shared',
+    });
+    final groupOf75 = <int, QuranAyahTafsir>{
+      for (final ayah in <int>[16, 17, 18, 19])
+        ayah: record(ayah, '75:16', '75:19'),
+      20: record(20, '75:20', '75:20', 'own'),
+    };
+
+    test('the first ayah shows the explanation, the rest point to it', () {
+      expect(tafsirGroupStartAyah(groupOf75, 75, 16), isNull);
+      expect(tafsirGroupStartAyah(groupOf75, 75, 17), 16);
+      expect(tafsirGroupStartAyah(groupOf75, 75, 19), 16);
+      expect(tafsirGroupStartAyah(groupOf75, 75, 20), isNull);
+      expect(groupOf75[17]!.rangeEnd, (75, 19));
+    });
+
+    test('a group kept on its last ayah opens under the first one', () {
+      // Tazkirul Quran sends one row, 75:19, for 16-19.
+      final last = record(19, '75:16', '75:19');
+      final found = <int, QuranAyahTafsir>{
+        for (final ayah in <int>[16, 17, 18, 19]) ayah: last,
+      };
+      expect(tafsirGroupStartAyah(found, 75, 16), isNull);
+      expect(tafsirGroupStartAyah(found, 75, 17), 16);
+      expect(tafsirGroupStartAyah(found, 75, 19), 16);
+    });
+
+    test('a group across a surah boundary is shown in full', () {
+      final overrun = <int, QuranAyahTafsir>{
+        1: QuranAyahTafsir.fromJson(<String, Object?>{
+          'verse_key': '76:1',
+          'start_verse_key': '75:40',
+          'end_verse_key': '76:1',
+          'text': 'shared',
+        }),
+      };
+      expect(tafsirGroupStartAyah(overrun, 76, 1), isNull);
+    });
+
+    test('without a matching first ayah the explanation stays', () {
+      expect(
+        tafsirGroupStartAyah(
+          <int, QuranAyahTafsir>{17: groupOf75[17]!},
+          75,
+          17,
+        ),
+        isNull,
+      );
+      expect(
+        tafsirGroupStartAyah(
+          <int, QuranAyahTafsir>{
+            ...groupOf75,
+            16: record(16, '75:16', '75:19', 'different'),
+          },
+          75,
+          17,
+        ),
+        isNull,
+      );
+    });
+  });
+
   test('legacy version-1 browser metadata never enables native selection', () {
     final unicode = MushafVariant.fromJson(<String, Object?>{
       'source_id': 5,

@@ -1001,6 +1001,8 @@ const ru = {
   "quran.tafsirClose": "Свернуть",
   "quran.tafsirRange": "Объяснение аятов {from}–{to}",
   "quran.tafsirForAyah": "Объяснение аята {ayah}",
+  "quran.tafsirSharedNote": "Тафсир аятов {from}–{to} — см. аят {ayah}",
+  "quran.tafsirGoToAyah": "К аяту {ayah}",
   "quran.tafsirSelectAyah": "Нажмите на аят на странице Мусхафа, чтобы открыть его Тафсир.",
   "quran.tafsirAyahUnavailable": "Для выбранного аята объяснение не найдено.",
   "quran.preferenceSyncError": "Настройки сохранены на этом устройстве, но синхронизация с аккаунтом временно недоступна.",

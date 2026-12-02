@@ -38,6 +38,7 @@ import { FavoriteBookmarkIcon } from "./FavoriteBookmarkIcon";
 import { ShareIcon } from "./ShareIcon";
 import type { AyahShareTarget } from "./AyahShareDialog";
 import { wordRangeShare } from "../lib/word-range-share";
+import { tafsirGroupStart } from "../lib/tafsir-groups";
 import { ShareDialogBoundary } from "./ShareDialogBoundary";
 import { MushafReaderLayout, MushafReaderPanel, MushafReaderSettings } from "./MushafReaderLayout";
 import type {
@@ -2524,6 +2525,12 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
                 const bookmarkAnimating = bookmarkAnimationKey === ayahKey;
                 const ayahTafsir = tafsirsByVerse[ayahKey];
                 const isTafsirExpanded = expandedTafsirVerse === ayahKey;
+                const tafsirStartAyah = tafsirGroupStart(
+                  selectedSurah,
+                  ayah.number,
+                  ayahTafsir,
+                  tafsirsByVerse,
+                );
                 const script = ayahScript(ayah.number, ayahTextParts(selectedSurah, ayah.number, ayah.text_uthmani)
                   .reduce((sum, part) => sum + (part.words?.length ?? 0), 0));
                 const playbackActionLabel = isAyahPlaying
@@ -2690,7 +2697,35 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
                         ) : null}
                       </div>
                     )}
-                    {tafsirEnabled && (
+                    {tafsirEnabled && ayahTafsir && tafsirStartAyah !== null && (
+                      <div className="ayah-tafsir notranslate" translate="no">
+                        <div className="ayah-tafsir-toolbar" data-testid="tafsir-shared-note">
+                          <div>
+                            <strong>{t("quran.tafsirToggle")}</strong>
+                            <span>
+                              {t("quran.tafsirSharedNote", {
+                                from: tafsirStartAyah,
+                                to: ayahTafsir.end_ayah_number,
+                                ayah: tafsirStartAyah,
+                              })}
+                            </span>
+                          </div>
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            type="button"
+                            onClick={() => {
+                              setExpandedTafsirVerse(`${selectedSurah}:${tafsirStartAyah}`);
+                              document
+                                .getElementById(`quran-ayah-${selectedSurah}-${tafsirStartAyah}`)
+                                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }}
+                          >
+                            {t("quran.tafsirGoToAyah", { ayah: tafsirStartAyah })}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {tafsirEnabled && tafsirStartAyah === null && (
                       <div className="ayah-tafsir notranslate" translate="no">
                         <div className="ayah-tafsir-toolbar">
                           <div>

@@ -744,6 +744,37 @@ test("reader shows a saved semantic translation in text and Mushaf modes", async
   );
 });
 
+test("a tafsir written for a group of ayahs is shown once, under its first ayah", async ({ page }) => {
+  const group = [1, 2].map((number) => ({
+    verse_key: `6:${number}`,
+    surah_number: 6,
+    ayah_number: number,
+    start_verse_key: "6:1",
+    end_verse_key: "6:2",
+    start_surah_number: 6,
+    start_ayah_number: 1,
+    end_surah_number: 6,
+    end_ayah_number: 2,
+    group_verses_count: 2,
+    text: "Общее объяснение двух аятов",
+  }));
+  await page.route("**/api/v1/quran/tafsirs/170/surahs/6", (route) => route.fulfill({ json: group }));
+  await page.goto("/ru/quran?surah=6");
+  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.locator("#tafsir-enabled").filter({ visible: true }).check();
+
+  const first = page.locator("#quran-ayah-6-1");
+  const second = page.locator("#quran-ayah-6-2");
+  await expect(first.getByRole("button", { name: "Открыть Тафсир" })).toBeEnabled();
+  await expect(second.getByText("Тафсир аятов 1–2 — см. аят 1", { exact: true })).toBeVisible();
+  await expect(second.getByRole("button", { name: "Открыть Тафсир" })).toHaveCount(0);
+
+  await second.getByRole("button", { name: "К аяту 1", exact: true }).click();
+  await expect(first.getByText("Общее объяснение двух аятов", { exact: true })).toBeVisible();
+  await expect(page.getByText("Общее объяснение двух аятов", { exact: true })).toHaveCount(1);
+  await expect(first.getByText("Объяснение аятов 6:1–6:2", { exact: true })).toBeVisible();
+});
+
 test("English reader keeps English translations and footnotes isolated", async ({ page }) => {
   await page.goto("/en/quran?surah=6");
   await page.getByRole("button", { name: "Text", exact: true }).click();
