@@ -638,9 +638,11 @@ class DuaRepository {
   static const _entryPageSize = 100;
   static const _featuredEntryCount = 20;
   static const _maxEntryPages = 50;
-  static const _categoryCacheVersion = 'v2';
+  // v3: Turkish titles of chapters 22-47 back on their own chapters.
+  static const _categoryCacheVersion = 'v3';
   // v5: texts without brackets, with the note under the translation.
-  static const _entryCacheVersion = 'v5';
+  // v6: no next chapter's heading glued to the end of a translation.
+  static const _entryCacheVersion = 'v6';
 
   final DuaRemoteGateway _remote;
   final LocalDatabase _database;

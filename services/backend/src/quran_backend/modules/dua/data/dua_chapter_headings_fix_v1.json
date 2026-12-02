@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "description": "The next chapter's heading glued to the end of an entry's meaning, and the Turkish chapter titles 22-47 shifted by one. Both come from the source-text parser; the headings are removed and the titles put back on their own chapters.",
+  "collection": "hisn-al-muslim",
+  "version": "hisn-full-2026-08-28",
+  "entries": [
+    {
+      "source_number": 26,
+      "language": "ru",
+      "heading": "16. СЛОВА ОБРАЩЕНИЯ К АЛЛАХУ С МОЛЬБОЙ ПЕРЕД НАЧАЛОМ МОЛИТВЫ — ду'ау-ль-истифтах."
+    },
+    {
+      "source_number": 32,
+      "language": "ru",
+      "heading": "17. СЛОВА ОБРАЩЕНИЯ К АЛЛАХУ, ПРОИЗНОСИМЫЕ ВО ВРЕМЯ СОВЕРШЕНИЯ ПОЯСНОГО ПОКЛОНА — ду'ау-р-руку'."
+    },
+    {
+      "source_number": 49,
+      "language": "ru",
+      "heading": "21. СЛОВА ОБРАЩЕНИЯ К АЛЛАХУ ПРИ СОВЕРШЕНИИ ЗЕМНОГО ПОКЛОНА ВО ВРЕМЯ ЧТЕНИЯ КОРАНА."
+    },
+    {
+      "source_number": 51,
+      "language": "tr",
+      "heading": "TEŞEHHÜDDE — TAHIYYATTA — YAPILAN DUÂ:"
+    },
+    {
+      "source_number": 52,
+      "language": "ru",
+      "heading": "23. МОЛИТВА ЗА ПРОРОКА, салляллаху ‘алейхи уа саллям, ЧИТАЕМАЯ ПОСЛЕ ТАШАХХУДА."
+    },
+    {
+      "source_number": 65,
+      "language": "tr",
+      "heading": "SELÂMDAN SONRA YAPILAN DUÂLAR:"
+    },
+    {
+      "source_number": 115,
+      "language": "ru",
+      "heading": "32. СЛОВА ОБРАЩЕНИЯ К АЛЛАХУ С МОЛЬБОЙ, ПРОИЗНОСИМЫЕ ВО ВРЕМЯ СОВЕРШЕНИЯ ВИТРА — дополнительная ночная молитва из нечётного числа ракатов."
+    },
+    {
+      "source_number": 184,
+      "language": "tr",
+      "heading": "ORUÇLU OLDUĞU HALDE YEMEĞE DÂVET EDİLEN VE ORUCUNU BOZMAYANIN YEMEK SAHİBİ İÇİN YAPACAĞI DUÂ3:"
+    },
+    {
+      "source_number": 196,
+      "language": "ru",
+      "heading": "86. СЛОВА МОЛЬБЫ ЗА ТОГО, КТО СКАЖЕТ: \"ДА ПРОСТИТ ТЕБЯ АЛЛАХ.\" - \"Гафара-Ллаху ля-кя!"
+    },
+    {
+      "source_number": 196,
+      "language": "tr",
+      "heading": "ALLAH SENİ BAĞIŞLASIN\" DİYEN KİMSE İÇİN YAPILAN DUÂ:"
+    },
+    {
+      "source_number": 198,
+      "language": "ru",
+      "heading": "88. ТО, ПОСРЕДСТВОМ ЧЕГО АЛЛАХ ЗАЩИЩАЕТ ОТ АНТИХРИСТА — аль-масих д-даджаль."
+    },
+    {
+      "source_number": 199,
+      "language": "ru",
+      "heading": "89. СЛОВА МОЛЬБЫ ЗА ТОГО, КТО СКАЖЕТ: \"ПОИСТИНЕ, Я ЛЮБЛЮ ТЕБЯ В АЛЛАХЕ!\" — Инни ухыббу-кя фи-Лляхи!"
+    },
+    {
+      "source_number": 199,
+      "language": "tr",
+      "heading": "SENİ ALLAH İÇİN SEVİYORUM\" DİYEN KİMSE İÇİN YAPILAN DUÂ:"
+    },
+    {
+      "source_number": 203,
+      "language": "ru",
+      "heading": "93. СЛОВА МОЛЬБЫ ЗА ТОГО, КТО СКАЖЕТ: \"ДА БЛАГОСЛОВИТ ТЕБЯ АЛЛАХ!\" — Баракя-Ллаху фи-кя!"
+    },
+    {
+      "source_number": 203,
+      "language": "tr",
+      "heading": "ALLAH SENİ MÜBÂREK KILSIN\" DİYEN KİMSE İÇİN YAPILAN DUÂ:"
+    },
+    {
+      "source_number": 214,
+      "language": "ru",
+      "heading": "103. СЛОВА, КОТОРЫЕ СЛЕДУЕТ ПРОИЗНЕСТИ ПУТНИКУ ПЕРЕД РАССВЕТОМ."
+    },
+    {
+      "source_number": 214,
+      "language": "tr",
+      "heading": "YOLCUNUN, SEHER VAKTİNDE YAPACAĞI DUÂ:"
+    },
+    {
+      "source_number": 218,
+      "language": "ru",
+      "heading": "107. O ПОЛЬЗЕ ВОЗНЕСЕНИЯ МОЛЬБЫ ЗА ПРОРОКА, салляллаху ‘алейхи уа саллям."
+    },
+    {
+      "source_number": 226,
+      "language": "ru",
+      "heading": "109. КАК СЛЕДУЕТ ОТВЕЧАТЬ НА ПРИВЕТСТВИЕ НЕВЕРНОГО — в том случае, если он приветствует вас словами: \"Мир вам!\" — Ас-саляму 'аляй-кум."
+    },
+    {
+      "source_number": 230,
+      "language": "tr",
+      "heading": "MÜSLÜMAN, MÜSLÜMANI ÖVDÜĞÜNDE YAPILAN DUÂ:"
+    },
+    {
+      "source_number": 237,
+      "language": "ru",
+      "heading": "120. СЛОВА ПОМИНАНИЯ АЛЛАХА, КОТОРЫЕ СЛЕДУЕТ ПРОИЗНОСИТЬ В АЛЬ МАШ'АРУ-ЛЬ-ХАРАМ."
+    },
+    {
+      "source_number": 242,
+      "language": "tr",
+      "heading": "BEDENDE AĞRI HİSSEDİLİNCE YAPILAN DUÂ:"
+    },
+    {
+      "source_number": 253,
+      "language": "ru",
+      "heading": "130. O ПОЛЬЗЕ ПРОИЗНЕСЕНИЯ СЛОВ \"СЛАВА АЛЛАХУ\", \"ХВАЛА АЛЛАХУ\", \"НЕТ БОГА, КРОМЕ АЛЛАХА\" и \"АЛЛАХ ВЕЛИК!"
+    },
+    {
+      "source_number": 253,
+      "language": "tr",
+      "heading": "TESBÎH, TAHMÎD, TEHLÎL VE TEKBÎR GETİRMENİN FAZÎLETİ2:"
+    },
+    {
+      "source_number": 265,
+      "language": "ru",
+      "heading": "131. O ТОМ, КАК ПРОСЛАВЛЯЛ АЛЛАХА ПРОРОК, салляллаху ‘алейхи уа саллям."
+    }
+  ],
+  "category_titles": [
+    {
+      "source_number": 22,
+      "language": "tr",
+      "from": "TEŞEHHÜDDEN SONRA OKUNAN SALAVÂT",
+      "to": "TEŞEHHÜDDE (TAHIYYATTA) YAPILAN DUÂ"
+    },
+    {
+      "source_number": 23,
+      "language": "tr",
+      "from": "NAMAZDA SELÂMDAN ÖNCE YAPILAN DUÂLAR",
+      "to": "TEŞEHHÜDDEN SONRA OKUNAN SALAVÂT"
+    },
+    {
+      "source_number": 24,
+      "language": "tr",
+      "from": "NAMAZDA SELÂMDAN SONRA YAPILAN DUÂLAR",
+      "to": "NAMAZDA SELÂMDAN ÖNCE YAPILAN DUÂLAR"
+    },
+    {
+      "source_number": 25,
+      "language": "tr",
+      "from": "İSTİHÂRE DUÂSI",
+      "to": "NAMAZDA SELÂMDAN SONRA YAPILAN DUÂLAR"
+    },
+    {
+      "source_number": 26,
+      "language": "tr",
+      "from": "SABAH VE AKŞAM YAPILAN DUÂLAR",
+      "to": "İSTİHÂRE DUÂSI"
+    },
+    {
+      "source_number": 27,
+      "language": "tr",
+      "from": "UYKUDAN ÖNCE YAPILAN DUÂLAR",
+      "to": "SABAH VE AKŞAM YAPILAN DUÂLAR"
+    },
+    {
+      "source_number": 28,
+      "language": "tr",
+      "from": "UYKUDA BİR YANDAN DİĞER BİR YANA DÖNÜNCE YAPILAN DUÂ",
+      "to": "UYKUDAN ÖNCE YAPILAN DUÂLAR"
+    },
+    {
+      "source_number": 29,
+      "language": "tr",
+      "from": "UYKUDA KORKAN VEYA ÜRKÜTEN BİR ŞEYLE KARŞILAŞAN KİMSENİN YAPACAĞI DUÂ",
+      "to": "UYKUDA BİR YANDAN DİĞER BİR YANA DÖNÜNCE YAPILAN DUÂ"
+    },
+    {
+      "source_number": 30,
+      "language": "tr",
+      "from": "KÂBUS VEYA KÖTÜ RÜYÂ GÖRENİN YAPMASI GEREKEN ŞEYLER",
+      "to": "UYKUDA KORKAN VEYA ÜRKÜTEN BİR ŞEYLE KARŞILAŞAN KİMSENİN YAPACAĞI DUÂ"
+    },
+    {
+      "source_number": 31,
+      "language": "tr",
+      "from": "VİTİRDE KUNUT DUÂSI",
+      "to": "KÂBUS VEYA KÖTÜ RÜYÂ GÖRENİN YAPMASI GEREKEN ŞEYLER"
+    },
+    {
+      "source_number": 32,
+      "language": "tr",
+      "from": "VİTİRDE SELÂMDAN SONRA YAPILAN DUÂ",
+      "to": "VİTİRDE KUNUT DUÂSI"
+    },
+    {
+      "source_number": 33,
+      "language": "tr",
+      "from": "ÜZÜNTÜ VE KEDER ANINDA YAPILAN DUÂ",
+      "to": "VİTİRDE SELÂMDAN SONRA YAPILAN DUÂ"
+    },
+    {
+      "source_number": 34,
+      "language": "tr",
+      "from": "SIKINTI ANINDA YAPILAN DUÂ",
+      "to": "ÜZÜNTÜ VE KEDER ANINDA YAPILAN DUÂ"
+    },
+    {
+      "source_number": 35,
+      "language": "tr",
+      "from": "DÜŞMAN VEYA GÜÇ SAHİBİ BİRİSİYLE KARŞILAŞINCA YAPILAN DUÂ",
+      "to": "SIKINTI ANINDA YAPILAN DUÂ"
+    },
+    {
+      "source_number": 36,
+      "language": "tr",
+      "from": "GÜÇ VE KUVVET SAHİBİNİN ZULMÜNDEN KORKAN KİMSENİN YAPACAĞI DUÂ",
+      "to": "DÜŞMAN VEYA GÜÇ SAHİBİ BİRİSİYLE KARŞILAŞINCA YAPILAN DUÂ"
+    },
+    {
+      "source_number": 37,
+      "language": "tr",
+      "from": "DÜŞMANA KARŞI YAPILAN DUÂ",
+      "to": "GÜÇ VE KUVVET SAHİBİNİN ZULMÜNDEN KORKAN KİMSENİN YAPACAĞI DUÂ"
+    },
+    {
+      "source_number": 38,
+      "language": "tr",
+      "from": "BİR TOPLULUKTAN KORKAN KİMSENİN YAPACAĞI DUÂ",
+      "to": "DÜŞMANA KARŞI YAPILAN DUÂ"
+    },
+    {
+      "source_number": 39,
+      "language": "tr",
+      "from": "ÎMÂNDA ŞÜPHEYE DÜŞEN KİMSENİN YAPACAĞI DUÂ",
+      "to": "BİR TOPLULUKTAN KORKAN KİMSENİN YAPACAĞI DUÂ"
+    },
+    {
+      "source_number": 40,
+      "language": "tr",
+      "from": "BORCUN ÖDENMESİ İÇİN YAPILAN DUÂ",
+      "to": "ÎMÂNDA ŞÜPHEYE DÜŞEN KİMSENİN YAPACAĞI DUÂ"
+    },
+    {
+      "source_number": 41,
+      "language": "tr",
+      "from": "NAMAZ KILARKEN VE KUR'ÂN OKURKEN GELEN VESVESEYE KARŞI YAPILAN DUÂ",
+      "to": "BORCUN ÖDENMESİ İÇİN YAPILAN DUÂ"
+    },
+    {
+      "source_number": 42,
+      "language": "tr",
+      "from": "ZOR BİR İŞLE KARŞILAŞAN KİMSENİN YAPACAĞI DUÂ",
+      "to": "NAMAZ KILARKEN VE KUR'ÂN OKURKEN GELEN VESVESEYE KARŞI YAPILAN DUÂ"
+    },
+    {
+      "source_number": 43,
+      "language": "tr",
+      "from": "GÜNAH İŞLEYEN KİMSENİN YAPMASI GEREKEN DUÂ",
+      "to": "ZOR BİR İŞLE KARŞILAŞAN KİMSENİN YAPACAĞI DUÂ"
+    },
+    {
+      "source_number": 44,
+      "language": "tr",
+      "from": "ŞEYTANI VE VESVESELERİNİ KOVMAK İÇİN YAPILAN DUÂ",
+      "to": "GÜNAH İŞLEYEN KİMSENİN YAPMASI GEREKEN DUÂ"
+    },
+    {
+      "source_number": 45,
+      "language": "tr",
+      "from": "HOŞA GİTMEYEN BİR DURUM OLDUĞU VEYA İSTENİLEN ŞEY OLMADIĞI ZAMAN YAPILAN DUÂ",
+      "to": "ŞEYTANI VE VESVESELERİNİ KOVMAK İÇİN YAPILAN DUÂ"
+    },
+    {
+      "source_number": 46,
+      "language": "tr",
+      "from": "ÇOCUĞU OLAN KİMSEYİ TEBRİK ETMEK İÇİN YAPILAN DUÂ VE ONUN BUNA KARŞILIK YAPACAĞI DUÂ",
+      "to": "HOŞA GİTMEYEN BİR DURUM OLDUĞU VEYA İSTENİLEN ŞEY OLMADIĞI ZAMAN YAPILAN DUÂ"
+    },
+    {
+      "source_number": 47,
+      "language": "tr",
+      "from": "TEBRİK EDİLEN KİMSE İSE ONA ŞÖYLE DUÂ EDER",
+      "to": "ÇOCUĞU OLAN KİMSEYİ TEBRİK ETMEK İÇİN YAPILAN DUÂ VE ONUN BUNA KARŞILIK YAPACAĞI DUÂ"
+    }
+  ]
+}
