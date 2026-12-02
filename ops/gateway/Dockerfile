@@ -5,6 +5,9 @@ RUN apk upgrade --no-cache busybox busybox-binsh \
         'libcrypto3>=3.5.10-r0' 'libssl3>=3.5.10-r0' 'zlib>=1.3.2-r1' \
         'musl>=1.2.5-r24' 'musl-utils>=1.2.5-r24' \
     && mkdir -p /var/cache/nginx/public-api \
+    # compose.production.yaml mounts /var/lib/nginx/tmp as uid=101,gid=102. The busybox
+    # upgrade adds klogd (100:101) first, so nginx gets 101:102; fail if that ever moves.
+    && test "$(id -u nginx):$(id -g nginx)" = "101:102" \
     # The container is capped at half a CPU; `auto` would start one worker per host core.
     && sed -i 's/^worker_processes auto;/worker_processes 2;/' /etc/nginx/nginx.conf \
     && grep -q '^worker_processes 2;' /etc/nginx/nginx.conf \

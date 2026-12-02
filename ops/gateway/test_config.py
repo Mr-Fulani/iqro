@@ -147,7 +147,7 @@ class GatewayConfigTests(unittest.TestCase):
         production_compose = PRODUCTION_COMPOSE.read_text(encoding="utf-8")
         self.assertIn("client_max_body_size 55m;", self.config)
         self.assertIn(
-            "/var/lib/nginx/tmp:size=64m,mode=0750,uid=100,gid=101",
+            "/var/lib/nginx/tmp:size=64m,mode=0750,uid=101,gid=102",
             production_compose,
         )
 
