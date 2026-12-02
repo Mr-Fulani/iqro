@@ -1373,6 +1373,16 @@ class AudioController extends StateNotifier<IqroAudioState> {
   }) {
     final navigationEpoch = _navigationEpoch;
     final normalizedPlayback = playback.normalized();
+    final memorizing =
+        channel == AudioPlaybackChannel.memorization ||
+        (channel == null && source == AudioPlaybackSource.memorization);
+    if (normalizedPlayback.segments.isEmpty && !memorizing) {
+      // A surah the reciter has no ayah timings for (the catalog lists it in
+      // `untimed_surah_numbers`) plays whole instead of failing; memorization
+      // needs ayahs, so it still refuses below.
+      startAyah = null;
+      endAyah = null;
+    }
     if (endAyah != null && startAyah == null) {
       throw ArgumentError('An end ayah requires a start ayah');
     }

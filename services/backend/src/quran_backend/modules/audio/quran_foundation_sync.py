@@ -8,7 +8,7 @@ from typing import Any
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count, F, Q
+from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -29,6 +29,7 @@ from quran_backend.modules.audio.quran_foundation_importer import (
     import_quran_foundation_recitation,
     prepare_quran_foundation_recitation,
 )
+from quran_backend.modules.audio.surah_timing_withholding import hand_over_memorization_plans
 from quran_backend.modules.core.content_revalidation import enqueue_audio_content_change
 
 SOURCE_ID_PATTERN = re.compile(r"^qf-(?P<source_id>[1-9][0-9]*)-")
@@ -328,13 +329,7 @@ def refresh_recitation_version(  # noqa: PLR0913
         locked = RecitationEdition.objects.select_for_update().get(pk=recitation.pk)
         locked.withdraw()
         locked.save(update_fields=["status", "updated_at"])
-        # The new version covers the same surahs; without this, installed apps would ask
-        # memorizers to pick their reciter again. The revision bump makes devices refetch.
-        locked.memorization_plans.update(
-            recitation=result.recitation,
-            revision=F("revision") + 1,
-            updated_at=current_time,
-        )
+        hand_over_memorization_plans(locked, result.recitation, current_time=current_time)
         enqueue_audio_content_change(
             action="withdrawn",
             recitation_id=locked.id,

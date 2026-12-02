@@ -10,16 +10,22 @@ class AudioRepository {
     required LocalDatabase database,
     required AudioOfflineRepository offline,
     String Function()? preferredQuality,
+    DateTime Function()? now,
   }) : _api = api,
        _database = database,
        _offline = offline,
-       _preferredQuality = preferredQuality ?? _automaticQuality;
+       _preferredQuality = preferredQuality ?? _automaticQuality,
+       _now = now ?? DateTime.now;
 
   final ApiClient _api;
   final LocalDatabase _database;
   final AudioOfflineRepository _offline;
   final String Function() _preferredQuality;
-  final Map<String, List<Recitation>> _recitationMemory = {};
+  final DateTime Function() _now;
+  // A republished recitation (new timings) gets a new id; an app left open must
+  // not keep the old one longer than the saved catalog lives.
+  final Map<String, ({List<Recitation> items, DateTime loadedAt})>
+  _recitationMemory = {};
   // Backend max_page_size for /reciters and /recitations.
   static const _catalogPageSize = 100;
   static const _maxCatalogPages = 50;
@@ -98,11 +104,14 @@ class AudioRepository {
     final key = 'audio:recitations:v3:madani-hafs:$suffix';
     if (!forceRefresh) {
       final memory = _recitationMemory[key];
-      if (memory != null) return memory;
+      if (memory != null &&
+          _now().difference(memory.loadedAt) < _catalogMaxAge) {
+        return memory.items;
+      }
     }
     final cached = await _database.readCache(key);
     if (!forceRefresh && cached?.isFresh == true) {
-      return _recitationMemory[key] = _parseRecitations(cached!.value);
+      return _remember(key, _parseRecitations(cached!.value));
     }
     try {
       final payload = await _getAllPages('/recitations', <String, Object?>{
@@ -110,13 +119,18 @@ class AudioRepository {
         'quran_edition': 'madani-hafs',
       });
       await _database.writeCache(key, payload, maxAge: _catalogMaxAge);
-      return _recitationMemory[key] = _parseRecitations(payload);
+      return _remember(key, _parseRecitations(payload));
     } on Object {
       if (cached != null) {
-        return _recitationMemory[key] = _parseRecitations(cached.value);
+        return _remember(key, _parseRecitations(cached.value));
       }
       rethrow;
     }
+  }
+
+  List<Recitation> _remember(String key, List<Recitation> items) {
+    _recitationMemory[key] = (items: items, loadedAt: _now());
+    return items;
   }
 
   /// Follows the cursor so catalogs larger than one page are not truncated.

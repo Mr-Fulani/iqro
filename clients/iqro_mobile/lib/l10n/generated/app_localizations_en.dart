@@ -1453,6 +1453,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ayahTimingsMissing => 'no ayah timings';
 
   @override
+  String get surahPlaysWhole =>
+      'This reciter has no ayah timings in this surah, so the whole surah plays.';
+
+  @override
+  String get memorizationSurahUntimed =>
+      'This reciter has no ayah timings in this surah. Choose another reciter to memorize it.';
+
+  @override
   String get feedbackDescription =>
       'Report inaccuracies in text, timings, or prayer calculations to the religious editorial team.';
 

@@ -53,10 +53,12 @@ class RecitationCoverage {
     required this.complete,
     required this.timingsComplete,
     this.surahNumbers = const <int>[],
+    this.untimedSurahNumbers = const <int>[],
   });
 
   factory RecitationCoverage.fromJson(Map<String, Object?> json) {
     final numbers = json['surah_numbers'];
+    final untimed = json['untimed_surah_numbers'];
     return RecitationCoverage(
       trackCount: (json['track_count'] as num?)?.toInt() ?? 0,
       surahCount: (json['surah_count'] as num?)?.toInt() ?? 0,
@@ -69,6 +71,11 @@ class RecitationCoverage {
               numbers.whereType<num>().map((item) => item.toInt()),
             )
           : const <int>[],
+      untimedSurahNumbers: untimed is List
+          ? List<int>.unmodifiable(
+              untimed.whereType<num>().map((item) => item.toInt()),
+            )
+          : const <int>[],
     );
   }
 
@@ -78,6 +85,9 @@ class RecitationCoverage {
   final int timedAyahs;
   final bool complete;
   final bool timingsComplete;
+
+  /// Surahs that play whole: the source timed another recording of them.
+  final List<int> untimedSurahNumbers;
 
   /// The surahs this recitation holds; empty when an older API left it out.
   final List<int> surahNumbers;
@@ -271,6 +281,11 @@ class Recitation {
     final numbers = coverage?.surahNumbers ?? const <int>[];
     return numbers.isEmpty || numbers.contains(surah);
   }
+
+  /// Whether ayah playback and memorization work in this surah. A recitation
+  /// with those roles may still play some surahs only whole.
+  bool timesSurah(int surah) =>
+      !(coverage?.untimedSurahNumbers.contains(surah) ?? false);
 
   /// Mirrors the site's `supportsRecitationRole`: the server's capabilities
   /// decide, and they already keep listening-only recordings out of the ayah

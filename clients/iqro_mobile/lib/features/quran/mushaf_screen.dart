@@ -890,6 +890,11 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
           : run.end,
       autoplay: autoplay,
     );
+    if (playback.segments.isEmpty && autoplay && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.surahPlaysWhole)));
+    }
   }
 
   /// A page that ends one surah and begins the next reads on into the next

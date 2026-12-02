@@ -20,6 +20,7 @@ from quran_backend.modules.audio.models import (
 )
 from quran_backend.modules.audio.quran_foundation import ENVIRONMENTS
 from quran_backend.modules.audio.selectors import (
+    ayah_roles_available,
     ordered_renditions,
     public_quran_foundation_ayah_recitations,
     public_recitation_base,
@@ -334,8 +335,14 @@ class RecitationEditionAudioAdapter:
             coverage=summary.coverage,
             capabilities=AudioVariantCapabilities(
                 listen=bool(recitation.stream_allowed and summary.track_count),
-                ayah_playback=summary.coverage.timings_complete and not recitation.listening_only,
-                memorization=summary.coverage.timings_complete and not recitation.listening_only,
+                ayah_playback=ayah_roles_available(
+                    listening_only=recitation.listening_only,
+                    timed_ayahs=summary.coverage.timed_ayahs,
+                ),
+                memorization=ayah_roles_available(
+                    listening_only=recitation.listening_only,
+                    timed_ayahs=summary.coverage.timed_ayahs,
+                ),
                 offline=bool(recitation.offline_download_allowed),
             ),
         )

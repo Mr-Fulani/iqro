@@ -104,6 +104,10 @@ export function MemorizationAudioLoop({
       const selected = playback.segments.filter(
         (segment) => segment.ayah_number >= startAyah && segment.ayah_number <= endAyah,
       );
+      if (playback.segments.length === 0) {
+        // The reciter plays this surah only whole; memorizing needs its ayahs.
+        throw new Error(t("memorization.surahUntimed"));
+      }
       if (selected.length === 0) throw new Error(t("memorization.audioUnavailable"));
       playbackRef.current = playback;
       segmentsRef.current = selected;

@@ -552,6 +552,8 @@ def test_anonymous_clients_can_read_audio_catalog_and_details(
         "complete": True,
         "timings_complete": True,
         "surah_numbers": list(range(1, 115)),
+        # The test edition holds ayahs of surah 1 only; the other tracks carry no timings.
+        "untimed_surah_numbers": list(range(2, 115)),
     }
     assert recitation_detail.json()["timings"] == {
         "available": True,

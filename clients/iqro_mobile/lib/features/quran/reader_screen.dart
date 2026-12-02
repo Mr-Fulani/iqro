@@ -1093,6 +1093,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         startAyah: ayah.number,
         endAyah: ayah.number,
       );
+      if (playback.segments.isEmpty && mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.surahPlaysWhole)));
+      }
     } on AccountScopeChanged {
       return;
     } on Object {

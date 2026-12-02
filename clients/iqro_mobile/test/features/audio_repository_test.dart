@@ -17,6 +17,7 @@ void main() {
     bool repeatCursor = false,
     Map<String, Map<String, Object?>> documents = const {},
     void Function(Database database)? onDatabase,
+    DateTime Function()? now,
   }) async {
     final sqlDatabase = await databaseFactoryFfi.openDatabase(
       inMemoryDatabasePath,
@@ -48,6 +49,7 @@ void main() {
       api: api,
       database: database,
       offline: AudioOfflineRepository(api: api, database: database),
+      now: now,
     );
     return (repository, api);
   }
@@ -93,6 +95,32 @@ void main() {
       expect(query['reciter_id'], 'reciter-7');
       expect(query['quran_edition'], 'madani-hafs');
     }
+  });
+
+  test('an app left open reads the catalog again after an hour', () async {
+    var now = DateTime.utc(2026, 12, 2, 10);
+    late Database sql;
+    final (repository, api) = await createRepository(
+      catalogs: {
+        '/recitations': [_recitation(1, reciterId: 'reciter-7')],
+      },
+      onDatabase: (database) => sql = database,
+      now: () => now,
+    );
+
+    await repository.recitations(reciterId: 'reciter-7');
+    now = now.add(const Duration(minutes: 59));
+    await repository.recitations(reciterId: 'reciter-7');
+    expect(api.requests, hasLength(1));
+
+    // A republished recitation (new timings) gets a new id; the old one must
+    // not outlive the saved catalog in memory.
+    now = now.add(const Duration(minutes: 2));
+    // The saved copy expires on the same hour; drop it as the real clock would.
+    await sql.delete('cache_entries');
+    api.catalogs['/recitations'] = [_recitation(2, reciterId: 'reciter-7')];
+    final fresh = await repository.recitations(reciterId: 'reciter-7');
+    expect(fresh.single.id, _recitation(2, reciterId: 'reciter-7')['id']);
   });
 
   test('rejects a cursor that repeats instead of looping forever', () async {

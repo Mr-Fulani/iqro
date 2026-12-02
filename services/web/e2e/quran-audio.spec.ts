@@ -4083,16 +4083,16 @@ test.describe("Selected ayah controls in the mobile reader", () => {
     await expect(layout.locator(".mushaf-page-turn .qf-mushaf-view")).toHaveAttribute("data-page-number", "129");
   });
 
-  test("missing ayah timings never fall back to playing a whole surah", async ({ page }) => {
+  test("a surah the reciter has no ayah timings for plays whole and says so", async ({ page }) => {
     await page.route(`**/api/v1/recitations/${recitation.id}/surahs/6`, (route) => route.fulfill({ json: { track: tracks[5], segments: [] } }));
     await page.goto("/ru/quran?surah=6");
     const layout = page.locator(".quran-page-layout").filter({ visible: true });
     await layout.locator('[data-ayah-key="6:2"]').last().click();
     const actions = page.getByRole("toolbar");
     await actions.getByRole("button", { name: "Воспроизвести аят 6:2" }).click();
-    await expect(actions.getByText(/Не удалось воспроизвести аят/)).toBeVisible();
-    await expect.poll(() => page.evaluate(() => navigator.mediaSession.playbackState)).not.toBe("playing");
-    await expect(actions.getByRole("button", { name: "Воспроизвести аят 6:2" })).toBeEnabled();
+    await expect(actions.getByText("У этого чтеца в этой суре нет разметки аятов — играет вся сура.")).toBeVisible();
+    await expect(actions.getByText(/Не удалось воспроизвести аят/)).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => navigator.mediaSession.playbackState)).toBe("playing");
   });
 });
 

@@ -69,7 +69,8 @@ legacy `timings` fields:
     "timed_ayahs": 6236,
     "complete": true,
     "timings_complete": true,
-    "surah_numbers": [1, 2, "…", 114]
+    "surah_numbers": [1, 2, "…", 114],
+    "untimed_surah_numbers": []
   },
   "timings": {
     "available": true,
@@ -98,9 +99,12 @@ the catalog, so a change reaches the site within the API's 5-minute cache and
 the app within its 12-hour catalog cache.
 
 `listen` describes a streamable surah catalog. `ayah_playback` and
-`memorization` require verified timing coverage for every ayah in the active
-Quran edition and are always `false` for a `listening_only` recitation, even a
-timed one. `coverage.surah_numbers` lists the surahs a recitation holds, so
+`memorization` require verified ayah timings (`selectors.ayah_roles_available`)
+and are always `false` for a `listening_only` recitation, even a timed one. Since
+December 2026 a timed recitation may leave single surahs untimed:
+`coverage.untimed_surah_numbers` lists them. Clients play such a surah whole when an
+ayah is asked for, say so («играет вся сура»), and refuse memorization there; the
+surah playback endpoint returns it with `segments: []`. `coverage.surah_numbers` lists the surahs a recitation holds, so
 clients offer only those surahs and skip the gaps of a partial listening
 recording; clients treat a missing list as all 114. `offline` reflects the redistribution right and does not imply
 that a client has downloaded the package. Older clients may continue using
@@ -282,8 +286,9 @@ timing version, звук и сами треки не меняются, а зап
 
 ### Таймкоды аятов из MP3Quran
 
-Запись звучит в Мусхафе и Заучивании, только когда у всех 6236 аятов есть таймкоды
-(`coverage.timings_complete`). Если файлы сур взяты из папки MP3Quran, таймкоды можно
+Запись звучит в Мусхафе и Заучивании, когда у неё есть проверенные таймкоды аятов; суры из
+`coverage.untimed_surah_numbers` там играют целиком (см. «Суры без таймкодов у чтецов
+MP3Quran»). Если файлы сур взяты из папки MP3Quran, таймкоды можно
 подтянуть из публичного API MP3Quran (`/api/v3/ayat_timing`, около 115 чтецов).
 
 Как владельцу подключить таймкоды:
@@ -495,8 +500,26 @@ python manage.py retime_quran_foundation_recitation \
 У ар-Рифаи (`5`) разметка QF систематически начинается примерно на 1 с раньше паузы,
 поэтому заменены 51 сура. У аль-Хусари, муаллим (`12`), сура 67 уходит на 1–1,6 с, но
 у MP3Quran нет муаллима — оставлено. Чтецы MP3Quran со сломанными сурами без другого
-источника (Хасан Салих, Мустафа Исмаил и др.) исправляются отдельно: в таких сурах
-играется сура целиком.
+источника исправляются так, как описано ниже: в таких сурах играется сура целиком.
+
+#### Суры без таймкодов у чтецов MP3Quran
+
+`mp3quran_timings.WITHHELD_SURAHS` — папка MP3Quran → суры, где таймкоды MP3Quran от другой
+записи (аудит декабря 2026): разметка выходит за файл или оставляет минуты без аятов, либо
+начала аятов не попадают в паузы чтеца. Другого источника нет, поэтому импорт таймкодов
+эти суры пропускает, а уже опубликованные записи перевыпускаются без них:
+
+```bash
+python manage.py withhold_mp3quran_surah_timings          # что изменится
+python manage.py withhold_mp3quran_surah_timings --apply  # новая версия, старая — withdrawn
+```
+
+Новая версия (`<дата>-untimed`) копирует треки, файлы и остальные таймкоды; планы
+заучивания переходят на неё. Записи с файлами в нашем бакете команда не трогает
+(ключи объектов уникальны). Список в декабре 2026: аль-Муса 17; ан-Нуфайс 2; Давуд Хамза 5;
+Хасан Салих 23, 24, 42–44, 55–58, 62, 66; аль-Асири 9, 10; Сананкуа 12; Халид аль-Мухана 3,
+67; аль-Банна 6; аз-Замиль 3, 31; Абдулкарим 4, 41; ат-Таблави 39; Мустафа Исмаил 7, 16, 69;
+Юсуф бин Нух 3, 4.
 
 ## CDN contract
 

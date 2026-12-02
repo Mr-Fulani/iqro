@@ -22,7 +22,11 @@ from quran_backend.modules.audio.models import (
     RecitationStyle,
     Reciter,
 )
-from quran_backend.modules.audio.selectors import full_reciter_ids, teaching_recitation
+from quran_backend.modules.audio.selectors import (
+    ayah_roles_available,
+    full_reciter_ids,
+    teaching_recitation,
+)
 from quran_backend.modules.audio.variant_resolver import (
     quran_foundation_ayah_variant_id,
     recitation_variant_id,
@@ -172,6 +176,7 @@ class RecitationCoverageSerializer(serializers.Serializer[Any]):
     complete = serializers.BooleanField()
     timings_complete = serializers.BooleanField()
     surah_numbers = serializers.ListField(child=serializers.IntegerField(min_value=1))
+    untimed_surah_numbers = serializers.ListField(child=serializers.IntegerField(min_value=1))
 
 
 class RecitationTimingsSerializer(serializers.Serializer[Any]):
@@ -271,6 +276,7 @@ class RecitationEditionSerializer(serializers.ModelSerializer[RecitationEdition]
             "timed_ayahs": timed_ayahs,
             "timings_complete": expected_ayahs > 0 and timed_ayahs >= expected_ayahs,
             "surah_numbers": list(getattr(obj, "surah_numbers", [])),
+            "untimed_surah_numbers": list(getattr(obj, "untimed_surah_numbers", [])),
         }
 
     @extend_schema_field(RecitationTimingsSerializer)
@@ -286,10 +292,11 @@ class RecitationEditionSerializer(serializers.ModelSerializer[RecitationEdition]
 
     @extend_schema_field(RecitationCapabilitiesSerializer)
     def get_capabilities(self, obj: RecitationEdition) -> dict[str, bool]:
-        expected_ayahs = int(getattr(obj, "expected_ayah_count", 0) or 0)
-        timed_ayahs = int(getattr(obj, "timed_ayah_count", 0) or 0)
         # Listening-only audio is kept out of the Mushaf and Memorization even when timed.
-        ayah_roles = expected_ayahs > 0 and timed_ayahs >= expected_ayahs and not obj.listening_only
+        ayah_roles = ayah_roles_available(
+            listening_only=obj.listening_only,
+            timed_ayahs=int(getattr(obj, "timed_ayah_count", 0) or 0),
+        )
         return {
             "listen": bool(obj.stream_allowed),
             "ayah_playback": ayah_roles,

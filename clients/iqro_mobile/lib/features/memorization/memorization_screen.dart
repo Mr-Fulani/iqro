@@ -1127,6 +1127,15 @@ class _PracticeDashboardState extends ConsumerState<_PracticeDashboard> {
         if (mounted && request == _audioRequest) widget.onEdit();
         throw const FormatException('plan recitation unavailable');
       }
+      if (!recitation.timesSurah(plan.startAyah.surah)) {
+        // The reciter plays this surah only whole; memorizing needs its ayahs.
+        if (mounted && request == _audioRequest) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.memorizationSurahUntimed)),
+          );
+        }
+        return;
+      }
       final playback = await ref
           .read(audioRepositoryProvider)
           .playback(recitationId: recitation.id, surah: plan.startAyah.surah);
