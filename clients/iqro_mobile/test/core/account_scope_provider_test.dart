@@ -192,6 +192,7 @@ class _NoopNotifications extends NotificationGateway {
     required PrayerRepository prayerRepository,
     required String locale,
     required AccountScopeSnapshot accountScope,
+    Map<String, int>? afterPrayerPages,
   }) async => const ReminderSchedulingResult(
     permission: ReminderPermission.denied,
     exact: false,
@@ -218,6 +219,7 @@ class _DelayedPermissionNotifications extends _NoopNotifications {
     required PrayerRepository prayerRepository,
     required String locale,
     required AccountScopeSnapshot accountScope,
+    Map<String, int>? afterPrayerPages,
   }) async {
     rescheduleCalls++;
     return super.reschedule(

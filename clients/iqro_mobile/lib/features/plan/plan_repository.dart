@@ -251,6 +251,7 @@ class DailyPlan {
     this.continueReading,
     this.prayerPlanRevision,
     this.prayerPlanPages,
+    this.prayerPlanNotifications = false,
     this.prayerTimezoneName,
     this.prayerLocalDate,
     this.fromCache = false,
@@ -278,6 +279,7 @@ class DailyPlan {
        continueReading = null,
        prayerPlanRevision = null,
        prayerPlanPages = null,
+       prayerPlanNotifications = false,
        prayerTimezoneName = null,
        prayerLocalDate = null,
        fromCache = false;
@@ -375,6 +377,8 @@ class DailyPlan {
       continueReading: continueReading,
       prayerPlanRevision: (rawPlan?['revision'] as num?)?.toInt(),
       prayerPlanPages: (rawPlan?['pages_per_prayer'] as num?)?.toInt(),
+      prayerPlanNotifications:
+          rawPlan != null && rawPlan['notifications_enabled'] != false,
       prayerTimezoneName: prayer['timezone_name']?.toString(),
       prayerLocalDate: prayer['local_date']?.toString(),
     );
@@ -393,6 +397,10 @@ class DailyPlan {
   final Map<String, PrayerReadingCheckIn> prayerCheckIns;
   final int? prayerPlanRevision;
   final int? prayerPlanPages;
+
+  /// The prayer reminders also name the reading after the prayer, on the
+  /// site and in the app alike: one switch on the account's plan.
+  final bool prayerPlanNotifications;
   final String? prayerTimezoneName;
   final String? prayerLocalDate;
   final bool fromCache;
@@ -413,6 +421,7 @@ class DailyPlan {
     ReadingPositionSummary? continueReading,
     int? prayerPlanRevision,
     int? prayerPlanPages,
+    bool? prayerPlanNotifications,
     bool? fromCache,
   }) => DailyPlan(
     metric: metric ?? this.metric,
@@ -430,6 +439,8 @@ class DailyPlan {
     continueReading: continueReading ?? this.continueReading,
     prayerPlanRevision: prayerPlanRevision ?? this.prayerPlanRevision,
     prayerPlanPages: prayerPlanPages ?? this.prayerPlanPages,
+    prayerPlanNotifications:
+        prayerPlanNotifications ?? this.prayerPlanNotifications,
     prayerTimezoneName: prayerTimezoneName,
     prayerLocalDate: prayerLocalDate,
     fromCache: fromCache ?? this.fromCache,
@@ -1117,6 +1128,34 @@ class PlanRepository {
     return _loadRemote(scope);
   }
 
+  /// Whether the prayer reminders name the reading after the prayer. The
+  /// first switch on makes the after-prayer plan, as the first check-in does.
+  Future<DailyPlan> setPrayerPlanNotifications(
+    bool enabled, {
+    AccountScopeSnapshot? accountScope,
+  }) async {
+    final scope = accountScope ?? await _database.captureAccount();
+    final remote = _remote;
+    if (remote == null) throw const FormatException('The plan is offline');
+    final current = await _loadRemote(scope);
+    if (current.prayerPlanRevision == null && !enabled) return current;
+    final prayerTimezone = current.prayerTimezoneName ?? current.timezoneName;
+    await remote.setPrayerPlan(<String, Object?>{
+      'pages_per_prayer':
+          current.prayerPlanPages ??
+          (current.metric == ReadingGoalMetric.pages
+              ? (current.target / _prayerCodes.length).ceil().clamp(1, 20)
+              : 1),
+      'notifications_enabled': enabled,
+      'timezone_name': prayerTimezone.isEmpty
+          ? await _safeTimezone()
+          : prayerTimezone,
+      'base_revision': current.prayerPlanRevision ?? 0,
+      'client_updated_at': DateTime.now().toUtc().toIso8601String(),
+    }, accountScope: scope);
+    return _loadRemote(scope);
+  }
+
   Future<DailyPlan> setPrayerPages(
     String prayer,
     int pages, {
@@ -1538,4 +1577,25 @@ DateTime? _parseDateOnly(Object? value) {
   if (parsed == null) return null;
   if (raw.contains('T')) return parsed;
   return DateTime.utc(parsed.year, parsed.month, parsed.day);
+}
+
+/// The pages each prayer reminder names for the reading after it, as the
+/// site's prayer notifications do (`prayer_reading_targets` on the server):
+/// the day's goal shared out over the five prayers, the first ones taking
+/// the remainder. Null when the plan's reminders are off, there is no
+/// after-prayer plan, or the goal is not counted in pages.
+Map<String, int>? afterPrayerPagesFor(DailyPlan? plan) {
+  if (plan == null ||
+      plan.prayerPlanRevision == null ||
+      !plan.prayerPlanNotifications ||
+      plan.metric != ReadingGoalMetric.pages) {
+    return null;
+  }
+  final units = plan.target.floor();
+  final quotient = units ~/ _prayerCodes.length;
+  final remainder = units % _prayerCodes.length;
+  return <String, int>{
+    for (var index = 0; index < _prayerCodes.length; index++)
+      _prayerCodes[index]: quotient + (index < remainder ? 1 : 0),
+  };
 }

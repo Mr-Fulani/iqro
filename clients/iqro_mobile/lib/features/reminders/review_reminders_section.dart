@@ -19,7 +19,10 @@ import 'reminder_models.dart';
 /// The Quran review reminders: the list, its switches and the editor. Shown
 /// on the memorization screen, next to what is being reviewed.
 class ReviewRemindersSection extends ConsumerWidget {
-  const ReviewRemindersSection({super.key});
+  const ReviewRemindersSection({this.permissionBanner = true, super.key});
+
+  /// Off where the screen already asks for the permission above.
+  final bool permissionBanner;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,7 +46,8 @@ class ReviewRemindersSection extends ConsumerWidget {
         ),
         const SizedBox(height: 10),
         // Without the permission a saved reminder never arrives.
-        if (reviewRules.isNotEmpty &&
+        if (permissionBanner &&
+            reviewRules.isNotEmpty &&
             state.permission != ReminderPermission.granted) ...<Widget>[
           ReminderPermissionBanner(saving: state.saving),
           const SizedBox(height: 10),

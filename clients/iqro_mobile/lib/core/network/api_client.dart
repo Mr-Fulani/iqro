@@ -25,7 +25,12 @@ class ApiClient {
            sendTimeout: const Duration(seconds: 12),
            followRedirects: false,
            maxRedirects: 0,
-           headers: const <String, Object>{'Accept': 'application/json'},
+           headers: const <String, Object>{
+             'Accept': 'application/json',
+             // The server sends Friday and other occasion reminders only to
+             // clients that say they understand them.
+             'X-IQRO-Reminder-Features': 'occasion',
+           },
          ),
        ) {
     dio.interceptors.add(

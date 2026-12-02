@@ -17,6 +17,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iqro_mobile/features/plan/plan_repository.dart';
 import 'package:iqro_mobile/app/providers.dart';
 import 'package:iqro_mobile/core/audio/audio_controller.dart';
 import 'package:iqro_mobile/core/auth/account_scope.dart';
@@ -102,7 +103,9 @@ void main() {
     await _leave(tester);
   });
 
-  testWidgets('the reminders screen keeps the prayers only', (tester) async {
+  testWidgets('the notifications screen gathers every reminder', (
+    tester,
+  ) async {
     await _pump(
       tester,
       const RemindersScreen(),
@@ -110,11 +113,19 @@ void main() {
       notifications: _Notifications(),
     );
 
+    expect(find.text(_ru.notificationsTitle), findsOneWidget);
     expect(find.text(_ru.prayerReminders), findsOneWidget);
-    expect(find.text(_ru.quranReviewReminders), findsNothing);
-    expect(find.text(_ru.addReminder), findsNothing);
-    expect(find.text(_reviewLine), findsNothing);
-    expect(_ru.remindersSubtitle, 'Намаз и азан');
+    for (final title in <String>[
+      _ru.afterPrayerReadingSection,
+      _ru.fridaySection,
+      _ru.salawatSection,
+      _ru.quranReviewReminders,
+    ]) {
+      await tester.scrollUntilVisible(find.text(title), 200);
+      expect(find.text(title), findsOneWidget);
+    }
+    expect(find.byKey(const Key('occasion-friday_kahf')), findsOneWidget);
+    expect(find.byKey(const Key('occasion-friday_salawat')), findsOneWidget);
   });
 
   test('the stored rule keeps its id, time and state', () {
@@ -179,6 +190,7 @@ Future<void> _pump(
             ),
           ),
           localDatabaseProvider.overrideWithValue(database),
+          planProvider.overrideWith((ref) => _NoPlan()),
           appPreferencesProvider.overrideWith((ref) => _Preferences()),
           audioControllerProvider.overrideWith((ref) => _IdleAudio()),
           prayerRepositoryProvider.overrideWithValue(_Prayer()),
@@ -405,6 +417,14 @@ class _Database implements LocalDatabase {
   @override
   void ensureCurrent(AccountScopeSnapshot scope) {}
 
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// No reading plan here: the after-prayer switch stays off.
+class _NoPlan extends StateNotifier<AsyncValue<DailyPlan>>
+    implements PlanController {
+  _NoPlan() : super(AsyncError(StateError('offline'), StackTrace.empty));
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

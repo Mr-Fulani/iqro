@@ -3840,4 +3840,108 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get recitationNoNetwork =>
       'Konuşma tanıma hizmetine bağlanılamıyor. İnterneti kontrol edin.';
+
+  @override
+  String get notificationsTitle => 'Bildirimler';
+
+  @override
+  String get notificationsSubtitle =>
+      'IQRO\'nun hatırlattığı her şey tek yerde';
+
+  @override
+  String get notificationsMoreHint => 'Namaz, ezan, cuma, tekrar';
+
+  @override
+  String get afterPrayerReadingSection => 'Namazdan sonra okuma';
+
+  @override
+  String get afterPrayerReadingSwitch => 'Planı hatırlat';
+
+  @override
+  String get afterPrayerReadingHint =>
+      'Namaz bildirimi, sonrasında kaç sayfa okunacağını söyler. Sitedekiyle aynı anahtar.';
+
+  @override
+  String get afterPrayerReadingPagesOnly =>
+      'Günlük hedef sayfa olarak belirlendiğinde çalışır.';
+
+  @override
+  String get fridaySection => 'Cuma';
+
+  @override
+  String get occasionFridayKahf => 'Kehf Suresi';
+
+  @override
+  String get occasionFridayKahfHint =>
+      'Cuma günü, güneş doğduktan bir saat sonra';
+
+  @override
+  String get occasionFridayLastHour => 'Akşamdan önceki son saat';
+
+  @override
+  String get occasionFridayLastHourHint =>
+      'Duaların kabul vakti · akşamdan bir saat önce';
+
+  @override
+  String get salawatSection => 'Peygamberimize ﷺ salavat';
+
+  @override
+  String get occasionFridaySalawat => 'Cuma günü her saat';
+
+  @override
+  String get occasionFridaySalawatHint =>
+      'Sabahtan akşama: kısa bir salavat ve titreşim';
+
+  @override
+  String get phoneNotificationSettings => 'Telefon bildirim ayarları';
+
+  @override
+  String get phoneNotificationSettingsHint => 'Ses, afişler, Rahatsız Etmeyin';
+
+  @override
+  String get moreContactSection => 'Bize ulaşın';
+
+  @override
+  String get moreAppSection => 'Uygulama';
+
+  @override
+  String get contactUs => 'Bize yazın';
+
+  @override
+  String get contactUsHint => 'Soru, hata ya da öneri';
+
+  @override
+  String get contactSheetBody =>
+      'Bize e-posta ile yazın. Giriş yaparsanız yazışma doğrudan uygulamada olur.';
+
+  @override
+  String get contactByEmail => 'E-posta yaz';
+
+  @override
+  String get contactSignIn => 'Giriş yap ve uygulamada yaz';
+
+  @override
+  String get followUs => 'Bizi takip edin';
+
+  @override
+  String get followUsHint => 'Telegram, Instagram, YouTube ve diğerleri';
+
+  @override
+  String get socialSheetTitle => 'Sosyal medyada IQRO';
+
+  @override
+  String get socialSheetBody =>
+      'IQRO haberlerini ilk siz duymak için takip edin.';
+
+  @override
+  String get socialUnavailable => 'Liste yüklenemedi. İnterneti kontrol edin.';
+
+  @override
+  String get rateApp => 'IQRO\'yu değerlendir';
+
+  @override
+  String get rateAppHintAndroid => 'Google Play\'de yorum';
+
+  @override
+  String get rateAppHintIos => 'App Store\'da yorum';
 }

@@ -260,6 +260,7 @@ class _Notifications extends NotificationGateway {
     required PrayerRepository prayerRepository,
     required String locale,
     required AccountScopeSnapshot accountScope,
+    Map<String, int>? afterPrayerPages,
   }) async {
     reschedules++;
     plannedRuleCounts.add(rules.length);

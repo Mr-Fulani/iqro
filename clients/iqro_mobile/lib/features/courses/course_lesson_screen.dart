@@ -244,11 +244,16 @@ class _LessonBar extends ConsumerWidget {
           AnalyticsEvent.lessonComplete,
           {'course': slug, 'lesson': lesson.slug},
         );
-        await store.markDone(
+        final updated = await store.markDone(
           course: slug,
           lesson: lesson.slug,
           contentVersion: document.course.version,
         );
+        // The whole course studied: a good moment for the store's rating
+        // window, asked once on this device.
+        if (updated.doneCount(document) == document.lessons.length) {
+          unawaited(ref.read(storeReviewPromptProvider).askOnce());
+        }
       } else {
         await store.unmark(
           course: slug,

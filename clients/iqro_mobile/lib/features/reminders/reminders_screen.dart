@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/design_system/iqro_widgets.dart';
 import '../../core/network/api_error_text.dart';
+import '../../core/platform/notification_settings.dart';
+import '../plan/plan_repository.dart';
 import '../../core/theme/iqro_theme.dart';
 import 'reminder_models.dart';
 import 'review_reminders_section.dart';
@@ -25,8 +29,8 @@ class RemindersScreen extends ConsumerWidget {
     final state = ref.watch(reminderProvider);
     return Scaffold(
       appBar: IqroTopBar(
-        title: context.l10n.reminders,
-        subtitle: context.l10n.remindersSubtitle,
+        title: context.l10n.notificationsTitle,
+        subtitle: context.l10n.notificationsSubtitle,
       ),
       body: RefreshIndicator(
         onRefresh: ref.read(reminderProvider.notifier).reload,
@@ -109,6 +113,57 @@ class RemindersScreen extends ConsumerWidget {
                   onAction: ref.read(reminderProvider.notifier).reload,
                 ),
               ],
+              const SizedBox(height: 22),
+              IqroSectionHeader(title: context.l10n.afterPrayerReadingSection),
+              const SizedBox(height: 10),
+              const _AfterPrayerReadingCard(),
+              for (final group in occasionGroups) ...<Widget>[
+                const SizedBox(height: 22),
+                IqroSectionHeader(title: group.title(context)),
+                const SizedBox(height: 10),
+                IqroCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      for (
+                        var index = 0;
+                        index < group.occasions.length;
+                        index++
+                      ) ...<Widget>[
+                        if (index > 0) const Divider(height: 1),
+                        _OccasionTile(
+                          occasion: group.occasions[index],
+                          rule: occasionRule(
+                            state.rules,
+                            group.occasions[index],
+                          ),
+                          enabled: !state.saving,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 22),
+              const ReviewRemindersSection(permissionBanner: false),
+              const SizedBox(height: 22),
+              IqroCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 2,
+                ),
+                child: IqroListTile(
+                  key: const Key('notifications-phone-settings'),
+                  icon: Icons.settings_outlined,
+                  title: context.l10n.phoneNotificationSettings,
+                  subtitle: context.l10n.phoneNotificationSettingsHint,
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => unawaited(NotificationSettings.open()),
+                ),
+              ),
             ],
           ),
         ),
@@ -227,3 +282,141 @@ String _prayerName(BuildContext context, String event) => switch (event) {
   'maghrib' => context.l10n.maghrib,
   _ => context.l10n.isha,
 };
+
+/// The occasion reminders, grouped as the screen shows them. A new occasion
+/// (white days, fasts) is one entry here, with its words in [_OccasionTile].
+class OccasionGroup {
+  const OccasionGroup(this.title, this.occasions);
+
+  final String Function(BuildContext context) title;
+  final List<ReminderOccasion> occasions;
+}
+
+final occasionGroups = <OccasionGroup>[
+  OccasionGroup(
+    (context) => context.l10n.fridaySection,
+    const <ReminderOccasion>[
+      ReminderOccasion.fridayKahf,
+      ReminderOccasion.fridayLastHour,
+    ],
+  ),
+  OccasionGroup(
+    (context) => context.l10n.salawatSection,
+    const <ReminderOccasion>[ReminderOccasion.fridaySalawat],
+  ),
+];
+
+class _OccasionTile extends ConsumerWidget {
+  const _OccasionTile({
+    required this.occasion,
+    required this.rule,
+    required this.enabled,
+  });
+
+  final ReminderOccasion occasion;
+  final ReminderRule? rule;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final (icon, title, hint) = switch (occasion) {
+      ReminderOccasion.fridayKahf => (
+        Icons.menu_book_outlined,
+        l10n.occasionFridayKahf,
+        l10n.occasionFridayKahfHint,
+      ),
+      ReminderOccasion.fridayLastHour => (
+        Icons.front_hand_outlined,
+        l10n.occasionFridayLastHour,
+        l10n.occasionFridayLastHourHint,
+      ),
+      ReminderOccasion.fridaySalawat => (
+        Icons.auto_awesome_outlined,
+        l10n.occasionFridaySalawat,
+        l10n.occasionFridaySalawatHint,
+      ),
+    };
+    final database = ref.watch(localDatabaseProvider);
+    final controller = ref.watch(reminderProvider.notifier);
+    return SwitchListTile.adaptive(
+      key: Key('occasion-${occasion.value}'),
+      secondary: Icon(icon, color: context.iqroColors.gold),
+      title: Text(title),
+      subtitle: Text(hint),
+      value: rule?.isEnabled == true,
+      onChanged: enabled
+          ? (value) async {
+              final scope = database.accountScope.current;
+              if (scope == null) return;
+              try {
+                await controller.toggleOccasion(occasion, value);
+              } on Object {
+                if (context.mounted && database.accountScope.isCurrent(scope)) {
+                  showReminderError(context);
+                }
+              }
+            }
+          : null,
+    );
+  }
+}
+
+/// The after-prayer plan's switch, shared with the site: the prayer
+/// reminders then name the pages to read after the prayer.
+class _AfterPrayerReadingCard extends ConsumerStatefulWidget {
+  const _AfterPrayerReadingCard();
+
+  @override
+  ConsumerState<_AfterPrayerReadingCard> createState() =>
+      _AfterPrayerReadingCardState();
+}
+
+class _AfterPrayerReadingCardState
+    extends ConsumerState<_AfterPrayerReadingCard> {
+  var _saving = false;
+
+  Future<void> _set(bool enabled) async {
+    final database = ref.read(localDatabaseProvider);
+    final scope = database.accountScope.current;
+    if (scope == null) return;
+    setState(() => _saving = true);
+    try {
+      await ref.read(planProvider.notifier).setPrayerPlanNotifications(enabled);
+      await ref.read(reminderProvider.notifier).replan();
+    } on Object {
+      if (mounted && database.accountScope.isCurrent(scope)) {
+        showReminderError(context);
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final plan = ref.watch(planProvider).valueOrNull;
+    final pagesGoal =
+        plan?.metric != ReadingGoalMetric.minutes &&
+        plan?.metric != ReadingGoalMetric.ayahs;
+    return IqroCard(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      child: SwitchListTile.adaptive(
+        key: const Key('notifications-after-prayer'),
+        secondary: Icon(
+          Icons.menu_book_outlined,
+          color: context.iqroColors.gold,
+        ),
+        title: Text(context.l10n.afterPrayerReadingSwitch),
+        subtitle: Text(
+          pagesGoal
+              ? context.l10n.afterPrayerReadingHint
+              : '${context.l10n.afterPrayerReadingHint} '
+                    '${context.l10n.afterPrayerReadingPagesOnly}',
+        ),
+        value: plan?.prayerPlanNotifications == true,
+        onChanged: plan == null || plan.fromCache || _saving ? null : _set,
+      ),
+    );
+  }
+}

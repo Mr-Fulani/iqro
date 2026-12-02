@@ -6797,6 +6797,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No connection to the speech recognition service. Check the internet.'**
   String get recitationNoNetwork;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything IQRO reminds you of, in one place'**
+  String get notificationsSubtitle;
+
+  /// No description provided for @notificationsMoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer, adhan, Friday, review'**
+  String get notificationsMoreHint;
+
+  /// No description provided for @afterPrayerReadingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading after prayer'**
+  String get afterPrayerReadingSection;
+
+  /// No description provided for @afterPrayerReadingSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me of the plan'**
+  String get afterPrayerReadingSwitch;
+
+  /// No description provided for @afterPrayerReadingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The prayer notification says how many pages to read after it. The same switch as on the site.'**
+  String get afterPrayerReadingHint;
+
+  /// No description provided for @afterPrayerReadingPagesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Works when the daily goal is in pages.'**
+  String get afterPrayerReadingPagesOnly;
+
+  /// No description provided for @fridaySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get fridaySection;
+
+  /// No description provided for @occasionFridayKahf.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah al-Kahf'**
+  String get occasionFridayKahf;
+
+  /// No description provided for @occasionFridayKahfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On Friday, an hour after sunrise'**
+  String get occasionFridayKahfHint;
+
+  /// No description provided for @occasionFridayLastHour.
+  ///
+  /// In en, this message translates to:
+  /// **'The last hour before Maghrib'**
+  String get occasionFridayLastHour;
+
+  /// No description provided for @occasionFridayLastHourHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A time when du‘a is answered · an hour before Maghrib'**
+  String get occasionFridayLastHourHint;
+
+  /// No description provided for @salawatSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Salawat upon the Prophet ﷺ'**
+  String get salawatSection;
+
+  /// No description provided for @occasionFridaySalawat.
+  ///
+  /// In en, this message translates to:
+  /// **'Every hour on Friday'**
+  String get occasionFridaySalawat;
+
+  /// No description provided for @occasionFridaySalawatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From Fajr to Maghrib: a short salawat and a vibration'**
+  String get occasionFridaySalawatHint;
+
+  /// No description provided for @phoneNotificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone notification settings'**
+  String get phoneNotificationSettings;
+
+  /// No description provided for @phoneNotificationSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound, banners, Do Not Disturb'**
+  String get phoneNotificationSettingsHint;
+
+  /// No description provided for @moreContactSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Get in touch'**
+  String get moreContactSection;
+
+  /// No description provided for @moreAppSection.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get moreAppSection;
+
+  /// No description provided for @contactUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get contactUs;
+
+  /// No description provided for @contactUsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A question, a mistake or a wish'**
+  String get contactUsHint;
+
+  /// No description provided for @contactSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to us by email. Once you sign in, you can write right in the app.'**
+  String get contactSheetBody;
+
+  /// No description provided for @contactByEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Write an email'**
+  String get contactByEmail;
+
+  /// No description provided for @contactSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to write in the app'**
+  String get contactSignIn;
+
+  /// No description provided for @followUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow us'**
+  String get followUs;
+
+  /// No description provided for @followUsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram, Instagram, YouTube and more'**
+  String get followUsHint;
+
+  /// No description provided for @socialSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IQRO on social media'**
+  String get socialSheetTitle;
+
+  /// No description provided for @socialSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow us to hear IQRO news first.'**
+  String get socialSheetBody;
+
+  /// No description provided for @socialUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The list could not be loaded. Check the internet.'**
+  String get socialUnavailable;
+
+  /// No description provided for @rateApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate IQRO'**
+  String get rateApp;
+
+  /// No description provided for @rateAppHintAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'A review on Google Play'**
+  String get rateAppHintAndroid;
+
+  /// No description provided for @rateAppHintIos.
+  ///
+  /// In en, this message translates to:
+  /// **'A review on the App Store'**
+  String get rateAppHintIos;
 }
 
 class _AppLocalizationsDelegate

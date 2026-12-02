@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +15,7 @@ import '../announcements/announcement_controller.dart';
 import '../app_update/app_release_source.dart';
 import '../app_update/app_update_tile.dart';
 import '../audio/mini_player.dart';
+import 'more_links.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
@@ -40,18 +43,44 @@ class MoreScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             const MoreToolsGrid(),
             const SizedBox(height: 24),
-            IqroSectionHeader(title: context.l10n.account),
+            IqroSectionHeader(title: context.l10n.moreContactSection),
+            const SizedBox(height: 10),
+            // Put where it is seen: before, it sat in the account, after
+            // signing in.
+            IqroCard(
+              key: const ValueKey('more-contact-card'),
+              color: Theme.of(context).colorScheme.primaryContainer,
+              borderColor: Colors.transparent,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              child: IqroListTile(
+                key: const ValueKey('more-contact'),
+                icon: Icons.mark_email_unread_outlined,
+                title: context.l10n.contactUs,
+                subtitle: context.l10n.contactUsHint,
+                onTap: () => unawaited(openContact(context, ref)),
+              ),
+            ),
             const SizedBox(height: 10),
             IqroCard(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
               child: Column(
                 children: <Widget>[
-                  const AppUpdateTile(),
                   IqroListTile(
-                    icon: Icons.person_outline,
-                    title: context.l10n.personalProfile,
-                    subtitle: context.l10n.guestSyncHint,
-                    onTap: () => context.push('/account'),
+                    key: const ValueKey('more-follow'),
+                    icon: Icons.group_add_outlined,
+                    title: context.l10n.followUs,
+                    subtitle: context.l10n.followUsHint,
+                    onTap: () => unawaited(showSocialProfilesSheet(context)),
+                  ),
+                  const Divider(height: 1),
+                  IqroListTile(
+                    key: const ValueKey('more-rate'),
+                    icon: Icons.star_outline_rounded,
+                    title: context.l10n.rateApp,
+                    subtitle: defaultTargetPlatform == TargetPlatform.iOS
+                        ? context.l10n.rateAppHintIos
+                        : context.l10n.rateAppHintAndroid,
+                    onTap: () => unawaited(openStoreReview()),
                   ),
                   const Divider(height: 1),
                   IqroListTile(
@@ -59,6 +88,24 @@ class MoreScreen extends ConsumerWidget {
                     title: context.l10n.shareApp,
                     subtitle: context.l10n.shareBody,
                     onTap: () => context.push('/share'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            IqroSectionHeader(title: context.l10n.moreAppSection),
+            const SizedBox(height: 10),
+            IqroCard(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              child: Column(
+                children: <Widget>[
+                  const AppUpdateTile(),
+                  IqroListTile(
+                    key: const ValueKey('more-notifications'),
+                    icon: Icons.notifications_none_outlined,
+                    title: context.l10n.notificationsTitle,
+                    subtitle: context.l10n.notificationsMoreHint,
+                    onTap: () => context.push('/reminders'),
                   ),
                   const Divider(height: 1),
                   IqroListTile(
@@ -75,6 +122,13 @@ class MoreScreen extends ConsumerWidget {
                     title: context.l10n.homeDownloads,
                     subtitle: context.l10n.offlineStorageSettingsSubtitle,
                     onTap: () => context.push('/settings/offline-storage'),
+                  ),
+                  const Divider(height: 1),
+                  IqroListTile(
+                    icon: Icons.person_outline,
+                    title: context.l10n.personalProfile,
+                    subtitle: context.l10n.guestSyncHint,
+                    onTap: () => context.push('/account'),
                   ),
                 ],
               ),

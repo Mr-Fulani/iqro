@@ -45,6 +45,7 @@ import '../features/dua/dua_topics.dart';
 import '../features/feedback/feedback_models.dart';
 import '../features/feedback/feedback_repository.dart';
 import '../features/memorization/memorization_repository.dart';
+import '../features/more/store_review_prompt.dart';
 import '../features/plan/plan_repository.dart';
 import '../features/plan/plan_widget_service.dart';
 import '../features/prayer/prayer_repository.dart';
@@ -111,6 +112,10 @@ final audioOfflineRepositoryProvider = Provider<AudioOfflineRepository>(
 final audioPlaybackSyncProvider = Provider<AudioPlaybackSyncService>(
   (ref) => _missing('AudioPlaybackSyncService'),
 );
+final storeReviewPromptProvider = Provider<StoreReviewPrompt>(
+  (ref) => StoreReviewPrompt(ref.watch(preferencesStoreProvider)),
+);
+
 final planRepositoryProvider = Provider<PlanRepository>(
   (ref) => _missing('PlanRepository'),
 );
@@ -1636,6 +1641,9 @@ final reminderProvider =
         database: database,
         accountScope: boundScope,
         locale: () => ref.read(appPreferencesProvider).locale,
+        afterPrayerPages: (scope) async => afterPrayerPagesFor(
+          await ref.read(planRepositoryProvider).cached(accountScope: scope),
+        ),
       );
     });
 
@@ -1732,6 +1740,11 @@ class PlanController extends StateNotifier<AsyncValue<DailyPlan>> {
 
   Future<void> setPrayerPages(String prayer, int pages) => _mutate(
     (scope) => _repository.setPrayerPages(prayer, pages, accountScope: scope),
+  );
+
+  Future<void> setPrayerPlanNotifications(bool enabled) => _mutate(
+    (scope) =>
+        _repository.setPrayerPlanNotifications(enabled, accountScope: scope),
   );
 
   Future<void> _mutate(

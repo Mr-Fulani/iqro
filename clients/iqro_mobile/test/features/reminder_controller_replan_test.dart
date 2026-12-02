@@ -95,6 +95,7 @@ class _RecordedNotifications extends NotificationGateway {
     required PrayerRepository prayerRepository,
     required String locale,
     required AccountScopeSnapshot accountScope,
+    Map<String, int>? afterPrayerPages,
   }) async {
     planned.add(rules);
     return ReminderSchedulingResult(
