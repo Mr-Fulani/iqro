@@ -1375,10 +1375,20 @@ class _AudioRepository implements AudioRepository {
         recitationId: recitationId,
         surah: surah,
         url: 'https://example.test/audio.mp3',
-        duration: const Duration(minutes: 1),
+        duration: const Duration(minutes: 5),
         offlineDownloadAllowed: false,
       ),
-      segments: const <AudioSegment>[],
+      // A timed reciter: an untimed surah would play whole and say so.
+      segments: <AudioSegment>[
+        for (var ayah = 1; ayah <= 286; ayah += 1)
+          AudioSegment(
+            ayahId: '$surah:$ayah',
+            surah: surah,
+            ayah: ayah,
+            start: Duration(milliseconds: (ayah - 1) * 1000),
+            end: Duration(milliseconds: ayah * 1000),
+          ),
+      ],
     );
   }
 
