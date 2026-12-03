@@ -1,5 +1,5 @@
 # ruff: noqa: RUF001
-"""The «Поделиться IQRO» message says what IQRO is instead of «спокойный способ».
+"""The «Поделиться IQRO» message says what IQRO is — first the reading trainer — instead of «спокойный способ».
 
 The app-invite campaign was filled in production with the app's former texts,
 so its message spoke to the sender («Поделитесь…») although it goes to the
@@ -20,10 +20,10 @@ FORMER = {
 }
 
 PLAIN = {
-    "ru": "IQRO — Коран с переводом и аудио, время намаза, ду’а и курсы в одном приложении.",
-    "en": "IQRO — the Quran with translation and audio, prayer times, duas and courses in one app.",
-    "ar": "إقرأ — القرآن مع الترجمة والتلاوة، ومواقيت الصلاة، والأدعية، والدورات في تطبيق واحد.",
-    "tr": "IQRO — meali ve sesli tilavetiyle Kur'an, namaz vakitleri, dualar ve kurslar tek uygulamada.",
+    "ru": "IQRO — тренажёр чтения Корана: читайте вслух, приложение проверяет. А ещё аудио, время намаза, ду’а и курсы.",
+    "en": "IQRO — a Quran reading trainer: read aloud and the app checks your reading. Plus audio, prayer times, duas and courses.",
+    "ar": "إقرأ — مدرّب لتلاوة القرآن: اقرأ بصوتك والتطبيق يتحقق من تلاوتك. ومعه التلاوات الصوتية ومواقيت الصلاة والأدعية والدورات.",
+    "tr": "IQRO — Kur'an okuma eğitmeni: sesli okuyun, uygulama okumanızı kontrol etsin. Ayrıca sesli tilavet, namaz vakitleri, dualar ve kurslar.",
 }
 
 

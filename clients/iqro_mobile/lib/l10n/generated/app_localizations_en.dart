@@ -1631,7 +1631,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareBody =>
-      'IQRO — the Quran with translation and audio, prayer times, duas and courses in one app.';
+      'IQRO — a Quran reading trainer: read aloud and the app checks your reading. Plus audio, prayer times, duas and courses.';
 
   @override
   String get shareButton => 'Share app';

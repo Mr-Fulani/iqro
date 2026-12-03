@@ -1626,7 +1626,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shareBody =>
-      'IQRO — meali ve sesli tilavetiyle Kur\'an, namaz vakitleri, dualar ve kurslar tek uygulamada.';
+      'IQRO — Kur\'an okuma eğitmeni: sesli okuyun, uygulama okumanızı kontrol etsin. Ayrıca sesli tilavet, namaz vakitleri, dualar ve kurslar.';
 
   @override
   String get shareButton => 'Uygulamayı paylaş';
