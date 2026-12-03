@@ -29,8 +29,11 @@ test("a shared ayah opens the surah in the reader at that ayah", async ({ page }
   await expect(page.locator(".quran-mode-switch .btn").first()).toHaveClass(/btn-primary/);
   await expect(page.locator(".app-header")).toBeVisible();
   await expect(ayah.locator(".ayah-play-button")).toBeVisible();
-  // A computer gets no banner.
-  await expect(page.getByTestId("app-banner")).toHaveCount(0);
+  // A computer gets both store badges and no single «Скачать» button.
+  const banner = page.getByTestId("app-banner");
+  await expect(banner).toBeVisible();
+  await expect(banner.getByTestId("google-play-badge")).toHaveAttribute("href", PLAY_URL);
+  await expect(banner.getByTestId("app-banner-store")).toHaveCount(0);
 });
 
 test("chats show the ayah and the du'a as a picture", async ({ page, request }) => {
@@ -55,7 +58,7 @@ test("chats show the ayah and the du'a as a picture", async ({ page, request }) 
 test.describe("on an Android phone", () => {
   test.use(withoutBrowserType(devices["Pixel 7"]));
 
-  test("the app's banner links to Google Play and stays closed", async ({ page }) => {
+  test("the app's banner links to Google Play and stays closed for the visit", async ({ page, context }) => {
     await page.goto(AYAH_PATH);
     const banner = page.getByTestId("app-banner");
     await expect(banner).toBeVisible();
@@ -76,6 +79,11 @@ test.describe("on an Android phone", () => {
     await page.goto("/ru/dua/hisn-al-muslim/1");
     await expect(page.locator(".dua-page")).toBeVisible();
     await expect(page.getByTestId("app-banner")).toHaveCount(0);
+
+    // A shared link opened later (a new tab) offers the app again.
+    const later = await context.newPage();
+    await later.goto("/ru/dua/hisn-al-muslim/1");
+    await expect(later.getByTestId("app-banner-store")).toHaveAttribute("href", PLAY_URL);
   });
 });
 

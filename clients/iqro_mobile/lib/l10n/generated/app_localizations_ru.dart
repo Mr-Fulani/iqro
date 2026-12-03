@@ -1634,7 +1634,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareBody =>
-      'Поделитесь спокойным способом читать и слушать Коран.';
+      'IQRO — Коран с переводом и аудио, время намаза, ду’а и курсы в одном приложении.';
 
   @override
   String get shareButton => 'Поделиться приложением';

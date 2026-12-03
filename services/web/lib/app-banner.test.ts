@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  APP_BANNER_QUIET_MS,
-  appBannerDismissed,
   appBannerPlatform,
   appBannerStoreUrl,
 } from "./app-banner.ts";
@@ -28,15 +26,4 @@ test("Android links to Google Play; an iPhone only once the App Store link is se
   assert.equal(appBannerStoreUrl("ios", { playStoreUrl: play, appStoreUrl: appStore }), appStore);
   assert.equal(appBannerStoreUrl(null, { playStoreUrl: play, appStoreUrl: appStore }), null);
   assert.equal(appBannerStoreUrl("android", {}), null);
-});
-
-test("a closed banner stays away for 14 days", () => {
-  const now = Date.UTC(2026, 10, 29);
-  assert.equal(appBannerDismissed(null, now), false);
-  assert.equal(appBannerDismissed("not a time", now), false);
-  assert.equal(appBannerDismissed(String(now - 1000), now), true);
-  assert.equal(appBannerDismissed(String(now - APP_BANNER_QUIET_MS + 1), now), true);
-  assert.equal(appBannerDismissed(String(now - APP_BANNER_QUIET_MS), now), false);
-  // A clock set back does not hide it for good.
-  assert.equal(appBannerDismissed(String(now + 60_000), now), false);
 });

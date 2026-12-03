@@ -237,13 +237,17 @@ const memory = new Map<string, Promise<Buffer>>();
 
 /** Renders once per key and process; the page cache keeps the response too. */
 export function cachedSharePreview(key: string, content: () => Promise<SharePreviewContent>): Promise<Buffer> {
+  return cachedPicture(key, () => content().then(renderSharePreview));
+}
+
+export function cachedPicture(key: string, render: () => Promise<Buffer>): Promise<Buffer> {
   const known = memory.get(key);
   if (known) {
     memory.delete(key);
     memory.set(key, known);
     return known;
   }
-  const picture = content().then(renderSharePreview);
+  const picture = render();
   memory.set(key, picture);
   picture.catch(() => memory.delete(key));
   while (memory.size > 64) memory.delete(memory.keys().next().value!);
@@ -259,7 +263,83 @@ export function sharePreviewResponse(picture: Buffer): Response {
   });
 }
 
+/** The IQRO poster's address: the og:image of every page without its own picture. */
+export function appPosterPath(locale: Locale): string {
+  return `/share-preview/${locale}/app?v=${SHARE_PREVIEW_VERSION}`;
+}
+
 /** The preview's address for a page's og:image. */
 export function sharePreviewPath(locale: Locale, kind: "quran" | "dua", ...parts: (string | number)[]): string {
   return `/share-preview/${locale}/${kind}/${parts.map((part) => encodeURIComponent(String(part))).join("/")}?v=${SHARE_PREVIEW_VERSION}`;
+}
+
+// The app's own preview: the link «Поделиться IQRO» (/download) and every page
+// without a picture of its own. Everything stands on the middle line, so the
+// square thumbnail some chats cut from the centre still shows the seal.
+const APP_POSTER_TAGLINE: Record<Locale, string> = {
+  ru: "Коран с переводом и аудио, время намаза, ду’а и курсы",
+  en: "The Quran with translation and audio, prayer times, duas and courses",
+  ar: "القرآن مع الترجمة والتلاوة، ومواقيت الصلاة، والأدعية، والدورات",
+  tr: "Meali ve sesli tilavetiyle Kur'an, namaz vakitleri, dualar ve kurslar",
+};
+const APP_POSTER_STORES = "Google Play · App Store · iqro.forum";
+
+export type AppPosterVariant = "seal" | "frame";
+
+const APP_POSTER_LAYOUT: Record<AppPosterVariant, {
+  seal: number; middle: number; name: number; tagline: number; taglineWidth: number; gap: number; stores: number;
+}> = {
+  // The Play Store banner's look: the seal large on plain emerald.
+  seal: { seal: 210, middle: 315, name: 84, tagline: 34, taglineWidth: 900, gap: 14, stores: 22 },
+  // The du'a and ayah previews' silk and frame, so all IQRO links look alike.
+  frame: { seal: 150, middle: 312, name: 64, tagline: 28, taglineWidth: 780, gap: 10, stores: 19 },
+};
+
+function plainEmerald(): Promise<Buffer> {
+  const { width, height } = SHARE_PREVIEW_SIZE;
+  return sharp(Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">`
+      + `<defs><radialGradient id="g" cx="50%" cy="42%" r="75%">`
+      + `<stop offset="0" stop-color="#0f6a50"/><stop offset="1" stop-color="#053428"/></radialGradient></defs>`
+      + `<rect width="100%" height="100%" fill="url(#g)"/></svg>`,
+  )).png().toBuffer();
+}
+
+/** The IQRO poster in the page's language, as JPEG 1200 × 630. */
+export async function renderAppPoster(locale: Locale, variant: AppPosterVariant = "seal"): Promise<Buffer> {
+  const layout = APP_POSTER_LAYOUT[variant];
+  const taglineFamily = locale === "ar" ? ARABIC_FAMILY : TEXT_FAMILY;
+  const [backdrop, stamp, name, tagline, stores] = await Promise.all([
+    variant === "frame"
+      ? sharp(path.join(shareCardDirectory(), "preview-emerald.jpg")).toBuffer()
+      : plainEmerald(),
+    sharp(path.join(process.cwd(), "public", "iqro-wax-seal.png"))
+      .resize(layout.seal, layout.seal, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png()
+      .toBuffer(),
+    renderText("IQRO", { family: TEXT_FAMILY, size: layout.name, width: 800 }),
+    renderText(APP_POSTER_TAGLINE[locale], { family: taglineFamily, size: layout.tagline, width: layout.taglineWidth }),
+    renderText(APP_POSTER_STORES, { family: TEXT_FAMILY, size: layout.stores, width: 900, alpha: 0.75 }),
+  ]);
+  // The seal, the name, the line and the stores, as one block on the middle.
+  const blockHeight = layout.seal + layout.gap - 6 + name.height + layout.gap + tagline.height
+    + layout.gap * 1.6 + stores.height;
+  const sealTop = Math.round(layout.middle - blockHeight / 2);
+  const layers: OverlayOptions[] = [
+    { input: stamp, left: Math.round(CENTRE.x - layout.seal / 2), top: sealTop },
+  ];
+  const place = async (layer: Rendered, y: number) => {
+    const left = Math.round(CENTRE.x - layer.width / 2);
+    layers.push({ input: await shadowOf(layer), left: left + 2, top: y + 3 });
+    layers.push({ input: layer.data, left, top: y });
+    return y + layer.height;
+  };
+  let y = sealTop + layout.seal + layout.gap - 6;
+  y = await place(name, y) + layout.gap;
+  y = await place(tagline, y) + layout.gap * 1.6;
+  await place(stores, Math.round(y));
+  return sharp(backdrop)
+    .composite(layers)
+    .jpeg({ quality: 86, mozjpeg: true })
+    .toBuffer();
 }

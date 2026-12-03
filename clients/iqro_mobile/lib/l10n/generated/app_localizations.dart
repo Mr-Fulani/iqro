@@ -3033,7 +3033,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareBody.
   ///
   /// In en, this message translates to:
-  /// **'Share a calm way to read and listen to the Quran.'**
+  /// **'IQRO — the Quran with translation and audio, prayer times, duas and courses in one app.'**
   String get shareBody;
 
   /// No description provided for @shareButton.

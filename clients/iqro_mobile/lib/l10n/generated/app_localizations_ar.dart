@@ -1609,7 +1609,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareTitle => 'ادعُ من تحب إلى إقرأ';
 
   @override
-  String get shareBody => 'شارك طريقة هادئة لقراءة القرآن والاستماع إليه.';
+  String get shareBody =>
+      'إقرأ — القرآن مع الترجمة والتلاوة، ومواقيت الصلاة، والأدعية، والدورات في تطبيق واحد.';
 
   @override
   String get shareButton => 'مشاركة التطبيق';

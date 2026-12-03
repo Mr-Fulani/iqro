@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import uuid
 from datetime import timedelta
+from importlib import import_module
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from django.apps import apps
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.test import RequestFactory
@@ -479,3 +481,34 @@ def test_openapi_includes_share_referral_contracts() -> None:
     assert "302" in schema["paths"]["/r/{code}"]["get"]["responses"]
     event_request = schema["paths"]["/api/v1/share/events"]["post"]["requestBody"]
     assert "application/json" in event_request["content"]
+
+
+@pytest.mark.django_db
+def test_app_invite_message_migration_replaces_only_the_former_text(
+    share_campaign: ShareCampaign,
+) -> None:
+    migration = import_module(
+        "quran_backend.modules.share_referrals.migrations.0003_app_invite_plain_message"
+    )
+    ShareCampaignCopy.objects.filter(campaign=share_campaign, locale="ru").update(
+        message=migration.FORMER["ru"]
+    )
+    version = ShareCampaign.objects.get(pk=share_campaign.pk).config_version
+
+    migration.forwards(apps, None)
+
+    copies = {
+        copy.locale: copy.message
+        for copy in ShareCampaignCopy.objects.filter(campaign=share_campaign)
+    }
+    assert copies["ru"] == migration.PLAIN["ru"]
+    assert "спокойн" not in copies["ru"]
+    # A text edited in the admin stays as it is.
+    assert copies["en"] == "Join me in IQRO."
+    assert ShareCampaign.objects.get(pk=share_campaign.pk).config_version == version + 1
+
+    migration.backwards(apps, None)
+    assert (
+        ShareCampaignCopy.objects.get(campaign=share_campaign, locale="ru").message
+        == (migration.FORMER["ru"])
+    )

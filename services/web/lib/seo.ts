@@ -7,6 +7,7 @@ import {
 import { translate } from "./translate";
 import { localizedAlternates, localizedPath } from "./routing";
 import { appStoreAppId } from "./store-badge";
+import { appPosterPath, SHARE_PREVIEW_SIZE } from "./share-preview";
 
 export const SITE_NAME = "IQRO";
 export const LOCAL_SITE_URL = "http://localhost:3000";
@@ -105,9 +106,8 @@ export function createRootMetadata(locale: Locale): Metadata {
         .map((item) => OPEN_GRAPH_LOCALES[item]),
       images: [
         {
-          url: "/opengraph-image",
-          width: 1200,
-          height: 630,
+          url: appPosterPath(locale),
+          ...SHARE_PREVIEW_SIZE,
           alt: SITE_NAME,
         },
       ],
@@ -116,7 +116,7 @@ export function createRootMetadata(locale: Locale): Metadata {
       card: "summary_large_image",
       title,
       description,
-      images: ["/opengraph-image"],
+      images: [appPosterPath(locale)],
     },
     other: {
       "p:domain_verify": "e7570247a1ff85e692e4650cf140775b",
@@ -151,7 +151,7 @@ export function createContentMetadata(
   const canonical = localizedPath(locale, path);
   const picture = image
     ? { url: image.url, width: image.width, height: image.height, alt: image.alt ?? title }
-    : { url: "/opengraph-image", width: 1200, height: 630, alt: SITE_NAME };
+    : { url: appPosterPath(locale), ...SHARE_PREVIEW_SIZE, alt: SITE_NAME };
 
   return {
     title,
