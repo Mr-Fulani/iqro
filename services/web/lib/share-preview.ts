@@ -306,7 +306,7 @@ function plainEmerald(): Promise<Buffer> {
 }
 
 /** The IQRO poster in the page's language, as JPEG 1200 × 630. */
-export async function renderAppPoster(locale: Locale, variant: AppPosterVariant = "seal"): Promise<Buffer> {
+export async function renderAppPoster(locale: Locale, variant: AppPosterVariant = "frame"): Promise<Buffer> {
   const layout = APP_POSTER_LAYOUT[variant];
   const taglineFamily = locale === "ar" ? ARABIC_FAMILY : TEXT_FAMILY;
   const [backdrop, stamp, name, tagline, stores] = await Promise.all([

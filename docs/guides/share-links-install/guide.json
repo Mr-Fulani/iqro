@@ -8,7 +8,7 @@
   "reel": {
     "hook": "Поделились IQRO?",
     "lead": "Вот что увидит получатель",
-    "cover": "src/poster-seal-ru.jpg",
+    "cover": "src/poster-frame-ru.jpg",
     "cta": "IQRO — Коран, аудио и намаз",
     "cta_lead": "Google Play · App Store · iqro.forum"
   },
@@ -18,7 +18,7 @@
       "platform": "both",
       "title": "Приглашение в чате — постер IQRO",
       "shots": [
-        {"src": "src/poster-seal-ru.jpg", "frame": "plain"}
+        {"src": "src/poster-frame-ru.jpg", "frame": "plain"}
       ],
       "steps": [
         "Под ссылкой iqro.forum/download — печать IQRO и что есть в приложении.",
