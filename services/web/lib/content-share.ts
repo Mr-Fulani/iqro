@@ -10,28 +10,21 @@ export type ContentShareText = {
   /** The line under the meaning on the picture: «Аль-Бакара · 2:286», or the du'a's source. */
   cardReference?: string;
   translation: string;
-  /** A practical line, such as how many times a du'a is said. Only the message has it, as in the app. */
-  note?: string;
-  /** Where it comes from: the du'a's sources. */
-  reference: string;
 };
 
 /**
- * The message of the app (contentShareText): the title, the Arabic, the
- * meaning in quotes, the note, the source and the link.
+ * The message of the app (contentShareText): the Arabic, the meaning in
+ * quotes and the link. No title or source: a WhatsApp status prints the whole
+ * text under the picture, and the picture already names the source.
  */
 export function contentShareText(
-  title: string,
-  { arabic, translation, note = "", reference }: ContentShareText,
+  { arabic, translation }: ContentShareText,
   readInIqro: string,
   url: string,
 ): string {
   return [
-    title,
     arabic.trim(),
     translation.trim() && `«${translation.trim()}»`,
-    note.trim(),
-    reference.trim(),
     `${readInIqro}: ${url}`,
   ].filter(Boolean).join("\n\n");
 }

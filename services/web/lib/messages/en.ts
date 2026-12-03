@@ -1113,7 +1113,6 @@ const en: Messages = {
   "contentShare.readInIqro": "Read in IQRO",
   "duaShare.action": "Share dua",
   "duaShare.previewAlt": "Image of dua #{number}",
-  "duaShare.repetitions": "Repetitions",
   "notes.title": "Notes",
   "notes.description": "Your notes on Quran ayahs. They sync with the IQRO app.",
   "notes.empty": "No notes yet. Add a note to an ayah in the Quran reader.",

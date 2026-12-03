@@ -77,7 +77,7 @@ export default function ContentShareDialog({
     const objectUrls: string[] = [];
     void Promise.resolve().then(load).then(async (content) => {
       if (cancelled) return;
-      setText(contentShareText(title, content, readInIqro, url));
+      setText(contentShareText(content, readInIqro, url));
       const cards = await renderShareCards({ ...content, cardReference: content.cardReference ?? title }, style);
       if (cancelled) return;
       setShown(0);

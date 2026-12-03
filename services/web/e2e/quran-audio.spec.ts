@@ -3062,7 +3062,7 @@ test("text mode ends ayahs with the app's marker and shares an ayah picture thro
   await expect.poll(() => page.evaluate(() => (window as unknown as { sharedAyah?: unknown }).sharedAyah))
     .toEqual({
       title: "Аль-Анам · 6:1",
-      text: `Аль-Анам · 6:1\n\n${ayahs[0].text_uthmani}\n\n«Хвала Аллаху»\n\nЧитать в IQRO: ${link}`,
+      text: `${ayahs[0].text_uthmani}\n\n«Хвала Аллаху»\n\nЧитать в IQRO: ${link}`,
       file: { name: "iqro-6-1.jpg", type: "image/jpeg", width: 1080, height: 1350 },
     });
   await dialog.getByRole("button", { name: "Закрыть" }).click();
@@ -3246,7 +3246,7 @@ test("selected words are shared as a part of the ayah: its words alone, no meani
   const link = new URL("/ru/quran/madani-hafs/surah/6/ayah/2", page.url()).href;
   await expect.poll(shared).toMatchObject({
     title: "Аль-Анам · из аята 6:2",
-    text: `Аль-Анам · из аята 6:2\n\n${ayahs[1].text_uthmani.split(" ").slice(0, 2).join(" ")}\n\nЧитать в IQRO: ${link}`,
+    text: `${ayahs[1].text_uthmani.split(" ").slice(0, 2).join(" ")}\n\nЧитать в IQRO: ${link}`,
   });
 });
 
@@ -3263,7 +3263,7 @@ test("without the share dialog's code an ayah still goes as text, and the next p
   const link = new URL("/ru/quran/madani-hafs/surah/6/ayah/1", page.url()).href;
   await expect.poll(shared).toEqual({
     title: "Аль-Анам · 6:1",
-    text: `Аль-Анам · 6:1\n\n${ayahs[0].text_uthmani}\n\n«Хвала Аллаху»\n\nЧитать в IQRO: ${link}`,
+    text: `${ayahs[0].text_uthmani}\n\n«Хвала Аллаху»\n\nЧитать в IQRO: ${link}`,
     files: 0,
   });
   await expect(page.getByRole("dialog")).toHaveCount(0);

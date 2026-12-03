@@ -116,7 +116,6 @@ async function ayahShareText(target: AyahShareTarget): Promise<ContentShareText>
     arabicEnd: target.part ? "" : ayahEndSign(ayah),
     cardReference: target.title,
     translation: meaning,
-    reference: "",
   };
 }
 

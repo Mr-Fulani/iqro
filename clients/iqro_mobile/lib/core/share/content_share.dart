@@ -37,8 +37,6 @@ class ContentShare {
     this.arabicEnd = '',
     this.cardReference = '',
     this.translation = '',
-    this.note = '',
-    this.reference = '',
   });
 
   /// «Аль-Бакара · 2:255», or the du'a's chapter.
@@ -57,35 +55,27 @@ class ContentShare {
   /// the du'a's source.
   final String cardReference;
   final String translation;
-
-  /// A practical line, such as how many times a du'a is said.
-  final String note;
-
-  /// Where it comes from: the du'a's source, shown under the meaning.
-  final String reference;
   final String url;
 
   /// «Читать в IQRO» in the reader's language.
   final String readInIqro;
 }
 
-/// The message: the title, the Arabic, the meaning in quotes, the source
-/// and the link.
+/// The message: the Arabic, the meaning in quotes and the link. No title or
+/// source: a WhatsApp status prints the whole text under the picture, and the
+/// picture already names the source.
 String contentShareText(ContentShare share) {
   final blocks = <String>[
-    share.title.trim(),
     share.arabic.trim(),
     if (share.translation.trim().isNotEmpty) '«${share.translation.trim()}»',
-    if (share.note.trim().isNotEmpty) share.note.trim(),
-    if (share.reference.trim().isNotEmpty) share.reference.trim(),
     '${share.readInIqro}: ${share.url}',
   ];
   return blocks.where((block) => block.isNotEmpty).join('\n\n');
 }
 
-/// The subject (an email's subject line) for the message. The title already
-/// opens the text, and on iPhone messengers such as Telegram print the subject
-/// above the text too, so there the title would show twice: no subject on iOS.
+/// The subject (an email's subject line) for the message. On iPhone
+/// messengers such as Telegram print the subject above the text, which is to
+/// hold only the Arabic and its meaning: no subject on iOS.
 String? contentShareSubject(ContentShare share, TargetPlatform platform) =>
     platform == TargetPlatform.iOS ? null : share.title;
 

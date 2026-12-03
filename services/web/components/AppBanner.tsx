@@ -103,8 +103,9 @@ export function AppBanner() {
         </a>
       ) : (
         <span className="app-banner-badges">
-          <GooglePlayBadge />
+          {/* Apple asks for its badge first beside other stores' badges. */}
           <AppStoreBadge />
+          <GooglePlayBadge />
         </span>
       )}
     </aside>

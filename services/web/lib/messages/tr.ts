@@ -1113,7 +1113,6 @@ const tr: Messages = {
   "contentShare.readInIqro": "IQRO'da oku",
   "duaShare.action": "Duayı paylaş",
   "duaShare.previewAlt": "#{number} duasının görseli",
-  "duaShare.repetitions": "Tekrar",
   "notes.title": "Notlar",
   "notes.description": "Kur'an ayetlerine aldığınız notlar. IQRO uygulamasıyla eşitlenir.",
   "notes.empty": "Henüz not yok. Kur'an okuyucusunda bir ayete not ekleyin.",

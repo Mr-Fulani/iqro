@@ -238,11 +238,10 @@ test("a dua is shared as the app's picture through Web Share", async ({ page }) 
   await expect.poll(() => page.evaluate(() => (window as unknown as { sharedDua?: unknown }).sharedDua))
     .toEqual({
       title,
+      // Only the du'a and its meaning: a WhatsApp status prints the whole text.
       text: [
-        title,
         duaArabic,
         "«Хвала Аллаху, воскресившему нас после того, как Он умертвил нас, и к Нему воскресение.»",
-        "Молитвы из Корана и Сунны · Al-Bukhari 6314; Muslim 2711.",
         `Читать в IQRO: ${link}`,
       ].join("\n\n"),
       file: { name: "iqro-hisn-al-muslim-1.jpg", type: "image/jpeg", width: 1080, height: 1920 },
@@ -267,10 +266,8 @@ test("without the share dialog's code a dua still goes as text, and the next pre
   const copied = () => page.evaluate(() => (window as unknown as { copiedTexts: string[] }).copiedTexts);
   const link = new URL("/ru/dua/hisn-al-muslim/1", page.url()).href;
   const text = [
-    "Слова поминания при пробуждении ото сна · #1",
     duaArabic,
     "«Хвала Аллаху, воскресившему нас после того, как Он умертвил нас, и к Нему воскресение.»",
-    "Молитвы из Корана и Сунны · Al-Bukhari 6314; Muslim 2711.",
     `Читать в IQRO: ${link}`,
   ].join("\n\n");
 
@@ -337,9 +334,7 @@ test("an Arabic dua picture downloads where files cannot be shared", async ({ pa
     .toEqual({
       title,
       text: [
-        title,
         duaArabic,
-        "حصن المسلم من أذكار الكتاب والسنة · Al-Bukhari 6314; Muslim 2711.",
         `اقرأ في IQRO: ${link}`,
       ].join("\n\n"),
       files: 0,

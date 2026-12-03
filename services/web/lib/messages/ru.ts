@@ -1116,7 +1116,6 @@ const ru = {
   "contentShare.readInIqro": "Читать в IQRO",
   "duaShare.action": "Поделиться ду’а",
   "duaShare.previewAlt": "Картинка ду’а #{number}",
-  "duaShare.repetitions": "Повторений",
   "notes.title": "Заметки",
   "notes.description": "Ваши заметки к аятам Корана. Они синхронизируются с приложением IQRO.",
   "notes.empty": "Пока нет заметок. Добавьте заметку к аяту в читалке Корана.",

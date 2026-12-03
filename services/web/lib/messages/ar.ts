@@ -1113,7 +1113,6 @@ const ar: Messages = {
   "contentShare.readInIqro": "اقرأ في IQRO",
   "duaShare.action": "مشاركة الدعاء",
   "duaShare.previewAlt": "صورة الدعاء #{number}",
-  "duaShare.repetitions": "التكرارات",
   "notes.title": "ملاحظات",
   "notes.description": "ملاحظاتك على آيات القرآن، تتزامن مع تطبيق IQRO.",
   "notes.empty": "لا توجد ملاحظات بعد. أضف ملاحظة إلى آية في قارئ القرآن.",

@@ -24,12 +24,12 @@ async function expectBadge(badge: Locator, locale: string, label: string) {
 }
 
 for (const [locale, label] of Object.entries(LABELS)) {
-  test(`App Store badge once per page and first among the stores: ${locale}`, async ({ page }) => {
+  test(`App Store badge first among the stores, in the footer of every page: ${locale}`, async ({ page }) => {
     test.slow(); // two pages
-    // Home: the app card has the stores' badges, so the footer does not repeat them.
+    // Home: the app card and the footer both have the stores' badges.
     await page.goto(`/${locale}`);
-    await expect(page.getByTestId("app-store-badge")).toHaveCount(1);
-    await expect(page.locator(".footer-app-stores")).toHaveCount(0);
+    await expect(page.getByTestId("app-store-badge")).toHaveCount(2);
+    await expectBadge(page.locator(".footer-app-stores").getByTestId("app-store-badge"), locale, label);
     const card = page.getByTestId("home-app-card");
     await expectBadge(card.getByTestId("app-store-badge"), locale, label);
     // Apple asks for its badge first in a row of stores' badges.
