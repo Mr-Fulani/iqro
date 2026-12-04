@@ -10161,13 +10161,17 @@ html:has(.reader-swipe-surface) body {
 /* A computer: the strip scrolls with the page and holds both store badges. */
 .app-banner-desktop {
   position: static;
+  /* A narrow window: the badges move under the text, not past the edge. */
+  flex-wrap: wrap;
 }
 
 .app-banner-badges {
   display: flex;
+  flex-wrap: wrap;
   flex: none;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
 }
 
 .app-banner-badges a {
