@@ -1111,25 +1111,29 @@ class _PrayerStep extends StatelessWidget {
               asrMethod == 'hanafi' ? l10n.asrHanafiHint : l10n.asrStandardHint,
             ),
             const SizedBox(height: 20),
-            DropdownButtonFormField<String>(
-              key: const Key('onboarding-method'),
-              initialValue: methodCode,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.calculationMethod),
-              items: methods
-                  .map(
-                    (method) => DropdownMenuItem<String>(
-                      value: method.code,
-                      child: Text(
-                        method.nameFor(locale),
-                        overflow: TextOverflow.ellipsis,
+            // Rebuilt when a new place brings its usual method.
+            KeyedSubtree(
+              key: ValueKey<String?>(methodCode),
+              child: DropdownButtonFormField<String>(
+                key: const Key('onboarding-method'),
+                initialValue: methodCode,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.calculationMethod),
+                items: methods
+                    .map(
+                      (method) => DropdownMenuItem<String>(
+                        value: method.code,
+                        child: Text(
+                          method.nameFor(locale),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                  )
-                  .toList(growable: false),
-              onChanged: (value) {
-                if (value != null) onMethod(value);
-              },
+                    )
+                    .toList(growable: false),
+                onChanged: (value) {
+                  if (value != null) onMethod(value);
+                },
+              ),
             ),
           ],
         ],

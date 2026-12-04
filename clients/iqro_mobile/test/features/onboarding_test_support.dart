@@ -103,13 +103,22 @@ class FakeOnboardingServices implements OnboardingServices {
         cityId: city.id,
       );
 
+  /// The usual method of any place the user picks, when the test sets one.
+  String? usualMethod;
+  final methodChosenOnSave = <bool>[];
+
+  @override
+  Future<String?> usualMethodCode(PrayerLocation location) async => usualMethod;
+
   @override
   Future<void> savePrayerProfile({
     required PrayerMethod method,
     required String asrMethod,
     required String locale,
+    bool methodChosen = false,
   }) async {
     savedProfiles.add((method.code, asrMethod));
+    methodChosenOnSave.add(methodChosen);
   }
 
   @override

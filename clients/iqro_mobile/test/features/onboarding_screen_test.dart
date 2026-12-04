@@ -206,6 +206,28 @@ void main() {
     expect(find.text(_ru.currentLocation), findsOneWidget);
   });
 
+  testWidgets('a chosen place brings its usual method, until one is picked '
+      'by hand', (tester) async {
+    final services = FakeOnboardingServices()..usualMethod = 'dubai';
+    await pumpOnboarding(
+      tester,
+      services: services,
+      stored: const <String, Object>{'locale': 'ru'},
+      initialStep: OnboardingStep.prayer,
+      analytics: false,
+    );
+    expect(find.text('Всемирная исламская лига'), findsOneWidget);
+
+    await _tap(tester, 'onboarding-use-location');
+    expect(find.text('Дубай'), findsOneWidget);
+    expect(find.text('Всемирная исламская лига'), findsNothing);
+    await _tap(tester, 'onboarding-next');
+
+    expect(services.savedProfiles, <(String, String)>[('dubai', 'standard')]);
+    // Not chosen by hand: it goes on following the place.
+    expect(services.methodChosenOnSave, <bool>[false]);
+  });
+
   testWidgets('offline prayer setup can still be skipped', (tester) async {
     await pumpOnboarding(
       tester,

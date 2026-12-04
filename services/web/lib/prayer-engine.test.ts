@@ -18,6 +18,8 @@ import {
   defaultPrayerMethod,
   isValidPrayerAdjustment,
   isValidPrayerDate,
+  recommendedPrayerMethodCode,
+  shouldSuggestPrayerMethod,
 } from "./prayer-input.ts";
 import { magneticDeclination } from "./geomag.ts";
 import {
@@ -365,7 +367,7 @@ test("distance to the Kaaba separates the Haram from the rest of Makkah", () => 
   assert.equal(distanceToKaabaMeters(100, 0), null);
 });
 
-test("new visitors start with the Muslim World League method", () => {
+test("without a country table the starting method is the Muslim World League", () => {
   const methods = [
     { code: "dubai", available: true },
     { code: "muslim-world-league", available: true },
@@ -384,3 +386,124 @@ test("new visitors start with the Muslim World League method", () => {
   );
   assert.equal(defaultPrayerMethod([]), undefined);
 });
+
+const regionalDefaults = {
+  fallback: "muslim-world-league",
+  countries: { TR: "diyanet", SA: "umm-al-qura", IN: "karachi" },
+  timezones: {
+    "Europe/Istanbul": "TR",
+    "Asia/Istanbul": "TR",
+    "Asia/Riyadh": "SA",
+    "Asia/Calcutta": "IN",
+  },
+};
+
+test("the starting method is the usual one of the place's country", () => {
+  const methods = ["muslim-world-league", "diyanet", "umm-al-qura", "karachi"].map((code) => ({
+    code,
+    available: true,
+  }));
+  const usual = (place: { countryCode?: string | null; timezone?: string | null }) =>
+    defaultPrayerMethod(methods, regionalDefaults, place)?.code;
+  // The timezone tells the country, old timezone names included.
+  assert.equal(usual({ timezone: "Europe/Istanbul" }), "diyanet");
+  assert.equal(usual({ timezone: "Asia/Istanbul" }), "diyanet");
+  assert.equal(usual({ timezone: "Asia/Calcutta" }), "karachi");
+  // A city from the search names its country, which wins over the timezone.
+  assert.equal(usual({ countryCode: "sa", timezone: "Europe/Istanbul" }), "umm-al-qura");
+  // A country outside the table, an unknown timezone, no place at all.
+  assert.equal(usual({ countryCode: "RU", timezone: "Europe/Moscow" }), "muslim-world-league");
+  assert.equal(usual({ timezone: "Europe/Istanbu" }), "muslim-world-league");
+  assert.equal(usual({}), "muslim-world-league");
+  assert.equal(recommendedPrayerMethodCode(null, { timezone: "Europe/Istanbul" }), "muslim-world-league");
+  // The catalog may lack the usual method: the old starting method stands in.
+  assert.equal(
+    defaultPrayerMethod(
+      [
+        { code: "muslim-world-league", available: true },
+        { code: "diyanet", available: false },
+      ],
+      regionalDefaults,
+      { timezone: "Europe/Istanbul" },
+    )?.code,
+    "muslim-world-league",
+  );
+});
+
+test("a visitor from before the country table is asked once, never moved", () => {
+  const ask = (input: Partial<Parameters<typeof shouldSuggestPrayerMethod>[0]>) =>
+    shouldSuggestPrayerMethod({
+      selectedCode: "muslim-world-league",
+      recommendedCode: "diyanet",
+      followsPlace: false,
+      ...input,
+    });
+  assert.equal(ask({}), true);
+  // Declined once: not offered again for the same method.
+  assert.equal(ask({ dismissedCode: "diyanet" }), false);
+  assert.equal(ask({ dismissedCode: "umm-al-qura" }), true);
+  // A method that was certainly chosen by hand is left alone.
+  assert.equal(ask({ selectedCode: "egyptian" }), false);
+  // Nothing to offer where the usual method is the one in use.
+  assert.equal(ask({ recommendedCode: "muslim-world-league" }), false);
+  assert.equal(ask({ recommendedCode: undefined }), false);
+  // A method that follows the place needs no question.
+  assert.equal(ask({ followsPlace: true }), false);
+});
+
+const diyanetFixture = JSON.parse(
+  readFileSync(
+    new URL("../../backend/tests/fixtures/prayer_times/diyanet_2026.json", import.meta.url),
+    "utf8",
+  ),
+) as {
+  timezone: string;
+  tolerance_minutes: number;
+  method: { code: string; fajr_angle: number; isha_angle: number; adjustments: Record<string, number> };
+  cities: Array<{
+    id: string;
+    latitude: number;
+    longitude: number;
+    days: Array<{ date: string; calculated: string[]; published: string[] }>;
+  }>;
+};
+
+for (const city of diyanetFixture.cities) {
+  test(`Diyanet matches the backend, the app and the published timetable: ${city.id}`, () => {
+    const clock = new Intl.DateTimeFormat("en-GB", {
+      timeZone: diyanetFixture.timezone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+    for (const day of city.days) {
+      const { result } = calculateForCivilDate(
+        {
+          latitude: city.latitude,
+          longitude: city.longitude,
+          date: day.date,
+          method: {
+            code: diyanetFixture.method.code,
+            fajrAngle: diyanetFixture.method.fajr_angle,
+            ishaAngle: diyanetFixture.method.isha_angle,
+            ishaIntervalMinutes: null,
+            adjustments: diyanetFixture.method.adjustments,
+          },
+          highLatitudeRule: "middle_of_night",
+          polarResolution: "unresolved",
+        },
+        diyanetFixture.timezone,
+      );
+      const calculated = PRAYER_CODES.map((code) => clock.format(new Date(result.timesUtc[code])));
+      assert.deepEqual(calculated, day.calculated, day.date);
+      calculated.forEach((value, index) => {
+        assert.ok(
+          Math.abs(minutes(value) - minutes(day.published[index])) <=
+            diyanetFixture.tolerance_minutes,
+          `${day.date} ${PRAYER_CODES[index]}: ${value} vs ${day.published[index]}`,
+        );
+      });
+    }
+  });
+}

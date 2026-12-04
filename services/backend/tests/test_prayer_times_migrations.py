@@ -15,7 +15,9 @@ from quran_backend.modules.prayer_times.models import (
 )
 
 PREVIOUS_MIGRATION = "0005_load_prayer_cities"
-RELEASE_MIGRATION = "0006_release_tzdb_2026e"
+# 0006 publishes the release. The models read below know the Turkish method names,
+# so the schema has to be at 0007, which adds that column and no release.
+RELEASE_MIGRATION = "0007_prayermethod_name_tr"
 
 
 def _targets(executor: MigrationExecutor, migration: str) -> list[tuple[str, str]]:
@@ -32,9 +34,12 @@ def _migrate(migration: str) -> MigrationExecutor:
 
 
 def _held(release: PrayerConfigRelease) -> dict[str, tuple[str, str]]:
+    # Only these columns: after the rollback the method table lacks newer ones.
     return {
-        item.method.code: (str(item.id), item.checksum_sha256)
-        for item in release.method_configurations.select_related("method")
+        code: (str(item_id), checksum)
+        for code, item_id, checksum in release.method_configurations.values_list(
+            "method__code", "id", "checksum_sha256"
+        )
     }
 
 

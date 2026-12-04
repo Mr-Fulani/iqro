@@ -7,6 +7,7 @@ class PrayerCity {
     required this.latitude,
     required this.longitude,
     required this.timezone,
+    this.countryCode,
   });
 
   /// A place found by the server's city search (GeoNames): it carries one
@@ -17,6 +18,7 @@ class PrayerCity {
     required this.latitude,
     required this.longitude,
     required this.timezone,
+    this.countryCode,
   }) : id = 'geonames:$geonameId',
        names = <String, String>{'en': name};
 
@@ -25,6 +27,10 @@ class PrayerCity {
   final double latitude;
   final double longitude;
   final String timezone;
+
+  /// The country of a found place (ISO code); the curated cities leave it to
+  /// their timezone.
+  final String? countryCode;
 
   String nameFor(String locale) => names[locale] ?? names['en'] ?? id;
 

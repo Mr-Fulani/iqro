@@ -41,6 +41,11 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
   PrayerPreferences? _preferences;
   Object? _error;
   String? _selectedMethodCode;
+  // The usual method of the place, whether the selected one follows the place,
+  // and the suggested method the user declined.
+  String? _usualMethodCode;
+  var _methodFollowsPlace = false;
+  String? _dismissedSuggestion;
   String? _ownerId;
   String? _profileOwnerId;
   var _loading = false;
@@ -81,6 +86,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
       _location = null;
       _preferences = null;
       _selectedMethodCode = null;
+      _usualMethodCode = null;
+      _methodFollowsPlace = false;
+      _dismissedSuggestion = null;
       _error = null;
       _profileOwnerId = null;
       _profileLoading = false;
@@ -96,6 +104,18 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         .where((method) => method.code == _selectedMethodCode)
         .firstOrNull;
     final locale = Localizations.localeOf(context).languageCode;
+    final usualMethod = methodItems
+        .where((method) => method.code == _usualMethodCode)
+        .firstOrNull;
+    final suggestUsualMethod =
+        selectedMethod != null &&
+        usualMethod != null &&
+        shouldSuggestPrayerMethod(
+          selectedCode: selectedMethod.code,
+          recommendedCode: usualMethod.code,
+          followsPlace: _methodFollowsPlace,
+          dismissedCode: _dismissedSuggestion,
+        );
     final locationName =
         _location?.placeName(locale) ?? context.l10n.currentLocation;
     if (widget.openQibla && !_qiblaOpened && _location != null) {
@@ -224,6 +244,45 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
               ),
             ],
             const SizedBox(height: 22),
+            if (suggestUsualMethod) ...<Widget>[
+              IqroCard(
+                key: const Key('prayer-method-suggestion'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      context.l10n.prayerMethodSuggestion(
+                        usualMethod.nameFor(locale),
+                        selectedMethod.nameFor(locale),
+                      ),
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: <Widget>[
+                        FilledButton(
+                          key: const Key('prayer-method-suggestion-accept'),
+                          onPressed: _savingSettings
+                              ? null
+                              : () => _acceptUsualMethod(usualMethod),
+                          child: Text(
+                            context.l10n.prayerMethodSuggestionAccept,
+                          ),
+                        ),
+                        TextButton(
+                          key: const Key('prayer-method-suggestion-keep'),
+                          onPressed: () => _keepMethod(usualMethod),
+                          child: Text(context.l10n.prayerMethodSuggestionKeep),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
             IqroCard(
               child: DropdownButtonFormField<String>(
                 key: ValueKey(_selectedMethodCode),
@@ -232,14 +291,39 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
                 decoration: InputDecoration(
                   labelText: context.l10n.calculationMethod,
                   prefixIcon: const Icon(Icons.calculate_outlined),
+                  helperText:
+                      _methodFollowsPlace &&
+                          selectedMethod != null &&
+                          selectedMethod.code == _usualMethodCode
+                      ? context.l10n.prayerMethodAuto
+                      : null,
+                  helperMaxLines: 3,
                 ),
+                // The closed field shows the name alone; the open list also
+                // marks the usual method of the place.
+                selectedItemBuilder: (context) => methodItems
+                    .map(
+                      (method) => Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          method.nameFor(locale),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    )
+                    .toList(growable: false),
                 items: methodItems
                     .map(
                       (method) => DropdownMenuItem<String>(
                         value: method.code,
                         child: Text(
-                          method.nameFor(locale),
+                          method.code == _usualMethodCode
+                              ? context.l10n.prayerMethodRecommended(
+                                  method.nameFor(locale),
+                                )
+                              : method.nameFor(locale),
                           overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
                         ),
                       ),
                     )
@@ -261,15 +345,21 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
                             (_preferences ??
                                     PrayerPreferences.defaultsFor(method))
                                 .forMethod(method);
+                        // A method chosen by hand stays, wherever the place
+                        // moves, and the usual one is not offered again.
                         setState(() {
                           _selectedMethodCode = code;
                           _preferences = preferences;
+                          _methodFollowsPlace = false;
                         });
                         await _savePreferences(
                           method,
                           preferences,
                           scope: scope,
+                          followsPlace: false,
                         );
+                        final usual = _usualMethodCode;
+                        if (usual != null) await _keepMethodFor(usual, scope);
                       },
               ),
             ),
@@ -610,6 +700,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         _profileOwnerId = expectedOwnerId;
         _profileLoading = false;
       });
+      await _readMethodChoice(methods, scope);
       final schedule = await ref
           .read(prayerRepositoryProvider)
           .calculateForStoredLocation(
@@ -633,6 +724,94 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
     }
   }
 
+  /// What is stored about the method, and the usual method of the place.
+  Future<void> _readMethodChoice(
+    List<PrayerMethod> methods,
+    AccountScopeSnapshot scope,
+  ) async {
+    final repository = ref.read(prayerRepositoryProvider);
+    final choice = await repository.methodChoice(accountScope: scope);
+    final usual = await repository.usualMethod(
+      methods: methods,
+      accountScope: scope,
+    );
+    ref.read(localDatabaseProvider).ensureCurrent(scope);
+    if (!mounted || _ownerId != scope.userId) return;
+    setState(() {
+      _methodFollowsPlace = choice.followsPlace;
+      _dismissedSuggestion = choice.dismissedSuggestion;
+      _usualMethodCode = usual.code;
+    });
+  }
+
+  /// After the place changed: a method that follows the place moves to the
+  /// usual one there, with the times, the reminders and the widget. Returns
+  /// whether it moved.
+  Future<bool> _followPlace(
+    PrayerLocation location,
+    AccountScopeSnapshot scope,
+  ) async {
+    final methods = ref.read(prayerMethodsProvider).valueOrNull;
+    if (methods == null || methods.isEmpty) return false;
+    final next = await ref
+        .read(prayerRepositoryProvider)
+        .methodToFollowPlace(
+          methods: methods,
+          location: location,
+          accountScope: scope,
+        );
+    await _readMethodChoice(methods, scope);
+    if (next == null || !mounted || _ownerId != scope.userId) return false;
+    final preferences = (_preferences ?? PrayerPreferences.defaultsFor(next))
+        .forMethod(next);
+    setState(() {
+      _selectedMethodCode = next.code;
+      _preferences = preferences;
+    });
+    await _savePreferences(next, preferences, scope: scope, followsPlace: true);
+    return true;
+  }
+
+  Future<void> _acceptUsualMethod(PrayerMethod usual) async {
+    final scope = ref.read(localDatabaseProvider).accountScope.current;
+    if (scope == null || scope.userId != _ownerId) return;
+    final preferences = (_preferences ?? PrayerPreferences.defaultsFor(usual))
+        .forMethod(usual);
+    setState(() {
+      _selectedMethodCode = usual.code;
+      _preferences = preferences;
+      _methodFollowsPlace = true;
+    });
+    await _savePreferences(
+      usual,
+      preferences,
+      scope: scope,
+      followsPlace: true,
+    );
+  }
+
+  Future<void> _keepMethod(PrayerMethod usual) async {
+    final scope = ref.read(localDatabaseProvider).accountScope.current;
+    if (scope == null || scope.userId != _ownerId) return;
+    await _keepMethodFor(usual.code, scope);
+  }
+
+  Future<void> _keepMethodFor(
+    String usualCode,
+    AccountScopeSnapshot scope,
+  ) async {
+    try {
+      await ref
+          .read(prayerRepositoryProvider)
+          .dismissMethodSuggestion(usualCode, accountScope: scope);
+    } on AccountScopeChanged {
+      return;
+    }
+    if (mounted && _ownerId == scope.userId) {
+      setState(() => _dismissedSuggestion = usualCode);
+    }
+  }
+
   Future<void> _openCalculationSettings(PrayerMethod method) async {
     final current = _preferences ?? PrayerPreferences.defaultsFor(method);
     final result = await showIqroSheet<PrayerPreferences>(
@@ -653,6 +832,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
     PrayerMethod method,
     PrayerPreferences preferences, {
     required AccountScopeSnapshot scope,
+    bool? followsPlace,
   }) async {
     if (_savingSettings) return;
     setState(() {
@@ -666,6 +846,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
           .saveProfile(
             method: method,
             preferences: preferences,
+            followsPlace: followsPlace,
             accountScope: scope,
           );
       database.ensureCurrent(scope);
@@ -728,6 +909,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         _schedule = value;
         _location = location;
       });
+      if (location != null && await _followPlace(location, scope)) return;
       ref.invalidate(prayerScheduleProvider(accountScopeKey(scope)));
       await ref.read(reminderProvider.notifier).replan();
       await _refreshPrayerWidget(scope);
@@ -791,6 +973,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         _location = location;
         _schedule = schedule;
       });
+      if (await _followPlace(location, scope)) return;
       ref.invalidate(prayerScheduleProvider(accountScopeKey(scope)));
       await ref.read(reminderProvider.notifier).replan();
       await _refreshPrayerWidget(scope);

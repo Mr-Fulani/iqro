@@ -95,6 +95,10 @@ class LocalizedPrayerTextSerializer(serializers.Serializer[Any]):
     ru = serializers.CharField()
 
 
+class LocalizedPrayerNameSerializer(LocalizedPrayerTextSerializer):
+    tr = serializers.CharField()
+
+
 class PrayerAuthoritySerializer(serializers.Serializer[Any]):
     name = serializers.CharField()
     url = serializers.URLField()
@@ -133,7 +137,7 @@ class PrayerMethodCatalogItemSerializer(serializers.Serializer[Any]):
     id = serializers.UUIDField()
     code = serializers.CharField()
     available = serializers.BooleanField()
-    name = LocalizedPrayerTextSerializer()
+    name = LocalizedPrayerNameSerializer()
     description = LocalizedPrayerTextSerializer()
     authority = PrayerAuthoritySerializer()
     parameters = PrayerMethodParametersSerializer()
@@ -149,6 +153,12 @@ class PrayerAlgorithmSerializer(serializers.Serializer[Any]):
     upstream = serializers.CharField()
 
 
+class PrayerRegionalDefaultsSerializer(serializers.Serializer[Any]):
+    fallback = serializers.CharField()
+    countries = serializers.DictField(child=serializers.CharField())
+    timezones = serializers.DictField(child=serializers.CharField())
+
+
 class PrayerMethodsResponseSerializer(serializers.Serializer[Any]):
     catalog_version = serializers.CharField()
     configuration_schema_version = serializers.IntegerField(min_value=1)
@@ -156,6 +166,7 @@ class PrayerMethodsResponseSerializer(serializers.Serializer[Any]):
     timezone_database_version = serializers.CharField()
     checksum_sha256 = serializers.CharField()
     methods = PrayerMethodCatalogItemSerializer(many=True)
+    regional_defaults = PrayerRegionalDefaultsSerializer()
 
 
 class PrayerTimeEventSerializer(serializers.Serializer[Any]):
