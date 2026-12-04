@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/platform/app_store_update.dart';
 import '../../core/platform/play_app_update.dart';
 import '../../core/storage/preferences_store.dart';
 import 'app_release_source.dart';
@@ -14,6 +15,8 @@ import 'app_release_source.dart';
 // only, never IMMEDIATE), and «Перезапустить» installs it. When Play has not
 // noticed the update yet, the build named in the admin is offered instead, and
 // «Обновить» opens the app's page in Google Play.
+// On iPhone the App Store reports nothing, so only the admin's build is
+// compared, and «Обновить в App Store» opens the app's page there.
 
 /// Updates whose Play priority reaches this value hide «Позже». 0 keeps it off;
 /// a build turns it on with --dart-define=APP_UPDATE_MANDATORY_PRIORITY=4.
@@ -38,7 +41,8 @@ class AppUpdateState {
   final int versionCode;
   final bool mandatory;
 
-  /// Known from the server, not from Play: «Обновить» opens Google Play.
+  /// Known from the server, not from Play: «Обновить» opens Google Play, or
+  /// the App Store on iPhone.
   final bool viaStore;
 
   /// «Позже» hid the card above the tab bar; the update is still there, and
@@ -157,7 +161,7 @@ class AppUpdateController extends StateNotifier<AppUpdateState> {
        _now = now ?? DateTime.now,
        super(const AppUpdateState.none());
 
-  /// iOS and other platforms: nothing is checked or shown.
+  /// Neither Android nor iOS: nothing is checked or shown.
   AppUpdateController.disabled()
     : _gateway = null,
       _store = null,
@@ -306,7 +310,7 @@ class AppUpdateController extends StateNotifier<AppUpdateState> {
   Future<int?> _newerInStore() async {
     final release = _release;
     if (release == null) return null;
-    final latest = await release.latestAndroidVersionCode();
+    final latest = await release.latestVersionCode();
     if (latest == null) return null;
     final installed = await release.installedVersionCode();
     return installed != null && latest > installed ? latest : null;
@@ -429,7 +433,18 @@ class AppUpdateController extends StateNotifier<AppUpdateState> {
 
 final appUpdateProvider =
     StateNotifierProvider<AppUpdateController, AppUpdateState>((ref) {
-      // In-app updates are a Google Play feature; iOS has nothing yet.
+      if (Platform.isIOS) {
+        return AppUpdateController(
+          const AppStoreUpdateGateway(),
+          ref.watch(preferencesStoreProvider),
+          release: ApiAppReleaseSource(
+            ref.watch(apiClientProvider),
+            field: ApiAppReleaseSource.iosField,
+          ),
+          mandatoryPriority: 0,
+        );
+      }
+      // In-app updates are a Google Play feature.
       if (!Platform.isAndroid) return AppUpdateController.disabled();
       return AppUpdateController(
         PlayAppUpdateGateway(),

@@ -224,6 +224,7 @@ FIELD_LABELS: dict[str, str] = {
     "tafsir_ref": "Место в книге",
     "word_position": "Номер слова в аяте",
     "android_version_code": "Последняя версия Android: код сборки",
+    "ios_build_number": "Последняя версия iPhone: номер сборки",
     "domain": "Сайт",
     "note": "Заметка",
     "course": "Курс",

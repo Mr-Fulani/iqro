@@ -1,8 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iqro_mobile/core/auth/account_scope.dart';
+import 'package:iqro_mobile/core/network/api_client.dart';
+import 'package:iqro_mobile/core/platform/app_store_update.dart';
 import 'package:iqro_mobile/core/platform/play_app_update.dart';
 import 'package:iqro_mobile/core/storage/preferences_store.dart';
 import 'package:iqro_mobile/core/theme/iqro_theme.dart';
@@ -74,13 +78,35 @@ class _FakeRelease implements AppReleaseSource {
   var asks = 0;
 
   @override
-  Future<int?> latestAndroidVersionCode() async {
+  Future<int?> latestVersionCode() async {
     asks++;
     return latest;
   }
 
   @override
   Future<int?> installedVersionCode() async => installed;
+}
+
+/// `/app/release` as the server answers it.
+class _ReleaseApi implements ApiClient {
+  _ReleaseApi(this.payload);
+
+  final Object? payload;
+
+  @override
+  Future<Object?> get(
+    String path, {
+    Map<String, Object?>? query,
+    bool public = false,
+    String? etag,
+    AccountScopeSnapshot? accountScope,
+  }) async {
+    expect(path, '/app/release');
+    return payload;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 Future<PreferencesStore> _store() async {
@@ -95,7 +121,7 @@ void main() {
   setUp(() => now = DateTime(2026, 10, 27, 9));
 
   AppUpdateController controller(
-    _FakeGateway gateway,
+    AppUpdateGateway gateway,
     PreferencesStore store, {
     int mandatoryPriority = 0,
     AppReleaseSource? release,
@@ -461,6 +487,130 @@ void main() {
     });
   });
 
+  group('ApiAppReleaseSource', () {
+    test('each platform reads its own number', () async {
+      final api = _ReleaseApi(<String, Object?>{
+        'android_version_code': 25,
+        'ios_build_number': 9,
+      });
+      expect(await ApiAppReleaseSource(api).latestVersionCode(), 25);
+      expect(
+        await ApiAppReleaseSource(
+          api,
+          field: ApiAppReleaseSource.iosField,
+        ).latestVersionCode(),
+        9,
+      );
+    });
+
+    test('0, or a server without the iPhone number, means no check', () async {
+      for (final payload in <Map<String, Object?>>[
+        {'android_version_code': 25, 'ios_build_number': 0},
+        {'android_version_code': 25},
+      ]) {
+        expect(
+          await ApiAppReleaseSource(
+            _ReleaseApi(payload),
+            field: ApiAppReleaseSource.iosField,
+          ).latestVersionCode(),
+          isNull,
+        );
+      }
+    });
+  });
+
+  // iPhone: the App Store reports nothing, the admin's build number decides.
+  group('AppUpdateController on iPhone', () {
+    test('a larger build number in the admin offers the App Store', () async {
+      final store = await _store();
+      // 1.0.23 (9) is installed, 1.0.24 (10) is out.
+      final release = _FakeRelease(latest: 10)..installed = 9;
+      final updates = controller(
+        const AppStoreUpdateGateway(),
+        store,
+        release: release,
+      );
+      await updates.checkIfDue();
+      expect(updates.state.stage, AppUpdateStage.offer);
+      expect(updates.state.versionCode, 10);
+      expect(updates.state.viaStore, isTrue);
+      expect(updates.state.mandatory, isFalse);
+      expect(updates.state.hidden, isFalse);
+    });
+
+    test('the same build, or 0 in the admin, shows nothing', () async {
+      for (final latest in <int?>[9, 8, null]) {
+        final release = _FakeRelease(latest: latest)..installed = 9;
+        final updates = controller(
+          const AppStoreUpdateGateway(),
+          await _store(),
+          release: release,
+        );
+        await updates.checkIfDue();
+        expect(updates.state.stage, AppUpdateStage.none, reason: '$latest');
+      }
+    });
+
+    test('«Позже» hides it for three days, as on Android', () async {
+      final store = await _store();
+      final release = _FakeRelease(latest: 10)..installed = 9;
+      const gateway = AppStoreUpdateGateway();
+      final updates = controller(gateway, store, release: release);
+      await updates.checkIfDue();
+      await updates.later();
+      expect(updates.state.hidden, isTrue);
+
+      now = now.add(const Duration(days: 2));
+      final nextDay = controller(gateway, store, release: release);
+      await nextDay.checkIfDue();
+      expect(nextDay.state.stage, AppUpdateStage.offer);
+      expect(nextDay.state.hidden, isTrue);
+
+      now = now.add(const Duration(days: 1, minutes: 1));
+      final later = controller(gateway, store, release: release);
+      await later.checkIfDue();
+      expect(later.state.hidden, isFalse);
+
+      // A newer release ends the pause at once.
+      await later.later();
+      release.latest = 11;
+      now = now.add(const Duration(hours: 1));
+      final newer = controller(gateway, store, release: release);
+      await newer.checkIfDue();
+      expect(newer.state.versionCode, 11);
+      expect(newer.state.hidden, isFalse);
+    });
+
+    test('the server is asked once in 30 minutes', () async {
+      final store = await _store();
+      final release = _FakeRelease(latest: 10)..installed = 9;
+      const gateway = AppStoreUpdateGateway();
+      await controller(gateway, store, release: release).checkIfDue();
+      now = now.add(const Duration(minutes: 10));
+      final relaunched = controller(gateway, store, release: release);
+      await relaunched.checkIfDue();
+      expect(release.asks, 1);
+      expect(relaunched.state.stage, AppUpdateStage.offer);
+
+      // Updated from the App Store meanwhile: the remembered offer is gone.
+      release.installed = 10;
+      final updated = controller(gateway, store, release: release);
+      await updated.checkIfDue();
+      expect(updated.state.stage, AppUpdateStage.none);
+    });
+
+    test('«Обновить в App Store» opens the store page', () async {
+      final gateway = _FakeGateway(_info(available: false));
+      final release = _FakeRelease(latest: 10)..installed = 9;
+      final updates = controller(gateway, await _store(), release: release);
+      await updates.checkIfDue();
+      await updates.update();
+      expect(gateway.storeOpens, 1);
+      expect(gateway.starts, 0);
+      expect(updates.state.hidden, isTrue);
+    });
+  });
+
   group('AppUpdateCard', () {
     Future<_FakeGateway> pumpCard(
       WidgetTester tester, {
@@ -468,6 +618,7 @@ void main() {
       int mandatoryPriority = 0,
       AppReleaseSource? release,
       bool withTile = false,
+      Locale locale = const Locale('ru'),
     }) async {
       final store = await _store();
       final gateway = _FakeGateway(info);
@@ -485,7 +636,7 @@ void main() {
           ],
           child: MaterialApp(
             theme: IqroTheme.light(),
-            locale: const Locale('ru'),
+            locale: locale,
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             home: Consumer(
@@ -529,6 +680,80 @@ void main() {
       expect(gateway.storeOpens, 1);
       expect(find.byKey(const ValueKey('app-update')), findsNothing);
     });
+
+    for (final (code, text, button, later) in const [
+      (
+        'ru',
+        'Откроется страница IQRO в App Store, там нажмите «Обновить».',
+        'Обновить в App Store',
+        'Позже',
+      ),
+      (
+        'en',
+        'The IQRO page opens in the App Store; tap “Update” there.',
+        'Update in the App Store',
+        'Later',
+      ),
+      (
+        'ar',
+        'ستُفتح صفحة IQRO في App Store، اضغط هناك على «تحديث».',
+        'التحديث من App Store',
+        'لاحقًا',
+      ),
+      (
+        'tr',
+        "App Store'da IQRO sayfası açılır; orada Güncelle düğmesine dokunun.",
+        "App Store'da güncelle",
+        'Daha sonra',
+      ),
+    ]) {
+      testWidgets('on iPhone the card opens the App Store ($code)', (
+        tester,
+      ) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        PackageInfo.setMockInitialValues(
+          appName: 'IQRO',
+          packageName: 'forum.iqro.app',
+          version: '1.0.23',
+          buildNumber: '9',
+          buildSignature: '',
+        );
+        final gateway = await pumpCard(
+          tester,
+          info: _info(available: false),
+          release: _FakeRelease(latest: 10)..installed = 9,
+          locale: Locale(code),
+          withTile: true,
+        );
+        final card = find.byKey(const ValueKey('app-update'));
+        final tile = find.byKey(const ValueKey('more-app-update'));
+        expect(find.descendant(of: card, matching: find.text(text)), findsOne);
+        expect(find.descendant(of: card, matching: find.text(later)), findsOne);
+        expect(
+          find.descendant(of: tile, matching: find.text(button)),
+          findsOne,
+        );
+        expect(find.textContaining('Google Play'), findsNothing);
+        if (code == 'ru') {
+          expect(
+            find.descendant(of: card, matching: find.text('У вас 1.0.23 (9)')),
+            findsOne,
+          );
+        }
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(
+          find.descendant(of: card, matching: find.text(button)),
+        );
+        await tester.pumpAndSettle();
+        expect(gateway.storeOpens, 1);
+        expect(gateway.starts, 0);
+        expect(card, findsNothing);
+        // More keeps the update until it is installed.
+        expect(tile, findsOneWidget);
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
 
     testWidgets('shows nothing outside Play', (tester) async {
       await pumpCard(tester, info: null);

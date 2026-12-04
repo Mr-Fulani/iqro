@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
 import '../../core/design_system/iqro_widgets.dart';
+import '../../core/platform/app_store_update.dart';
 import '../../core/utils/json_helpers.dart';
 
 part 'social_icons.g.dart';
@@ -17,7 +18,6 @@ part 'social_icons.g.dart';
 const iqroContactEmail = 'iqro.forum@gmail.com';
 
 const _playPackage = 'forum.iqro.app';
-const _appStoreId = '6840308908';
 
 /// One of IQRO's profiles, as the site's admin lists them
 /// (`GET /site/social-profiles`).
@@ -205,7 +205,7 @@ Future<void> openStoreReview({TargetPlatform? platform}) async {
   if ((platform ?? defaultTargetPlatform) == TargetPlatform.iOS) {
     await launchUrl(
       Uri.parse(
-        'https://apps.apple.com/app/id$_appStoreId?action=write-review',
+        'https://apps.apple.com/app/id$iqroAppStoreId?action=write-review',
       ),
       mode: LaunchMode.externalApplication,
     );

@@ -11,6 +11,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -23,10 +24,13 @@ import 'package:iqro_mobile/app/providers.dart';
 import 'package:iqro_mobile/core/audio/audio_controller.dart';
 import 'package:iqro_mobile/core/auth/account_scope.dart';
 import 'package:iqro_mobile/core/config/app_config.dart';
+import 'package:iqro_mobile/core/platform/app_store_update.dart';
 import 'package:iqro_mobile/core/storage/local_database.dart';
 import 'package:iqro_mobile/core/storage/preferences_store.dart';
 import 'package:iqro_mobile/core/theme/iqro_theme.dart';
 import 'package:iqro_mobile/features/announcements/announcement_controller.dart';
+import 'package:iqro_mobile/features/app_update/app_release_source.dart';
+import 'package:iqro_mobile/features/app_update/app_update_controller.dart';
 import 'package:iqro_mobile/features/announcements/announcement_logic.dart';
 import 'package:iqro_mobile/features/announcements/announcement_parts.dart';
 import 'package:iqro_mobile/features/quran/reader_flow_screen.dart';
@@ -39,12 +43,16 @@ import 'package:iqro_mobile/features/prayer/prayer_repository.dart';
 import 'package:iqro_mobile/features/quran/mushaf_offline_repository.dart';
 import 'package:iqro_mobile/features/quran/quran_models.dart';
 import 'package:iqro_mobile/l10n/generated/app_localizations.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'announcement_test_data.dart';
 
 const _directory = String.fromEnvironment('SCREENSHOT_DIR');
 const _size = Size(1080, 2340); // Redmi Note 7
 const _pixelRatio = 2.75;
+const _iphoneSize = Size(1179, 2556); // iPhone 15
+const _iphonePixelRatio = 3.0;
 final _boundary = GlobalKey();
 
 Future<void> _loadFonts() async {
@@ -69,6 +77,10 @@ Future<void> _loadFonts() async {
     '/System/Library/Fonts/Supplemental/Georgia Bold.ttf',
   ]);
   await family('SF Arabic', ['/System/Library/Fonts/SFArabic.ttf']);
+  // What Material's typography names on iOS.
+  for (final name in ['CupertinoSystemText', 'CupertinoSystemDisplay']) {
+    await family(name, ['/System/Library/Fonts/SFNS.ttf']);
+  }
 }
 
 /// The test engine has no system font fallback: name the Arabic font.
@@ -98,10 +110,14 @@ Future<void> _pumpApp(
   DateTime? clock,
   double textScale = 1,
   Size size = _size,
+  AppUpdateController? update,
 }) async {
+  final iphone = size == _iphoneSize;
   tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = _pixelRatio;
-  tester.view.padding = const FakeViewPadding(top: 66);
+  tester.view.devicePixelRatio = iphone ? _iphonePixelRatio : _pixelRatio;
+  tester.view.padding = iphone
+      ? const FakeViewPadding(top: 177, bottom: 102)
+      : const FakeViewPadding(top: 66);
   addTearDown(tester.view.reset);
   final portrait = MemoryImage(
     File(
@@ -148,6 +164,7 @@ Future<void> _pumpApp(
           appPreferencesProvider.overrideWith((ref) => _Preferences()),
           audioControllerProvider.overrideWith((ref) => _IdleAudio()),
           recitersProvider.overrideWith((ref) async => []),
+          if (update != null) appUpdateProvider.overrideWith((ref) => update),
           planProvider.overrideWith((ref) => _Plan()),
           memorizationProvider.overrideWith((ref) => _Memorization()),
           duaEntriesProvider.overrideWith((ref) async => []),
@@ -230,7 +247,9 @@ Future<void> _capture(
   final boundary =
       _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   final bytes = await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: _pixelRatio);
+    final image = await boundary.toImage(
+      pixelRatio: tester.view.devicePixelRatio,
+    );
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     return data!.buffer.asUint8List();
   });
@@ -433,6 +452,50 @@ void main() {
     }
   }, skip: _directory.isEmpty);
 
+  // «Доступна новая версия IQRO» as an iPhone shows it, for
+  // docs/guides/app-update: 1.0.23 (9) is installed, the admin names build 10.
+  for (final (tab, name) in const [
+    (0, 'iphone-update-card'),
+    (4, 'iphone-update-more'),
+  ]) {
+    testWidgets('iPhone: $name', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      PackageInfo.setMockInitialValues(
+        appName: 'IQRO',
+        packageName: 'forum.iqro.app',
+        version: '1.0.23',
+        buildNumber: '9',
+        buildSignature: '',
+      );
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final update = AppUpdateController(
+        const AppStoreUpdateGateway(),
+        PreferencesStore(await SharedPreferences.getInstance()),
+        release: _Release(),
+      );
+      await update.checkIfDue();
+      // On More the card is already hidden with «Позже»; the row stays.
+      if (tab == 4) await update.later();
+      await _pumpApp(
+        tester,
+        location: '/app?tab=$tab',
+        active: const [],
+        size: _iphoneSize,
+        update: update,
+      );
+      if (tab == 4) {
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('more-app-update')),
+          400,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -220));
+      }
+      await _capture(tester, name);
+      debugDefaultTargetPlatformOverride = null;
+    }, skip: _directory.isEmpty);
+  }
+
   testWidgets('More lists the downloads', (tester) async {
     await _pumpApp(
       tester,
@@ -442,6 +505,13 @@ void main() {
     );
     await _capture(tester, 'more-ru');
   }, skip: _directory.isEmpty);
+}
+
+class _Release implements AppReleaseSource {
+  @override
+  Future<int?> latestVersionCode() async => 10;
+  @override
+  Future<int?> installedVersionCode() async => 9;
 }
 
 class _Preferences extends StateNotifier<AppPreferences>

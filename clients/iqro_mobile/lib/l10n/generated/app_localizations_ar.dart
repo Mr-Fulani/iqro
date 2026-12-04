@@ -3604,6 +3604,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appUpdateOpenStore => 'فتح Google Play';
 
   @override
+  String get appUpdateAppStoreText =>
+      'ستُفتح صفحة IQRO في App Store، اضغط هناك على «تحديث».';
+
+  @override
+  String get appUpdateOpenAppStore => 'التحديث من App Store';
+
+  @override
   String get appUpdateDownloadingTitle => 'جارٍ تنزيل التحديث';
 
   @override

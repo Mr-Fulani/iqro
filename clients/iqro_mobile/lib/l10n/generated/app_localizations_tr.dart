@@ -3589,6 +3589,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appUpdateOpenStore => 'Google Play\'i aç';
 
   @override
+  String get appUpdateAppStoreText =>
+      'App Store\'da IQRO sayfası açılır; orada Güncelle düğmesine dokunun.';
+
+  @override
+  String get appUpdateOpenAppStore => 'App Store\'da güncelle';
+
+  @override
   String get appUpdateDownloadingTitle => 'Güncelleme indiriliyor';
 
   @override
