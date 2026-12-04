@@ -929,6 +929,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calculationMethod => 'Calculation method';
 
   @override
+  String prayerMethodSuggestion(String recommended, String current) {
+    return 'Usual method for this place: “$recommended”. Yours is “$current”.';
+  }
+
+  @override
+  String get prayerMethodSuggestionAccept => 'Switch';
+
+  @override
+  String get prayerMethodSuggestionKeep => 'Keep mine';
+
+  @override
+  String get prayerMethodAuto =>
+      'The usual method for the country of your place. You can pick another — it will be kept.';
+
+  @override
+  String prayerMethodRecommended(String name) {
+    return '$name · recommended here';
+  }
+
+  @override
   String get prayerCalculationSettings => 'Prayer calculation settings';
 
   @override

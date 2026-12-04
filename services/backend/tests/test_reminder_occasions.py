@@ -174,7 +174,7 @@ def _web_subscription(user: User) -> WebPushSubscription:
         user=user,
         method_config=PrayerMethodConfig.objects.get(
             method__code="muslim-world-league",
-            release__version="2026.2",
+            release__version="2026.3",
         ),
         asr_method="standard",
         high_latitude_rule="middle_of_night",

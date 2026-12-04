@@ -30,6 +30,7 @@ import {
 import { normalizeAyahHighlightColor } from "./ayah-annotations";
 import { Locale, MessageKey, Messages } from "./i18n";
 import { collectCursorPages } from "./cursor-pagination";
+import type { PrayerRegionalDefaults } from "./prayer-input";
 
 // Backend max_page_size: audio catalogs 100, bookmarks 200.
 const AUDIO_CATALOG_PAGE_SIZE = 100;
@@ -748,7 +749,7 @@ export type PrayerMethod = {
   id: string;
   code: string;
   available: boolean;
-  name: { ar: string; en: string; ru: string };
+  name: { ar: string; en: string; ru: string; tr?: string };
   description: { ar: string; en: string; ru: string };
   checksum_sha256: string;
   parameters?: {
@@ -764,6 +765,7 @@ export type PrayerMethodsResponse = {
   algorithm?: { id: string; version: string; upstream?: string };
   checksum_sha256: string;
   methods: PrayerMethod[];
+  regional_defaults?: PrayerRegionalDefaults;
 };
 
 export type PrayerTimeEvent = {

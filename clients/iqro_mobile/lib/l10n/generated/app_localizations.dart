@@ -1740,6 +1740,36 @@ abstract class AppLocalizations {
   /// **'Calculation method'**
   String get calculationMethod;
 
+  /// No description provided for @prayerMethodSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual method for this place: “{recommended}”. Yours is “{current}”.'**
+  String prayerMethodSuggestion(String recommended, String current);
+
+  /// No description provided for @prayerMethodSuggestionAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get prayerMethodSuggestionAccept;
+
+  /// No description provided for @prayerMethodSuggestionKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get prayerMethodSuggestionKeep;
+
+  /// No description provided for @prayerMethodAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'The usual method for the country of your place. You can pick another — it will be kept.'**
+  String get prayerMethodAuto;
+
+  /// No description provided for @prayerMethodRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · recommended here'**
+  String prayerMethodRecommended(String name);
+
   /// No description provided for @prayerCalculationSettings.
   ///
   /// In en, this message translates to:

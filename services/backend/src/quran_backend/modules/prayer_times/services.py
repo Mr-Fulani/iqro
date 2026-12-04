@@ -40,6 +40,7 @@ from quran_backend.modules.prayer_times.models import (
     high_latitude_support_items,
     polar_support_items,
 )
+from quran_backend.modules.prayer_times.regional_defaults import regional_defaults_snapshot
 from quran_backend.modules.prayer_times.selectors import (
     calculation_method_configuration,
     default_public_release,
@@ -63,6 +64,13 @@ def prayer_methods_manifest() -> dict[str, Any]:
         "timezone_database_version": release.timezone_database_version,
         "checksum_sha256": release.manifest_checksum_sha256,
         "methods": [_method_snapshot(configuration) for configuration in configurations],
+        "regional_defaults": regional_defaults_snapshot(
+            {
+                configuration.method.code
+                for configuration in configurations
+                if configuration.method.is_active
+            }
+        ),
     }
 
 
@@ -190,7 +198,12 @@ def _method_snapshot(configuration: PrayerMethodConfig) -> dict[str, Any]:
         "id": str(configuration.id),
         "code": method.code,
         "available": method.is_active,
-        "name": {"ar": method.name_ar, "en": method.name_en, "ru": method.name_ru},
+        "name": {
+            "ar": method.name_ar,
+            "en": method.name_en,
+            "ru": method.name_ru,
+            "tr": method.name_tr or method.name_en,
+        },
         "description": {
             "ar": method.description_ar,
             "en": method.description_en,

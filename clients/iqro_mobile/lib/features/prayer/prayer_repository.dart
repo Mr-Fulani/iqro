@@ -192,12 +192,92 @@ class PrayerMethod {
   );
 }
 
-/// The method a new user starts with, on the site as well.
+/// The method used where the catalog names none for the country, on the site
+/// as well. It was everyone's starting method before the country table existed.
 const defaultPrayerMethodCode = 'muslim-world-league';
 
-PrayerMethod defaultPrayerMethod(List<PrayerMethod> methods) =>
-    methods.where((item) => item.code == defaultPrayerMethodCode).firstOrNull ??
-    methods.first;
+/// The catalog's table: the usual method of a country, and the countries of
+/// timezones. Read from the catalog, so the site and the app never disagree.
+class PrayerRegionalDefaults {
+  const PrayerRegionalDefaults({
+    this.fallback = defaultPrayerMethodCode,
+    this.countries = const <String, String>{},
+    this.timezones = const <String, String>{},
+  });
+
+  factory PrayerRegionalDefaults.fromJson(Object? json) {
+    if (json is! Map) return const PrayerRegionalDefaults();
+    Map<String, String> strings(Object? value) => value is Map
+        ? value.map((key, item) => MapEntry(key.toString(), item.toString()))
+        : const <String, String>{};
+    return PrayerRegionalDefaults(
+      fallback: json['fallback']?.toString() ?? defaultPrayerMethodCode,
+      countries: strings(json['countries']),
+      timezones: strings(json['timezones']),
+    );
+  }
+
+  final String fallback;
+  final Map<String, String> countries;
+  final Map<String, String> timezones;
+
+  /// A city from the search names its country; otherwise the timezone of the
+  /// place tells it.
+  String methodCodeFor({String? countryCode, String? timezone}) {
+    final country = countryCode != null && countryCode.isNotEmpty
+        ? countryCode.toUpperCase()
+        : timezones[timezone];
+    return countries[country] ?? fallback;
+  }
+}
+
+/// The method a user who never chose one starts with: the usual one of the
+/// place.
+PrayerMethod defaultPrayerMethod(
+  List<PrayerMethod> methods, {
+  PrayerRegionalDefaults defaults = const PrayerRegionalDefaults(),
+  String? countryCode,
+  String? timezone,
+}) {
+  final usual = defaults.methodCodeFor(
+    countryCode: countryCode,
+    timezone: timezone,
+  );
+  return methods.where((item) => item.code == usual).firstOrNull ??
+      methods
+          .where((item) => item.code == defaultPrayerMethodCode)
+          .firstOrNull ??
+      methods.first;
+}
+
+/// A user from before the country table holds the old starting method, chosen
+/// or not: they are asked once instead of having their times moved.
+bool shouldSuggestPrayerMethod({
+  required String? selectedCode,
+  required String? recommendedCode,
+  required bool followsPlace,
+  String? dismissedCode,
+}) =>
+    !followsPlace &&
+    selectedCode == defaultPrayerMethodCode &&
+    recommendedCode != null &&
+    recommendedCode != selectedCode &&
+    dismissedCode != recommendedCode;
+
+/// What is stored about the method: its code, whether it follows the place
+/// (true only while the user has not chosen one by hand), and the suggested
+/// method the user declined.
+class PrayerMethodChoice {
+  const PrayerMethodChoice({
+    this.code,
+    this.followsPlace = false,
+    this.dismissedSuggestion,
+  });
+
+  final String? code;
+  final bool followsPlace;
+  final String? dismissedSuggestion;
+}
 
 class PrayerPreferences {
   const PrayerPreferences({
@@ -340,6 +420,7 @@ class PrayerLocation {
     required this.timezone,
     this.cityId,
     this.cityName,
+    this.countryCode,
   });
 
   /// The place of a chosen city. A found city (not one of the curated list)
@@ -349,6 +430,7 @@ class PrayerLocation {
       longitude = city.longitude,
       timezone = city.timezone,
       cityId = city.id,
+      countryCode = city.countryCode,
       cityName = prayerCityById(city.id) == null
           ? city.names.values.first
           : null;
@@ -358,6 +440,10 @@ class PrayerLocation {
   final String timezone;
   final String? cityId;
   final String? cityName;
+
+  /// The country of a city taken from the search; null for other places,
+  /// whose country the timezone tells.
+  final String? countryCode;
 
   /// The chosen city's name: a curated city's in this language, else the saved
   /// one; null for a place taken from the device.
@@ -370,6 +456,7 @@ class PrayerLocation {
     timezone: json['timezone']?.toString() ?? 'UTC',
     cityId: json['city_id']?.toString(),
     cityName: json['city_name']?.toString(),
+    countryCode: json['country_code']?.toString(),
   );
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -378,6 +465,7 @@ class PrayerLocation {
     'timezone': timezone,
     if (cityId != null) 'city_id': cityId,
     if (cityName != null) 'city_name': cityName,
+    if (countryCode != null) 'country_code': countryCode,
   };
 }
 
@@ -414,39 +502,122 @@ class PrayerRepository {
           latitude: double.parse(item['latitude'].toString()),
           longitude: double.parse(item['longitude'].toString()),
           timezone: item['timezone'].toString(),
+          countryCode: item['country_code']?.toString(),
         ),
     ];
   }
 
-  Future<List<PrayerMethod>> methods() async {
+  Future<List<PrayerMethod>> methods() async => _parseMethods(await _catalog());
+
+  /// The country table of the catalog [methods] reads.
+  Future<PrayerRegionalDefaults> regionalDefaults() async =>
+      PrayerRegionalDefaults.fromJson(
+        jsonMap(await _catalog())['regional_defaults'],
+      );
+
+  Future<Object?> _catalog() async {
     const key = 'prayer:methods';
     final cached = await _database.readCache(key);
+    // A catalog cached by a version before the country table lacks it: it is
+    // read again, and still serves when the network is away.
+    final fresh =
+        cached?.isFresh == true &&
+        jsonMap(cached!.value)['regional_defaults'] is Map;
     try {
-      final payload = cached?.isFresh == true
-          ? cached!.value
-          : await _api.get('/prayer/methods', public: true);
-      if (cached?.isFresh != true) {
-        await _database.writeCache(
-          key,
-          payload,
-          maxAge: const Duration(days: 7),
-        );
-      }
-      return _parseMethods(payload);
+      if (fresh) return cached.value;
+      final payload = await _api.get('/prayer/methods', public: true);
+      await _database.writeCache(key, payload, maxAge: const Duration(days: 7));
+      return payload;
     } on Object {
       if (cached == null) rethrow;
-      return _parseMethods(cached.value);
+      return cached.value;
     }
   }
 
   Future<String?> selectedMethodCode({
     AccountScopeSnapshot? accountScope,
+  }) async => (await methodChoice(accountScope: accountScope)).code;
+
+  Future<PrayerMethodChoice> methodChoice({
+    AccountScopeSnapshot? accountScope,
   }) async {
     final scope = accountScope ?? await _database.captureAccount();
-    return (await _database.readState(
+    final state = await _database.readState(
       'prayer_method',
       accountScope: scope,
-    ))?['code']?.toString();
+    );
+    return PrayerMethodChoice(
+      code: state?['code']?.toString(),
+      // A method stored before the country table counts as chosen by hand.
+      followsPlace: state?['auto'] == true,
+      dismissedSuggestion: state?['hint_dismissed']?.toString(),
+    );
+  }
+
+  /// The user keeps their method: [suggestedCode] is not offered again.
+  Future<void> dismissMethodSuggestion(
+    String suggestedCode, {
+    AccountScopeSnapshot? accountScope,
+  }) async {
+    final scope = accountScope ?? await _database.captureAccount();
+    final state = await _database.readState(
+      'prayer_method',
+      accountScope: scope,
+    );
+    if (state == null) return;
+    await _database.writeState('prayer_method', <String, Object?>{
+      ...state,
+      'hint_dismissed': suggestedCode,
+    }, accountScope: scope);
+  }
+
+  /// The usual method of the place the times are calculated for: the stored
+  /// place, or the device's timezone while no place is chosen.
+  Future<PrayerMethod> usualMethod({
+    required List<PrayerMethod> methods,
+    PrayerLocation? location,
+    AccountScopeSnapshot? accountScope,
+  }) async {
+    final scope = accountScope ?? await _database.captureAccount();
+    final place = location ?? await _storedLocationFor(scope);
+    String? timezone = place?.timezone;
+    if (place == null) {
+      try {
+        timezone = await _locationGateway.currentTimezone();
+      } on Object {
+        // No timezone to go by: the catalog's fallback method.
+      }
+    }
+    PrayerRegionalDefaults defaults;
+    try {
+      defaults = await regionalDefaults();
+    } on Object {
+      defaults = const PrayerRegionalDefaults();
+    }
+    return defaultPrayerMethod(
+      methods,
+      defaults: defaults,
+      countryCode: place?.countryCode,
+      timezone: timezone,
+    );
+  }
+
+  /// The method to move to after the place changed, or null: only a method
+  /// that follows the place moves, and only to a different one.
+  Future<PrayerMethod?> methodToFollowPlace({
+    required List<PrayerMethod> methods,
+    required PrayerLocation location,
+    AccountScopeSnapshot? accountScope,
+  }) async {
+    final scope = accountScope ?? await _database.captureAccount();
+    final choice = await methodChoice(accountScope: scope);
+    if (!choice.followsPlace || methods.isEmpty) return null;
+    final usual = await usualMethod(
+      methods: methods,
+      location: location,
+      accountScope: scope,
+    );
+    return usual.code == choice.code ? null : usual;
   }
 
   Future<void> selectMethod(
@@ -456,6 +627,7 @@ class PrayerRepository {
     final scope = accountScope ?? await _database.captureAccount();
     await _database.writeState('prayer_method', <String, Object?>{
       'code': code,
+      'auto': false,
     }, accountScope: scope);
   }
 
@@ -486,10 +658,14 @@ class PrayerRepository {
   }) async {
     if (methods.isEmpty) throw StateError('Prayer method catalog is empty');
     final scope = accountScope ?? await _database.captureAccount();
-    final selectedCode = await selectedMethodCode(accountScope: scope);
+    final choice = await methodChoice(accountScope: scope);
+    final stored = methods
+        .where((item) => item.code == choice.code)
+        .firstOrNull;
+    // Nothing stored: the usual method of the place, which then follows it.
+    var followsPlace = stored == null || choice.followsPlace;
     var method =
-        methods.where((item) => item.code == selectedCode).firstOrNull ??
-        defaultPrayerMethod(methods);
+        stored ?? await usualMethod(methods: methods, accountScope: scope);
     var preferences = await _storedPreferencesFor(method, scope);
     try {
       if (preferences.syncPending) {
@@ -497,6 +673,7 @@ class PrayerRepository {
           method: method,
           preferences: preferences,
           scope: scope,
+          followsPlace: followsPlace,
         );
       }
       final response = jsonMap(
@@ -505,14 +682,20 @@ class PrayerRepository {
       _database.ensureCurrent(scope);
       final remoteMethod = jsonMap(response['method_config']);
       final remoteCode = remoteMethod['code']?.toString();
-      method =
-          methods.where((item) => item.code == remoteCode).firstOrNull ??
-          method;
+      final remote = methods
+          .where((item) => item.code == remoteCode)
+          .firstOrNull;
+      // The account's saved method is a choice, unless this device holds the
+      // same one as following the place.
+      if (remote != null && (stored == null || remote.code != method.code)) {
+        followsPlace = false;
+      }
+      method = remote ?? method;
       preferences = PrayerPreferences.fromJson(
         response,
         method: method,
       ).copyWith(syncPending: false);
-      await _persistProfile(method, preferences, scope);
+      await _persistProfile(method, preferences, scope, followsPlace);
       return PrayerProfileSelection(
         method: method,
         preferences: preferences,
@@ -521,7 +704,7 @@ class PrayerRepository {
     } on ApiException catch (error) {
       if (error.code == 'account_scope_changed') rethrow;
       if (error.statusCode != 404 && !error.isOffline) rethrow;
-      await _persistProfile(method, preferences, scope);
+      await _persistProfile(method, preferences, scope, followsPlace);
       return PrayerProfileSelection(
         method: method,
         preferences: preferences,
@@ -530,14 +713,18 @@ class PrayerRepository {
     }
   }
 
+  /// [followsPlace]: false for a method the user chose by hand, true for the
+  /// usual method of the place, null to keep what is stored (other settings
+  /// changed, not the method).
   Future<PrayerProfileSelection> saveProfile({
     required PrayerMethod method,
     required PrayerPreferences preferences,
+    bool? followsPlace,
     AccountScopeSnapshot? accountScope,
   }) async {
     final scope = accountScope ?? await _database.captureAccount();
     final pending = preferences.forMethod(method).copyWith(syncPending: true);
-    await _persistProfile(method, pending, scope);
+    await _persistProfile(method, pending, scope, followsPlace);
     try {
       return await _saveProfile(
         method: method,
@@ -558,10 +745,18 @@ class PrayerRepository {
   Future<void> _persistProfile(
     PrayerMethod method,
     PrayerPreferences preferences,
-    AccountScopeSnapshot scope,
-  ) async {
+    AccountScopeSnapshot scope, [
+    bool? followsPlace,
+  ]) async {
+    final previous = await _database.readState(
+      'prayer_method',
+      accountScope: scope,
+    );
     await _database.writeState('prayer_method', <String, Object?>{
       'code': method.code,
+      'auto': followsPlace ?? previous?['auto'] == true,
+      if (previous?['hint_dismissed'] != null)
+        'hint_dismissed': previous!['hint_dismissed'],
     }, accountScope: scope);
     await _database.writeState(
       'prayer_preferences',
@@ -944,6 +1139,7 @@ class PrayerRepository {
     required PrayerMethod method,
     required PrayerPreferences preferences,
     required AccountScopeSnapshot scope,
+    bool? followsPlace,
   }) async {
     var revision = 0;
     try {
@@ -981,7 +1177,7 @@ class PrayerRepository {
       result,
       method: method,
     ).copyWith(syncPending: false);
-    await _persistProfile(method, saved, scope);
+    await _persistProfile(method, saved, scope, followsPlace);
     return PrayerProfileSelection(
       method: method,
       preferences: saved,

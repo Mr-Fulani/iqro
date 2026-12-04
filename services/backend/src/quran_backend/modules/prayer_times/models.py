@@ -81,6 +81,7 @@ class PrayerMethod(BaseModel):
     name_ar = models.CharField(max_length=255)
     name_en = models.CharField(max_length=255)
     name_ru = models.CharField(max_length=255)
+    name_tr = models.CharField(max_length=255, blank=True, default="")
     description_ar = models.TextField(blank=True)
     description_en = models.TextField(blank=True)
     description_ru = models.TextField(blank=True)
@@ -93,6 +94,7 @@ class PrayerMethod(BaseModel):
         "name_ar",
         "name_en",
         "name_ru",
+        "name_tr",
         "description_ar",
         "description_en",
         "description_ru",
