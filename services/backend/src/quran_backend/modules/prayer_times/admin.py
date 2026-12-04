@@ -32,11 +32,12 @@ class PrayerMethodAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
         "name_ar",
         "name_en",
         "name_ru",
+        "name_tr",
         "authority_name",
         "is_active",
     )
     list_filter = ("is_active",)
-    search_fields = ("=code", "name_ar", "name_en", "name_ru", "authority_name")
+    search_fields = ("=code", "name_ar", "name_en", "name_ru", "name_tr", "authority_name")
     readonly_fields = ("id", "created_at", "updated_at")
 
     def get_readonly_fields(

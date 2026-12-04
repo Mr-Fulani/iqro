@@ -79,6 +79,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
 
   OnboardingPrayerSetup? _prayer;
   String? _methodCode;
+  // The method was picked here by hand: a new place no longer moves it.
+  var _methodChosen = false;
   var _asrMethod = 'standard';
   PrayerLocation? _location;
   var _locating = false;
@@ -274,11 +276,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       final location = await ref
           .read(onboardingServicesProvider)
           .useDeviceLocation(method);
-      if (mounted) setState(() => _location = location);
+      final usual = await _usualMethodCode(location);
+      if (mounted) {
+        setState(() {
+          _location = location;
+          if (usual != null) _methodCode = usual;
+        });
+      }
     } on Object catch (error) {
       if (mounted) setState(() => _locationError = error);
     } finally {
       if (mounted) setState(() => _locating = false);
+    }
+  }
+
+  /// The usual method of the new place, while the user has not picked one.
+  Future<String?> _usualMethodCode(PrayerLocation location) async {
+    if (_methodChosen) return null;
+    try {
+      return await ref
+          .read(onboardingServicesProvider)
+          .usualMethodCode(location);
+    } on Object {
+      return null;
     }
   }
 
@@ -307,7 +327,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       final location = await ref
           .read(onboardingServicesProvider)
           .useCity(city, method);
-      if (mounted) setState(() => _location = location);
+      final usual = await _usualMethodCode(location);
+      if (mounted) {
+        setState(() {
+          _location = location;
+          if (usual != null) _methodCode = usual;
+        });
+      }
     } on Object catch (error) {
       if (mounted) setState(() => _locationError = error);
     } finally {
@@ -325,6 +351,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
               method: method,
               asrMethod: _asrMethod,
               locale: Localizations.localeOf(context).languageCode,
+              methodChosen: _methodChosen,
             );
       } on Object catch (error, stackTrace) {
         // Offline or a server hiccup: the prayer screen can save it later.
@@ -521,7 +548,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       error: _locationError,
       onUseLocation: _useDeviceLocation,
       onChooseCity: _chooseCity,
-      onMethod: (value) => setState(() => _methodCode = value),
+      onMethod: (value) => setState(() {
+        _methodCode = value;
+        _methodChosen = true;
+      }),
       onAsr: (value) => setState(() => _asrMethod = value),
       onOpenLocationSettings: () =>
           ref.read(onboardingServicesProvider).openLocationSettings(),

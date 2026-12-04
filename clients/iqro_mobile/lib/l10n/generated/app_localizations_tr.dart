@@ -923,6 +923,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get calculationMethod => 'Hesaplama yöntemi';
 
   @override
+  String prayerMethodSuggestion(String recommended, String current) {
+    return 'Bu yer için genellikle “$recommended” yöntemi kullanılır. Şu an seçili: “$current”.';
+  }
+
+  @override
+  String get prayerMethodSuggestionAccept => 'Geç';
+
+  @override
+  String get prayerMethodSuggestionKeep => 'Böyle kalsın';
+
+  @override
+  String get prayerMethodAuto =>
+      'Yöntem, bulunduğunuz yerin ülkesine göre seçildi. Başka bir yöntem seçebilirsiniz; seçiminiz saklanır.';
+
+  @override
+  String prayerMethodRecommended(String name) {
+    return '$name · burada önerilen';
+  }
+
+  @override
   String get prayerCalculationSettings => 'Namaz hesaplama ayarları';
 
   @override

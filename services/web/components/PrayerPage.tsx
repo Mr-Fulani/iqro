@@ -31,6 +31,7 @@ import {
   defaultPrayerMethod,
   isValidPrayerAdjustment,
   isValidPrayerDate,
+  shouldSuggestPrayerMethod,
 } from "../lib/prayer-input";
 
 const PRESET_CITIES = [
@@ -66,6 +67,17 @@ export default function PrayerPage() {
   const [methods, setMethods] = useState<PrayerMethod[]>([]);
   const [catalog, setCatalog] = useState<PrayerMethodsResponse | null>(null);
   const [selectedMethodId, setSelectedMethodId] = useState<string>("");
+  // True while the method is the usual one of the place: it then follows the place.
+  // A method chosen by hand, here or in a saved profile, never moves on its own.
+  const [methodFollowsPlace, setMethodFollowsPlace] = useState<boolean>(true);
+  const [dismissedMethodHint, setDismissedMethodHint] = useState<string | null>(null);
+  // The city the place was taken from; its country holds while the place is that city's.
+  const [pickedCity, setPickedCity] = useState<{
+    latitude: string;
+    longitude: string;
+    timezone: string;
+    countryCode: string;
+  } | null>(null);
   const [date, setDate] = useState<string>(() => dateInTimezone(DEFAULT_PRAYER_LOCATION.timezone));
   const [latitude, setLatitude] = useState<string>(DEFAULT_PRAYER_LOCATION.latitude);
   const [longitude, setLongitude] = useState<string>(DEFAULT_PRAYER_LOCATION.longitude);
@@ -110,14 +122,6 @@ export default function PrayerPage() {
         const nextMethods = res.methods || [];
         setCatalog(res);
         setMethods(nextMethods);
-        const defaultMethod = defaultPrayerMethod(nextMethods);
-        if (defaultMethod) {
-          setSelectedMethodId((currentMethodId) =>
-            nextMethods.some((method) => method.id === currentMethodId)
-              ? currentMethodId
-              : defaultMethod.id,
-          );
-        }
       })
       .catch((err) => {
         setError(api.normalizeError(err));
@@ -142,6 +146,8 @@ export default function PrayerPage() {
         setSelectedMethodId(
           devicePreference?.method_config_id || profile.method_config.id,
         );
+        // A saved profile is a choice, unless this browser says the method follows the place.
+        setMethodFollowsPlace(devicePreference?.method_auto === true);
         setAsrMethod(devicePreference?.asr_method || profile.asr_method);
         setHighLatitudeRule(profile.high_latitude_rule);
         setPolarResolution(profile.polar_resolution);
@@ -184,6 +190,19 @@ export default function PrayerPage() {
       setTimezone(saved.timezone);
       setDate(dateInTimezone(saved.timezone));
       if (saved.method_config_id) setSelectedMethodId(saved.method_config_id);
+      // A method saved before the country table counts as chosen by hand.
+      setMethodFollowsPlace(saved.method_config_id ? saved.method_auto === true : true);
+      setDismissedMethodHint(saved.method_hint_dismissed || null);
+      setPickedCity(
+        saved.country_code
+          ? {
+              latitude: saved.latitude,
+              longitude: saved.longitude,
+              timezone: saved.timezone,
+              countryCode: saved.country_code,
+            }
+          : null,
+      );
       if (saved.asr_method) setAsrMethod(saved.asr_method);
       const cityIndex = PRESET_CITIES.findIndex(
         (city) =>
@@ -198,9 +217,61 @@ export default function PrayerPage() {
       setTimezone(PRESET_CITIES[0].tz);
       setDate(dateInTimezone(PRESET_CITIES[0].tz));
       setQuickCity("0");
+      setMethodFollowsPlace(true);
+      setDismissedMethodHint(null);
+      setPickedCity(null);
     }
     setLocationReady(true);
   }, [authLoading, session?.user.id]);
+
+  const regionalDefaults = catalog?.regional_defaults;
+  const countryCode =
+    pickedCity &&
+    pickedCity.latitude === latitude &&
+    pickedCity.longitude === longitude &&
+    pickedCity.timezone === timezone
+      ? pickedCity.countryCode
+      : null;
+  const selectedMethod = methods.find((method) => method.id === selectedMethodId);
+  const recommendedMethod = defaultPrayerMethod(methods, regionalDefaults, {
+    countryCode,
+    timezone,
+  });
+  const methodName = (method: PrayerMethod) =>
+    (locale === "ar"
+      ? method.name.ar
+      : locale === "ru"
+        ? method.name.ru
+        : locale === "tr"
+          ? method.name.tr
+          : method.name.en) ||
+    method.name.en ||
+    method.code;
+  const suggestMethod = shouldSuggestPrayerMethod({
+    selectedCode: selectedMethod?.code,
+    recommendedCode: recommendedMethod?.available ? recommendedMethod.code : undefined,
+    followsPlace: methodFollowsPlace,
+    dismissedCode: dismissedMethodHint,
+  });
+
+  // The method of a visitor who has not chosen one is the usual one of the place.
+  // It moves only when a place is picked, never while the form is being typed in.
+  const followPlace = (place: { countryCode?: string | null; timezone: string }) => {
+    if (!methodFollowsPlace) return;
+    const usual = defaultPrayerMethod(methods, regionalDefaults, place);
+    if (usual) setSelectedMethodId(usual.id);
+  };
+
+  // Until the saved place, the profile and the catalog are read, nothing is selected.
+  useEffect(() => {
+    if (!locationReady || !profileReady || methods.length === 0) return;
+    if (methodFollowsPlace || !methods.some((method) => method.id === selectedMethodId)) {
+      const usual = defaultPrayerMethod(methods, regionalDefaults, { countryCode, timezone });
+      if (usual && usual.id !== selectedMethodId) setSelectedMethodId(usual.id);
+    }
+    // The place is read once here; later it changes the method through followPlace.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locationReady, profileReady, methods]);
 
   const handleCitySelect = (cityIndex: number) => {
     const city = PRESET_CITIES[cityIndex];
@@ -209,6 +280,8 @@ export default function PrayerPage() {
       setLongitude(city.lng);
       setTimezone(city.tz);
       setQuickCity(String(cityIndex));
+      setPickedCity(null);
+      followPlace({ timezone: city.tz });
     }
   };
 
@@ -218,6 +291,44 @@ export default function PrayerPage() {
     setLongitude(city.longitude);
     setTimezone(city.timezone);
     setQuickCity("custom");
+    setPickedCity({
+      latitude: city.latitude,
+      longitude: city.longitude,
+      timezone: city.timezone,
+      countryCode: city.country_code,
+    });
+    followPlace({ countryCode: city.country_code, timezone: city.timezone });
+  };
+
+  const persistMethodChoice = (
+    methodConfigId: string,
+    choice: { method_auto: boolean; method_hint_dismissed?: string },
+  ) => {
+    savePrayerLocationPreference(session?.user.id, {
+      latitude,
+      longitude,
+      timezone,
+      country_code: countryCode || undefined,
+      method_config_id: methodConfigId,
+      asr_method: asrMethod,
+      ...choice,
+    });
+  };
+
+  const handleAcceptSuggestedMethod = () => {
+    if (!recommendedMethod) return;
+    setSelectedMethodId(recommendedMethod.id);
+    setMethodFollowsPlace(true);
+    persistMethodChoice(recommendedMethod.id, { method_auto: true });
+  };
+
+  const handleKeepMethod = () => {
+    if (!recommendedMethod || !selectedMethodId) return;
+    setDismissedMethodHint(recommendedMethod.code);
+    persistMethodChoice(selectedMethodId, {
+      method_auto: false,
+      method_hint_dismissed: recommendedMethod.code,
+    });
   };
 
   const handleDetectLocation = () => {
@@ -227,9 +338,13 @@ export default function PrayerPage() {
           setLatitude(pos.coords.latitude.toFixed(4));
           setLongitude(pos.coords.longitude.toFixed(4));
           setQuickCity("custom");
+          setPickedCity(null);
           try {
             const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-            if (detectedTz) setTimezone(detectedTz);
+            if (detectedTz) {
+              setTimezone(detectedTz);
+              followPlace({ timezone: detectedTz });
+            }
           } catch {
             // keep current timezone
           }
@@ -271,7 +386,9 @@ export default function PrayerPage() {
         latitude,
         longitude,
         timezone,
+        country_code: countryCode || undefined,
         method_config_id: selectedMethodId,
+        method_auto: methodFollowsPlace,
         asr_method: asrMethod,
       });
     }
@@ -345,7 +462,9 @@ export default function PrayerPage() {
         latitude,
         longitude,
         timezone,
+        country_code: countryCode || undefined,
         method_config_id: selectedMethodId,
+        method_auto: methodFollowsPlace,
         asr_method: asrMethod,
       });
     } catch (err) {
@@ -408,6 +527,40 @@ export default function PrayerPage() {
 
         {error && <div className="alert alert-error" style={{ marginBottom: 16 }}>{error}</div>}
 
+        {suggestMethod && selectedMethod && recommendedMethod && (
+          <div
+            className="alert alert-info"
+            data-testid="prayer-method-suggestion"
+            role="status"
+            style={{ marginBottom: 16, flexDirection: "column", alignItems: "flex-start", gap: 0 }}
+          >
+            <p style={{ margin: 0 }}>
+              {t("prayer.methodSuggestion", {
+                recommended: methodName(recommendedMethod),
+                current: methodName(selectedMethod),
+              })}
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+              <button
+                className="btn btn-primary"
+                data-testid="prayer-method-suggestion-accept"
+                onClick={handleAcceptSuggestedMethod}
+                type="button"
+              >
+                {t("prayer.methodSuggestionAccept", { recommended: methodName(recommendedMethod) })}
+              </button>
+              <button
+                className="btn btn-outline-primary"
+                data-testid="prayer-method-suggestion-keep"
+                onClick={handleKeepMethod}
+                type="button"
+              >
+                {t("prayer.methodSuggestionKeep")}
+              </button>
+            </div>
+          </div>
+        )}
+
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -442,24 +595,35 @@ export default function PrayerPage() {
                 id="prayer-method"
                 value={selectedMethodId}
                 onChange={(e) => {
+                  // A method chosen by hand stays, wherever the place moves.
                   const methodConfigId = e.target.value;
                   setSelectedMethodId(methodConfigId);
-                  savePrayerLocationPreference(session?.user.id, {
-                    latitude,
-                    longitude,
-                    timezone,
-                    method_config_id: methodConfigId,
-                    asr_method: asrMethod,
+                  setMethodFollowsPlace(false);
+                  if (recommendedMethod) setDismissedMethodHint(recommendedMethod.code);
+                  persistMethodChoice(methodConfigId, {
+                    method_auto: false,
+                    method_hint_dismissed: recommendedMethod?.code,
                   });
                 }}
                 disabled={methods.length === 0}
+                aria-describedby="prayer-method-note"
               >
                 {methods.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {(locale === "ar" ? m.name.ar : locale === "ru" ? m.name.ru : m.name.en) || m.code} ({m.code})
+                    {methodName(m)} ({m.code})
+                    {m.id === recommendedMethod?.id ? ` — ${t("prayer.methodRecommended")}` : ""}
                   </option>
                 ))}
               </select>
+              <p
+                data-testid="prayer-method-note"
+                id="prayer-method-note"
+                style={{ margin: "4px 0 0", fontSize: 12, color: "var(--text-secondary)" }}
+              >
+                {methodFollowsPlace && selectedMethod && selectedMethod.id === recommendedMethod?.id
+                  ? t("prayer.methodAuto")
+                  : ""}
+              </p>
             </div>
 
             <div className="form-group">

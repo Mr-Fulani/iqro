@@ -174,7 +174,7 @@ def _web_subscription(user: User) -> WebPushSubscription:
         user=user,
         method_config=PrayerMethodConfig.objects.get(
             method__code="muslim-world-league",
-            release__version="2026.2",
+            release__version="2026.3",
         ),
         asr_method="standard",
         high_latitude_rule="middle_of_night",
@@ -243,6 +243,12 @@ def test_occasion_web_push_waits_for_friday_and_names_the_occasion(
     monkeypatch.setattr("quran_backend.modules.reminders.push.webpush", fake_webpush)
     claimed = claim_due_web_push_schedules(now=occurrence + timedelta(seconds=1))
     assert claimed, "the schedule was not claimed"
+    # Delivery reads the clock itself: after the real 4 December 2026 the
+    # occurrence would count as expired. The clock stands at that Friday.
+    monkeypatch.setattr(
+        "quran_backend.modules.reminders.push.timezone.now",
+        lambda: occurrence + timedelta(seconds=1),
+    )
     result = deliver_claimed_web_push_schedule(
         schedule_id=claimed[0].schedule_id,
         claim_token=claimed[0].claim_token,

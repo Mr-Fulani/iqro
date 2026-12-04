@@ -113,6 +113,7 @@ export default function HomePage({
         ? await api.getPrayerProfile().catch(() => null)
         : null;
       const preference = loadPrayerLocationPreference(sessionUserId);
+      const location = preference || DEFAULT_PRAYER_LOCATION;
       const method =
         manifest.methods.find(
           (candidate) =>
@@ -121,10 +122,12 @@ export default function HomePage({
         manifest.methods.find(
           (candidate) => candidate.available && candidate.id === profile?.method_config.id,
         ) ||
-        defaultPrayerMethod(manifest.methods);
+        defaultPrayerMethod(manifest.methods, manifest.regional_defaults, {
+          countryCode: preference?.country_code,
+          timezone: location.timezone,
+        });
       if (!method) return;
 
-      const location = preference || DEFAULT_PRAYER_LOCATION;
       const timezoneName = location.timezone;
       const calc = await api.calculatePrayer({
         date: dateInTimezone(timezoneName),

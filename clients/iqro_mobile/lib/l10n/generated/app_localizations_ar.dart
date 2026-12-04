@@ -918,6 +918,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get calculationMethod => 'طريقة الحساب';
 
   @override
+  String prayerMethodSuggestion(String recommended, String current) {
+    return 'الطريقة المعتادة لهذا المكان هي «$recommended». المختارة الآن «$current».';
+  }
+
+  @override
+  String get prayerMethodSuggestionAccept => 'تحويل';
+
+  @override
+  String get prayerMethodSuggestionKeep => 'إبقاء اختياري';
+
+  @override
+  String get prayerMethodAuto =>
+      'اختيرت الطريقة بحسب بلد مكانك. يمكنك اختيار غيرها وسيُحفظ اختيارك.';
+
+  @override
+  String prayerMethodRecommended(String name) {
+    return '$name · موصى بها هنا';
+  }
+
+  @override
   String get prayerCalculationSettings => 'إعدادات حساب الصلاة';
 
   @override

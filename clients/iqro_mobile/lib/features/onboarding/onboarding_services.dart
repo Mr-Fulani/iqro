@@ -46,10 +46,17 @@ abstract interface class OnboardingServices {
 
   Future<PrayerLocation> useCity(PrayerCity city, PrayerMethod method);
 
+  /// The usual method of [location]'s country, or null when the user already
+  /// holds a method chosen by hand, which a new place does not move.
+  Future<String?> usualMethodCode(PrayerLocation location);
+
+  /// [methodChosen]: the user picked the method here by hand; otherwise it
+  /// stays the usual one of the place and follows it.
   Future<void> savePrayerProfile({
     required PrayerMethod method,
     required String asrMethod,
     required String locale,
+    bool methodChosen = false,
   });
 
   Future<void> openLocationSettings();
@@ -105,7 +112,7 @@ class AppOnboardingServices implements OnboardingServices {
     final method = methods.isEmpty
         ? null
         : methods.where((item) => item.code == code).firstOrNull ??
-              defaultPrayerMethod(methods);
+              await _prayer.usualMethod(methods: methods, accountScope: scope);
     final preferences = method == null
         ? null
         : await _prayer.storedPreferences(method: method, accountScope: scope);
@@ -139,10 +146,25 @@ class AppOnboardingServices implements OnboardingServices {
   }
 
   @override
+  Future<String?> usualMethodCode(PrayerLocation location) async {
+    final scope = _scope;
+    final choice = await _prayer.methodChoice(accountScope: scope);
+    if (choice.code != null && !choice.followsPlace) return null;
+    final methods = await _ref.read(prayerMethodsProvider.future);
+    if (methods.isEmpty) return null;
+    return (await _prayer.usualMethod(
+      methods: methods,
+      location: location,
+      accountScope: scope,
+    )).code;
+  }
+
+  @override
   Future<void> savePrayerProfile({
     required PrayerMethod method,
     required String asrMethod,
     required String locale,
+    bool methodChosen = false,
   }) async {
     final scope = _scope;
     if (scope == null) return;
@@ -150,9 +172,14 @@ class AppOnboardingServices implements OnboardingServices {
       method: method,
       accountScope: scope,
     );
+    final choice = await _prayer.methodChoice(accountScope: scope);
     await _prayer.saveProfile(
       method: method,
       preferences: current.copyWith(asrMethod: asrMethod),
+      // An earlier choice by hand stays one; a first method follows the place.
+      followsPlace: methodChosen
+          ? false
+          : (choice.code == null || choice.followsPlace ? true : null),
       accountScope: scope,
     );
     final schedule = await _prayer.calculateForStoredLocation(

@@ -933,6 +933,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get calculationMethod => 'Метод расчёта';
 
   @override
+  String prayerMethodSuggestion(String recommended, String current) {
+    return 'Для этого места обычно используют метод «$recommended». Сейчас выбран «$current».';
+  }
+
+  @override
+  String get prayerMethodSuggestionAccept => 'Перейти';
+
+  @override
+  String get prayerMethodSuggestionKeep => 'Оставить как есть';
+
+  @override
+  String get prayerMethodAuto =>
+      'Метод подобран по стране вашего места. Можно выбрать другой — он сохранится.';
+
+  @override
+  String prayerMethodRecommended(String name) {
+    return '$name · рекомендуется здесь';
+  }
+
+  @override
   String get prayerCalculationSettings => 'Настройки расчёта намаза';
 
   @override
