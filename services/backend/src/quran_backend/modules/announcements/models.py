@@ -721,7 +721,8 @@ class AppReleaseSettings(BaseModel):
 
     Google Play tells an installed app about an update only after the Play Store
     refreshes its own copy, which can take a day. The app compares its build
-    with this number and offers the update itself.
+    with this number and offers the update itself. The App Store tells an
+    installed app nothing at all, so on iPhone this number is the only check.
     """
 
     singleton = models.BooleanField(default=True, unique=True, editable=False)
@@ -733,6 +734,17 @@ class AppReleaseSettings(BaseModel):
             "число в скобках, например 7 для 1.0.6 (7). Приложение с меньшим кодом "
             "покажет плашку «Доступна новая версия», даже если Play ещё не сообщил о ней сам. "
             "Ставьте номер только после того, как выпуск опубликован. 0 — не проверять."
+        ),
+    )
+    ios_build_number = models.PositiveIntegerField(
+        "Последняя версия iPhone: номер сборки",
+        default=0,
+        help_text=(
+            "Номер сборки выпуска, который уже можно скачать в App Store: число в скобках, "
+            "например 8 для 1.0.22 (8). У iPhone этот номер свой, не как у Android. "
+            "Приложение на iPhone с меньшим номером покажет плашку «Доступна новая версия» "
+            "с кнопкой «Обновить в App Store». Ставьте номер только после того, как выпуск "
+            "появился в App Store (статус «Ready for Distribution»). 0 — не проверять."
         ),
     )
 
@@ -748,5 +760,9 @@ class AppReleaseSettings(BaseModel):
         ]
 
     def __str__(self) -> str:
-        code = self.android_version_code
-        return f"Android: код сборки {code}" if code else "Android: не проверять"
+        android = self.android_version_code
+        ios = self.ios_build_number
+        return (
+            f"Android: {f'код сборки {android}' if android else 'не проверять'} · "
+            f"iPhone: {f'номер сборки {ios}' if ios else 'не проверять'}"
+        )

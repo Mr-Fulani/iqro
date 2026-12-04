@@ -3680,6 +3680,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appUpdateOpenStore => 'Открыть Google Play';
 
   @override
+  String get appUpdateAppStoreText =>
+      'Откроется страница IQRO в App Store, там нажмите «Обновить».';
+
+  @override
+  String get appUpdateOpenAppStore => 'Обновить в App Store';
+
+  @override
   String get appUpdateDownloadingTitle => 'Обновление загружается';
 
   @override

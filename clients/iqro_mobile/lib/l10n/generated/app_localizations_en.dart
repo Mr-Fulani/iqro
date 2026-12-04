@@ -3657,6 +3657,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appUpdateOpenStore => 'Open Google Play';
 
   @override
+  String get appUpdateAppStoreText =>
+      'The IQRO page opens in the App Store; tap “Update” there.';
+
+  @override
+  String get appUpdateOpenAppStore => 'Update in the App Store';
+
+  @override
   String get appUpdateDownloadingTitle => 'Downloading the update';
 
   @override

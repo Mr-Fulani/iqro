@@ -1672,11 +1672,23 @@ def test_app_release_is_zero_until_set_in_the_admin() -> None:
     client = APIClient()
     response = client.get("/api/v1/app/release")
     assert response.status_code == 200
-    assert response.json() == {"android_version_code": 0}
+    assert response.json() == {"android_version_code": 0, "ios_build_number": 0}
     assert response["Cache-Control"].startswith("public, max-age=300")
 
-    AppReleaseSettings.objects.create(android_version_code=7)
-    assert client.get("/api/v1/app/release").json() == {"android_version_code": 7}
+    row = AppReleaseSettings.objects.create(android_version_code=7)
+    # Apps up to 1.0.22 read only the Android key; it keeps its name and meaning.
+    assert client.get("/api/v1/app/release").json() == {
+        "android_version_code": 7,
+        "ios_build_number": 0,
+    }
+
+    row.ios_build_number = 8
+    row.save()
+    assert client.get("/api/v1/app/release").json() == {
+        "android_version_code": 7,
+        "ios_build_number": 8,
+    }
+    assert str(row) == "Android: код сборки 7 · iPhone: номер сборки 8"
 
 
 @pytest.mark.django_db

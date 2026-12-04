@@ -181,6 +181,7 @@ class ActiveAnnouncementsSerializer(serializers.Serializer[Any]):
 
 class AppReleaseSerializer(serializers.Serializer[Any]):
     android_version_code = serializers.IntegerField(min_value=0)
+    ios_build_number = serializers.IntegerField(min_value=0)
 
 
 class AnnouncementFeedSerializer(serializers.Serializer[Any]):

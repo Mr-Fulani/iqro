@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,7 +12,7 @@ import 'app_update_controller.dart';
 /// A new version from Google Play, above the tab bar next to the statistics
 /// card: «Позже» / «Обновить» with the installed version, a loading bar while
 /// Play downloads it, then «Перезапустить». A version known only from the
-/// server opens Google Play instead.
+/// server opens Google Play instead, or the App Store on iPhone.
 class AppUpdateCard extends ConsumerWidget {
   const AppUpdateCard({super.key});
 
@@ -28,6 +29,7 @@ class AppUpdateCard extends ConsumerWidget {
     final ready = stage == AppUpdateStage.readyToInstall;
     final downloading = stage == AppUpdateStage.downloading;
     final offer = stage == AppUpdateStage.offer;
+    final appStore = defaultTargetPlatform == TargetPlatform.iOS;
     final installed = offer
         ? ref.watch(appVersionLabelProvider).valueOrNull
         : null;
@@ -46,12 +48,12 @@ class AppUpdateCard extends ConsumerWidget {
         : update.mandatory
         ? l10n.appUpdateRequiredText
         : update.viaStore
-        ? l10n.appUpdateStoreText
+        ? (appStore ? l10n.appUpdateAppStoreText : l10n.appUpdateStoreText)
         : l10n.appUpdateText;
     final action = ready
         ? l10n.appUpdateRestart
         : update.viaStore
-        ? l10n.appUpdateOpenStore
+        ? (appStore ? l10n.appUpdateOpenAppStore : l10n.appUpdateOpenStore)
         : l10n.appUpdateInstall;
     final canWait = ready || !update.mandatory;
     return Padding(

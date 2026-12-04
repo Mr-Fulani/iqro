@@ -6408,6 +6408,18 @@ abstract class AppLocalizations {
   /// **'Open Google Play'**
   String get appUpdateOpenStore;
 
+  /// No description provided for @appUpdateAppStoreText.
+  ///
+  /// In en, this message translates to:
+  /// **'The IQRO page opens in the App Store; tap “Update” there.'**
+  String get appUpdateAppStoreText;
+
+  /// No description provided for @appUpdateOpenAppStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Update in the App Store'**
+  String get appUpdateOpenAppStore;
+
   /// No description provided for @appUpdateDownloadingTitle.
   ///
   /// In en, this message translates to:

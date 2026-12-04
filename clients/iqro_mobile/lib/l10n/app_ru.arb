@@ -1096,6 +1096,8 @@
   "appVersion": "Версия {version}",
   "@appVersion": {"placeholders":{"version":{"type":"String"}}},
   "appUpdateOpenStore": "Открыть Google Play",
+  "appUpdateAppStoreText": "Откроется страница IQRO в App Store, там нажмите «Обновить».",
+  "appUpdateOpenAppStore": "Обновить в App Store",
   "appUpdateDownloadingTitle": "Обновление загружается",
   "appUpdateDownloadingText": "Пользуйтесь приложением как обычно. Когда загрузка закончится, здесь появится «Перезапустить».",
   "appUpdateInstalled": "У вас {version}",

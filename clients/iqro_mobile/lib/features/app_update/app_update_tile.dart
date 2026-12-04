@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,7 +10,7 @@ import '../../core/theme/iqro_theme.dart';
 import 'app_release_source.dart';
 import 'app_update_controller.dart';
 
-/// A new version from Google Play, first in the account list for as long as
+/// A new version from Google Play or the App Store, first in the account list for as long as
 /// it is not installed, also after «Позже» hid the card above the tab bar.
 class AppUpdateTile extends ConsumerWidget {
   const AppUpdateTile({super.key});
@@ -33,7 +34,9 @@ class AppUpdateTile extends ConsumerWidget {
     final action = ready
         ? l10n.appUpdateRestart
         : update.viaStore
-        ? l10n.appUpdateOpenStore
+        ? (defaultTargetPlatform == TargetPlatform.iOS
+              ? l10n.appUpdateOpenAppStore
+              : l10n.appUpdateOpenStore)
         : l10n.appUpdateInstall;
     void act() => unawaited(ready ? controller.restart() : controller.update());
     return Column(

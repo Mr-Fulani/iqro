@@ -92,14 +92,20 @@ class AppReleaseView(PublicReadOnlyViewMixin, APIView):
         operation_id="app_release",
         responses=AppReleaseSerializer,
         description=(
-            "The newest Android build in Google Play, set in the admin once a release is "
-            "out. An Android app with a smaller versionCode offers the update even before "
-            "Google Play reports it. 0 means no check. iOS builds do not read it."
+            "The newest builds in the stores, set in the admin once a release is out. "
+            "An Android app with a smaller versionCode offers the update even before "
+            "Google Play reports it; an iPhone app with a smaller build number offers to "
+            "open the App Store. 0 means no check."
         ),
     )
     def get(self, _request: Request) -> Response:
         row = AppReleaseSettings.objects.first()
-        return Response({"android_version_code": row.android_version_code if row else 0})
+        return Response(
+            {
+                "android_version_code": row.android_version_code if row else 0,
+                "ios_build_number": row.ios_build_number if row else 0,
+            }
+        )
 
 
 class ActiveAnnouncementsView(PublicReadOnlyViewMixin, APIView):

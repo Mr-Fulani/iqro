@@ -1323,10 +1323,10 @@ class AnnouncementAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
 
 @admin.register(AppReleaseSettings)
 class AppReleaseSettingsAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
-    """One row: the newest Android build, for the app's own update check."""
+    """One row: the newest Android and iPhone builds, for the app's own update check."""
 
     list_display = ("__str__", "updated_at")
-    fields = ("android_version_code",)
+    fields = ("android_version_code", "ios_build_number")
 
     def has_add_permission(self, request: HttpRequest) -> bool:
         return not AppReleaseSettings.objects.exists() and super().has_add_permission(request)
