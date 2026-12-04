@@ -1,3 +1,4 @@
+import { AppBanner } from "@/components/AppBanner";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,6 +75,8 @@ export default async function CoursePage({ params }: { params: Promise<RoutePara
 
   return (
     <div className="courses-page">
+      {/* The app shares this page («Поделиться курсом»): offer the app here too. */}
+      <AppBanner />
       <nav className="breadcrumbs" aria-label={translate(route.locale, "courses.breadcrumbs")}>
         <ol>
           <li><Link href={localizedPath(route.locale, "/courses")}>{translate(route.locale, "courses.title")}</Link></li>

@@ -1920,8 +1920,7 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
     reloadAyahShareDialog();
     setShareTarget(null);
     const result = await shareTextOnly(target.title, contentShareText(
-      target.title,
-      { arabic: target.arabic ?? "", translation: target.translation ?? "", reference: "" },
+      { arabic: target.arabic ?? "", translation: target.translation ?? "" },
       t("contentShare.readInIqro"),
       target.url,
     ));

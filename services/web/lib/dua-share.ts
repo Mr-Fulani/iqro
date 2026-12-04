@@ -29,21 +29,12 @@ export function duaShareTitle(entry: DuaEntry, locale: Locale): string {
 }
 
 /**
- * The du'a as the app shares it (duaContentShare): the Arabic, the meaning,
- * how many times it is said and its sources. Arabic pages show no meaning, as
- * there it repeats the du'a itself.
+ * The du'a as the app shares it (duaContentShare): the Arabic and the
+ * meaning. Arabic pages show no meaning, as there it repeats the du'a itself.
  */
-export function duaShareText(entry: DuaEntry, locale: Locale, repetitionsLabel: string) {
-  const repetition = entry.repetition_label.trim()
-    || (entry.repetitions > 1 ? String(entry.repetitions) : "");
-  const sources = [
-    entry.source?.title.trim() || entry.source?.provider.trim() || "",
-    ...entry.evidence.map((evidence) => evidence.source_reference.trim()),
-  ].filter((source, index, all) => source && all.indexOf(source) === index);
+export function duaShareText(entry: DuaEntry, locale: Locale) {
   return {
     arabic: entry.arabic_text,
     translation: locale === "ar" ? "" : entry.translation?.meaning_text ?? "",
-    note: repetition ? `${repetitionsLabel}: ${repetition}` : "",
-    reference: sources.join(" · "),
   };
 }

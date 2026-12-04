@@ -650,7 +650,27 @@ test("web manifest and generated share assets are available", async ({ request }
   expect(iconResponse.ok()).toBe(true);
   expect(iconResponse.headers()["content-type"]).toContain("image/png");
 
-  const shareResponse = await request.get("/opengraph-image");
+  // The IQRO poster: chat apps show it for /download and the home page.
+  const shareResponse = await request.get("/share-preview/ru/app?v=2");
   expect(shareResponse.ok()).toBe(true);
-  expect(shareResponse.headers()["content-type"]).toContain("image/png");
+  expect(shareResponse.headers()["content-type"]).toBe("image/jpeg");
+  expect(shareResponse.headers()["cache-control"]).toContain("max-age=86400");
+  expect((await shareResponse.body()).length).toBeLessThan(300_000);
+  expect((await request.get("/share-preview/xx/app")).status()).toBe(404);
+});
+
+test("the home page and /download show the IQRO poster in chats", async ({ page, request }) => {
+  await page.goto("/ru");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(image).toMatch(/\/share-preview\/ru\/app\?v=\d+$/);
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
+
+  // WhatsApp and Telegram fetch the link without a phone's user agent: they land on the home page.
+  const download = await request.get("/download", {
+    headers: { "User-Agent": "WhatsApp/2.24.1 A", "Accept-Language": "ru" },
+    maxRedirects: 0,
+  });
+  expect(download.status()).toBe(302);
+  expect(download.headers().location).toBe("/ru#app");
 });

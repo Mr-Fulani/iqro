@@ -62,17 +62,14 @@ void main() {
       );
 
       final text = contentShareText(
-        duaContentShare(
-          entry,
-          locale: 'en',
-          repetitionLabel: 'Repetitions',
-          readInIqro: 'Read in IQRO',
-        ),
+        duaContentShare(entry, locale: 'en', readInIqro: 'Read in IQRO'),
       );
 
-      expect(text, startsWith('Morning · #7'));
-      expect(text, contains('«A meaning»'));
-      expect(text, contains('Hisn al-Muslim · Entry 7'));
+      expect(text, startsWith('${entry.arabicText}\n\n«A meaning»\n\n'));
+      // A WhatsApp status prints the whole text: no chapter, number or source.
+      expect(text, isNot(contains('Morning')));
+      expect(text, isNot(contains('#7')));
+      expect(text, isNot(contains('Entry 7')));
       expect(
         text,
         endsWith('Read in IQRO: https://iqro.forum/en/dua/hisn-al-muslim/7'),
@@ -99,50 +96,11 @@ void main() {
     final share = duaContentShare(
       entry,
       locale: 'ar',
-      repetitionLabel: 'التكرار',
       readInIqro: 'اقرأ في IQRO',
     );
 
     expect(share.arabic, arabic);
     expect(share.translation, isEmpty);
     expect(arabic.allMatches(contentShareText(share)), hasLength(1));
-  });
-
-  test('share text preserves simple and staged repetition instructions', () {
-    const simple = DuaEntry(
-      id: 'simple',
-      sourceNumber: 1,
-      collection: 'hisn',
-      categoryTitle: 'Morning',
-      arabicText: 'دعاء',
-      meaning: '',
-      transliteration: '',
-      repetitions: 3,
-      sourceLabel: '',
-    );
-    const staged = DuaEntry(
-      id: 'staged',
-      sourceNumber: 2,
-      collection: 'hisn',
-      categoryTitle: 'Morning',
-      arabicText: 'ذكر',
-      meaning: '',
-      transliteration: '',
-      repetitions: 3,
-      repetitionLabel: '33 · 33 · 34',
-      sourceLabel: '',
-    );
-
-    String share(DuaEntry entry) => contentShareText(
-      duaContentShare(
-        entry,
-        locale: 'en',
-        repetitionLabel: 'Repetitions',
-        readInIqro: 'Read in IQRO',
-      ),
-    );
-
-    expect(share(simple), contains('Repetitions: 3'));
-    expect(share(staged), contains('Repetitions: 33 · 33 · 34'));
   });
 }

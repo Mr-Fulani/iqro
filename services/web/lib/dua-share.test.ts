@@ -42,25 +42,13 @@ test("mixed case and Arabic titles stay as they are", () => {
   assert.equal(duaDisplayTitle("أذكار الصباح", "ar"), "أذكار الصباح");
 });
 
-test("the shared du'a has its chapter, meaning and sources without claiming verification", () => {
+test("the shared du'a is its Arabic and meaning only, as in the app", () => {
+  // The chapter stays the share's title (an email's subject), not part of the text.
   assert.equal(duaShareTitle(entry(), "en"), "Morning · #7");
-  assert.deepEqual(duaShareText(entry(), "en", "Repetitions"), {
+  assert.deepEqual(duaShareText(entry({ repetitions: 3 }), "en"), {
     arabic: "دعاء",
     translation: "A meaning",
-    note: "",
-    reference: "Hisn al-Muslim · Entry 7",
   });
-  // A source repeated in the evidence is named once.
-  const repeated = entry({ evidence: [...entry().evidence, { ...entry().evidence[0], source_reference: "Hisn al-Muslim" }] });
-  assert.equal(duaShareText(repeated, "en", "Repetitions").reference, "Hisn al-Muslim · Entry 7");
   // In Arabic the meaning repeats the du'a itself.
-  assert.equal(duaShareText(entry(), "ar", "التكرارات").translation, "");
-});
-
-test("simple and staged repetitions are noted", () => {
-  assert.equal(duaShareText(entry({ repetitions: 3 }), "en", "Repetitions").note, "Repetitions: 3");
-  assert.equal(
-    duaShareText(entry({ repetitions: 3, repetition_label: "33 · 33 · 34" }), "en", "Repetitions").note,
-    "Repetitions: 33 · 33 · 34",
-  );
+  assert.equal(duaShareText(entry(), "ar").translation, "");
 });

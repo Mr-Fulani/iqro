@@ -62,43 +62,23 @@ class DuaPracticeProgress {
   int get stageTarget => stages[stageIndex];
 }
 
-/// The du'a as shared: its chapter, the Arabic, the meaning, how many times
-/// it is said, its sources and a link to it on the site. The picture names
-/// the source in [cardReference], as under the du'a on screen.
+/// The du'a as shared: the Arabic, the meaning and a link to it on the site;
+/// its chapter is the subject. The picture names the source in
+/// [cardReference], as under the du'a on screen.
 ContentShare duaContentShare(
   DuaEntry entry, {
   required String locale,
-  required String repetitionLabel,
   required String readInIqro,
   String cardReference = '',
-}) {
-  final repetition = entry.repetitionLabel.trim().isNotEmpty
-      ? entry.repetitionLabel.trim()
-      : entry.repetitions > 1
-      ? entry.repetitions.toString()
-      : '';
-  final provenance = <String>[];
-  if (entry.sourceLabel.trim().isNotEmpty) {
-    provenance.add(entry.sourceLabel.trim());
-  }
-  for (final evidence in entry.evidence) {
-    final reference = evidence.sourceReference.trim();
-    if (reference.isNotEmpty && !provenance.contains(reference)) {
-      provenance.add(reference);
-    }
-  }
-  return ContentShare(
-    title:
-        '${duaDisplayTitle(entry.categoryTitle, locale)} · #${entry.sourceNumber}',
-    arabic: entry.arabicText,
-    cardReference: cardReference,
-    translation: duaMeaning(entry, locale),
-    note: repetition.isEmpty ? '' : '$repetitionLabel: $repetition',
-    reference: provenance.join(' · '),
-    url: duaShareUrl(locale, entry.collection, entry.sourceNumber),
-    readInIqro: readInIqro,
-  );
-}
+}) => ContentShare(
+  title:
+      '${duaDisplayTitle(entry.categoryTitle, locale)} · #${entry.sourceNumber}',
+  arabic: entry.arabicText,
+  cardReference: cardReference,
+  translation: duaMeaning(entry, locale),
+  url: duaShareUrl(locale, entry.collection, entry.sourceNumber),
+  readInIqro: readInIqro,
+);
 
 /// The du'a's meaning in the interface language. Arabic shows none: there the
 /// meaning repeats the du'a itself.

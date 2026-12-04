@@ -3,10 +3,12 @@ import test from "node:test";
 import sharp from "sharp";
 
 import {
+  appPosterPath,
   escapeMarkup,
   fitArabic,
   previewAyahEnd,
   previewAyahReference,
+  renderAppPoster,
   renderSharePreview,
   SHARE_PREVIEW_VERSION,
   sharePreviewPath,
@@ -44,4 +46,14 @@ test("the preview is a 1200 × 630 JPEG well under the chat apps' limit", async 
   const { format, width, height } = await sharp(picture).metadata();
   assert.deepEqual({ format, width, height }, { format: "jpeg", width: 1200, height: 630 });
   assert.ok(picture.length < 300_000);
+});
+
+test("the IQRO poster is a 1200 × 630 JPEG in every site language", async () => {
+  for (const locale of ["ru", "en", "ar", "tr"] as const) {
+    const picture = await renderAppPoster(locale);
+    const { format, width, height } = await sharp(picture).metadata();
+    assert.deepEqual({ format, width, height }, { format: "jpeg", width: 1200, height: 630 }, locale);
+    assert.ok(picture.length < 300_000, `${locale}: ${picture.length} bytes`);
+  }
+  assert.equal(appPosterPath("tr"), `/share-preview/tr/app?v=${SHARE_PREVIEW_VERSION}`);
 });

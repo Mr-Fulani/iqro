@@ -221,7 +221,7 @@ export function useDuaShare(onStatus: (message: string) => void) {
   const [share, setShare] = useState<DuaShare | null>(null);
 
   const open = (entry: DuaEntry) => {
-    const content = { ...duaShareText(entry, locale, t("duaShare.repetitions")), cardReference: duaReference(entry, t) };
+    const content = { ...duaShareText(entry, locale), cardReference: duaReference(entry, t) };
     setShare({
       entry,
       title: duaShareTitle(entry, locale),
@@ -235,7 +235,7 @@ export function useDuaShare(onStatus: (message: string) => void) {
     setShare(null);
     const result = await shareTextOnly(
       title,
-      contentShareText(title, load(), t("contentShare.readInIqro"), url),
+      contentShareText(load(), t("contentShare.readInIqro"), url),
     );
     if (result === "shared" || result === "copied") {
       trackEvent("share", { content_type: "dua", method: result === "shared" ? "native" : "copy_text" });

@@ -60,24 +60,21 @@ void main() {
     title: 'Аль-Бакара · 2:255',
     arabic: 'ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ',
     translation: 'Аллах — нет божества, кроме Него',
-    reference: 'Перевод: Кулиев',
     url: 'https://iqro.forum/ru/quran/madani-hafs/surah/2/ayah/255',
     readInIqro: 'Читать в IQRO',
   );
 
-  test('the message reads top to bottom and ends with the link', () {
+  test('the message is the Arabic, the meaning and the link only', () {
     expect(
       contentShareText(share),
-      'Аль-Бакара · 2:255\n\n'
       'ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ\n\n'
       '«Аллах — нет божества, кроме Него»\n\n'
-      'Перевод: Кулиев\n\n'
       'Читать в IQRO: '
       'https://iqro.forum/ru/quran/madani-hafs/surah/2/ayah/255',
     );
   });
 
-  test('on iPhone the title goes only in the text, not as a subject too', () {
+  test('the title is a subject on Android only, never in the text', () {
     expect(contentShareSubject(share, TargetPlatform.iOS), isNull);
     expect(contentShareSubject(share, TargetPlatform.android), share.title);
   });
@@ -211,7 +208,6 @@ void main() {
       );
       expect(
         contentShareText(ayah),
-        'Аль-Анам · 6:2\n\n'
         'هُوَ ٱلَّذِى خَلَقَكُم\n\n'
         '«Он — Тот, Кто сотворил вас»\n\n'
         'Читать в IQRO: '
