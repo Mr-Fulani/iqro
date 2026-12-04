@@ -23,6 +23,7 @@ import '../../core/audio/playback_speed.dart';
 import 'ayah_share.dart';
 import 'mushaf_paper.dart';
 import 'mushaf_script.dart';
+import 'quick_jump_sheet.dart';
 import 'next_surah.dart';
 import '../dua/dua_arabic.dart';
 import '../../core/analytics/analytics.dart';
@@ -209,6 +210,54 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     }
     setState(() => _selectedAyah = stopped.ayah);
     await _showAyah(items, stopped.ayah);
+  }
+
+  /// The Mushaf's jump menu: the ayah chosen comes to the top, in this
+  /// surah or in another one.
+  Future<void> _showQuickJump(Surah? surah) async {
+    try {
+      final mushaf = ref.read(selectedMushafRepositoryProvider);
+      final items = ref.read(ayahsProvider(widget.surah)).valueOrNull;
+      // The ayah at the top of the screen, not the one last pressed.
+      final ayah = items == null
+          ? _selectedAyah
+          : _ayahAt(items, const Offset(0, -1)) ?? _selectedAyah;
+      final current = items?.where((item) => item.number == ayah).firstOrNull;
+      final selection = await showQuranQuickJump(
+        context,
+        ref.read(quranRepositoryProvider),
+        surah: widget.surah,
+        ayah: ayah,
+        page:
+            mushafPageOfAyah(
+              ref.read(mushafVersePagesProvider).valueOrNull,
+              widget.surah,
+              ayah,
+              current?.pages ?? const <int>[],
+            ) ??
+            surah?.firstPage ??
+            1,
+        pagesCount: ref.read(selectedMushafPageCountProvider),
+      );
+      if (selection == null || !mounted) return;
+      final target = await quickJumpAyah(selection, mushaf);
+      if (!mounted) return;
+      if (target.surah != widget.surah) {
+        context.replace(
+          '/reader/${target.surah}?ayah=${target.ayah}'
+          '${widget.savesReadingPlace ? '' : '&from=bookmark'}',
+        );
+        return;
+      }
+      if (items == null) return;
+      setState(() => _selectedAyah = target.ayah);
+      await _showAyah(items, target.ayah);
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.networkError)));
+    }
   }
 
   void _onSwipe(
@@ -462,15 +511,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               title: title,
               subtitle:
                   '${context.l10n.surah} ${widget.surah} · ${surah?.ayahCount ?? ''} ${context.l10n.ayahs}',
+              onTitleTap: () => unawaited(_showQuickJump(surah)),
               actions: <Widget>[
-                // The place is saved silently; the Mushaf switch the old
-                // «saved automatically» banner carried lives here.
-                IconButton(
-                  key: const ValueKey('reader-open-mushaf'),
-                  tooltip: context.l10n.mushafMode,
-                  onPressed: () => _openMushaf(surah),
-                  icon: const Icon(Icons.menu_book_outlined),
-                ),
                 IconButton(
                   tooltip: context.l10n.readerSettings,
                   onPressed: _showSettings,

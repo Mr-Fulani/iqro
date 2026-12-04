@@ -543,40 +543,19 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
                                   horizontal: 10,
                                   vertical: 7,
                                 ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: <Widget>[
-                                        Flexible(
-                                          child: Text(
-                                            surahLabel,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              color: mushafInkColor,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                        const Icon(
-                                          Icons.expand_more_rounded,
-                                          size: 18,
-                                          color: mushafInkColor,
-                                        ),
-                                      ],
-                                    ),
-                                    Text(
-                                      reference == null
-                                          ? context.l10n.mushafMode
-                                          : '${context.l10n.ayah} ${reference.key}',
-                                      style: const TextStyle(
-                                        color: mushafAccentColor,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
+                                child: QuranQuickJumpLabel(
+                                  title: surahLabel,
+                                  subtitle: reference == null
+                                      ? context.l10n.mushafMode
+                                      : '${context.l10n.ayah} ${reference.key}',
+                                  titleStyle: const TextStyle(
+                                    color: mushafInkColor,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  subtitleStyle: const TextStyle(
+                                    color: mushafAccentColor,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1341,33 +1320,17 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     try {
       scope = await repository.captureAccount();
       if (!_isCurrentAccount(scope)) return;
-      final results = await Future.wait<Object?>(<Future<Object?>>[
-        _optionalQuickJumpData(repository.surahs()),
-        _optionalQuickJumpData(repository.juz()),
-        _optionalQuickJumpData(repository.hizb()),
-        _optionalQuickJumpData(repository.rubElHizb()),
-      ]);
-      if (!_isCurrentAccount(scope) || !mounted) return;
-      final catalog = results[0] as QuranCatalog?;
-      final juz = results[1] as List<QuranDivision>?;
-      final hizb = results[2] as List<QuranDivision>?;
-      final rubElHizb = results[3] as List<QuranDivision>?;
+      if (!mounted) return;
       final reference = _selectedAyah ?? _pageReference;
-      final selection = await showIqroSheet<QuranQuickJumpSelection>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        builder: (context) => QuranQuickJumpSheet(
-          surahs: catalog?.surahs ?? const <Surah>[],
-          juz: juz ?? const <QuranDivision>[],
-          hizb: hizb ?? const <QuranDivision>[],
-          rubElHizb: rubElHizb ?? const <QuranDivision>[],
-          initialMode: mode,
-          initialSurah: reference?.surah ?? widget.surah,
-          initialAyah: reference?.ayah ?? widget.ayah,
-          initialPage: _currentPage,
-          pagesCount: _pageCount,
-        ),
+      final selection = await showQuranQuickJump(
+        context,
+        repository,
+        mode: mode,
+        surah: reference?.surah ?? widget.surah,
+        ayah: reference?.ayah ?? widget.ayah,
+        page: _currentPage,
+        pagesCount: _pageCount,
+        stillWanted: () => _isCurrentAccount(scope!),
       );
       if (selection == null || !_isCurrentAccount(scope)) return;
       var page = selection.page;
@@ -1410,16 +1373,6 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(context.l10n.networkError)));
-    }
-  }
-
-  Future<T?> _optionalQuickJumpData<T>(Future<T> request) async {
-    try {
-      return await request;
-    } on AccountScopeChanged {
-      rethrow;
-    } on Object {
-      return null;
     }
   }
 

@@ -490,6 +490,8 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
   const [wordArea, setWordArea] = useState<HTMLElement | null>(null);
   // The surah as plain Arabic text, opened by a swipe at this ayah.
   const [plainTextAyah, setPlainTextAyah] = useState<number | null>(null);
+  // Counts the jumps made in the plain text: each opens it anew at its ayah.
+  const [plainTextJumps, setPlainTextJumps] = useState(0);
   const [plainWordArea, setPlainWordArea] = useState<HTMLElement | null>(null);
   const [textSurface, setTextSurface] = useState<HTMLElement | null>(null);
   const [mushafFromText, setMushafFromText] = useState(false);
@@ -1658,6 +1660,18 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
     enabled: viewMode === "text" && plainTextAyah === null && !wordRange && selectedSurah < LAST_SURAH,
     onNext: openNextSurah,
   });
+
+  // The jump menu of the plain text: it opens anew at the place chosen, in
+  // this surah or in another one.
+  const jumpPlainText = (targetSurah: number, ayahNumber: number) => {
+    clearWords();
+    setPlainTextJumps((count) => count + 1);
+    setPlainTextAyah(ayahNumber);
+    if (targetSurah === selectedSurah) return;
+    openSurah(targetSurah);
+    // The cards come to the ayah when the plain text is left.
+    pendingTextAyah.current = null;
+  };
 
   // The Mushaf page of the ayah: from the switch, or turned in by a swipe.
   const openMushaf = (target: string | null, swiped = false) => {
@@ -3192,8 +3206,16 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
       )}
       {plainTextAyah !== null && viewMode === "text" && (
         <QuranPlainText
-          key={selectedSurah}
+          key={`${selectedSurah}:${plainTextJumps}`}
           surah={selectedSurah}
+          title={currentSurahObj
+            ? `${formatNumber(currentSurahObj.number)}. ${localizedSurahName(currentSurahObj, locale)}`
+            : t("common.surah", { surah: formatNumber(selectedSurah) })}
+          surahs={surahs}
+          juz={juz}
+          hizb={hizb}
+          rubElHizb={rubElHizb}
+          onJump={jumpPlainText}
           surahName={currentSurahObj?.name_ar}
           // A surah's own ayahs: the next one's arrive a moment after it opens.
           ayahs={ayahs.filter((ayah) => ayah.surah_number === selectedSurah)}

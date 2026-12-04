@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/auth/account_scope.dart';
 import '../../core/design_system/iqro_widgets.dart';
 import 'quran_models.dart';
+import 'quran_repository.dart';
 
 enum QuranQuickJumpMode { ayah, juz, hizb, rubElHizb, page }
 
@@ -17,6 +19,115 @@ class QuranQuickJumpSelection {
   final int surah;
   final int ayah;
   final int page;
+}
+
+/// Opens the jump menu of the Mushaf, the cards and the plain text: at the
+/// place the reader is at, with the lists that could be loaded.
+Future<QuranQuickJumpSelection?> showQuranQuickJump(
+  BuildContext context,
+  QuranRepository repository, {
+  required int surah,
+  required int ayah,
+  required int page,
+  required int pagesCount,
+  QuranQuickJumpMode mode = QuranQuickJumpMode.ayah,
+  bool Function()? stillWanted,
+}) async {
+  Future<T?> optional<T>(Future<T> request) async {
+    try {
+      return await request;
+    } on AccountScopeChanged {
+      rethrow;
+    } on Object {
+      return null;
+    }
+  }
+
+  final results = await Future.wait<Object?>(<Future<Object?>>[
+    optional(repository.surahs()),
+    optional(repository.juz()),
+    optional(repository.hizb()),
+    optional(repository.rubElHizb()),
+  ]);
+  if (!context.mounted || stillWanted?.call() == false) return null;
+  final catalog = results[0] as QuranCatalog?;
+  return showIqroSheet<QuranQuickJumpSelection>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => QuranQuickJumpSheet(
+      surahs: catalog?.surahs ?? const <Surah>[],
+      juz: results[1] as List<QuranDivision>? ?? const <QuranDivision>[],
+      hizb: results[2] as List<QuranDivision>? ?? const <QuranDivision>[],
+      rubElHizb: results[3] as List<QuranDivision>? ?? const <QuranDivision>[],
+      initialMode: mode,
+      initialSurah: surah,
+      initialAyah: ayah,
+      initialPage: page,
+      pagesCount: pagesCount,
+    ),
+  );
+}
+
+/// The ayah a choice in the jump menu leads to, for a reader that shows
+/// ayahs and not pages: a page gives the first ayah on it in [mushaf].
+Future<({int surah, int ayah})> quickJumpAyah(
+  QuranQuickJumpSelection selection,
+  QuranRepository mushaf,
+) async {
+  if (selection.mode != QuranQuickJumpMode.page) {
+    return (surah: selection.surah, ayah: selection.ayah);
+  }
+  final first = (await mushaf.mushafPage(selection.page)).firstAyahReference;
+  if (first == null) throw const FormatException('Empty Mushaf page');
+  return first;
+}
+
+/// The place in the top bar that opens the jump menu: the surah with an
+/// arrow, and a line under it.
+class QuranQuickJumpLabel extends StatelessWidget {
+  const QuranQuickJumpLabel({
+    required this.title,
+    required this.subtitle,
+    required this.titleStyle,
+    required this.subtitleStyle,
+    this.crossAxisAlignment = CrossAxisAlignment.center,
+    super.key,
+  });
+
+  final String title;
+  final String subtitle;
+  final TextStyle? titleStyle;
+  final TextStyle? subtitleStyle;
+  final CrossAxisAlignment crossAxisAlignment;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: crossAxisAlignment,
+    children: <Widget>[
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Flexible(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: titleStyle,
+            ),
+          ),
+          Icon(Icons.expand_more_rounded, size: 18, color: titleStyle?.color),
+        ],
+      ),
+      Text(
+        subtitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: subtitleStyle,
+      ),
+    ],
+  );
 }
 
 class QuranQuickJumpSheet extends StatefulWidget {
@@ -75,7 +186,8 @@ class _QuranQuickJumpSheetState extends State<QuranQuickJumpSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    // Scrolls where it does not fit: a phone on its side, or the keyboard up.
+    return SingleChildScrollView(
       padding: EdgeInsetsDirectional.fromSTEB(
         20,
         12,
