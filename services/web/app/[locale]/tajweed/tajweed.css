@@ -697,6 +697,11 @@ button.tajweed-course-word.is-lit {
   font-weight: 600;
 }
 
+/* Regular: a bold Arabic name would fetch the bold face of the Quran font (about 100 KB). */
+.tajweed-lesson-term .tajweed-lesson-arabic-name {
+  font-weight: 400;
+}
+
 .tajweed-block {
   display: grid;
   gap: 8px;
