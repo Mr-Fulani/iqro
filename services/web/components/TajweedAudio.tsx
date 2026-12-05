@@ -233,8 +233,8 @@ function useWordVoice(recitationId: string | null, verseKey: string, first: numb
   return state?.key === key ? state : null;
 }
 
-// One array for every render: the voice lookup starts over when its voices change.
-const NO_VOICES: StandInVoice[] = [];
+/** No stand-in voices: one array for every render, so the voice effect does not rerun. */
+const NO_FALLBACK_VOICES: StandInVoice[] = [];
 
 /**
  * The first actions of a word card: listen to the word, with the neighbour a
@@ -247,7 +247,7 @@ export function WordAudio({
   verseKey,
   position,
   span = { first: position, last: position },
-  fallbackVoices = NO_VOICES,
+  fallbackVoices = NO_FALLBACK_VOICES,
   onSelectFrom,
 }: {
   recitationId: string | null;
