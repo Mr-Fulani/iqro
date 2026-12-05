@@ -5112,6 +5112,72 @@ abstract class AppLocalizations {
   /// **'The course is not available yet.'**
   String get tajweedCourseUnavailable;
 
+  /// No description provided for @tajweedCourseChapterCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed}/{total}'**
+  String tajweedCourseChapterCount(int completed, int total);
+
+  /// No description provided for @tajweedCourseChapterProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons completed: {completed} of {total}'**
+  String tajweedCourseChapterProgress(int completed, int total);
+
+  /// No description provided for @tajweedCourseChapterOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{chapter}: {completed} of {total}'**
+  String tajweedCourseChapterOf(String chapter, int completed, int total);
+
+  /// No description provided for @tajweedCourseLessonOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get tajweedCourseLessonOpen;
+
+  /// No description provided for @tajweedCourseWhatToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What to do'**
+  String get tajweedCourseWhatToDo;
+
+  /// No description provided for @tajweedCourseWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get tajweedCourseWhen;
+
+  /// No description provided for @tajweedCourseLooks.
+  ///
+  /// In en, this message translates to:
+  /// **'What it looks like'**
+  String get tajweedCourseLooks;
+
+  /// No description provided for @tajweedCourseHear.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get tajweedCourseHear;
+
+  /// No description provided for @tajweedCourseDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed explanation'**
+  String get tajweedCourseDetails;
+
+  /// No description provided for @tajweedCourseListenFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen for'**
+  String get tajweedCourseListenFor;
+
+  /// No description provided for @tajweedCourseLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'You have learned the rule'**
+  String get tajweedCourseLearned;
+
   /// No description provided for @tajweedPracticeTitle.
   ///
   /// In en, this message translates to:

@@ -8,7 +8,7 @@ import { latestRecitationsByVariant, tajweedCourseRecitation } from "./reciter-c
 let courseRecitation: Promise<string | null> | null = null;
 
 /** The reciter of the tajweed course clips: al-Husary's Muallim, see `tajweedCourseRecitation`. */
-function loadCourseRecitation(): Promise<string | null> {
+export function loadCourseRecitation(): Promise<string | null> {
   courseRecitation ??= api.getAllRecitations({ quran_edition: "madani-hafs" })
     .then((catalog) => tajweedCourseRecitation(latestRecitationsByVariant(catalog, "ayah_playback"))?.id ?? null)
     .catch(() => {

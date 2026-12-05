@@ -2881,6 +2881,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tajweedCourseUnavailable => 'The course is not available yet.';
 
   @override
+  String tajweedCourseChapterCount(int completed, int total) {
+    return '$completed/$total';
+  }
+
+  @override
+  String tajweedCourseChapterProgress(int completed, int total) {
+    return 'Lessons completed: $completed of $total';
+  }
+
+  @override
+  String tajweedCourseChapterOf(String chapter, int completed, int total) {
+    return '$chapter: $completed of $total';
+  }
+
+  @override
+  String get tajweedCourseLessonOpen => 'Start';
+
+  @override
+  String get tajweedCourseWhatToDo => 'What to do';
+
+  @override
+  String get tajweedCourseWhen => 'When';
+
+  @override
+  String get tajweedCourseLooks => 'What it looks like';
+
+  @override
+  String get tajweedCourseHear => 'Listen';
+
+  @override
+  String get tajweedCourseDetails => 'Detailed explanation';
+
+  @override
+  String get tajweedCourseListenFor => 'Listen for';
+
+  @override
+  String get tajweedCourseLearned => 'You have learned the rule';
+
+  @override
   String get tajweedPracticeTitle => 'Tajweed practice';
 
   @override

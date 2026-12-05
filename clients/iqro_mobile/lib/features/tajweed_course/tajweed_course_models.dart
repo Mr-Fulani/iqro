@@ -24,6 +24,11 @@ final _lessonSlug = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');
 final _stepSlug = RegExp(r'^(?:intro|how|find|example-[1-9][0-9]?)$');
 final _color = RegExp(r'^#[0-9a-fA-F]{6}$');
 
+Color? _optionalColor(Object? value) =>
+    value is String && _color.hasMatch(value)
+    ? Color(0xff000000 | int.parse(value.substring(1), radix: 16))
+    : null;
+
 bool isTajweedLessonSlug(String value) =>
     value.length <= 64 && _lessonSlug.hasMatch(value);
 
@@ -91,6 +96,13 @@ class TajweedCourseDocument {
   final List<TajweedCourseLesson> lessons;
 
   bool get pendingReview => course.reviewStatus == 'pending_teacher_review';
+
+  /// Whether the server sent the chapters of the course home.
+  bool get hasChapters => sections.any((section) => section.color != null);
+
+  TajweedCourseSection? sectionOf(TajweedCourseLesson lesson) => sections
+      .where((section) => section.lessons.contains(lesson.slug))
+      .firstOrNull;
 
   TajweedCourseLesson? lesson(String slug) =>
       lessons.where((lesson) => lesson.slug == slug).firstOrNull;
@@ -173,14 +185,14 @@ class TajweedCourseTarget {
 
   factory TajweedCourseTarget.fromJson(Object? value) {
     final json = _map(value, 'target');
-    final color = _text(json, 'color');
-    if (!_color.hasMatch(color)) {
+    final color = _optionalColor(json['color']);
+    if (color == null) {
       throw const FormatException('Tajweed target colour is invalid');
     }
     return TajweedCourseTarget(
       name: _text(json, 'name'),
       arabicName: _text(json, 'arabic_name'),
-      color: Color(0xff000000 | int.parse(color.substring(1), radix: 16)),
+      color: color,
       rule: json['rule'] is String ? json['rule']! as String : null,
     );
   }
@@ -197,6 +209,9 @@ class TajweedCourseSection {
     required this.slug,
     required this.title,
     required this.lessons,
+    this.color,
+    this.glyph = '',
+    this.summary = '',
   });
 
   factory TajweedCourseSection.fromJson(Object? value, Set<String> known) {
@@ -208,12 +223,77 @@ class TajweedCourseSection {
         for (final slug in _list(json['lessons'], 'section lessons'))
           if (slug is String && known.contains(slug)) slug,
       ],
+      color: _optionalColor(json['color']),
+      glyph: json['glyph'] is String ? json['glyph']! as String : '',
+      summary: json['summary'] is String ? json['summary']! as String : '',
     );
   }
 
   final String slug;
   final String title;
   final List<String> lessons;
+
+  /// The chapter's look on the course home: its colour (what the reader does
+  /// in most of its lessons, as in the Mushaf), the letter that stands for it
+  /// and one plain line. A server before chapters sends none of them.
+  final Color? color;
+  final String glyph;
+  final String summary;
+}
+
+/// A lesson for a beginner: the plain name of its rule, what to do, when,
+/// and what to listen for. A lesson on a rule of the coloured Mushaf says
+/// what the rule's card in the Mushaf says.
+@immutable
+class TajweedLessonSimple {
+  const TajweedLessonSimple({
+    required this.name,
+    required this.todo,
+    required this.when,
+    required this.listen,
+    this.family = '',
+    this.counts = const [],
+  });
+
+  /// Null unless every text is there: a half-written lesson is drawn the old
+  /// way rather than with holes.
+  static TajweedLessonSimple? fromJson(Object? value) {
+    if (value is! Map) return null;
+    String text(String key) =>
+        value[key] is String ? (value[key] as String).trim() : '';
+    final simple = TajweedLessonSimple(
+      name: text('name'),
+      todo: text('do'),
+      when: text('when'),
+      listen: text('listen'),
+      family: text('family'),
+      counts: [
+        if (value['counts'] case final List<Object?> counts)
+          for (final count in counts)
+            if (count is int && count > 0) count,
+      ],
+    );
+    return simple.name.isEmpty ||
+            simple.todo.isEmpty ||
+            simple.when.isEmpty ||
+            simple.listen.isEmpty
+        ? null
+        : simple;
+  }
+
+  final String name;
+
+  /// «What to do».
+  final String todo;
+  final String when;
+  final String listen;
+
+  /// `madd`, `nasal`, `qalqalah`, `silent`, or `clear` for a letter read as
+  /// written.
+  final String family;
+
+  /// How many counts a lengthening is held; empty for other rules.
+  final List<int> counts;
 }
 
 @immutable
@@ -232,6 +312,7 @@ class TajweedCourseLesson {
     this.sources = const [],
     this.explanationBlocks,
     this.howBlocks,
+    this.simple,
   });
 
   factory TajweedCourseLesson.fromJson(Object? value) {
@@ -262,6 +343,7 @@ class TajweedCourseLesson {
       howBlocks: json['how_blocks'] == null
           ? null
           : parseNoteBlocks(json['how_blocks']),
+      simple: TajweedLessonSimple.fromJson(json['simple']),
     );
   }
 
@@ -288,6 +370,9 @@ class TajweedCourseLesson {
 
   /// «Sources» at the end of the lesson.
   final List<String> sources;
+
+  /// The lesson in plain words; null from a server before them.
+  final TajweedLessonSimple? simple;
 }
 
 /// One entry of `GET /tajweed/courses`.

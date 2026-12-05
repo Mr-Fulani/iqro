@@ -2857,6 +2857,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tajweedCourseUnavailable => 'الدورة غير متاحة بعد.';
 
   @override
+  String tajweedCourseChapterCount(int completed, int total) {
+    return '$completed/$total';
+  }
+
+  @override
+  String tajweedCourseChapterProgress(int completed, int total) {
+    return 'الدروس المكتملة: $completed من $total';
+  }
+
+  @override
+  String tajweedCourseChapterOf(String chapter, int completed, int total) {
+    return '$chapter: $completed من $total';
+  }
+
+  @override
+  String get tajweedCourseLessonOpen => 'ابدأ';
+
+  @override
+  String get tajweedCourseWhatToDo => 'ماذا تفعل';
+
+  @override
+  String get tajweedCourseWhen => 'متى';
+
+  @override
+  String get tajweedCourseLooks => 'كيف يبدو';
+
+  @override
+  String get tajweedCourseHear => 'استمع';
+
+  @override
+  String get tajweedCourseDetails => 'شرح مفصّل';
+
+  @override
+  String get tajweedCourseListenFor => 'انتبه إلى';
+
+  @override
+  String get tajweedCourseLearned => 'تعلّمت القاعدة';
+
+  @override
   String get tajweedPracticeTitle => 'تدريبات التجويد';
 
   @override

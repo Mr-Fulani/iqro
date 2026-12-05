@@ -1,0 +1,33 @@
+/* Duration dots of a lengthening: the Mushaf's rule cards and the tajweed course. */
+.tajweed-counts {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-primary);
+}
+
+.tajweed-counts i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--tajweed-color);
+  border-radius: 50%;
+}
+
+.tajweed-counts i[data-dot="full"] {
+  background: var(--tajweed-color);
+}
+
+.tajweed-counts i[data-dot="half"] {
+  background: color-mix(in srgb, var(--tajweed-color) 35%, transparent);
+}
+
+.tajweed-counts i[data-dot="empty"] {
+  border-color: var(--border-strong, var(--text-muted));
+}
+
+.tajweed-counts b {
+  margin-inline-start: 3px;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}

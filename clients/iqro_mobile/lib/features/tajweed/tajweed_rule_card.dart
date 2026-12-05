@@ -349,15 +349,13 @@ final _arabicRun = RegExp(
   r'(?:[\s/]+[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]+)*',
 );
 
-/// A text of the interface whose quoted Arabic letters and examples are set
-/// in the Quran font, and nothing else: digits and punctuation keep the
-/// interface font.
-Widget _mixed(String text, {TextStyle? style, Key? key}) {
-  final matches = _arabicRun.allMatches(text).toList();
-  if (matches.isEmpty) return Text(text, key: key, style: style);
+Widget _mixed(String text, {TextStyle? style, Key? key}) =>
+    tajweedMixedText(text, style: style, key: key);
+
+List<InlineSpan> _mixedSpans(String text) {
   final spans = <InlineSpan>[];
   var index = 0;
-  for (final match in matches) {
+  for (final match in _arabicRun.allMatches(text)) {
     if (match.start > index) {
       spans.add(TextSpan(text: text.substring(index, match.start)));
     }
@@ -365,10 +363,29 @@ Widget _mixed(String text, {TextStyle? style, Key? key}) {
     index = match.end;
   }
   if (index < text.length) spans.add(TextSpan(text: text.substring(index)));
+  return spans;
+}
+
+/// A text of the interface whose quoted Arabic letters and examples are set
+/// in the Quran font, and nothing else: digits and punctuation keep the
+/// interface font. The rule cards of the Mushaf and the plain lines of the
+/// tajweed course; [prefix] is a label before the text.
+Widget tajweedMixedText(
+  String text, {
+  TextStyle? style,
+  Key? key,
+  InlineSpan? prefix,
+  TextAlign? textAlign,
+}) {
+  final spans = _mixedSpans(text);
+  if (prefix == null && spans.length <= 1 && !_arabicRun.hasMatch(text)) {
+    return Text(text, key: key, style: style, textAlign: textAlign);
+  }
   return Text.rich(
-    TextSpan(children: spans),
+    TextSpan(children: <InlineSpan>[?prefix, ...spans]),
     key: key,
     style: style,
+    textAlign: textAlign,
   );
 }
 

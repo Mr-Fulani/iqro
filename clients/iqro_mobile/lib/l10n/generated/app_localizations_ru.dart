@@ -2903,6 +2903,45 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tajweedCourseUnavailable => 'Курс пока недоступен.';
 
   @override
+  String tajweedCourseChapterCount(int completed, int total) {
+    return '$completed/$total';
+  }
+
+  @override
+  String tajweedCourseChapterProgress(int completed, int total) {
+    return 'Пройдено уроков: $completed из $total';
+  }
+
+  @override
+  String tajweedCourseChapterOf(String chapter, int completed, int total) {
+    return '$chapter: $completed из $total';
+  }
+
+  @override
+  String get tajweedCourseLessonOpen => 'Начать';
+
+  @override
+  String get tajweedCourseWhatToDo => 'Что делать';
+
+  @override
+  String get tajweedCourseWhen => 'Когда';
+
+  @override
+  String get tajweedCourseLooks => 'Как выглядит';
+
+  @override
+  String get tajweedCourseHear => 'Послушать';
+
+  @override
+  String get tajweedCourseDetails => 'Подробное объяснение';
+
+  @override
+  String get tajweedCourseListenFor => 'Прислушайтесь';
+
+  @override
+  String get tajweedCourseLearned => 'Вы изучили правило';
+
+  @override
   String get tajweedPracticeTitle => 'Практика таджвида';
 
   @override
