@@ -479,7 +479,6 @@ const ru = {
   "memorization.tajweedFallback": "Цветной шрифт таджвида сейчас недоступен — показан проверенный текст Усмани.",
   "tajweed.legendPage": "Правила таджвида на странице",
   "tajweed.legendAyah": "Правила таджвида в аяте",
-  "tajweed.wordTitle": "Таджвид в слове",
   "tajweed.ruleTitle": "Правило таджвида",
   "tajweed.whyHere": "Почему здесь",
   "tajweed.whenApplies": "Когда действует",

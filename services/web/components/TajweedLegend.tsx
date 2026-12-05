@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { TajweedAyah, TajweedReference } from "../lib/api";
 import { useI18n } from "../lib/i18n-context";
-import { legendSections, localizedText, ruleLabel, ruleOccurrences } from "../lib/tajweed";
+import { localizedText, ruleOccurrences } from "../lib/tajweed";
+import { legendSections, ruleLabel } from "../lib/tajweed-rules";
 import { colorStyle } from "./TajweedParts";
 import { FamilyBadge, NamesSwitch, useTajweedNames } from "./TajweedRuleCard";
 

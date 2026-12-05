@@ -3,16 +3,8 @@
 import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { TajweedReference } from "../lib/api";
 import { useI18n } from "../lib/i18n-context";
-import {
-  countDots,
-  countsLabel,
-  localizedText,
-  readTajweedNames,
-  ruleText,
-  subscribeTajweedNames,
-  writeTajweedNames,
-  type TajweedNames,
-} from "../lib/tajweed";
+import { localizedText, ruleText } from "../lib/tajweed";
+import { countDots, countsLabel, readTajweedNames, subscribeTajweedNames, writeTajweedNames, type TajweedNames } from "../lib/tajweed-rules";
 import { colorStyle, Explanation } from "./TajweedParts";
 import "./tajweed-rules.css";
 

@@ -3,16 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { TajweedAyah, TajweedReference } from "../lib/api";
 import { useI18n } from "../lib/i18n-context";
-import {
-  ruleLabel,
-  ruleText,
-  stepRules,
-  stepTiming,
-  tajweedSteps,
-  timedPosition,
-  type TajweedGlyph,
-  type TajweedStep,
-} from "../lib/tajweed";
+import { ruleText, stepRules, stepTiming, tajweedSteps, timedPosition, type TajweedGlyph, type TajweedStep } from "../lib/tajweed";
+import { ruleLabel } from "../lib/tajweed-rules";
 import { StepNav } from "./StepNav";
 import { ClipButtons, useAyahAudio, useClipPlayer } from "./TajweedAudio";
 import { colorStyle, Letters, TajweedDialog } from "./TajweedParts";

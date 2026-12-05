@@ -476,7 +476,6 @@ const ar: Messages = {
   "memorization.tajweedFallback": "خط التجويد الملوّن غير متاح حاليًا، لذا يظهر النص العثماني الموثوق.",
   "tajweed.legendPage": "أحكام التجويد في هذه الصفحة",
   "tajweed.legendAyah": "أحكام التجويد في هذه الآية",
-  "tajweed.wordTitle": "التجويد في هذه الكلمة",
   "tajweed.ruleTitle": "حكم التجويد",
   "tajweed.whyHere": "لماذا هنا",
   "tajweed.whenApplies": "متى يُطبَّق",

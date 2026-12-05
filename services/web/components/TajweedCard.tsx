@@ -2,16 +2,8 @@
 
 import type { TajweedAyah, TajweedFragment, TajweedReference } from "../lib/api";
 import { useI18n } from "../lib/i18n-context";
-import {
-  findTajweedWord,
-  joinedParts,
-  ruleLabel,
-  ruleOccurrences,
-  ruleText,
-  wordRulesKey,
-  wordSpan,
-  type TajweedSelection,
-} from "../lib/tajweed";
+import { findTajweedWord, joinedParts, ruleOccurrences, ruleText, wordSpan, type TajweedSelection } from "../lib/tajweed";
+import { ruleLabel, wordRulesKey } from "../lib/tajweed-rules";
 import { WordAudio, type StandInVoice } from "./TajweedAudio";
 import { HighlightedWord, Letters, TajweedDialog } from "./TajweedParts";
 import { NamesSwitch, RuleCard, useTajweedNames } from "./TajweedRuleCard";

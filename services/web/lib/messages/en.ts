@@ -476,7 +476,6 @@ const en: Messages = {
   "memorization.tajweedFallback": "The color Tajweed font is currently unavailable, so the verified Uthmani text is shown.",
   "tajweed.legendPage": "Tajweed rules on this page",
   "tajweed.legendAyah": "Tajweed rules in this ayah",
-  "tajweed.wordTitle": "Tajweed in this word",
   "tajweed.ruleTitle": "Tajweed rule",
   "tajweed.whyHere": "Why here",
   "tajweed.whenApplies": "When it applies",

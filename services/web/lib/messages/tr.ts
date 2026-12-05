@@ -476,7 +476,6 @@ const tr: Messages = {
   "memorization.tajweedFallback": "Renkli tecvid yazı tipi şu anda kullanılamıyor; doğrulanmış Osmanî metin gösteriliyor.",
   "tajweed.legendPage": "Bu sayfadaki tecvid kuralları",
   "tajweed.legendAyah": "Bu ayetteki tecvid kuralları",
-  "tajweed.wordTitle": "Bu kelimedeki tecvid",
   "tajweed.ruleTitle": "Tecvid kuralı",
   "tajweed.whyHere": "Neden burada",
   "tajweed.whenApplies": "Ne zaman uygulanır",

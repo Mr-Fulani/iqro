@@ -1,20 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { TajweedAyah, TajweedReference } from "./api.ts";
+import { countDots, countsLabel, legendSections, ruleLabel, wordRulesKey } from "./tajweed-rules.ts";
 import {
   highlightRuns,
   joinedParts,
   wordSpan,
   joinedRuns,
   arabicParts,
-  legendSections,
   presentRules,
   ruleOccurrences,
-  countDots,
-  countsLabel,
-  ruleLabel,
   ruleText,
-  wordRulesKey,
   stepRules,
   stepTiming,
   tajweedSteps,
