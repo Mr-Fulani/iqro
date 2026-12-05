@@ -13,7 +13,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-REFERENCE_VERSION = "2026-10-21"
+from quran_backend.modules.tajweed.simple import (
+    FAMILY_RULE_ORDER,
+    RULE_COUNTS,
+    RULE_FAMILY,
+    TAJWEED_FAMILIES,
+    simple_fields,
+)
+
+REFERENCE_VERSION = "2026-12-05"
 REVIEW_STATUS = "pending_teacher_review"
 LANGUAGES = ("ru", "en", "ar", "tr")
 
@@ -553,9 +561,20 @@ RULE_ORDER = {rule.code: index for index, rule in enumerate(TAJWEED_RULES)}
 
 
 def rules_reference() -> dict[str, Any]:
+    rules = []
+    for code in FAMILY_RULE_ORDER:
+        rule = RULES_BY_CODE[code]
+        item = rule.as_dict()
+        item["family"] = RULE_FAMILY[code]
+        item["counts"] = list(RULE_COUNTS.get(code, ()))
+        item.update(simple_fields(code))
+        for variant in item["variants"]:
+            variant.update(simple_fields(code, variant["code"]))
+        rules.append(item)
     return {
         "version": REFERENCE_VERSION,
         "review_status": REVIEW_STATUS,
         "languages": list(LANGUAGES),
-        "rules": [rule.as_dict() for rule in TAJWEED_RULES],
+        "families": [family.as_dict() for family in TAJWEED_FAMILIES],
+        "rules": rules,
     }

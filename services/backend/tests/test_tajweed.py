@@ -30,7 +30,7 @@ from quran_backend.modules.tajweed.quran_foundation_sync import (
     quran_foundation_verse_words,
     sync_quran_foundation_tajweed,
 )
-from quran_backend.modules.tajweed.rules import LANGUAGES, TAJWEED_RULES
+from quran_backend.modules.tajweed.rules import LANGUAGES, TAJWEED_RULES, rules_reference
 
 # Real Quran.Foundation `text_uthmani_tajweed` rows and Mushaf 4 word texts.
 FATIHA_1 = (
@@ -83,6 +83,42 @@ def test_every_quran_foundation_rule_has_four_languages_and_a_palette_colour() -
             assert all(value.strip() for value in texts.values())
         for variant in rule.variants:
             assert all(set(texts) == set(LANGUAGES) for texts in (variant.name, variant.why))
+
+
+def test_every_rule_and_variant_has_a_family_and_plain_texts_in_four_languages() -> None:
+    reference = rules_reference()
+    families = [family["code"] for family in reference["families"]]
+    assert families == ["madd", "nasal", "qalqalah", "silent"]
+    for family in reference["families"]:
+        for texts in (family["name"], family["summary"]):
+            assert set(texts) == set(LANGUAGES)
+            assert all(value.strip() for value in texts.values())
+    assert {rule["code"] for rule in reference["rules"]} == {rule.code for rule in TAJWEED_RULES}
+    # Rules come family by family, in family order: a legend reads top to bottom.
+    assert [rule["family"] for rule in reference["rules"]] == sorted(
+        (rule["family"] for rule in reference["rules"]), key=families.index
+    )
+    for rule in reference["rules"]:
+        # One colour of the Mushaf never means two things.
+        same_colour = {
+            item["family"] for item in reference["rules"] if item["color"] == rule["color"]
+        }
+        assert same_colour == {rule["family"]}
+        if rule["family"] == "madd":
+            assert rule["counts"]
+        else:
+            assert rule["counts"] == []
+        for item in (rule, *rule["variants"]):
+            for texts in (item["simple_name"], item["simple_how"]):
+                assert set(texts) == set(LANGUAGES)
+                assert all(value.strip() for value in texts.values())
+    counts = {rule["code"]: rule["counts"] for rule in reference["rules"] if rule["counts"]}
+    assert counts == {
+        "madda_normal": [2],
+        "madda_permissible": [2, 4, 6],
+        "madda_obligatory": [4, 5],
+        "madda_necessary": [6],
+    }
 
 
 def test_idgham_crosses_words_and_variants_explain_silah_and_stop() -> None:

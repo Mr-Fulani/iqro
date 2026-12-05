@@ -2632,6 +2632,33 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tajweedWhenApplies => 'Ne zaman uygulanır';
 
   @override
+  String tajweedWordRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu kelimede $count kural',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tajweedNamesLabel => 'Kural adları';
+
+  @override
+  String get tajweedNamesSimple => 'Sade';
+
+  @override
+  String get tajweedNamesTerms => 'Terimler';
+
+  @override
+  String get tajweedHowDetail => 'Nasıl okunur — ayrıntılı';
+
+  @override
+  String tajweedCounts(String counts) {
+    return 'Hareke: $counts';
+  }
+
+  @override
   String get tajweedHowToRead => 'Nasıl okunur';
 
   @override

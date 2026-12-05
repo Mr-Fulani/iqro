@@ -8,6 +8,7 @@ import 'package:iqro_mobile/core/storage/local_database.dart';
 import 'package:iqro_mobile/features/audio/audio_models.dart';
 import 'package:iqro_mobile/features/tajweed/tajweed_models.dart';
 import 'package:iqro_mobile/features/tajweed/tajweed_repository.dart';
+import 'package:iqro_mobile/features/tajweed/tajweed_rule_card.dart';
 
 import 'tajweed_test_data.dart';
 
@@ -37,6 +38,65 @@ void main() {
           .map((rule) => rule.code),
       ['idgham_wo_ghunnah', 'madda_normal'],
     );
+  });
+
+  test('rules belong to families and have plain names', () {
+    final reference = TajweedReference.fromJson(tajweedRulesJson);
+    expect(reference.families.map((family) => family.code), [
+      'madd',
+      'nasal',
+      'qalqalah',
+      'silent',
+    ]);
+    final madd = reference.rule('madda_normal')!;
+    expect(madd.family, 'madd');
+    expect(madd.counts, [2]);
+    expect(reference.family(madd.family)!.color, const Color(0xFFFF7B00));
+    // Legend sections: family by family, empty families left out.
+    expect(
+      [
+        for (final section in reference.sections([
+          'idgham_wo_ghunnah',
+          'qalaqah',
+          'madda_normal',
+        ]))
+          '${section.family?.code}: '
+              '${section.rules.map((rule) => rule.code).join(', ')}',
+      ],
+      ['madd: madda_normal', 'qalqalah: qalaqah', 'silent: idgham_wo_ghunnah'],
+    );
+    expect(
+      tajweedRuleLabel(madd, null, 'ru', TajweedNames.simple),
+      'Короткое удлинение',
+    );
+    expect(
+      tajweedRuleLabel(madd, 'silah_sughra', 'ru', TajweedNames.simple),
+      'Короткое удлинение в окончании',
+    );
+    expect(
+      tajweedRuleLabel(madd, 'silah_sughra', 'ru', TajweedNames.terms),
+      'Мадд табии · Мадд силя сугра',
+    );
+    expect(tajweedCountsLabel([2]), '2');
+    expect(tajweedCountsLabel([4, 5]), '4–5');
+    expect(tajweedCountsLabel([2, 4, 6]), '2 · 4 · 6');
+  });
+
+  test('a reference without families keeps the terms', () {
+    final reference = TajweedReference.fromJson(
+      tajweedRulesWithoutFamiliesJson(),
+    );
+    final madd = reference.rule('madda_normal')!;
+    expect(madd.family, isNull);
+    expect(madd.counts, isEmpty);
+    expect(madd.simpleHow, isEmpty);
+    expect(
+      tajweedRuleLabel(madd, null, 'ru', TajweedNames.simple),
+      'Мадд табии',
+    );
+    final sections = reference.sections(['qalaqah', 'madda_normal']);
+    expect(sections.single.family, isNull);
+    expect(sections.single.rules, hasLength(2));
   });
 
   test('page words carry fragments with their joins and variants', () {
@@ -157,6 +217,29 @@ void main() {
     );
   });
 
+  test('the choice of plain names or terms is kept on the device', () async {
+    final device = _Cache();
+    final first = TajweedNamesController(() => device);
+    await pumpEventQueue();
+    // Plain words until the reader chooses.
+    expect(first.state, TajweedNames.simple);
+    await first.choose(TajweedNames.terms);
+    expect(device.deviceState, {
+      'tajweed:names': {'names': 'terms'},
+    });
+
+    final next = TajweedNamesController(() => device);
+    await pumpEventQueue();
+    expect(next.state, TajweedNames.terms);
+
+    // Without storage the names stay plain and choosing still works.
+    final broken = TajweedNamesController(() => throw StateError('closed'));
+    await pumpEventQueue();
+    expect(broken.state, TajweedNames.simple);
+    await broken.choose(TajweedNames.terms);
+    expect(broken.state, TajweedNames.terms);
+  });
+
   group('repository', () {
     test('caches rules and pages, falls back to stale data offline', () async {
       final api = _Api();
@@ -165,7 +248,7 @@ void main() {
       expect((await repository.rules())!.rules, hasLength(4));
       expect((await repository.page(604))!.ayahs.single.verseKey, '112:4');
       expect(cache.maxAges, {
-        'quran:tajweed:rules': const Duration(days: 7),
+        'quran:tajweed:rules:v2': const Duration(days: 7),
         'quran:tajweed:page:604': const Duration(days: 30),
       });
 
@@ -211,6 +294,17 @@ class _Cache implements LocalDatabase {
         expiresAt: DateTime.now().toUtc().subtract(const Duration(days: 1)),
       );
     }
+  }
+
+  final deviceState = <String, Map<String, Object?>>{};
+
+  @override
+  Future<Map<String, Object?>?> readDeviceState(String key) async =>
+      deviceState[key];
+
+  @override
+  Future<void> writeDeviceState(String key, Map<String, Object?> value) async {
+    deviceState[key] = value;
   }
 
   @override
