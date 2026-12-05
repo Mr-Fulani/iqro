@@ -40,7 +40,10 @@ void main() {
     );
     await tester.pump();
     expect(
-      find.text('Нун с сукуном или танвин в конце слова перед ل или ر.'),
+      find.text(
+        'Нун с сукуном или танвин в конце слова перед ل или ر.',
+        findRichText: true,
+      ),
       findsOneWidget,
     );
     expect(_button(tester, 'tajweed-back').onPressed, isNull);

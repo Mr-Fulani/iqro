@@ -123,7 +123,9 @@ python manage.py sync_quran_foundation_tajweed
 Публичный API (кэш как у остальных каталогов: ETag, `public, max-age=300`, edge-кэш nginx):
 
 - `GET /api/v1/quran/tajweed/rules` — справочник на ru/en/ar/tr, цвета палитры V4,
-  `review_status`.
+  `review_status`. Для начинающих: `families` (семейства по цвету букв: код, цвет, название,
+  строка легенды), у каждого правила `family`, `counts` (счёт удлинения) и `simple_name`,
+  `simple_how` — простое название и строка «как читать» (есть и у вариантов).
 - `GET /api/v1/quran/tajweed/pages/{page}` — правила на странице Мусхафа 19: `rules` (для
   легенды) и `ayahs[].words[]` — только слова с правилами. У каждого слова `position` и `text`,
   у каждого правила `code`, `start`/`end` (смещения в `text`) и, если есть, `joins_previous`,

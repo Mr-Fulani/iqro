@@ -222,33 +222,32 @@ class _TajweedRuleCardState extends ConsumerState<TajweedRuleCard> {
     final arabic = locale == 'ar' && rule.arabicName == term
         ? null
         : rule.arabicName;
-    final fallback = const [IqroTheme.arabicFontFamily];
     final headline = theme.textTheme.titleMedium?.copyWith(
       fontSize: 19,
       height: 1.3,
       fontWeight: FontWeight.w600,
-      fontFamilyFallback: fallback,
     );
-    final small = theme.textTheme.bodyMedium?.copyWith(
-      color: scheme.onSurfaceVariant,
-      fontFamilyFallback: fallback,
-    );
+    final body = theme.textTheme.bodyMedium;
+    final small = body?.copyWith(color: scheme.onSurfaceVariant);
     final howLine = simpleHow.isEmpty ? how : simpleHow;
     final termLine = Text.rich(
       TextSpan(
         children: <InlineSpan>[
           TextSpan(text: term),
-          if (arabic != null) TextSpan(text: ' · $arabic'),
+          if (arabic != null) ...<InlineSpan>[
+            const TextSpan(text: ' · '),
+            TextSpan(text: arabic, style: _arabicInline),
+          ],
         ],
       ),
       key: ValueKey('tajweed-term-${widget.code}'),
       style: names == TajweedNames.terms ? headline : small,
     );
-    final howText = Text(
+    final howText = _mixed(
       howLine,
       key: ValueKey('tajweed-how-${widget.code}'),
       style: names == TajweedNames.terms
-          ? tajweedBodyStyle(context)?.copyWith(fontSize: 16)
+          ? body?.copyWith(fontSize: 16)
           : headline,
     );
 
@@ -328,14 +327,11 @@ class _TajweedRuleCardState extends ConsumerState<TajweedRuleCard> {
                 textDirection: TextDirection.rtl,
                 style: tajweedArabicStyle(context, 30),
               ),
-            Text(
-              tajweedText(texts.why, locale),
-              style: tajweedBodyStyle(context),
-            ),
+            _mixed(tajweedText(texts.why, locale), style: body),
             if (simpleHow.isNotEmpty) ...<Widget>[
               const SizedBox(height: 12),
               tajweedLabel(context, context.l10n.tajweedHowDetail),
-              Text(how, style: tajweedBodyStyle(context)),
+              _mixed(how, style: body),
             ],
             ...widget.children,
             const SizedBox(height: 10),
@@ -344,6 +340,36 @@ class _TajweedRuleCardState extends ConsumerState<TajweedRuleCard> {
       ),
     );
   }
+}
+
+const _arabicInline = TextStyle(fontFamily: IqroTheme.arabicFontFamily);
+
+final _arabicRun = RegExp(
+  r'[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]+'
+  r'(?:[\s/]+[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]+)*',
+);
+
+/// A text of the interface whose quoted Arabic letters and examples are set
+/// in the Quran font, and nothing else: digits and punctuation keep the
+/// interface font.
+Widget _mixed(String text, {TextStyle? style, Key? key}) {
+  final matches = _arabicRun.allMatches(text).toList();
+  if (matches.isEmpty) return Text(text, key: key, style: style);
+  final spans = <InlineSpan>[];
+  var index = 0;
+  for (final match in matches) {
+    if (match.start > index) {
+      spans.add(TextSpan(text: text.substring(index, match.start)));
+    }
+    spans.add(TextSpan(text: match[0], style: _arabicInline));
+    index = match.end;
+  }
+  if (index < text.length) spans.add(TextSpan(text: text.substring(index)));
+  return Text.rich(
+    TextSpan(children: spans),
+    key: key,
+    style: style,
+  );
 }
 
 Widget tajweedLabel(BuildContext context, String text) => Padding(
