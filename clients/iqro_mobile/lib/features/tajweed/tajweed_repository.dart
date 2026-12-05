@@ -17,8 +17,10 @@ class TajweedRepository {
   DateTime? _missingUntil;
 
   /// Rule names, explanations and colours; null without tajweed on the server.
+  /// The key changed when rules got families and plain texts, so an updated
+  /// app does not wait a week for them.
   Future<TajweedReference?> rules() => _load(
-    'quran:tajweed:rules',
+    'quran:tajweed:rules:v2',
     '/quran/tajweed/rules',
     const Duration(days: 7),
     TajweedReference.fromJson,

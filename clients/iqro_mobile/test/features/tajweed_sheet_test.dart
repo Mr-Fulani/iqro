@@ -16,6 +16,7 @@ import 'package:iqro_mobile/features/quran/quran_models.dart';
 import 'package:iqro_mobile/features/quran/quran_repository.dart';
 import 'package:iqro_mobile/features/quran/word_range.dart';
 import 'package:iqro_mobile/features/tajweed/tajweed_models.dart';
+import 'package:iqro_mobile/features/tajweed/tajweed_sheet.dart';
 import 'package:iqro_mobile/l10n/generated/app_localizations.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -50,11 +51,35 @@ void main() {
 
     expect(harness.tajweedWords.map((ayah) => ayah.key), ['112:4']);
     expect(harness.selected, isEmpty);
-    expect(find.text('Таджвид в слове'), findsOneWidget);
-    expect(find.text('Идгам без гунны'), findsWidgets);
-    expect(find.text('الإدغام بغير غنة'), findsOneWidget);
+    expect(find.text('В этом слове 1 правило'), findsOneWidget);
+    // The family and how to read come first, the term is small print.
+    expect(find.text('НЕ ЧИТАЕТСЯ'), findsOneWidget);
+    expect(find.text('Пропустите нун.'), findsOneWidget);
+    expect(
+      _plain(tester, 'tajweed-term-idgham_wo_ghunnah'),
+      'Идгам без гунны · الإدغام بغير غنة',
+    );
+    expect(
+      tester.getTopLeft(find.text('Пропустите нун.')).dy,
+      lessThan(
+        tester
+            .getTopLeft(
+              find.byKey(const ValueKey('tajweed-term-idgham_wo_ghunnah')),
+            )
+            .dy,
+      ),
+    );
+    // Only lengthenings have duration dots.
+    expect(find.byType(TajweedCountDots), findsNothing);
+    // The reason is folded until asked for.
     expect(find.text('Почему здесь'), findsOneWidget);
-    expect(find.text('Как читать'), findsOneWidget);
+    expect(find.text('Как читать — подробно'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('tajweed-why-idgham_wo_ghunnah')),
+      findsNothing,
+    );
+    await _more(tester, 'idgham_wo_ghunnah');
+    expect(find.text('Как читать — подробно'), findsOneWidget);
     expect(
       find.text(
         'Нун с сукуном или танвин в конце слова перед ل или ر.',
@@ -93,6 +118,12 @@ void main() {
     await tester.tapAt(_wordCenter(tester, 3));
     await _settle(tester);
 
+    expect(find.text('В этом слове 2 правила'), findsOneWidget);
+    expect(find.text('УДЛИНЕНИЯ'), findsOneWidget);
+    expect(find.text('Читаете дальше — тяните на 2 счёта.'), findsOneWidget);
+    expect(find.bySemanticsLabel('Счётов: 2'), findsOneWidget);
+    await _more(tester, 'idgham_wo_ghunnah');
+    await _more(tester, 'madda_normal');
     expect(
       tester
           .widget<Text>(
@@ -102,7 +133,10 @@ void main() {
           .toPlainText(),
       'يَكُن لَّهُۥ',
     );
-    expect(find.text('Мадд табии · Мадд силя сугра'), findsOneWidget);
+    expect(
+      _plain(tester, 'tajweed-term-madda_normal'),
+      'Мадд табии · Мадд силя сугра · المد الطبيعي',
+    );
     expect(
       find.text('Хаъ местоимения между огласованными буквами.'),
       findsOneWidget,
@@ -130,7 +164,7 @@ void main() {
     await _settle(tester);
     expect(harness.selected.map((ayah) => ayah.key), ['112:4', '112:4']);
     expect(harness.tajweedWords, isEmpty);
-    expect(find.text('Таджвид в слове'), findsNothing);
+    expect(find.byType(TajweedRuleCard), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -139,7 +173,7 @@ void main() {
     await _pumpMushaf(tester, timings: const {});
     await tester.tapAt(_wordCenter(tester, 2));
     await _settle(tester);
-    expect(find.text('Таджвид в слове'), findsOneWidget);
+    expect(find.text('В этом слове 1 правило'), findsOneWidget);
     final listen = find.byKey(const ValueKey('tajweed-listen'));
     expect(listen, findsOneWidget);
     expect(tester.widget<FilledButton>(listen).onPressed, isNull);
@@ -246,7 +280,7 @@ void main() {
     await tester.tap(selectFrom);
     await _settle(tester);
     expect(harness.ranges, [const QuranWordRange.single(QuranWord(112, 4, 2))]);
-    expect(find.text('Таджвид в слове'), findsNothing);
+    expect(find.byType(TajweedRuleCard), findsNothing);
   });
 
   testWidgets('without the chosen reciter\'s timing a stand-in voice plays', (
@@ -280,7 +314,7 @@ void main() {
     await tester.tapAt(_wordCenter(tester, 2));
     await _settle(tester);
     expect(harness.selected.map((ayah) => ayah.key), ['112:4']);
-    expect(find.text('Таджвид в слове'), findsNothing);
+    expect(find.byType(TajweedRuleCard), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -303,24 +337,46 @@ void main() {
       expect(find.text('plain'), findsNothing);
       expect(find.byKey(const ValueKey('tajweed-word-4-1')), findsNothing);
 
-      await tester.tap(find.byKey(const ValueKey('tajweed-word-4-2')));
-      await _settle(tester);
-      expect(find.text('Таджвид в слове'), findsOneWidget);
+      // A section per family with its plain line; a chip counts its places.
+      expect(
+        find.text('Удлинения — тянуть звук', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        [
+          for (final family in ['madd', 'nasal', 'qalqalah', 'silent'])
+            find.byKey(ValueKey('tajweed-section-$family')).evaluate().length,
+        ],
+        [1, 0, 1, 1],
+      );
       expect(
         tester
-            .widget<Text>(
-              find.byKey(const ValueKey('tajweed-why-idgham_wo_ghunnah')),
-            )
-            .textSpan!
-            .toPlainText(),
-        'يَكُن لَّهُۥ',
+            .getTopLeft(find.byKey(const ValueKey('tajweed-section-madd')))
+            .dy,
+        lessThan(
+          tester
+              .getTopLeft(find.byKey(const ValueKey('tajweed-section-silent')))
+              .dy,
+        ),
       );
+      expect(find.bySemanticsLabel('Отскок: 1'), findsOneWidget);
+      expect(find.bySemanticsLabel('Нун не читается: 1'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('tajweed-word-4-2')));
+      await _settle(tester);
+      expect(find.text('В этом слове 1 правило'), findsOneWidget);
+      await _more(tester, 'idgham_wo_ghunnah');
+      expect(_plain(tester, 'tajweed-why-idgham_wo_ghunnah'), 'يَكُن لَّهُۥ');
       expect(find.text('Прослушать фрагмент'), findsOneWidget);
+      await tester.ensureVisible(find.byTooltip('Закрыть'));
+      await tester.pump();
       await tester.tap(find.byTooltip('Закрыть'));
       await _settle(tester);
 
-      await tester.tap(find.text('Калькаля'));
+      await tester.tap(find.byKey(const ValueKey('tajweed-chip-qalaqah')));
       await _settle(tester);
+      expect(find.text('Произнесите с отскоком.'), findsOneWidget);
+      expect(find.text('Когда действует'), findsOneWidget);
       expect(find.text('Где в этом аяте'), findsOneWidget);
       expect(
         find.descendant(
@@ -328,6 +384,30 @@ void main() {
           matching: find.text('أَحَدُۢ', findRichText: true),
         ),
         findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('«Термины» renames chips and cards; the choice is kept', (
+      tester,
+    ) async {
+      await _pumpMemorization(tester);
+      expect(find.bySemanticsLabel('Отскок: 1'), findsOneWidget);
+      await tester.tap(find.text('Термины'));
+      await _settle(tester);
+      expect(find.bySemanticsLabel('Калькаля: 1'), findsOneWidget);
+      expect(find.bySemanticsLabel('Отскок: 1'), findsNothing);
+
+      // The card of a word puts the term first now.
+      await tester.tap(find.byKey(const ValueKey('tajweed-word-4-2')));
+      await _settle(tester);
+      expect(
+        tester
+            .getTopLeft(
+              find.byKey(const ValueKey('tajweed-term-idgham_wo_ghunnah')),
+            )
+            .dy,
+        lessThan(tester.getTopLeft(find.text('Пропустите нун.')).dy),
       );
       expect(tester.takeException(), isNull);
     });
@@ -667,4 +747,16 @@ class _Engine implements IqroAudioEngine {
 
   @override
   Future<void> dispose() => _states.close();
+}
+
+String _plain(WidgetTester tester, String key) =>
+    tester.widget<Text>(find.byKey(ValueKey(key))).textSpan!.toPlainText();
+
+/// Unfolds «Почему здесь» of a rule's card.
+Future<void> _more(WidgetTester tester, String code) async {
+  final more = find.byKey(ValueKey('tajweed-more-$code'));
+  await tester.ensureVisible(more);
+  await tester.pump();
+  await tester.tap(more);
+  await tester.pump(const Duration(milliseconds: 200));
 }

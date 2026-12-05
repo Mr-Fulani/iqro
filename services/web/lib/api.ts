@@ -557,19 +557,36 @@ export type TajweedRuleVariant = {
   name: TajweedTexts;
   why: TajweedTexts;
   how: TajweedTexts;
+  /** The name and the «how to read» line in plain words. */
+  simple_name?: TajweedTexts;
+  simple_how?: TajweedTexts;
 };
 
 export type TajweedRule = TajweedRuleVariant & {
   arabic_name: string;
   /** Colour of the rule in the QCF V4 tajweed Mushaf palette. */
   color: string;
+  /** The code of the rule's family. */
+  family?: string;
+  /** The counts a lengthening is held for: [2], [4, 5], [2, 4, 6]. */
+  counts?: number[];
   variants: TajweedRuleVariant[];
+};
+
+/** What the reader does with the letters: lengthen, sound through the nose, bounce, skip. */
+export type TajweedFamily = {
+  code: string;
+  color: string;
+  name: TajweedTexts;
+  /** One plain line of a legend section. */
+  summary: TajweedTexts;
 };
 
 export type TajweedReference = {
   version: string;
   review_status: "pending_teacher_review" | string;
   languages: string[];
+  families?: TajweedFamily[];
   rules: TajweedRule[];
 };
 

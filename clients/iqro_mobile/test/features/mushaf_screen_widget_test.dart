@@ -720,15 +720,15 @@ void main() {
   ) async {
     await _pump(tester, tajweed: true);
     await _tapTajweedWord(tester, 2);
-    expect(find.text('Таджвид в слове'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tajweed-listen')), findsOneWidget);
     expect(find.text('Аят 112:4'), findsOneWidget);
     expect(find.byType(FloatingActionButton).hitTestable(), findsNothing);
 
     await tester.tap(find.byTooltip('Закрыть'));
     await _settleFoundation(tester);
-    expect(find.text('Таджвид в слове'), findsNothing);
+    expect(find.byKey(const ValueKey('tajweed-listen')), findsNothing);
     await _tapTajweedWord(tester, 1);
-    expect(find.text('Таджвид в слове'), findsNothing);
+    expect(find.byKey(const ValueKey('tajweed-listen')), findsNothing);
     expect(find.byType(FloatingActionButton).hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -750,7 +750,7 @@ void main() {
     await tester.tapAt(spot);
     await _settleFoundation(tester);
     expect(find.byType(FloatingActionButton).hitTestable(), findsOneWidget);
-    expect(find.text('Таджвид в слове'), findsNothing);
+    expect(find.byKey(const ValueKey('tajweed-listen')), findsNothing);
 
     await tester.tapAt(spot);
     await _settleFoundation(tester);

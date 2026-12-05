@@ -325,7 +325,27 @@ body:has(.quran-reader-boot) .app-footer {
   margin: 0;
 }
 
-.is-reader-immersive .mushaf-tajweed-legend .tajweed-legend-title {
+/* One row has no room for the section lines and the names switch: the family
+   icons stay, each before the chips of its rules. */
+.is-reader-immersive .mushaf-tajweed-legend .tajweed-legend-head {
+  display: none;
+}
+
+.is-reader-immersive .mushaf-tajweed-legend .tajweed-family,
+.is-reader-immersive .mushaf-tajweed-legend .tajweed-family ul {
+  display: flex;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.is-reader-immersive .mushaf-tajweed-legend .tajweed-legend-list {
+  display: flex;
+  gap: 12px;
+}
+
+.is-reader-immersive .mushaf-tajweed-legend .tajweed-family-head > span:last-child {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -372,7 +392,7 @@ body:has(.quran-reader-boot) .app-footer {
   white-space: nowrap;
 }
 
-.is-reader-immersive .mushaf-tajweed-legend .tajweed-legend-list > li {
+.is-reader-immersive .mushaf-tajweed-legend .tajweed-family li {
   flex: none;
 }
 

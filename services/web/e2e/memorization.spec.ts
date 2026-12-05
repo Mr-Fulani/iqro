@@ -555,13 +555,16 @@ test("coloured memorization text explains a tapped tajweed word", async ({ page 
 
   const legends = page.getByTestId("tajweed-legend");
   await expect(legends).toHaveCount(2);
-  await expect(legends.first().getByRole("button")).toHaveText(["Хамзату-ль-васль"]);
+  // The fixture is a reference without families: the chips keep the terms.
+  await expect(legends.first().locator(".tajweed-chip-name")).toHaveText(["Хамзату-ль-васль"]);
+  await expect(legends.first().locator(".tajweed-chip-count")).toHaveText(["1"]);
   await expect(legends.first()).toHaveAttribute("dir", "ltr");
   const word = page.getByRole("button", { name: "ٱلْحَمْدُ: Хамзату-ль-васль" });
   await word.click();
-  const card = page.getByRole("dialog", { name: "Таджвид в слове" });
+  const card = page.getByRole("dialog", { name: "В этом слове 1 правило" });
   await expect(card).toBeVisible();
   await expect(card.getByRole("heading", { name: "Хамзату-ль-васль" })).toBeVisible();
+  await card.getByRole("button", { name: "Почему здесь" }).click();
   await expect(card.getByText("Соединительная хамза в начале слова.")).toBeVisible();
   await expect(card.getByTestId("tajweed-listen")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -569,10 +572,10 @@ test("coloured memorization text explains a tapped tajweed word", async ({ page 
   await expect(word).toBeFocused();
 
   await legends.last().getByRole("button", { name: "Мадд джаиз" }).click();
-  const ruleCard = page.getByRole("dialog", { name: "Правило таджвида" });
+  const ruleCard = page.getByRole("dialog", { name: "Мадд джаиз" });
   await expect(ruleCard.getByText("Где в этом аяте")).toBeVisible();
   await ruleCard.getByRole("button", { name: /1:2/ }).click();
-  await expect(page.getByRole("dialog", { name: "Таджвид в слове" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "В этом слове 1 правило" })).toBeVisible();
   // 1:2 has no word timing for this reciter: the button stays, disabled, and says why.
   await expect(page.getByTestId("tajweed-listen")).toBeDisabled();
   await expect(page.getByTestId("tajweed-audio-unavailable")).toBeVisible();

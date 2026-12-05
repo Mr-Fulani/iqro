@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import type { TajweedFragment, TajweedReference } from "../lib/api";
 import { useI18n } from "../lib/i18n-context";
-import { arabicParts, highlightRuns, joinedRuns, ruleText, type TajweedPart } from "../lib/tajweed";
+import { arabicParts, highlightRuns, joinedRuns, type TajweedPart } from "../lib/tajweed";
 
 /* Pieces of the tajweed cards: the word card, the rule card and the breakdown. */
 
@@ -41,24 +41,6 @@ export function Explanation({ text }: { text: string }) {
         ? <bdi key={index} className="tajweed-inline-arabic" lang="ar">{part.text}</bdi>
         : part.text)}
     </p>
-  );
-}
-
-export function RuleHeading({ reference, code, variant }: { reference: TajweedReference; code: string; variant?: string }) {
-  const { locale } = useI18n();
-  const text = ruleText(reference, code, locale, variant);
-  if (!text) return null;
-  return (
-    <>
-      <h3 className="tajweed-rule-name">
-        <span className="tajweed-dot" style={{ background: text.color }} aria-hidden="true" />
-        {text.name}
-        {text.variantName && <span className="tajweed-rule-variant"> · {text.variantName}</span>}
-      </h3>
-      {text.arabicName !== text.name && (
-        <p className="tajweed-rule-arabic" dir="rtl" lang="ar">{text.arabicName}</p>
-      )}
-    </>
   );
 }
 

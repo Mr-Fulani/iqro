@@ -159,7 +159,8 @@ class MemorizationTajweedAyah extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 8),
             child: TajweedLegend(
               title: context.l10n.tajweedLegendAyah,
-              rules: reference!.present(tajweed.rules),
+              reference: reference!,
+              ayahs: [tajweed],
               onSelected: (code) => open(TajweedRuleSelection(code)),
             ),
           ),

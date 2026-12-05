@@ -2691,6 +2691,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tajweedWhenApplies => 'Когда действует';
 
   @override
+  String tajweedWordRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'В этом слове $count правила',
+      many: 'В этом слове $count правил',
+      few: 'В этом слове $count правила',
+      one: 'В этом слове $count правило',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tajweedNamesLabel => 'Названия правил';
+
+  @override
+  String get tajweedNamesSimple => 'Простые';
+
+  @override
+  String get tajweedNamesTerms => 'Термины';
+
+  @override
+  String get tajweedHowDetail => 'Как читать — подробно';
+
+  @override
+  String tajweedCounts(String counts) {
+    return 'Счётов: $counts';
+  }
+
+  @override
   String get tajweedHowToRead => 'Как читать';
 
   @override

@@ -4758,6 +4758,42 @@ abstract class AppLocalizations {
   /// **'When it applies'**
   String get tajweedWhenApplies;
 
+  /// No description provided for @tajweedWordRules.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} rule in this word} other{{count} rules in this word}}'**
+  String tajweedWordRules(int count);
+
+  /// No description provided for @tajweedNamesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule names'**
+  String get tajweedNamesLabel;
+
+  /// No description provided for @tajweedNamesSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get tajweedNamesSimple;
+
+  /// No description provided for @tajweedNamesTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get tajweedNamesTerms;
+
+  /// No description provided for @tajweedHowDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'How to read — in detail'**
+  String get tajweedHowDetail;
+
+  /// No description provided for @tajweedCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts: {counts}'**
+  String tajweedCounts(String counts);
+
   /// No description provided for @tajweedHowToRead.
   ///
   /// In en, this message translates to:

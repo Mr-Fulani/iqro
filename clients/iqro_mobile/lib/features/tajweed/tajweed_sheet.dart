@@ -6,10 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/audio/audio_controller.dart';
 import '../../core/design_system/iqro_widgets.dart';
-import '../../core/theme/iqro_theme.dart';
 import '../audio/audio_models.dart';
 import '../quran/word_range.dart';
 import 'tajweed_models.dart';
+import 'tajweed_rule_card.dart';
+
+export 'tajweed_rule_card.dart';
 
 /// Resolves the reciter whose timings play a word from a tajweed card.
 typedef TajweedRecitation = Future<String?> Function();
@@ -58,43 +60,127 @@ Future<void> showTajweedSheet(
   ),
 );
 
-/// The rules present in an ayah, as chips in reference order.
-class TajweedLegend extends StatelessWidget {
+/// The rules present in an ayah: a section per family with one plain line of
+/// what the family asks for, and a chip per rule with how often it occurs.
+class TajweedLegend extends ConsumerWidget {
   const TajweedLegend({
     required this.title,
-    required this.rules,
+    required this.reference,
+    required this.ayahs,
     required this.onSelected,
     super.key,
   });
 
   final String title;
-  final List<TajweedRule> rules;
+  final TajweedReference reference;
+  final List<TajweedAyah> ayahs;
   final ValueChanged<String> onSelected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final locale = Localizations.localeOf(context).languageCode;
-    final chips = <Widget>[
-      for (final rule in rules)
-        ActionChip(
-          key: ValueKey('tajweed-chip-${rule.code}'),
-          avatar: TajweedRuleDot(rule.color),
-          label: Text(tajweedText(rule.name, locale)),
-          visualDensity: VisualDensity.compact,
-          onPressed: () => onSelected(rule.code),
-        ),
-    ];
+    final names = ref.watch(tajweedNamesProvider);
+    final theme = Theme.of(context);
+    final sections = reference.sections({
+      for (final ayah in ayahs) ...ayah.rules,
+    });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(title, style: Theme.of(context).textTheme.labelLarge),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 4,
+          children: <Widget>[
+            Semantics(
+              header: true,
+              child: Text(title, style: theme.textTheme.labelLarge),
+            ),
+            const TajweedNamesSwitch(),
+          ],
         ),
-        const SizedBox(height: 6),
-        Wrap(spacing: 8, runSpacing: 8, children: chips),
+        for (final (:family, :rules) in sections) ...<Widget>[
+          const SizedBox(height: 12),
+          if (family != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                key: ValueKey('tajweed-section-${family.code}'),
+                children: <Widget>[
+                  TajweedFamilyBadge(family: family.code, color: family.color),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: <InlineSpan>[
+                          TextSpan(
+                            text: tajweedText(family.name, locale),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          TextSpan(
+                            text: ' — ${tajweedText(family.summary, locale)}',
+                          ),
+                        ],
+                      ),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              for (final rule in rules)
+                _chip(
+                  context,
+                  rule,
+                  tajweedRuleLabel(rule, null, locale, names),
+                  tajweedOccurrences(ayahs, rule.code).length,
+                ),
+            ],
+          ),
+        ],
       ],
+    );
+  }
+
+  Widget _chip(BuildContext context, TajweedRule rule, String name, int count) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      label: '$name: $count',
+      excludeSemantics: true,
+      child: ActionChip(
+        key: ValueKey('tajweed-chip-${rule.code}'),
+        avatar: TajweedRuleDot(rule.color),
+        label: Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              TextSpan(text: name),
+              TextSpan(
+                text: '  $count',
+                style: TextStyle(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+        backgroundColor: Color.alphaBlend(
+          rule.color.withValues(
+            alpha: theme.brightness == Brightness.dark ? .16 : .10,
+          ),
+          theme.colorScheme.surface,
+        ),
+        side: BorderSide(color: rule.color.withValues(alpha: .5)),
+        visualDensity: VisualDensity.compact,
+        onPressed: () => onSelected(rule.code),
+      ),
     );
   }
 }
@@ -169,9 +255,21 @@ class _TajweedSheetState extends ConsumerState<TajweedSheet> {
       }),
     );
     final selection = _selection;
+    final locale = Localizations.localeOf(context).languageCode;
     final title = switch (selection) {
-      TajweedWordSelection() => context.l10n.tajweedWordTitle,
-      TajweedRuleSelection() => context.l10n.tajweedRuleTitle,
+      TajweedWordSelection(:final verseKey, :final position) =>
+        context.l10n.tajweedWordRules(_sections(verseKey, position).length),
+      TajweedRuleSelection(:final code) => switch (widget.reference.rule(
+        code,
+      )) {
+        final rule? => tajweedRuleLabel(
+          rule,
+          null,
+          locale,
+          ref.watch(tajweedNamesProvider),
+        ),
+        null => context.l10n.tajweedRuleTitle,
+      },
     };
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 24),
@@ -196,6 +294,10 @@ class _TajweedSheetState extends ConsumerState<TajweedSheet> {
                 icon: const Icon(Icons.close_rounded),
               ),
             ],
+          ),
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TajweedNamesSwitch(),
           ),
           ...switch (selection) {
             TajweedWordSelection(:final verseKey, :final position) => _wordCard(
@@ -229,12 +331,6 @@ class _TajweedSheetState extends ConsumerState<TajweedSheet> {
     final ayah = widget.ayahs.where((a) => a.verseKey == verseKey).firstOrNull;
     final word = ayah?.word(position);
     if (ayah == null || word == null) return const <Widget>[];
-    final locale = Localizations.localeOf(context).languageCode;
-    final sections = <(String, String?)>{
-      for (final fragment in word.rules)
-        if (widget.reference.rule(fragment.code) != null)
-          (fragment.code, fragment.variant),
-    };
     return <Widget>[
       const SizedBox(height: 8),
       Text.rich(
@@ -249,37 +345,39 @@ class _TajweedSheetState extends ConsumerState<TajweedSheet> {
         style: Theme.of(context).textTheme.bodySmall,
       ),
       _wordActions(context, ayah, word, verseKey, position, clip),
-      for (final (code, variant) in sections) ...<Widget>[
-        const Divider(height: 32),
-        _ruleHeading(context, code, variant, locale),
-        const SizedBox(height: 14),
-        _label(context, context.l10n.tajweedWhyHere),
-        Text.rich(
-          _parts(
+      const SizedBox(height: 8),
+      for (final (code, variant) in _sections(verseKey, position)) ...<Widget>[
+        const SizedBox(height: 12),
+        TajweedRuleCard(
+          key: ValueKey('tajweed-rule-$code-$variant'),
+          reference: widget.reference,
+          code: code,
+          variant: variant,
+          whyTitle: context.l10n.tajweedWhyHere,
+          letters: _parts(
             ayah,
             word,
             word.rules.firstWhere(
               (item) => item.code == code && item.variant == variant,
             ),
           ),
-          key: ValueKey('tajweed-why-$code'),
-          textDirection: TextDirection.rtl,
-          style: _arabic(context, 30),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          tajweedText(_texts(code, variant).why, locale),
-          style: _body(context),
-        ),
-        const SizedBox(height: 14),
-        _label(context, context.l10n.tajweedHowToRead),
-        Text(
-          tajweedText(_texts(code, variant).how, locale),
-          style: _body(context),
         ),
       ],
     ];
   }
+
+  /// The rules of a word, each with its variant: one card each.
+  Set<(String, String?)> _sections(String verseKey, int position) => {
+    for (final fragment
+        in widget.ayahs
+                .where((ayah) => ayah.verseKey == verseKey)
+                .firstOrNull
+                ?.word(position)
+                ?.rules ??
+            const <TajweedFragment>[])
+      if (widget.reference.rule(fragment.code) != null)
+        (fragment.code, fragment.variant),
+  };
 
   /// Listen to the word and select words from it: first on the card, so a
   /// long explanation does not push them out of sight. The listen button is
@@ -433,20 +531,17 @@ class _TajweedSheetState extends ConsumerState<TajweedSheet> {
   }
 
   List<Widget> _ruleCard(BuildContext context, String code) {
-    final rule = widget.reference.rule(code);
-    if (rule == null) return const <Widget>[];
-    final locale = Localizations.localeOf(context).languageCode;
+    if (widget.reference.rule(code) == null) return const <Widget>[];
     return <Widget>[
-      const SizedBox(height: 8),
-      _ruleHeading(context, code, null, locale),
-      const SizedBox(height: 14),
-      _label(context, context.l10n.tajweedWhenApplies),
-      Text(tajweedText(rule.why, locale), style: _body(context)),
-      const SizedBox(height: 14),
-      _label(context, context.l10n.tajweedHowToRead),
-      Text(tajweedText(rule.how, locale), style: _body(context)),
-      const SizedBox(height: 14),
-      _label(context, context.l10n.tajweedOccurrencesAyah),
+      const SizedBox(height: 12),
+      TajweedRuleCard(
+        key: ValueKey('tajweed-rule-$code'),
+        reference: widget.reference,
+        code: code,
+        whyTitle: context.l10n.tajweedWhenApplies,
+      ),
+      const SizedBox(height: 16),
+      tajweedLabel(context, context.l10n.tajweedOccurrencesAyah),
       for (final parts in tajweedOccurrences(widget.ayahs, code))
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -465,27 +560,6 @@ class _TajweedSheetState extends ConsumerState<TajweedSheet> {
         ),
     ];
   }
-
-  Widget _ruleHeading(
-    BuildContext context,
-    String code,
-    String? variant,
-    String locale,
-  ) => TajweedRuleHeading(
-    reference: widget.reference,
-    code: code,
-    variant: variant,
-  );
-
-  Widget _label(BuildContext context, String text) =>
-      tajweedLabel(context, text);
-
-  TajweedVariant _texts(String code, String? variant) {
-    final rule = widget.reference.rule(code)!;
-    return rule.variant(variant) ?? rule;
-  }
-
-  TextStyle? _body(BuildContext context) => tajweedBodyStyle(context);
 
   TextStyle _arabic(BuildContext context, double size) =>
       tajweedArabicStyle(context, size);
@@ -597,75 +671,6 @@ class _TajweedSheetState extends ConsumerState<TajweedSheet> {
   }
 }
 
-/// A rule's name with its colour dot (and variant), then its Arabic name.
-class TajweedRuleHeading extends StatelessWidget {
-  const TajweedRuleHeading({
-    required this.reference,
-    required this.code,
-    this.variant,
-    super.key,
-  });
-
-  final TajweedReference reference;
-  final String code;
-  final String? variant;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
-    final rule = reference.rule(code)!;
-    final name = tajweedText(rule.name, locale);
-    final variantName = rule.variant(variant)?.name;
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            TajweedRuleDot(rule.color),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                variantName == null
-                    ? name
-                    : '$name · ${tajweedText(variantName, locale)}',
-                style: theme.textTheme.titleMedium,
-              ),
-            ),
-          ],
-        ),
-        if (locale != 'ar' || rule.arabicName != name)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 22),
-            child: Text(
-              rule.arabicName,
-              textDirection: TextDirection.rtl,
-              style: tajweedArabicStyle(context, 20),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-Widget tajweedLabel(BuildContext context, String text) => Padding(
-  padding: const EdgeInsets.only(bottom: 4),
-  child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-);
-
-/// Explanations quote letters and Uthmani marks such as ۥ.
-TextStyle? tajweedBodyStyle(BuildContext context) => Theme.of(context)
-    .textTheme
-    .bodyMedium
-    ?.copyWith(fontFamilyFallback: const [IqroTheme.arabicFontFamily]);
-
-TextStyle tajweedArabicStyle(BuildContext context, double size) => TextStyle(
-  fontFamily: IqroTheme.arabicFontFamily,
-  fontSize: size,
-  height: 1.7,
-  color: IqroTheme.arabicInk(context),
-);
-
 /// A word with the letters of [fragments] in their rules' colours.
 TextSpan tajweedHighlighted(
   TajweedReference reference,
@@ -695,16 +700,3 @@ TextSpan tajweedPartsSpan(
     ],
   ],
 );
-
-class TajweedRuleDot extends StatelessWidget {
-  const TajweedRuleDot(this.color, {super.key});
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 12,
-    child: DecoratedBox(
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    ),
-  );
-}

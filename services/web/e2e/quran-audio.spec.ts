@@ -1509,11 +1509,20 @@ const tajweedReference = {
   version: "test",
   review_status: "pending_teacher_review",
   languages: ["ru", "en", "ar", "tr"],
+  families: [
+    { code: "madd", color: "#FF7B00", name: tajweedTexts("Удлинения", "Lengthening"), summary: tajweedTexts("тянуть звук", "hold the sound") },
+    { code: "qalqalah", color: "#2FADFF", name: tajweedTexts("Отскок", "Bounce"), summary: tajweedTexts("буква с лёгким эхом", "a light echo") },
+    { code: "silent", color: "#A3A5A5", name: tajweedTexts("Не читается", "Not pronounced"), summary: tajweedTexts("букву пропускаем", "skip the letter") },
+  ],
   rules: [
     {
       code: "idgham_wo_ghunnah",
       arabic_name: "الإدغام بغير غنة",
       color: "#A3A5A5",
+      family: "silent",
+      counts: [],
+      simple_name: tajweedTexts("Нун не читается", "Noon is not read"),
+      simple_how: tajweedTexts("Пропустите нун.", "Skip the noon."),
       name: tajweedTexts("Идгам без гунны", "Idgham without ghunnah"),
       why: tajweedTexts("Нун с сукуном перед ل или ر.", "A noon with sukun before ل or ر."),
       how: tajweedTexts("Сразу читайте удвоенную ل.", "Go straight to a doubled ل."),
@@ -1523,11 +1532,17 @@ const tajweedReference = {
       code: "qalaqah",
       arabic_name: "القلقلة",
       color: "#2FADFF",
+      family: "qalqalah",
+      counts: [],
+      simple_name: tajweedTexts("Отскок", "Bounce"),
+      simple_how: tajweedTexts("Произнесите с отскоком.", "Say it with a bounce."),
       name: tajweedTexts("Калькаля", "Qalqalah"),
       why: tajweedTexts("Буква калькали с сукуном.", "A qalqalah letter with sukun."),
       how: tajweedTexts("Лёгкий отскок.", "A light bounce."),
       variants: [{
         code: "stop",
+        simple_name: tajweedTexts("Отскок при остановке", "Bounce at a stop"),
+        simple_how: tajweedTexts("При остановке — отчётливый отскок.", "A clear bounce at a stop."),
         name: tajweedTexts("при остановке", "when stopping"),
         why: tajweedTexts("Буква в конце слова.", "The letter ends the word."),
         how: tajweedTexts("Отскок отчётливее.", "A clearer bounce."),
@@ -1537,11 +1552,17 @@ const tajweedReference = {
       code: "madda_normal",
       arabic_name: "المد الطبيعي",
       color: "#CE9E00",
+      family: "madd",
+      counts: [2],
+      simple_name: tajweedTexts("Короткое удлинение", "Short lengthening"),
+      simple_how: tajweedTexts("Тяните на 2 счёта.", "Hold for 2 counts."),
       name: tajweedTexts("Мадд табии", "Natural madd"),
       why: tajweedTexts("Буква мадда.", "A madd letter."),
       how: tajweedTexts("2 хараката.", "2 counts."),
       variants: [{
         code: "silah_sughra",
+        simple_name: tajweedTexts("Короткое удлинение в окончании", "Short lengthening of the ending"),
+        simple_how: tajweedTexts("Читаете дальше — тяните на 2 счёта.", "Reading on, hold for 2 counts."),
         name: tajweedTexts("Мадд силя сугра", "Minor silah"),
         why: tajweedTexts("Хаъ местоимения между огласованными буквами.", "The pronoun ha."),
         how: tajweedTexts("2 хараката при слитном чтении.", "2 counts when reading on."),
@@ -1609,17 +1630,41 @@ test("tajweed Mushaf explains a tapped word, its letters and its sound", async (
   const view = page.locator('.qf-mushaf-view[data-mushaf-id="19"]');
   await expect(view).toHaveAttribute("data-font-status", "ready");
   const legend = page.getByTestId("tajweed-legend");
-  await expect(legend.getByRole("button")).toHaveText(["Идгам без гунны", "Калькаля", "Мадд табии"]);
+  // A section per family with its plain line; a chip names its rule plainly and counts its places.
+  await expect(legend.getByRole("heading")).toHaveText([
+    "Удлинения — тянуть звук", "Отскок — буква с лёгким эхом", "Не читается — букву пропускаем",
+  ]);
+  await expect(legend.locator(".tajweed-chip-name")).toHaveText(["Короткое удлинение", "Отскок", "Нун не читается"]);
+  await expect(legend.locator(".tajweed-chip-count")).toHaveText(["1", "1", "1"]);
+  await expect(legend.getByRole("radio", { name: "Простые" })).toBeChecked();
 
   await view.locator('.qf-mushaf-word.has-tajweed[data-word-position="3"]').click();
   await expect(view.getByRole("button", { name: "Аят 6:2", exact: true }).first()).toHaveClass(/is-selected/);
-  const card = page.getByRole("dialog", { name: "Таджвид в слове" });
+  const card = page.getByRole("dialog", { name: "В этом слове 1 правило" });
   await expect(card).toBeVisible();
   const idgham = card.locator('.tajweed-rule[data-rule="idgham_wo_ghunnah"]');
-  await expect(idgham.getByRole("heading", { name: "Идгам без гунны" })).toBeVisible();
+  // How to read comes first and large; the family is named; the term is small print below.
+  await expect(idgham.locator(".tajweed-rule-family")).toHaveText("Не читается");
+  const how = idgham.getByText("Пропустите нун.");
+  const term = idgham.getByRole("heading", { name: "Идгам без гунны · الإدغام بغير غنة" });
+  await expect(how).toBeVisible();
+  expect((await how.boundingBox())!.y).toBeLessThan((await term.boundingBox())!.y);
+  expect(await how.evaluate((element) => parseFloat(getComputedStyle(element).fontSize)))
+    .toBeGreaterThan(await term.evaluate((element) => parseFloat(getComputedStyle(element).fontSize)));
+  // The card is tinted with the colour the letters have in the Mushaf.
+  expect(await idgham.evaluate((element) => getComputedStyle(element).getPropertyValue("--tajweed-color"))).toBe("#A3A5A5");
+  // Only lengthenings have duration dots.
+  await expect(idgham.locator(".tajweed-counts")).toHaveCount(0);
+  // The reason is folded until asked for.
+  const why = idgham.getByRole("button", { name: "Почему здесь" });
+  await expect(why).toHaveAttribute("aria-expanded", "false");
+  await expect(idgham.locator(".tajweed-letters")).toHaveCount(0);
+  await why.click();
+  await expect(why).toHaveAttribute("aria-expanded", "true");
   // Zero-width joiners keep the coloured letters connected; the words are unchanged.
   expect((await idgham.locator(".tajweed-letters").textContent())?.replaceAll("\u200d", "")).toBe("يَكُن لَّهُۥ");
   await expect(idgham.getByText("Нун с сукуном перед ل или ر.")).toBeVisible();
+  await expect(idgham.getByText("Как читать — подробно")).toBeVisible();
   await expect(idgham.getByText("Сразу читайте удвоенную ل.")).toBeVisible();
   await expect(card.getByText("Пояснения проходят проверку у преподавателя таджвида.")).toBeVisible();
   // Listening and «Select from here» come before the explanations.
@@ -1642,21 +1687,41 @@ test("tajweed Mushaf explains a tapped word, its letters and its sound", async (
   await expect(card).toHaveCount(0);
   await expect(view.locator('.qf-mushaf-ayah-fragment[data-ayah-key="6:2"]').first()).toBeFocused();
 
-  // The second word shows the same idgham and its own silah.
+  // The second word shows the same idgham and its own silah: a card each.
   await view.locator('.qf-mushaf-word.has-tajweed[data-word-position="4"]').click();
-  await expect(card.getByRole("heading", { name: "Мадд табии · Мадд силя сугра" })).toBeVisible();
-  expect((await card.locator('.tajweed-rule[data-rule="idgham_wo_ghunnah"] .tajweed-letters').textContent())
+  const twoRules = page.getByRole("dialog", { name: "В этом слове 2 правила" });
+  const madd = twoRules.locator('.tajweed-rule[data-rule="madda_normal"]');
+  await expect(madd.getByRole("heading", { name: "Мадд табии · Мадд силя сугра" })).toBeVisible();
+  await expect(madd.getByText("Читаете дальше — тяните на 2 счёта.")).toBeVisible();
+  // A lengthening shows its counts as dots: two of six filled.
+  await expect(madd.getByRole("img", { name: "Счётов: 2" })).toBeVisible();
+  await expect(madd.locator('.tajweed-counts i[data-dot="full"]')).toHaveCount(2);
+  await expect(madd.locator(".tajweed-counts i")).toHaveCount(6);
+  await twoRules.locator('.tajweed-rule[data-rule="idgham_wo_ghunnah"]').getByRole("button", { name: "Почему здесь" }).click();
+  expect((await twoRules.locator('.tajweed-rule[data-rule="idgham_wo_ghunnah"] .tajweed-letters').textContent())
     ?.replaceAll("\u200d", "")).toBe("يَكُن لَّهُۥ");
   await page.keyboard.press("Escape");
 
-  await legend.getByRole("button", { name: "Калькаля" }).click();
-  const ruleCard = page.getByRole("dialog", { name: "Правило таджвида" });
+  await legend.getByRole("button", { name: "Отскок" }).click();
+  const ruleCard = page.getByRole("dialog", { name: "Отскок" });
+  await expect(ruleCard.getByText("Произнесите с отскоком.")).toBeVisible();
   await expect(ruleCard.getByText("Где на этой странице")).toBeVisible();
+  await ruleCard.getByRole("button", { name: "Когда действует" }).click();
   await expect(ruleCard.getByText("Буква калькали с сукуном.")).toBeVisible();
   await ruleCard.getByRole("button", { name: /6:1/ }).click();
-  const wordCard = page.getByRole("dialog", { name: "Таджвид в слове" });
+  const wordCard = page.getByRole("dialog", { name: "В этом слове 1 правило" });
   await expect(wordCard.getByRole("heading", { name: "Калькаля · при остановке" })).toBeVisible();
+  await expect(wordCard.getByText("При остановке — отчётливый отскок.")).toBeVisible();
+  await wordCard.getByRole("button", { name: "Почему здесь" }).click();
   await expect(wordCard.getByText("Буква в конце слова.")).toBeVisible();
+
+  // «Термины» renames the chips and turns the card over; the choice is remembered.
+  await wordCard.getByRole("radio", { name: "Термины" }).click();
+  const qalqalah = wordCard.locator('.tajweed-rule[data-rule="qalaqah"]');
+  expect((await qalqalah.locator(".tajweed-rule-name").boundingBox())!.y)
+    .toBeLessThan((await qalqalah.getByText("При остановке — отчётливый отскок.").boundingBox())!.y);
+  await expect(legend.locator(".tajweed-chip-name")).toHaveText(["Мадд табии", "Калькаля", "Идгам без гунны"]);
+  expect(await page.evaluate(() => localStorage.getItem("iqro_tajweed_names_v1"))).toBe("terms");
   // No voice has word timings for 6:1: the button stays, disabled, and says why.
   await expect(wordCard.getByTestId("tajweed-listen")).toBeDisabled();
   await expect(wordCard.getByTestId("tajweed-audio-unavailable")).toBeVisible();
@@ -1667,12 +1732,13 @@ test("tajweed Mushaf explains a tapped word, its letters and its sound", async (
   // Every coloured word of the page has its listen button, for a rule inside
   // one word (qalqala, madd) and one across two (idgham).
   const coloured = view.locator(".qf-mushaf-word.has-tajweed");
+  const anyCard = page.getByTestId("tajweed-card");
   for (let index = 0; index < await coloured.count(); index += 1) {
     await coloured.nth(index).click();
-    await expect(card.getByTestId("tajweed-listen")).toBeVisible();
-    await expect(card.locator('[data-testid="tajweed-listen"]:enabled, [data-testid="tajweed-audio-unavailable"]').first()).toBeVisible();
+    await expect(anyCard.getByTestId("tajweed-listen")).toBeVisible();
+    await expect(anyCard.locator('[data-testid="tajweed-listen"]:enabled, [data-testid="tajweed-audio-unavailable"]').first()).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(card).toHaveCount(0);
+    await expect(anyCard).toHaveCount(0);
   }
 
   // «Select from here» closes the card and selects its word.
@@ -2198,7 +2264,10 @@ test("tajweed breakdown walks an ayah rule by rule and sums it up", async ({ pag
   await expect(lit.nth(1)).toHaveAttribute("data-word-position", "4");
   const step = breakdown.locator(".tajweed-step");
   await expect(step.getByRole("heading", { name: "Идгам без гунны" })).toBeVisible();
-  expect((await step.locator(".tajweed-letters").textContent())?.replaceAll("\u200d", "")).toBe("يَكُن لَّهُۥ");
+  expect((await breakdown.locator(".tajweed-step-word .tajweed-letters").textContent())?.replaceAll("\u200d", ""))
+    .toBe("يَكُن لَّهُۥ");
+  await expect(step.getByText("Пропустите нун.")).toBeVisible();
+  await step.getByRole("button", { name: "Почему здесь" }).click();
   await expect(step.getByText("Нун с сукуном перед ل или ر.")).toBeVisible();
   await expect(step.getByText("Сразу читайте удвоенную ل.")).toBeVisible();
   await expect(breakdown.getByRole("button", { name: "Назад" })).toBeDisabled();
@@ -2238,8 +2307,8 @@ test("tajweed breakdown walks an ayah rule by rule and sums it up", async ({ pag
   await breakdown.getByRole("button", { name: "Итог" }).click();
   await expect(counter).toHaveText("Итог");
   const summary = breakdown.getByTestId("tajweed-summary");
-  await expect(summary.getByRole("button")).toHaveText(["Идгам без гунны", "Мадд табии", "Начать сначала"]);
-  await summary.getByRole("button", { name: "Идгам без гунны" }).click();
+  await expect(summary.getByRole("button")).toHaveText(["Нун не читается", "Короткое удлинение", "Начать сначала"]);
+  await summary.getByRole("button", { name: "Нун не читается" }).click();
   await expect(breakdown.getByText("Когда действует")).toBeVisible();
   await expect(breakdown.getByText("Где в этом аяте")).toBeVisible();
   await breakdown.getByRole("button", { name: /Шаг 1/ }).click();
@@ -2376,8 +2445,8 @@ test("tajweed chips sit under the sheet in the phone reader and go with its cont
   await expect(legend).toBeHidden();
   await page.getByRole("button", { name: "Меню читалки" }).click();
   await expect(legend).toBeVisible();
-  await legend.getByRole("button", { name: "Мадд табии" }).click();
-  const card = page.getByRole("dialog", { name: "Правило таджвида" });
+  await legend.getByRole("button", { name: "Короткое удлинение" }).click();
+  const card = page.getByRole("dialog", { name: "Короткое удлинение" });
   await expect(card).toBeVisible();
   const box = await card.boundingBox();
   expect(box?.width).toBe(390);

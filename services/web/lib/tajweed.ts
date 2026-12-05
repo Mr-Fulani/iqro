@@ -1,6 +1,7 @@
 import type {
   QuranFoundationMushaf,
   TajweedAyah,
+  TajweedFamily,
   TajweedFragment,
   TajweedReference,
   TajweedRule,
@@ -35,6 +36,10 @@ export type TajweedRuleText = {
   arabicName: string;
   why: string;
   how: string;
+  /** «How to read» in plain words; empty when the reference has none. */
+  simpleHow: string;
+  family: TajweedFamily | null;
+  counts: number[];
 };
 
 /** The coloured QCF V4 tajweed Mushaf (Quran.Foundation Mushaf 19). */
@@ -86,6 +91,9 @@ export function ruleText(
     arabicName: rule.arabic_name,
     why: localizedText((variant ?? rule).why, locale),
     how: localizedText((variant ?? rule).how, locale),
+    simpleHow: localizedText((variant ?? rule).simple_how ?? {}, locale),
+    family: reference.families?.find((item) => item.code === rule.family) ?? null,
+    counts: rule.counts ?? [],
   };
 }
 

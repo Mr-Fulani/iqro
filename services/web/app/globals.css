@@ -7803,15 +7803,6 @@ svg.track-surah-name-ar {
   font-weight: 600;
 }
 
-.tajweed-legend-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* A row that scrolls fades out where more chips are hidden, instead of cutting one off. */
 .tajweed-legend-list[data-overflow] {
   --fade-start: 0px;
@@ -7839,9 +7830,10 @@ svg.track-surah-name-ar {
   gap: 8px;
   min-height: 36px;
   padding: 6px 12px;
-  border: 1px solid var(--border);
+  /* A chip is tinted with its rule's colour in the Mushaf. */
+  border: 1px solid color-mix(in srgb, var(--tajweed-color, var(--border)) 50%, var(--border));
   border-radius: var(--radius-full);
-  background: var(--panel);
+  background: color-mix(in srgb, var(--tajweed-color, transparent) 10%, var(--panel));
   color: var(--text-primary);
   font: inherit;
   font-size: 0.875rem;
@@ -7849,7 +7841,7 @@ svg.track-surah-name-ar {
 }
 
 .tajweed-chip:hover {
-  background: var(--panel-hover);
+  background: color-mix(in srgb, var(--tajweed-color, transparent) 20%, var(--panel));
 }
 
 .tajweed-chip:focus-visible,
@@ -7864,6 +7856,7 @@ svg.track-surah-name-ar {
   width: 10px;
   height: 10px;
   border-radius: 50%;
+  background: var(--tajweed-color);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
@@ -7948,41 +7941,6 @@ svg.track-surah-name-ar {
   color: var(--text-secondary);
   font-family: var(--font-sans);
   font-size: 0.8125rem;
-}
-
-.tajweed-rule {
-  padding: 12px 0;
-  border-top: 1px solid var(--border);
-}
-
-.tajweed-rule-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 1rem;
-}
-
-.tajweed-rule-variant {
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.tajweed-rule-arabic {
-  margin: 2px 0 0;
-  color: var(--text-secondary);
-  font-family: var(--font-arabic);
-}
-
-.tajweed-rule h4 {
-  margin: 12px 0 4px;
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
-}
-
-.tajweed-rule p {
-  margin: 0 0 6px;
-  line-height: 1.55;
 }
 
 .tajweed-inline-arabic {

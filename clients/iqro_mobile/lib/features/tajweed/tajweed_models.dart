@@ -16,6 +16,10 @@ TajweedTexts _texts(Object? value) => {
     if (value is String) key: value,
 };
 
+/// Texts a reference saved before the server had them goes without.
+TajweedTexts _optionalTexts(Object? value) =>
+    value is Map ? _texts(value) : const {};
+
 String _string(Map<String, Object?> json, String key) {
   final value = json[key];
   if (value is! String || value.isEmpty) {
@@ -33,12 +37,50 @@ int _int(Map<String, Object?> json, String key) {
 List<Map<String, Object?>> _list(Object? value) =>
     (value as List? ?? const []).map(jsonMap).toList(growable: false);
 
+/// How rules are named on chips and cards: in plain words or by their terms.
+enum TajweedNames { simple, terms }
+
+/// What the reader does with the letters: lengthen, sound through the nose,
+/// bounce, skip. The colours of the Mushaf follow the families.
+class TajweedFamily {
+  const TajweedFamily({
+    required this.code,
+    required this.color,
+    required this.name,
+    required this.summary,
+  });
+
+  factory TajweedFamily.fromJson(Map<String, Object?> json) => TajweedFamily(
+    code: _string(json, 'code'),
+    color: _color(json),
+    name: _texts(json['name']),
+    summary: _texts(json['summary']),
+  );
+
+  final String code;
+  final Color color;
+  final TajweedTexts name;
+
+  /// One plain line of a legend section: «тянуть звук».
+  final TajweedTexts summary;
+}
+
+Color _color(Map<String, Object?> json) {
+  final color = _string(json, 'color');
+  if (!RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(color)) {
+    throw const FormatException('Tajweed colour is invalid');
+  }
+  return Color(0xff000000 | int.parse(color.substring(1), radix: 16));
+}
+
 class TajweedVariant {
   const TajweedVariant({
     required this.code,
     required this.name,
     required this.why,
     required this.how,
+    this.simpleName = const {},
+    this.simpleHow = const {},
   });
 
   factory TajweedVariant.fromJson(Map<String, Object?> json) => TajweedVariant(
@@ -46,12 +88,19 @@ class TajweedVariant {
     name: _texts(json['name']),
     why: _texts(json['why']),
     how: _texts(json['how']),
+    simpleName: _optionalTexts(json['simple_name']),
+    simpleHow: _optionalTexts(json['simple_how']),
   );
 
   final String code;
   final TajweedTexts name;
   final TajweedTexts why;
   final TajweedTexts how;
+
+  /// The name and the «how to read» line in plain words; empty in a
+  /// reference saved before the server had them.
+  final TajweedTexts simpleName;
+  final TajweedTexts simpleHow;
 }
 
 class TajweedRule extends TajweedVariant {
@@ -62,22 +111,26 @@ class TajweedRule extends TajweedVariant {
     required super.how,
     required this.arabicName,
     required this.color,
+    super.simpleName,
+    super.simpleHow,
+    this.family,
+    this.counts = const [],
     this.variants = const [],
   });
 
   factory TajweedRule.fromJson(Map<String, Object?> json) {
-    final color = _string(json, 'color');
-    if (!RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(color)) {
-      throw const FormatException('Tajweed rule colour is invalid');
-    }
     final base = TajweedVariant.fromJson(json);
     return TajweedRule(
       code: base.code,
       name: base.name,
       why: base.why,
       how: base.how,
+      simpleName: base.simpleName,
+      simpleHow: base.simpleHow,
       arabicName: _string(json, 'arabic_name'),
-      color: Color(0xff000000 | int.parse(color.substring(1), radix: 16)),
+      color: _color(json),
+      family: json['family'] is String ? json['family'] as String : null,
+      counts: (json['counts'] as List? ?? const []).whereType<int>().toList(),
       variants: _list(json['variants']).map(TajweedVariant.fromJson).toList(),
     );
   }
@@ -86,6 +139,12 @@ class TajweedRule extends TajweedVariant {
 
   /// The rule's colour in the QCF V4 tajweed Mushaf palette.
   final Color color;
+
+  /// The code of the rule's [TajweedFamily].
+  final String? family;
+
+  /// The counts a lengthening is held for: `[2]`, `[4, 5]`, `[2, 4, 6]`.
+  final List<int> counts;
   final List<TajweedVariant> variants;
 
   TajweedVariant? variant(String? code) =>
@@ -94,16 +153,44 @@ class TajweedRule extends TajweedVariant {
 
 /// The rule reference. Its order is the order of every legend.
 class TajweedReference {
-  const TajweedReference({required this.reviewStatus, required this.rules});
+  const TajweedReference({
+    required this.reviewStatus,
+    required this.rules,
+    this.families = const [],
+  });
 
   factory TajweedReference.fromJson(Map<String, Object?> json) =>
       TajweedReference(
         reviewStatus: json['review_status']?.toString() ?? '',
+        families: _list(json['families']).map(TajweedFamily.fromJson).toList(),
         rules: _list(json['rules']).map(TajweedRule.fromJson).toList(),
       );
 
   final String reviewStatus;
+  final List<TajweedFamily> families;
   final List<TajweedRule> rules;
+
+  TajweedFamily? family(String? code) =>
+      families.where((item) => item.code == code).firstOrNull;
+
+  /// The rules of [codes] as legend sections: family by family, and last the
+  /// rules without a known family.
+  List<({TajweedFamily? family, List<TajweedRule> rules})> sections(
+    Iterable<String> codes,
+  ) {
+    final rules = present(codes);
+    return [
+      for (final family in families)
+        (
+          family: family,
+          rules: rules.where((rule) => rule.family == family.code).toList(),
+        ),
+      (
+        family: null,
+        rules: rules.where((rule) => family(rule.family) == null).toList(),
+      ),
+    ].where((section) => section.rules.isNotEmpty).toList();
+  }
 
   bool get pendingReview => reviewStatus == 'pending_teacher_review';
 
@@ -281,6 +368,29 @@ List<({String text, String? code})> tajweedRuns(
   }
   return runs;
 }
+
+/// A rule's name for a chip or a card title: plain words, or the term (with
+/// its variant). Plain names missing from the reference fall back to the term.
+String tajweedRuleLabel(
+  TajweedRule rule,
+  String? variant,
+  String locale,
+  TajweedNames names,
+) {
+  final own = rule.variant(variant);
+  if (names == TajweedNames.simple) {
+    final simple = tajweedText((own ?? rule).simpleName, locale);
+    if (simple.isNotEmpty) return simple;
+  }
+  final name = tajweedText(rule.name, locale);
+  return own == null ? name : '$name · ${tajweedText(own.name, locale)}';
+}
+
+/// «2», «4–5», «2 · 4 · 6»: the counts of a lengthening next to its dots.
+String tajweedCountsLabel(List<int> counts) =>
+    counts.length == 2 && counts.last == counts.first + 1
+    ? '${counts.first}–${counts.last}'
+    : counts.join(' · ');
 
 final _combiningMark = RegExp(r'\p{M}', unicode: true);
 

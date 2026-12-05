@@ -27,26 +27,43 @@ void main() {
 
     expect(_label(tester), '1 из 3');
     expect(find.bySemanticsLabel('1 из 3: Идгам без гунны'), findsOneWidget);
-    expect(find.text('Идгам без гунны'), findsOneWidget);
+    expect(find.text('Пропустите нун.'), findsOneWidget);
+    expect(
+      find.text('Идгам без гунны · الإدغام بغير غنة', findRichText: true),
+      findsOneWidget,
+    );
     // The idgham crosses into the next word: one step, both words lit.
     expect(_stepWord(tester), 'يَكُن لَّهُۥ');
     expect(_lit(tester), [2, 3]);
+    await tester.tap(
+      find.byKey(const ValueKey('tajweed-more-idgham_wo_ghunnah')),
+    );
+    await tester.pump();
     expect(
-      find.text('Нун с сукуном или танвин в конце слова перед ل или ر.'),
+      find.text(
+        'Нун с сукуном или танвин в конце слова перед ل или ر.',
+        findRichText: true,
+      ),
       findsOneWidget,
     );
     expect(_button(tester, 'tajweed-back').onPressed, isNull);
 
     await _next(tester);
     expect(_label(tester), '2 из 3');
-    expect(find.text('Мадд табии · Мадд силя сугра'), findsOneWidget);
-    expect(find.text('Хаъ местоимения между огласованными буквами.'), findsOne);
+    expect(
+      find.text(
+        'Мадд табии · Мадд силя сугра · المد الطبيعي',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Читаете дальше — тяните на 2 счёта.'), findsOneWidget);
     expect(_stepWord(tester), 'لَّهُۥ');
     expect(_lit(tester), [3]);
 
     await _next(tester);
     expect(_label(tester), '3 из 3');
-    expect(find.text('Калькаля · Калькаля при остановке'), findsOneWidget);
+    expect(find.text('При остановке — отчётливый отскок.'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Итог'), findsOneWidget);
 
     await _next(tester);
@@ -57,7 +74,7 @@ void main() {
       tester
           .widgetList<ActionChip>(find.byType(ActionChip))
           .map((chip) => (chip.label as Text).data),
-      ['Идгам без гунны', 'Мадд табии', 'Калькаля'],
+      ['Нун не читается', 'Короткое удлинение', 'Отскок'],
     );
     expect(find.widgetWithText(FilledButton, 'Готово'), findsOneWidget);
 

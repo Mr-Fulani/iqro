@@ -694,20 +694,11 @@ class _StepPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
-    final rule = reference.rule(step.code)!;
-    final texts = rule.variant(step.variant) ?? rule;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          TajweedRuleHeading(
-            reference: reference,
-            code: step.code,
-            variant: step.variant,
-          ),
-          const SizedBox(height: 8),
           Text.rich(
             tajweedPartsSpan(reference, step.parts),
             key: const ValueKey('tajweed-step-word'),
@@ -716,16 +707,11 @@ class _StepPage extends StatelessWidget {
             style: tajweedArabicStyle(context, 36),
           ),
           const SizedBox(height: 8),
-          tajweedLabel(context, context.l10n.tajweedWhyHere),
-          Text(
-            tajweedText(texts.why, locale),
-            style: tajweedBodyStyle(context),
-          ),
-          const SizedBox(height: 14),
-          tajweedLabel(context, context.l10n.tajweedHowToRead),
-          Text(
-            tajweedText(texts.how, locale),
-            style: tajweedBodyStyle(context),
+          TajweedRuleCard(
+            reference: reference,
+            code: step.code,
+            variant: step.variant,
+            whyTitle: context.l10n.tajweedWhyHere,
           ),
           if (listen case final row?) ...<Widget>[
             const SizedBox(height: 20),
@@ -737,7 +723,7 @@ class _StepPage extends StatelessWidget {
   }
 }
 
-class _SummaryPage extends StatelessWidget {
+class _SummaryPage extends ConsumerWidget {
   const _SummaryPage({
     required this.reference,
     required this.rules,
@@ -752,8 +738,9 @@ class _SummaryPage extends StatelessWidget {
   final VoidCallback onRestart;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final locale = Localizations.localeOf(context).languageCode;
+    final names = ref.watch(tajweedNamesProvider);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(
@@ -776,7 +763,7 @@ class _SummaryPage extends StatelessWidget {
                   ActionChip(
                     key: ValueKey('tajweed-summary-${item.code}'),
                     avatar: TajweedRuleDot(rule.color),
-                    label: Text(tajweedText(rule.name, locale)),
+                    label: Text(tajweedRuleLabel(rule, null, locale, names)),
                     onPressed: () => onRule(item.code),
                   ),
             ],
@@ -814,8 +801,6 @@ class _RuleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
-    final rule = reference.rule(code)!;
     return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerLow,
       child: SingleChildScrollView(
@@ -833,18 +818,10 @@ class _RuleCard extends StatelessWidget {
                 label: Text(context.l10n.tajweedBackToSummary),
               ),
             ),
-            TajweedRuleHeading(reference: reference, code: code),
-            const SizedBox(height: 14),
-            tajweedLabel(context, context.l10n.tajweedWhenApplies),
-            Text(
-              tajweedText(rule.why, locale),
-              style: tajweedBodyStyle(context),
-            ),
-            const SizedBox(height: 14),
-            tajweedLabel(context, context.l10n.tajweedHowToRead),
-            Text(
-              tajweedText(rule.how, locale),
-              style: tajweedBodyStyle(context),
+            TajweedRuleCard(
+              reference: reference,
+              code: code,
+              whyTitle: context.l10n.tajweedWhenApplies,
             ),
             const SizedBox(height: 14),
             tajweedLabel(context, context.l10n.tajweedOccurrencesAyah),
