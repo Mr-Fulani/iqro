@@ -9375,8 +9375,69 @@ html:has(.reader-swipe-surface) body {
 
 .plain-text-top {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   padding: 6px 10px 0;
+}
+
+/* The surah, as in the Mushaf's top bar: it opens the jump menu. */
+.plain-text-jump-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #392d20;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.plain-text-jump-button[aria-expanded="true"] {
+  background: var(--primary-subtle);
+}
+
+.plain-text-jump-title {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  font-weight: 700;
+}
+
+.plain-text-jump-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plain-text-jump-title > svg {
+  flex: none;
+}
+
+.plain-text-jump-place {
+  color: #9a6d22;
+  font-size: 12px;
+}
+
+.plain-text-jump-panel {
+  max-height: 80%;
+  overflow-y: auto;
+}
+
+.plain-text-jump-panel .form-group {
+  margin: 0;
+}
+
+@media (min-width: 600px) and (min-height: 600px) {
+  .plain-text-size-panel.plain-text-jump-panel {
+    right: auto;
+    inset-inline-start: 16px;
+  }
 }
 
 .plain-text-size-button {

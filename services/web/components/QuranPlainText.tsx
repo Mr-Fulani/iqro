@@ -1,10 +1,11 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { QuranFoundationMushaf, Surah } from "../lib/api";
+import type { QuranDivision, QuranFoundationMushaf, RubElHizb, Surah } from "../lib/api";
 import { useI18n } from "../lib/i18n-context";
 import { kashidaLayout, type KashidaLayout } from "../lib/kashida";
 import { mushafPageEnds, readerDigits } from "../lib/mushaf-script";
+import { surahName as localizedSurahName } from "../lib/quran-content";
 import { ayahTextParts, sameWord, wordKey, wordRangeContains, type QuranWord, type QuranWordRange } from "../lib/word-range";
 import { ReaderSwipeReveal, useReaderSwipe } from "./ReaderSwipe";
 import { SurahNameArt } from "./SurahNameArt";
@@ -58,6 +59,12 @@ export function QuranPlainText({
   listHref,
   onNextSurah,
   entering = false,
+  title,
+  surahs,
+  juz,
+  hizb,
+  rubElHizb,
+  onJump,
 }: {
   surah: number;
   surahName?: string;
@@ -78,6 +85,14 @@ export function QuranPlainText({
   nextSurah?: Surah;
   listHref: string;
   onNextSurah: () => void;
+  /** The surah as the Mushaf's top bar names it: it opens the jump menu. */
+  title: string;
+  surahs: Surah[];
+  juz: QuranDivision[];
+  hizb: QuranDivision[];
+  rubElHizb: RubElHizb[];
+  /** The place chosen in the jump menu: the text opens there. */
+  onJump: (surah: number, ayah: number) => void;
   entering?: boolean;
 }) {
   const { locale, t } = useI18n();
@@ -85,6 +100,7 @@ export function QuranPlainText({
   const [ayah, setAyah] = useState(startAyah);
   const [marked, setMarked] = useState<number | null>(startAyah);
   const [sizeOpen, setSizeOpen] = useState(false);
+  const [jumpOpen, setJumpOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
@@ -303,11 +319,25 @@ export function QuranPlainText({
         <div className="plain-text-top">
           <button
             type="button"
+            className="plain-text-jump-button"
+            aria-label={t("surahs.quickJump")}
+            aria-expanded={jumpOpen}
+            onClick={() => { setSizeOpen(false); setJumpOpen((open) => !open); }}
+            data-testid="plain-text-jump"
+          >
+            <span className="plain-text-jump-title">
+              <span>{title}</span>
+              <ChevronIcon />
+            </span>
+            <span className="plain-text-jump-place">{t("common.ayah", { ayah: `${surah}:${ayah}` })}</span>
+          </button>
+          <button
+            type="button"
             className="plain-text-size-button"
             aria-label={t("quran.plainTextSize")}
             title={t("quran.plainTextSize")}
             aria-expanded={sizeOpen}
-            onClick={() => setSizeOpen((open) => !open)}
+            onClick={() => { setJumpOpen(false); setSizeOpen((open) => !open); }}
             data-testid="plain-text-size"
           >
             <TuneIcon />
@@ -385,6 +415,83 @@ export function QuranPlainText({
           {page ? t("quran.plainTextPlace", { ayah: readerDigits(locale, ayah), page: readerDigits(locale, page) }) : null}
         </p>
       </div>
+      {jumpOpen && (
+        <>
+          <button type="button" className="plain-text-size-backdrop" aria-label={t("common.close")} onClick={() => setJumpOpen(false)} />
+          <div className="plain-text-size-panel plain-text-jump-panel" data-testid="plain-text-jump-panel">
+            <div className="form-group">
+              <label className="form-label" htmlFor="plain-text-jump-surah">{t("quran.surahSelect")}</label>
+              <select
+                id="plain-text-jump-surah"
+                value={surah}
+                onChange={(event) => onJump(Number(event.target.value), 1)}
+                disabled={surahs.length === 0}
+              >
+                {surahs.map((item) => (
+                  <option key={item.id} value={item.number}>
+                    {item.number}. {localizedSurahName(item, locale)} — {item.name_ar}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="plain-text-jump-ayah">{t("quran.surahAyah", { count: thisSurah?.ayah_count || "—" })}</label>
+              <select
+                id="plain-text-jump-ayah"
+                value={ayah}
+                onChange={(event) => onJump(surah, Number(event.target.value))}
+                disabled={ayahs.length === 0}
+              >
+                {ayahs.map((item) => (
+                  <option key={item.id} value={item.number}>
+                    {t("quran.ayahOption", { surah, ayah: item.number, pages: item.pages.join(", ") })}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {([["juz", juz, "quran.juz", "quran.goJuz"], ["hizb", hizb, "quran.hizb", "quran.goHizb"]] as const).map(([name, divisions, label, placeholder]) => (
+              <div className="form-group" key={name}>
+                <label className="form-label" htmlFor={`plain-text-jump-${name}`}>{t(label)}</label>
+                <select
+                  id={`plain-text-jump-${name}`}
+                  value=""
+                  onChange={(event) => {
+                    const division = divisions.find((item) => item.number === Number(event.target.value));
+                    if (division) onJump(division.start_ayah.surah, division.start_ayah.number);
+                  }}
+                  disabled={divisions.length === 0}
+                >
+                  <option value="">{t(placeholder)}</option>
+                  {divisions.map((item) => (
+                    <option key={item.id} value={item.number}>
+                      {t("quran.divisionOption", { number: item.number, surah: item.start_ayah.surah, ayah: item.start_ayah.number, page: item.start_page })}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ))}
+            <div className="form-group">
+              <label className="form-label" htmlFor="plain-text-jump-rub">{t("quran.rub")}</label>
+              <select
+                id="plain-text-jump-rub"
+                value=""
+                onChange={(event) => {
+                  const division = rubElHizb.find((item) => item.number === Number(event.target.value));
+                  if (division) onJump(division.start_ayah.surah, division.start_ayah.number);
+                }}
+                disabled={rubElHizb.length === 0}
+              >
+                <option value="">{t("quran.goRub")}</option>
+                {rubElHizb.map((item) => (
+                  <option key={item.id} value={item.number}>
+                    {t("quran.rubOption", { number: item.number, hizb: item.hizb_number, quarter: item.quarter_number, surah: item.start_ayah.surah, ayah: item.start_ayah.number })}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </>
+      )}
       {sizeOpen && (
         <>
           <button type="button" className="plain-text-size-backdrop" aria-label={t("common.close")} onClick={() => setSizeOpen(false)} />
@@ -409,6 +516,14 @@ export function QuranPlainText({
         </>
       )}
     </div>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   );
 }
 

@@ -160,11 +160,15 @@ class IqroTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions,
     this.leading,
     this.centerTitle = false,
+    this.onTitleTap,
     super.key,
   });
 
   final String title;
   final String? subtitle;
+
+  /// The title opens a menu: an arrow stands after it.
+  final VoidCallback? onTitleTap;
   final List<Widget>? actions;
   final Widget? leading;
   final bool centerTitle;
@@ -198,30 +202,53 @@ class IqroTopBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: centerTitle,
       toolbarHeight: preferredSize.height,
       titleSpacing: leading == null ? 16 : 0,
-      title: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: centerTitle
-            ? CrossAxisAlignment.center
-            : CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-          if (subtitle != null)
-            Text(
-              subtitle!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+      title: onTitleTap == null
+          ? _titleColumn(context)
+          : InkWell(
+              key: const ValueKey('iqro-top-bar-title'),
+              borderRadius: BorderRadius.circular(12),
+              onTap: onTitleTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: _titleColumn(context),
               ),
             ),
-        ],
-      ),
       actions: actions,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
     );
   }
+
+  Widget _titleColumn(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: centerTitle
+        ? CrossAxisAlignment.center
+        : CrossAxisAlignment.start,
+    children: <Widget>[
+      if (onTitleTap == null)
+        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)
+      else
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Flexible(
+              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            const Icon(Icons.expand_more_rounded, size: 22),
+          ],
+        ),
+      if (subtitle != null)
+        Text(
+          subtitle!,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+    ],
+  );
 }
 
 class IqroCard extends StatelessWidget {

@@ -138,6 +138,39 @@ test.describe("the next surah on a phone", () => {
     expect(first.y).toBeLessThan(page.viewportSize()!.height / 2);
   });
 
+  test("the plain text has the jump menu: an ayah of this surah, then another surah, and the cards follow", async ({ page }) => {
+    await mockSurahs(page);
+    await openText(page);
+    const words = page.locator("#quran-ayah-1-2 .quran-arabic-text");
+    await words.scrollIntoViewIfNeeded();
+    const from = await centre(words);
+    const width = page.viewportSize()!.width;
+    await finger(page, { x: width * 0.25, y: from.y }, { x: width * 0.75, y: from.y });
+    const reader = page.getByTestId("plain-text-reader");
+    await expect(reader).toBeVisible();
+    const jump = reader.getByRole("button", { name: "Быстрый переход" });
+    await expect(jump).toContainText("1. Аль-Фатиха");
+    await expect(jump).toContainText("Аят 1:2");
+
+    await jump.click();
+    const panel = page.getByTestId("plain-text-jump-panel");
+    await panel.getByLabel("Аят суры").selectOption("5");
+    await expect(panel).toHaveCount(0);
+    await expect(page.getByTestId("plain-text-place")).toHaveText("Аят 5 · стр. 1");
+    await expect(reader.locator('[data-word-key="1:5:1"]')).toHaveClass(/is-word-marked/);
+
+    await reader.getByRole("button", { name: "Быстрый переход" }).click();
+    await page.getByTestId("plain-text-jump-panel").getByLabel("Выбор суры").selectOption("2");
+    await expect(reader.locator('[data-word-key="2:1:1"]')).toBeVisible();
+    await expect(reader.getByRole("button", { name: "Быстрый переход" })).toContainText("2. Аль-Бакара");
+
+    // Back to the cards: on the surah chosen.
+    const sheet = await centre(reader.locator(".plain-text-scroll"));
+    await finger(page, { x: width * 0.75, y: sheet.y }, { x: width * 0.25, y: sheet.y });
+    await expect(reader).toHaveCount(0);
+    await expect(page.locator("#quran-ayah-2-1")).toBeVisible();
+  });
+
   test("the plain text moves on to the next surah and draws its lines out to both edges", async ({ page }) => {
     await mockSurahs(page);
     await openText(page);

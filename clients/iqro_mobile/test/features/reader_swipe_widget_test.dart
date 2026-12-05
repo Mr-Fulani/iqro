@@ -23,6 +23,7 @@ import 'package:iqro_mobile/features/quran/quran_models.dart';
 import 'package:iqro_mobile/features/quran/quran_repository.dart';
 import 'package:iqro_mobile/features/quran/reader_page_turn.dart';
 import 'package:iqro_mobile/features/quran/mushaf_script.dart';
+import 'package:iqro_mobile/features/quran/quick_jump_sheet.dart';
 import 'package:iqro_mobile/features/quran/reader_screen.dart';
 import 'package:iqro_mobile/features/quran/reader_words.dart';
 import 'package:iqro_mobile/features/quran/recitation_follow.dart';
@@ -65,9 +66,218 @@ void main() {
 
     await _swipe(tester, const Offset(300, 400), -220);
     expect(find.byKey(const ValueKey('reader-flow')), findsNothing);
-    expect(find.byKey(const ValueKey('reader-open-mushaf')), findsOneWidget);
+    expect(find.byKey(const ValueKey('iqro-top-bar-title')), findsOneWidget);
     expect(app.quran.saved.last, reached);
     expect(tester.takeException(), isNull);
+  });
+
+  group('the jump menu of the Mushaf', () {
+    Future<void> openAyah(WidgetTester tester, int ayah) async {
+      expect(find.byType(QuranQuickJumpSheet), findsOneWidget);
+      expect(find.text('Быстрый переход'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Аят'),
+        '$ayah',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Открыть'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openBy(WidgetTester tester, String mode, {int? page}) async {
+      await tester.tap(find.widgetWithText(ChoiceChip, mode));
+      await tester.pumpAndSettle();
+      if (page != null) {
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Страница'),
+          '$page',
+        );
+      }
+      await tester.tap(find.widgetWithText(FilledButton, 'Открыть'));
+      await tester.pumpAndSettle();
+    }
+
+    double top(WidgetTester tester, Finder finder) =>
+        tester.getTopLeft(finder).dy -
+        tester.getTopLeft(find.byType(ReaderSwipeArea)).dy;
+
+    testWidgets('the cards: the title opens it, the ayah chosen comes to the '
+        'top, and a swipe to the Mushaf starts from there', (tester) async {
+      final app = await _pumpJump(tester);
+      // The swipe opens the Mushaf: the icon is gone from the top bar.
+      expect(find.byKey(const ValueKey('reader-open-mushaf')), findsNothing);
+      expect(find.byIcon(Icons.menu_book_outlined), findsNothing);
+      expect(find.byIcon(Icons.expand_more_rounded), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('iqro-top-bar-title')));
+      await tester.pumpAndSettle();
+      for (final mode in ['Аят', 'Джуз', 'Хизб', 'Руб аль-хизб', 'Страница']) {
+        expect(find.widgetWithText(ChoiceChip, mode), findsOneWidget);
+      }
+      await openAyah(tester, 20);
+
+      final card = find.byKey(const ValueKey('reader-ayah-20'));
+      expect(top(tester, card), inInclusiveRange(0, 120));
+      expect(app.quran.saved.last, 20);
+
+      await _swipe(tester, tester.getCenter(card), -220);
+      expect(app.mushaf?.uri.queryParameters, containsPair('surah', '2'));
+      expect(app.mushaf?.uri.queryParameters, containsPair('ayah', '20'));
+      expect(app.mushaf?.uri.queryParameters, containsPair('page', '4'));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the cards: the menu opens at the ayah on screen', (
+      tester,
+    ) async {
+      await _pumpJump(tester);
+      await _card(tester, 9);
+      await tester.tap(find.byKey(const ValueKey('iqro-top-bar-title')));
+      await tester.pumpAndSettle();
+      final ayah = int.parse(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.widgetWithText(TextFormField, 'Аят'),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .controller
+            .text,
+      );
+      expect(ayah, greaterThan(1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the cards: a juz of another surah opens that surah, a page '
+        'its first ayah', (tester) async {
+      await _pumpJump(tester);
+      await tester.tap(find.byKey(const ValueKey('iqro-top-bar-title')));
+      await tester.pumpAndSettle();
+      await openBy(tester, 'Страница', page: 3);
+      expect(
+        top(tester, find.byKey(const ValueKey('reader-ayah-13'))),
+        inInclusiveRange(0, 120),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('iqro-top-bar-title')));
+      await tester.pumpAndSettle();
+      await openBy(tester, 'Джуз');
+      final reader = tester.widget<ReaderScreen>(find.byType(ReaderScreen));
+      expect(reader.surah, 3);
+      expect(reader.initialAyah, 7);
+      expect(find.text('Али Имран'), findsOneWidget);
+      // The other surah opens anew, at its ayah: nothing of the one left.
+      expect(
+        top(tester, find.byKey(const ValueKey('reader-ayah-7'))),
+        inInclusiveRange(0, 120),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the plain text: the surah at the top opens it, the text '
+        'moves to the ayah, and the cards come back there', (tester) async {
+      final app = await _pumpJump(tester);
+      await _swipe(tester, await _card(tester, 3), 220);
+      expect(find.byKey(const ValueKey('reader-flow')), findsOneWidget);
+      expect(find.text('2. Аль-Бакара'), findsOneWidget);
+      expect(find.text('Аят 2:3'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('reader-flow-jump')));
+      await tester.pumpAndSettle();
+      await openAyah(tester, 20);
+      expect(_place(tester), 'Аят 20 · стр. 4');
+      expect(find.text('Аят 2:20'), findsOneWidget);
+
+      await _swipe(tester, const Offset(300, 400), -220);
+      expect(find.byKey(const ValueKey('reader-flow')), findsNothing);
+      expect(app.quran.saved.last, 20);
+      expect(
+        top(tester, find.byKey(const ValueKey('reader-ayah-20'))),
+        inInclusiveRange(0, 120),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the plain text: a page gives its first ayah, and a place in '
+        'another surah is where the cards open after it', (tester) async {
+      await _pumpJump(tester);
+      await _swipe(tester, await _card(tester, 3), 220);
+      await tester.tap(find.byKey(const ValueKey('reader-flow-jump')));
+      await tester.pumpAndSettle();
+      await openBy(tester, 'Страница', page: 3);
+      expect(_place(tester), 'Аят 13 · стр. 3');
+
+      await tester.tap(find.byKey(const ValueKey('reader-flow-jump')));
+      await tester.pumpAndSettle();
+      await openBy(tester, 'Джуз');
+      expect(find.text('3. Али Имран'), findsOneWidget);
+      expect(_placeAyah(tester), 7);
+
+      await _swipe(tester, const Offset(300, 400), -220);
+      final reader = tester.widget<ReaderScreen>(find.byType(ReaderScreen));
+      expect(reader.surah, 3);
+      expect(reader.initialAyah, 7);
+      expect(
+        top(tester, find.byKey(const ValueKey('reader-ayah-7'))),
+        inInclusiveRange(0, 120),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final (name, size, locale, theme)
+        in <(String, Size, Locale, ThemeData?)>[
+          ('a small phone', const Size(320, 568), const Locale('ru'), null),
+          (
+            'a phone on its side',
+            const Size(800, 360),
+            const Locale('tr'),
+            null,
+          ),
+          (
+            'Arabic, dark',
+            const Size(360, 800),
+            const Locale('ar'),
+            IqroTheme.dark(),
+          ),
+          ('English', const Size(360, 800), const Locale('en'), null),
+        ]) {
+      testWidgets('fits the top of the cards and of the plain text: $name', (
+        tester,
+      ) async {
+        await _pumpJump(tester, size: size, locale: locale, theme: theme);
+        final title = find.byKey(const ValueKey('iqro-top-bar-title'));
+        expect(title, findsOneWidget);
+        if (locale.languageCode == 'ar') {
+          // From the right in Arabic, as the rest of the bar.
+          expect(
+            tester.getCenter(title).dx,
+            greaterThan(tester.getCenter(find.byIcon(Icons.tune)).dx),
+          );
+        }
+        await tester.tap(title);
+        await tester.pumpAndSettle();
+        expect(find.byType(QuranQuickJumpSheet), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        Navigator.of(tester.element(find.byType(QuranQuickJumpSheet))).pop();
+        await tester.pumpAndSettle();
+
+        await _swipe(
+          tester,
+          tester.getCenter(find.byType(ReaderSwipeArea)),
+          size.width * .5,
+          x: size.width * .2,
+        );
+        final jump = find.byKey(const ValueKey('reader-flow-jump'));
+        expect(jump, findsOneWidget);
+        final box = tester.getRect(jump);
+        expect(box.left, greaterThanOrEqualTo(0));
+        expect(box.right, lessThanOrEqualTo(size.width));
+        await tester.tap(jump);
+        await tester.pumpAndSettle();
+        expect(find.byType(QuranQuickJumpSheet), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   testWidgets('two fingers pulled apart make the plain text larger, pulled '
@@ -1177,7 +1387,12 @@ Future<_App> _pump(
     routes: <RouteBase>[
       GoRoute(
         path: '/reader/:surah',
-        builder: (context, state) => const ReaderScreen(surah: 2),
+        // Keyed by the surah, as in the app's router.
+        builder: (context, state) => ReaderScreen(
+          key: ValueKey<int>(int.parse(state.pathParameters['surah']!)),
+          surah: int.parse(state.pathParameters['surah']!),
+          initialAyah: int.parse(state.uri.queryParameters['ayah'] ?? '1'),
+        ),
       ),
       GoRoute(
         path: '/mushaf',
@@ -1240,6 +1455,97 @@ Future<_App> _pump(
   }
   await tester.pumpAndSettle();
   return app;
+}
+
+/// The readers with what the jump menu lists: two surahs, a juz that
+/// starts in the second, and the Mushaf's pages.
+Future<_App> _pumpJump(
+  WidgetTester tester, {
+  Size size = const Size(360, 800),
+  Locale locale = const Locale('ru'),
+  ThemeData? theme,
+}) {
+  final quran = _JumpQuran();
+  return _pump(
+    tester,
+    size: size,
+    locale: locale,
+    theme: theme,
+    repository: quran,
+    stored: const <String, Object>{'reader_swipe_hint_learned': true},
+    overrides: <Override>[
+      selectedMushafRepositoryProvider.overrideWithValue(quran),
+      selectedMushafPageCountProvider.overrideWithValue(604),
+      quranCatalogProvider.overrideWith(
+        (ref) async => const QuranCatalog(
+          surahs: <Surah>[_baqara, _imran],
+          fromCache: true,
+        ),
+      ),
+    ],
+  );
+}
+
+const _imran = Surah(
+  id: '3',
+  number: 3,
+  nameAr: 'آل عمران',
+  nameEn: 'Ali Imran',
+  nameRu: 'Али Имран',
+  ayahCount: 30,
+  revelationType: 'medinan',
+);
+
+class _JumpQuran extends _Quran {
+  @override
+  Future<QuranCatalog> surahs({bool forceRefresh = false}) async =>
+      const QuranCatalog(surahs: <Surah>[_baqara, _imran], fromCache: true);
+
+  @override
+  Future<List<QuranDivision>> juz({bool forceRefresh = false}) async =>
+      const <QuranDivision>[
+        QuranDivision(
+          number: 4,
+          startAyah: QuranAyahReference(id: '', surah: 3, ayah: 7),
+          endAyah: QuranAyahReference(id: '', surah: 3, ayah: 30),
+          startPage: 62,
+          endPage: 81,
+        ),
+      ];
+
+  @override
+  Future<List<QuranDivision>> hizb({bool forceRefresh = false}) async =>
+      const <QuranDivision>[_rub2];
+
+  @override
+  Future<List<QuranDivision>> rubElHizb({bool forceRefresh = false}) async =>
+      const <QuranDivision>[_rub2];
+
+  /// Six ayahs of the second surah to a page, as in [_ayahs].
+  @override
+  Future<MushafPageData> mushafPage(
+    int page, {
+    bool forceRefresh = false,
+  }) async => MushafPageData(
+    number: page,
+    contentVersion: 'test',
+    checksumSha256: '',
+    imageWidth: 900,
+    imageHeight: 1380,
+    assets: const <MushafAsset>[],
+    regions: <MushafAyahRegion>[
+      MushafAyahRegion(
+        id: 'r',
+        ayah: QuranAyahReference(id: '', surah: 2, ayah: (page - 1) * 6 + 1),
+        readingOrder: 1,
+        polygon: const <MushafPoint>[],
+        x: 0,
+        y: 0,
+        width: 1,
+        height: 1,
+      ),
+    ],
+  );
 }
 
 // The second quarter of the first hizb, at 2:14 for the test.

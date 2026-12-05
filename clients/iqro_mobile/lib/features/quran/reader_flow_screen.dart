@@ -20,6 +20,7 @@ import 'ayah_action_sheet.dart';
 import 'mushaf_paper.dart';
 import 'mushaf_script.dart';
 import 'next_surah.dart';
+import 'quick_jump_sheet.dart';
 import 'quran_models.dart';
 import 'reader_anchored_list.dart';
 import 'reader_page_turn.dart';
@@ -78,6 +79,15 @@ class _ReaderFlowScreenState extends State<ReaderFlowScreen> {
   late var _surah = widget.surah;
   late var _initialAyah = widget.initialAyah;
 
+  /// Counts the jumps: one within the surah opens its text anew as well.
+  var _jumps = 0;
+
+  void _jump(ReaderFlowResult place) => setState(() {
+    _surah = place.surah;
+    _initialAyah = place.ayah;
+    _jumps += 1;
+  });
+
   void _next() {
     if (_surah >= lastSurah) return;
     setState(() {
@@ -96,7 +106,7 @@ class _ReaderFlowScreenState extends State<ReaderFlowScreen> {
       // The surah that ends goes up and fades, the next rises from below.
       transitionBuilder: (child, animation) {
         if (still) return FadeTransition(opacity: animation, child: child);
-        final incoming = child.key == ValueKey<int>(_surah);
+        final incoming = child.key == ValueKey<(int, int)>((_surah, _jumps));
         return SlideTransition(
           position: Tween<Offset>(
             begin: incoming ? const Offset(0, 1) : const Offset(0, -.3),
@@ -110,10 +120,11 @@ class _ReaderFlowScreenState extends State<ReaderFlowScreen> {
       layoutBuilder: (current, previous) =>
           Stack(children: <Widget>[...previous, ?current]),
       child: _FlowPage(
-        key: ValueKey<int>(_surah),
+        key: ValueKey<(int, int)>((_surah, _jumps)),
         surah: _surah,
         initialAyah: _initialAyah,
         onNext: _next,
+        onJump: _jump,
         onLeave: (ayah) =>
             Navigator.of(context).pop((surah: _surah, ayah: ayah)),
       ),
@@ -126,6 +137,7 @@ class _FlowPage extends ConsumerStatefulWidget {
     required this.surah,
     required this.initialAyah,
     required this.onNext,
+    required this.onJump,
     required this.onLeave,
     super.key,
   });
@@ -133,6 +145,7 @@ class _FlowPage extends ConsumerStatefulWidget {
   final int surah;
   final int initialAyah;
   final VoidCallback onNext;
+  final ValueChanged<ReaderFlowResult> onJump;
   final ValueChanged<int> onLeave;
 
   @override
@@ -861,6 +874,29 @@ class _FlowPageState extends ConsumerState<_FlowPage>
     if (_words.range == null && widget.surah < lastSurah) widget.onNext();
   }
 
+  /// The Mushaf's jump menu: the text opens at the ayah chosen.
+  Future<void> _showQuickJump(int? page) async {
+    try {
+      final mushaf = ref.read(selectedMushafRepositoryProvider);
+      final selection = await showQuranQuickJump(
+        context,
+        ref.read(quranRepositoryProvider),
+        surah: widget.surah,
+        ayah: _ayah,
+        page: page ?? 1,
+        pagesCount: ref.read(selectedMushafPageCountProvider),
+      );
+      if (selection == null || !mounted) return;
+      final target = await quickJumpAyah(selection, mushaf);
+      if (mounted) widget.onJump(target);
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.networkError)));
+    }
+  }
+
   Future<void> _showMore(List<QuranAyah> items) async {
     final start = _words.range?.start;
     final ayah = items.where((item) => item.number == start?.ayah).firstOrNull;
@@ -932,6 +968,12 @@ class _FlowPageState extends ConsumerState<_FlowPage>
         ? null
         : mushafPageOfAyah(versePages, widget.surah, _ayah, current.pages);
     final language = Localizations.localeOf(context).languageCode;
+    final surah = ref
+        .watch(quranCatalogProvider)
+        .valueOrNull
+        ?.surahs
+        .where((item) => item.number == widget.surah)
+        .firstOrNull;
     final hint = items.isEmpty
         ? null
         : IgnorePointer(
@@ -963,22 +1005,61 @@ class _FlowPageState extends ConsumerState<_FlowPage>
                     children: <Widget>[
                       // iPhone has no system Back: the swipe to the left is
                       // not the only way out.
-                      if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                      if (defaultTargetPlatform == TargetPlatform.iOS)
                         IconButton(
                           key: const ValueKey('reader-flow-back'),
                           tooltip: context.l10n.back,
                           onPressed: _leave,
                           color: mushafInkColor,
                           icon: const BackButtonIcon(),
+                        )
+                      else
+                        const SizedBox(width: 8),
+                      // The hint by the microphone, while it is up, stands
+                      // in the place of the surah.
+                      Expanded(
+                        child: Stack(
+                          alignment: AlignmentDirectional.centerEnd,
+                          children: <Widget>[
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: AnimatedOpacity(
+                                opacity: _followHint ? 0 : 1,
+                                duration: const Duration(milliseconds: 300),
+                                child: InkWell(
+                                  key: const ValueKey('reader-flow-jump'),
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () => unawaited(_showQuickJump(page)),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    child: QuranQuickJumpLabel(
+                                      title: surah == null
+                                          ? '${context.l10n.surah} ${widget.surah}'
+                                          : '${surah.number}. ${surah.nameFor(language)}',
+                                      subtitle:
+                                          '${context.l10n.ayah} ${widget.surah}:$_ayah',
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      titleStyle: const TextStyle(
+                                        color: mushafInkColor,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      subtitleStyle: const TextStyle(
+                                        color: mushafAccentColor,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            ?hint,
+                          ],
                         ),
-                        Expanded(
-                          child: Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: hint,
-                          ),
-                        ),
-                      ] else if (hint != null)
-                        Flexible(child: hint),
+                      ),
                       if (items.isNotEmpty)
                         RecitationMicPulse(
                           key: const ValueKey('reader-flow-follow-pulse'),
