@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/design_system/iqro_widgets.dart';
 import '../../core/theme/iqro_theme.dart';
-import '../tajweed/tajweed_rule_card.dart' show TajweedCountDots;
+import '../tajweed/tajweed_rule_card.dart'
+    show TajweedCountDots, tajweedMixedText;
 import '../tajweed/tajweed_sheet.dart' show TajweedRuleDot, tajweedArabicStyle;
 import 'tajweed_course_chapters.dart';
 import 'tajweed_course_models.dart';
-
-// Plain lines quote letters and Uthmani marks.
-const _arabicFallback = <String>[IqroTheme.arabicFontFamily];
 
 Widget _blockLabel(BuildContext context, String text) => Padding(
   padding: const EdgeInsets.only(bottom: 6),
@@ -44,14 +42,13 @@ class TajweedWhatToDo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         _blockLabel(context, context.l10n.tajweedCourseWhatToDo),
-        Text(
+        tajweedMixedText(
           simple.todo,
           key: const ValueKey('tajweed-course-do'),
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontSize: 19,
             height: 1.3,
             fontWeight: FontWeight.w600,
-            fontFamilyFallback: _arabicFallback,
           ),
         ),
         if (simple.counts.isNotEmpty) ...<Widget>[
@@ -108,13 +105,10 @@ class TajweedWhen extends StatelessWidget {
     return TajweedRuleBlock(
       label: context.l10n.tajweedCourseWhen,
       children: <Widget>[
-        Text(
+        tajweedMixedText(
           simple.when,
           key: const ValueKey('tajweed-course-when'),
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            height: 1.45,
-            fontFamilyFallback: _arabicFallback,
-          ),
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.45),
         ),
         if (tiles.isNotEmpty) ...<Widget>[
           const SizedBox(height: 12),
@@ -131,8 +125,10 @@ class TajweedWhen extends StatelessWidget {
                     for (final letter in tiles)
                       Container(
                         width: 44,
-                        height: 48,
+                        height: 52,
                         alignment: Alignment.center,
+                        // The Quran font sets its letters low on the line.
+                        padding: const EdgeInsets.only(bottom: 10),
                         decoration: tajweedTintedBox(
                           context,
                           color,
@@ -187,21 +183,14 @@ class TajweedListenHint extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text.rich(
-                  TextSpan(
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: '${context.l10n.tajweedCourseListenFor}: ',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      TextSpan(text: simple.listen),
-                    ],
-                  ),
+                tajweedMixedText(
+                  simple.listen,
                   key: const ValueKey('tajweed-course-listen-for'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    height: 1.4,
-                    fontFamilyFallback: _arabicFallback,
+                  prefix: TextSpan(
+                    text: '${context.l10n.tajweedCourseListenFor}: ',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
                 ),
                 if (simple.counts.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 6),
@@ -250,24 +239,22 @@ class TajweedLearnedBadge extends StatelessWidget {
               TajweedRuleDot(target.color),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(
+                child: tajweedMixedText(
                   simple.name,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    fontFamilyFallback: _arabicFallback,
                   ),
                 ),
               ),
             ],
           ),
           if (target.name != simple.name)
-            Text(
+            tajweedMixedText(
               target.name,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
-                fontFamilyFallback: _arabicFallback,
               ),
             ),
         ],

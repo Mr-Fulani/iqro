@@ -17,6 +17,7 @@ import '../courses/course_notes_view.dart';
 import '../courses/course_sources.dart';
 import '../courses/lesson_media_view.dart';
 import '../courses/lesson_video_player.dart';
+import '../tajweed/tajweed_rule_card.dart' show tajweedMixedText;
 import '../tajweed/tajweed_sheet.dart'
     show TajweedRuleDot, tajweedArabicStyle, tajweedBodyStyle, tajweedLabel;
 import 'tajweed_course_home_screen.dart'
@@ -807,7 +808,7 @@ class _TargetHeading extends StatelessWidget {
         if (plainName case final plain? when plain != target.name)
           Padding(
             padding: const EdgeInsets.only(bottom: 2),
-            child: Text(
+            child: tajweedMixedText(
               plain,
               key: const ValueKey('tajweed-course-plain-name'),
               style: theme.textTheme.titleLarge?.copyWith(
@@ -988,6 +989,7 @@ class _LooksBlock extends StatelessWidget {
             // Room for the marks under the letters.
             style: tajweedArabicStyle(context, 36).copyWith(height: 2.1),
           ),
+          const SizedBox(height: 6),
           Text(
             context.l10n.tajweedCourseAyahReference(
               example.surah,

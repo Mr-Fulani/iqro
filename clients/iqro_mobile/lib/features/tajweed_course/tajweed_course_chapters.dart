@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/design_system/iqro_widgets.dart';
 import '../../core/theme/iqro_theme.dart';
+import '../tajweed/tajweed_rule_card.dart' show tajweedMixedText;
 import '../tajweed/tajweed_sheet.dart' show TajweedRuleDot;
 import 'tajweed_course_models.dart';
 import 'tajweed_course_progress.dart';
@@ -49,6 +50,8 @@ class TajweedChapterGlyph extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
+      // The Quran font sets its letters low on the line.
+      padding: EdgeInsets.only(bottom: size * .16),
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       child: Text(
         glyph,
@@ -340,11 +343,10 @@ class _PathRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    Text(
+                    tajweedMixedText(
                       lesson.title,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: current ? FontWeight.w800 : FontWeight.w500,
-                        fontFamilyFallback: const [IqroTheme.arabicFontFamily],
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -359,7 +361,7 @@ class _PathRow extends StatelessWidget {
                             TajweedRuleDot(target.color),
                             const SizedBox(width: 6),
                             Flexible(
-                              child: Text(
+                              child: tajweedMixedText(
                                 lesson.simple?.name ?? target.name,
                                 style: small,
                               ),
