@@ -5,13 +5,15 @@ import { useI18n } from "../lib/i18n-context";
 import {
   findTajweedWord,
   joinedParts,
+  ruleLabel,
   ruleOccurrences,
   ruleText,
+  wordRulesKey,
   wordSpan,
   type TajweedSelection,
 } from "../lib/tajweed";
 import { WordAudio, type StandInVoice } from "./TajweedAudio";
-import { Explanation, HighlightedWord, Letters, RuleHeading, TajweedDialog } from "./TajweedParts";
+import { HighlightedWord, Letters, NamesSwitch, RuleCard, TajweedDialog, useTajweedNames } from "./TajweedParts";
 
 type TajweedCardProps = {
   reference: TajweedReference;
@@ -40,8 +42,8 @@ function fragmentGroups(fragments: readonly TajweedFragment[]): TajweedFragment[
 
 /**
  * The tajweed card: a bottom sheet on a phone, a dialog on a wide screen. It
- * explains a tapped word (every rule in it, the letters, how to read, the
- * word's audio) or one rule from the legend with its occurrences.
+ * explains a tapped word (a card per rule in it: how to read first, the reason
+ * folded; the word's audio) or one rule from the legend with its occurrences.
  */
 export default function TajweedCard({
   reference,
@@ -54,18 +56,26 @@ export default function TajweedCard({
   onSelect,
   onClose,
 }: TajweedCardProps) {
-  const { locale, t } = useI18n();
+  const { formatNumber, locale, t } = useI18n();
+  const names = useTajweedNames();
   const selectionKey = selection.kind === "word" ? `${selection.verseKey}#${selection.position}` : selection.code;
   const found = selection.kind === "word" ? findTajweedWord(ayahs, selection.verseKey, selection.position) : null;
   const rule = selection.kind === "rule" ? ruleText(reference, selection.code, locale) : null;
+  const wordRules = found
+    ? fragmentGroups(found.word.rules).filter((fragment) => ruleText(reference, fragment.code, locale))
+    : [];
+  const title = selection.kind === "word"
+    ? t(`tajweed.wordRules.${wordRulesKey(locale, wordRules.length)}`, { count: formatNumber(wordRules.length) })
+    : ruleLabel(reference, selection.code, locale, names) || t("tajweed.ruleTitle");
 
   return (
     <TajweedDialog
-      title={selection.kind === "word" ? t("tajweed.wordTitle") : t("tajweed.ruleTitle")}
+      title={title}
       focusKey={selectionKey}
       onClose={onClose}
       testId="tajweed-card"
     >
+      <NamesSwitch />
       {found && (
         <>
           <p className="tajweed-word">
@@ -83,30 +93,21 @@ export default function TajweedCard({
             fallbackVoices={fallbackVoices}
             onSelectFrom={onSelectWord ? () => onSelectWord(found.ayah.verse_key, found.word.position) : undefined}
           />
-          {fragmentGroups(found.word.rules).map((fragment) => {
-            const text = ruleText(reference, fragment.code, locale, fragment.variant);
-            if (!text) return null;
-            return (
-              <section className="tajweed-rule" key={`${fragment.code}-${fragment.variant ?? ""}`} data-rule={fragment.code}>
-                <RuleHeading reference={reference} code={fragment.code} variant={fragment.variant} />
-                <h4>{t("tajweed.whyHere")}</h4>
-                <p><Letters parts={joinedParts(found.ayah, found.word, fragment)} reference={reference} /></p>
-                <Explanation text={text.why} />
-                <h4>{t("tajweed.howToRead")}</h4>
-                <Explanation text={text.how} />
-              </section>
-            );
-          })}
+          {wordRules.map((fragment) => (
+            <RuleCard
+              key={`${fragment.code}-${fragment.variant ?? ""}`}
+              reference={reference}
+              code={fragment.code}
+              variant={fragment.variant}
+              whyTitle={t("tajweed.whyHere")}
+              letters={<Letters parts={joinedParts(found.ayah, found.word, fragment)} reference={reference} />}
+            />
+          ))}
         </>
       )}
 
       {selection.kind === "rule" && rule && (
-        <section className="tajweed-rule" data-rule={rule.code}>
-          <RuleHeading reference={reference} code={rule.code} />
-          <h4>{t("tajweed.whenApplies")}</h4>
-          <Explanation text={rule.why} />
-          <h4>{t("tajweed.howToRead")}</h4>
-          <Explanation text={rule.how} />
+        <RuleCard reference={reference} code={rule.code} whyTitle={t("tajweed.whenApplies")}>
           <h4>{scope === "page" ? t("tajweed.occurrencesPage") : t("tajweed.occurrencesAyah")}</h4>
           <ul className="tajweed-occurrences">
             {ruleOccurrences(ayahs, rule.code).map((parts) => (
@@ -121,7 +122,7 @@ export default function TajweedCard({
               </li>
             ))}
           </ul>
-        </section>
+        </RuleCard>
       )}
 
       {reference.review_status === "pending_teacher_review" && (

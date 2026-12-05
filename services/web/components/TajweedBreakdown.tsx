@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { TajweedAyah, TajweedReference } from "../lib/api";
 import { useI18n } from "../lib/i18n-context";
 import {
+  ruleLabel,
   ruleText,
   stepRules,
   stepTiming,
@@ -14,7 +15,7 @@ import {
 } from "../lib/tajweed";
 import { StepNav } from "./StepNav";
 import { ClipButtons, useAyahAudio, useClipPlayer } from "./TajweedAudio";
-import { colorStyle, Explanation, Letters, RuleHeading, TajweedDialog } from "./TajweedParts";
+import { colorStyle, Letters, NamesSwitch, RuleCard, TajweedDialog, useTajweedNames } from "./TajweedParts";
 import { useStepNavigation } from "./useStepNavigation";
 
 type TajweedBreakdownProps = {
@@ -34,6 +35,7 @@ type TajweedBreakdownProps = {
  */
 export default function TajweedBreakdown({ reference, ayah, words, recitationId, onClose }: TajweedBreakdownProps) {
   const { direction, formatNumber, locale, t } = useI18n();
+  const names = useTajweedNames();
   const steps = useMemo(() => tajweedSteps(ayah, reference), [ayah, reference]);
   const summary = useMemo(() => stepRules(steps), [steps]);
   // The pages are the steps and, after them, the summary.
@@ -147,14 +149,17 @@ export default function TajweedBreakdown({ reference, ayah, words, recitationId,
       )}
 
       {step && stepTitle && (
-        <section className="tajweed-rule tajweed-step" data-rule={step.code} data-step={index + 1}>
-          <RuleHeading reference={reference} code={step.code} variant={step.variant ?? undefined} />
+        <>
           <p className="tajweed-step-word"><Letters parts={step.parts} reference={reference} /></p>
-          <h4>{t("tajweed.whyHere")}</h4>
-          <Explanation text={stepTitle.why} />
-          <h4>{t("tajweed.howToRead")}</h4>
-          <Explanation text={stepTitle.how} />
-        </section>
+          <RuleCard
+            key={index}
+            reference={reference}
+            code={step.code}
+            variant={step.variant ?? undefined}
+            whyTitle={t("tajweed.whyHere")}
+            step={index + 1}
+          />
+        </>
       )}
       {step && audio && clipTiming && (
         <ClipButtons
@@ -171,14 +176,21 @@ export default function TajweedBreakdown({ reference, ayah, words, recitationId,
       {isSummary && (
         <section className="tajweed-breakdown-summary" data-testid="tajweed-summary">
           <h3>{t("tajweed.summaryTitle")}</h3>
-          <ul className="tajweed-legend-list">
+          <NamesSwitch />
+          <ul className="tajweed-summary-list">
             {summary.map((item) => {
               const text = ruleText(reference, item.code, locale);
               return text && (
                 <li key={item.code}>
-                  <button type="button" className="tajweed-chip" onClick={() => setRule(item.code)} data-rule={item.code}>
-                    <span className="tajweed-dot" style={{ background: text.color }} aria-hidden="true" />
-                    {text.name}
+                  <button
+                    type="button"
+                    className="tajweed-chip"
+                    style={colorStyle(text.color)}
+                    onClick={() => setRule(item.code)}
+                    data-rule={item.code}
+                  >
+                    <span className="tajweed-dot" aria-hidden="true" />
+                    {ruleLabel(reference, item.code, locale, names)}
                   </button>
                 </li>
               );
@@ -239,19 +251,13 @@ function BreakdownRule({
   onBack: () => void;
   onStep: (index: number) => void;
 }) {
-  const { direction, formatNumber, locale, t } = useI18n();
-  const text = ruleText(reference, code, locale);
-  if (!text) return null;
+  const { direction, formatNumber, t } = useI18n();
   return (
-    <section className="tajweed-rule" data-rule={code}>
+    <>
       <button type="button" className="btn btn-secondary btn-sm tajweed-breakdown-back" onClick={onBack}>
         <span aria-hidden="true">{direction === "rtl" ? "→" : "←"}</span> {t("tajweed.backToSummary")}
       </button>
-      <RuleHeading reference={reference} code={code} />
-      <h4>{t("tajweed.whenApplies")}</h4>
-      <Explanation text={text.why} />
-      <h4>{t("tajweed.howToRead")}</h4>
-      <Explanation text={text.how} />
+      <RuleCard reference={reference} code={code} whyTitle={t("tajweed.whenApplies")}>
       <h4>{t("tajweed.occurrencesAyah")}</h4>
       <ul className="tajweed-occurrences">
         {steps.map((stepIndex) => (
@@ -263,6 +269,7 @@ function BreakdownRule({
           </li>
         ))}
       </ul>
-    </section>
+      </RuleCard>
+    </>
   );
 }

@@ -310,6 +310,7 @@ export function MemorizationTajweedAyahs({
                 <TajweedLegend
                   reference={rules.reference}
                   codes={ruleAyah.rules}
+                  ayahs={[ruleAyah]}
                   title={t("tajweed.legendAyah")}
                   onSelectRule={(code) => setCard({ selection: { kind: "rule", code }, ayahs: [ruleAyah] })}
                 />

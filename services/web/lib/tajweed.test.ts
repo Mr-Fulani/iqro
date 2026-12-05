@@ -7,9 +7,14 @@ import {
   wordSpan,
   joinedRuns,
   arabicParts,
+  legendSections,
   presentRules,
   ruleOccurrences,
+  countDots,
+  countsLabel,
+  ruleLabel,
   ruleText,
+  wordRulesKey,
   stepRules,
   stepTiming,
   tajweedSteps,
@@ -45,10 +50,16 @@ const REFERENCE: TajweedReference = {
   version: "test",
   review_status: "pending_teacher_review",
   languages: ["ru", "en", "ar", "tr"],
+  families: [
+    { code: "madd", color: "#FF7B00", name: texts("Удлинения"), summary: texts("тянуть звук") },
+    { code: "qalqalah", color: "#2FADFF", name: texts("Отскок"), summary: texts("буква с эхом") },
+    { code: "silent", color: "#A3A5A5", name: texts("Не читается"), summary: texts("букву пропускаем") },
+  ],
+  // The last rule is as a server without families serves it.
   rules: [
-    { code: "idgham_wo_ghunnah", arabic_name: "الإدغام بغير غنة", color: "#A3A5A5", name: texts("Идгам без гунны"), why: texts("Нун перед ل"), how: texts("Без гунны"), variants: [] },
-    { code: "qalaqah", arabic_name: "القلقلة", color: "#2FADFF", name: texts("Калькаля"), why: texts("Сукун"), how: texts("Отскок"), variants: [{ code: "stop", name: texts("При остановке"), why: texts("Конец слова"), how: texts("Отчётливее") }] },
-    { code: "madda_normal", arabic_name: "المد الطبيعي", color: "#CE9E00", name: texts("Мадд табии"), why: texts("Буква мадда"), how: texts("2 хараката"), variants: [{ code: "silah_sughra", name: texts("Силя сугра"), why: texts("Хаъ местоимения"), how: texts("2 вслитную") }] },
+    { code: "idgham_wo_ghunnah", arabic_name: "الإدغام بغير غنة", color: "#A3A5A5", name: texts("Идгам без гунны"), why: texts("Нун перед ل"), how: texts("Без гунны"), family: "silent", counts: [], simple_name: texts("Нун не читается"), simple_how: texts("Пропустите нун"), variants: [] },
+    { code: "qalaqah", arabic_name: "القلقلة", color: "#2FADFF", name: texts("Калькаля"), why: texts("Сукун"), how: texts("Отскок"), family: "qalqalah", counts: [], simple_name: texts("Отскок"), simple_how: texts("С отскоком"), variants: [{ code: "stop", name: texts("При остановке"), why: texts("Конец слова"), how: texts("Отчётливее"), simple_name: texts("Отскок при остановке"), simple_how: texts("Отчётливый отскок") }] },
+    { code: "madda_normal", arabic_name: "المد الطبيعي", color: "#CE9E00", name: texts("Мадд табии"), why: texts("Буква мадда"), how: texts("2 хараката"), family: "madd", counts: [2], simple_name: texts("Короткое удлинение"), simple_how: texts("Тяните на 2 счёта"), variants: [{ code: "silah_sughra", name: texts("Силя сугра"), why: texts("Хаъ местоимения"), how: texts("2 вслитную"), simple_name: texts("Удлинение окончания"), simple_how: texts("Дальше — 2 счёта") }] },
     { code: "ham_wasl", arabic_name: "همزة الوصل", color: "#9FA5A5", name: texts("Хамзату-ль-васль"), why: texts("ٱ"), how: texts("Пропустить"), variants: [] },
   ],
 };
@@ -116,7 +127,13 @@ test("rule texts follow the variant and fall back to English", () => {
     arabicName: "المد الطبيعي",
     why: "Хаъ местоимения",
     how: "2 вслитную",
+    simpleHow: "Дальше — 2 счёта",
+    family: REFERENCE.families![0],
+    counts: [2],
   });
+  // Without plain texts and a family the card shows the term and its «how».
+  const wasl = ruleText(REFERENCE, "ham_wasl", "ru");
+  assert.deepEqual([wasl?.simpleHow, wasl?.family, wasl?.counts], ["", null, []]);
   assert.equal(ruleText(REFERENCE, "qalaqah", "de")?.name, "Калькаля (en)");
   assert.equal(ruleText(REFERENCE, "unknown", "ru"), null);
 });
@@ -126,6 +143,46 @@ test("legend keeps the reference order and only present rules", () => {
     presentRules(REFERENCE, ["madda_normal", "idgham_wo_ghunnah", "qalaqah"]).map((rule) => rule.code),
     ["idgham_wo_ghunnah", "qalaqah", "madda_normal"],
   );
+});
+
+test("chips and card titles follow the choice of plain names or terms", () => {
+  assert.equal(ruleLabel(REFERENCE, "madda_normal", "ru", "simple"), "Короткое удлинение");
+  assert.equal(ruleLabel(REFERENCE, "madda_normal", "ru", "simple", "silah_sughra"), "Удлинение окончания");
+  assert.equal(ruleLabel(REFERENCE, "madda_normal", "ru", "terms", "silah_sughra"), "Мадд табии · Силя сугра");
+  assert.equal(ruleLabel(REFERENCE, "madda_normal", "ru", "terms"), "Мадд табии");
+  // No plain name in the reference: the term.
+  assert.equal(ruleLabel(REFERENCE, "ham_wasl", "ru", "simple"), "Хамзату-ль-васль");
+  assert.equal(ruleLabel(REFERENCE, "unknown", "ru", "simple"), "");
+});
+
+test("a legend has a section per family, then the rules without one", () => {
+  const sections = legendSections(REFERENCE, ["ham_wasl", "qalaqah", "idgham_wo_ghunnah", "madda_normal"]);
+  assert.deepEqual(
+    sections.map((section) => [section.family?.code ?? null, section.rules.map((rule) => rule.code)]),
+    [["madd", ["madda_normal"]], ["qalqalah", ["qalaqah"]], ["silent", ["idgham_wo_ghunnah"]], [null, ["ham_wasl"]]],
+  );
+  // A family with no rule here has no section.
+  assert.deepEqual(legendSections(REFERENCE, ["qalaqah"]).map((section) => section.family?.code), ["qalqalah"]);
+  // A reference without families is one section without a heading.
+  const plain = { ...REFERENCE, families: undefined };
+  assert.deepEqual(legendSections(plain, ["qalaqah", "madda_normal"]).map((section) => section.family), [null]);
+});
+
+test("duration dots fill for the counts a lengthening is held", () => {
+  assert.equal(countsLabel([2]), "2");
+  assert.equal(countsLabel([4, 5]), "4–5");
+  assert.equal(countsLabel([2, 4, 6]), "2 · 4 · 6");
+  assert.deepEqual(countDots([2]), ["full", "full", "empty", "empty", "empty", "empty"]);
+  assert.deepEqual(countDots([4, 5]), ["full", "full", "full", "full", "half", "empty"]);
+  assert.deepEqual(countDots([2, 4, 6]), ["full", "full", "half", "half", "half", "half"]);
+  assert.deepEqual(countDots([6]), ["full", "full", "full", "full", "full", "full"]);
+});
+
+test("«N rules in this word» takes the plural form of the language", () => {
+  assert.deepEqual([1, 2, 5, 21].map((count) => wordRulesKey("ru", count)), ["one", "few", "many", "one"]);
+  assert.deepEqual([1, 2].map((count) => wordRulesKey("en", count)), ["one", "other"]);
+  assert.deepEqual([1, 2, 3, 11].map((count) => wordRulesKey("ar", count)), ["one", "two", "few", "many"]);
+  assert.equal(wordRulesKey("tr", 2), "other");
 });
 
 test("word index and timings resolve QF word positions", () => {

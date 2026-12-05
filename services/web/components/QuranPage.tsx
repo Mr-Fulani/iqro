@@ -2056,6 +2056,7 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
       <TajweedLegend
         reference={tajweed.reference}
         codes={tajweedPage.rules}
+        ayahs={tajweedPage.ayahs}
         title={t("tajweed.legendPage")}
         onSelectRule={(code) => setTajweedSelection({ kind: "rule", code })}
       />
