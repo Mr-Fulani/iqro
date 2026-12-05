@@ -526,11 +526,11 @@ button.tajweed-course-word.is-lit {
   list-style: none;
 }
 
-.tajweed-chapter summary::-webkit-details-marker {
+:is(.tajweed-chapter, .tajweed-details) summary::-webkit-details-marker {
   display: none;
 }
 
-.tajweed-chapter summary::after {
+:is(.tajweed-chapter, .tajweed-details) summary::after {
   width: 8px;
   height: 8px;
   margin: 0 4px 4px;
@@ -540,7 +540,7 @@ button.tajweed-course-word.is-lit {
   transform: rotate(45deg);
 }
 
-.tajweed-chapter[open] summary::after {
+:is(.tajweed-chapter, .tajweed-details)[open] summary::after {
   margin-bottom: -4px;
   transform: rotate(225deg);
 }
@@ -665,12 +665,14 @@ button.tajweed-course-word.is-lit {
 }
 
 .tajweed-path-copy small {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
   color: var(--text-secondary);
   font-size: 13px;
+  line-height: 1.4;
+}
+
+.tajweed-path-copy .tajweed-dot {
+  display: inline-block;
+  margin-inline-end: 6px;
 }
 
 .tajweed-path-copy .btn {
@@ -726,9 +728,11 @@ button.tajweed-course-word.is-lit {
 .tajweed-details summary {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   min-height: 44px;
   cursor: pointer;
   font-weight: 600;
+  list-style: none;
 }
 
 .tajweed-details[open] {
