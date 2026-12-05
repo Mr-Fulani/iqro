@@ -20,11 +20,16 @@ class ReminderSchedulingResult {
     required this.permission,
     required this.exact,
     required this.scheduled,
+    this.nextOccasions,
   });
 
   final ReminderPermission permission;
   final bool exact;
   final int scheduled;
+
+  /// When each occasion sounds next, of the notifications the system holds
+  /// after this plan (see [nextPendingOccasions]); null when it did not say.
+  final Map<ReminderOccasion, DateTime>? nextOccasions;
 }
 
 class _PlannedReminderNotification {
@@ -624,10 +629,29 @@ class NotificationGateway {
       'capacity_limit': Platform.isIOS ? iosPendingNotificationLimit : null,
       'timezone': tz.local.name,
     }, accountScope: scope);
+    Map<ReminderOccasion, DateTime>? nextOccasions;
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      nextOccasions = nextPendingOccasions(
+        <({int id, ReminderOccasion occasion, DateTime time})>[
+          for (final item in selected)
+            if (!item.endsPlan && item.rule.schedule.occasion != null)
+              (
+                id: item.id,
+                occasion: item.rule.schedule.occasion!,
+                time: item.scheduledDate,
+              ),
+        ],
+        pendingIds: pending.map((request) => request.id).toSet(),
+      );
+    } on Object {
+      // The screen then shows no time rather than a guessed one.
+    }
     return ReminderSchedulingResult(
       permission: permission,
       exact: exact,
       scheduled: plannedIds.length,
+      nextOccasions: nextOccasions,
     );
   }
 
@@ -867,6 +891,25 @@ List<DateTime> occasionInstants(
           instant,
       ];
   }
+}
+
+/// The earliest of the [planned] times of each occasion that the system
+/// really holds: its notification is among [pendingIds]. The notifications
+/// screen shows it, so that a reminder which is on but was not planned, or
+/// which the system dropped, can be seen before its day.
+Map<ReminderOccasion, DateTime> nextPendingOccasions(
+  Iterable<({int id, ReminderOccasion occasion, DateTime time})> planned, {
+  required Set<int> pendingIds,
+}) {
+  final next = <ReminderOccasion, DateTime>{};
+  for (final item in planned) {
+    if (!pendingIds.contains(item.id)) continue;
+    final known = next[item.occasion];
+    if (known == null || item.time.isBefore(known)) {
+      next[item.occasion] = item.time;
+    }
+  }
+  return next;
 }
 
 /// The hourly Friday salawat: a short recording and a short vibration, on

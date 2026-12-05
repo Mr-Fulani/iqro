@@ -49,6 +49,66 @@ void main() {
       ]);
     },
   );
+
+  test('rules switched on elsewhere are planned although the app planned '
+      'before the server answered', () async {
+    // The switch was turned on on another phone. This one opens, plans from
+    // the rules it had stored, and only then hears of the new one: the
+    // screen shows it on, so its notification has to be planned too.
+    final sql = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    addTearDown(sql.close);
+    final accountScope = AccountScope.forTesting('owner-a');
+    final database = LocalDatabase.forTesting(sql, accountScope: accountScope);
+    final repository = _LateServerReminders(database, <ReminderRule>[_fajr]);
+    final notifications = _RecordedNotifications(database);
+    final controller = ReminderController(
+      repository: repository,
+      notifications: notifications,
+      prayerRepository: _UnusedPrayerRepository(),
+      database: database,
+      accountScope: accountScope.current,
+      locale: () => 'ru',
+    );
+    addTearDown(controller.dispose);
+    await pumpEventQueue();
+
+    // The app's renewal after Home's opening animation.
+    await controller.replan();
+    expect(notifications.planned, <List<ReminderRule>>[
+      <ReminderRule>[_fajr],
+    ]);
+
+    repository.server.complete(<ReminderRule>[_fajr, _lastHour]);
+    await pumpEventQueue();
+
+    expect(controller.state.rules, <ReminderRule>[_fajr, _lastHour]);
+    expect(notifications.planned.last, <ReminderRule>[_fajr, _lastHour]);
+  });
+
+  test('the same rules from the server are not planned twice', () async {
+    final sql = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    addTearDown(sql.close);
+    final accountScope = AccountScope.forTesting('owner-a');
+    final database = LocalDatabase.forTesting(sql, accountScope: accountScope);
+    final repository = _LateServerReminders(database, <ReminderRule>[_fajr]);
+    final notifications = _RecordedNotifications(database);
+    final controller = ReminderController(
+      repository: repository,
+      notifications: notifications,
+      prayerRepository: _UnusedPrayerRepository(),
+      database: database,
+      accountScope: accountScope.current,
+      locale: () => 'ru',
+    );
+    addTearDown(controller.dispose);
+    await pumpEventQueue();
+    await controller.replan();
+
+    repository.server.complete(<ReminderRule>[_fajr]);
+    await pumpEventQueue();
+
+    expect(notifications.planned, hasLength(1));
+  });
 }
 
 final _fajr = ReminderRule(
@@ -62,6 +122,38 @@ final _fajr = ReminderRule(
   revision: 0,
   clientUpdatedAt: DateTime.utc(2026, 11, 27),
 );
+
+final _lastHour = ReminderRule(
+  id: '01900000-0000-7000-8000-00000000000a',
+  type: ReminderType.occasion,
+  schedule: const ReminderSchedule.occasion(ReminderOccasion.fridayLastHour),
+  weekdaysMask: 127,
+  timezoneMode: ReminderTimezoneMode.deviceLocal,
+  signal: ReminderSignal.sound,
+  isEnabled: true,
+  revision: 1,
+  clientUpdatedAt: DateTime.utc(2026, 12, 3),
+);
+
+/// The phone has [local] stored; the server's rules arrive only when
+/// [server] completes.
+class _LateServerReminders extends ReminderRepository {
+  _LateServerReminders(LocalDatabase database, this.local)
+    : super(api: _UnusedApiClient(), database: database);
+
+  final List<ReminderRule> local;
+  final server = Completer<List<ReminderRule>>();
+
+  @override
+  Future<List<ReminderRule>> localRules({
+    AccountScopeSnapshot? accountScope,
+  }) async => local;
+
+  @override
+  Future<({bool offline, List<ReminderRule> rules})> refresh({
+    AccountScopeSnapshot? accountScope,
+  }) async => (rules: await server.future, offline: false);
+}
 
 /// The stored rules arrive only when [stored] completes.
 class _HeldReminders extends ReminderRepository {

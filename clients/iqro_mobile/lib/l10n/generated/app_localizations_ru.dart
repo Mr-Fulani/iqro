@@ -3993,6 +3993,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'От Фаджра до Магриба: короткий салават и вибрация';
 
   @override
+  String occasionNextAt(String time) {
+    return 'Ближайшее: $time';
+  }
+
+  @override
+  String get occasionNextNone => 'Ближайшее пока не запланировано';
+
+  @override
   String get phoneNotificationSettings => 'Настройки уведомлений телефона';
 
   @override

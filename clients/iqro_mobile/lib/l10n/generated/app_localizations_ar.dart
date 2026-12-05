@@ -3929,6 +3929,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'من الفجر إلى المغرب: صلاة قصيرة على النبي واهتزاز';
 
   @override
+  String occasionNextAt(String time) {
+    return 'القادم: $time';
+  }
+
+  @override
+  String get occasionNextNone => 'لم يُجدول القادم بعد';
+
+  @override
   String get phoneNotificationSettings => 'إعدادات إشعارات الهاتف';
 
   @override

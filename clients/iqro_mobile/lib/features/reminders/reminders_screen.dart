@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../app/providers.dart';
 import '../../core/design_system/iqro_widgets.dart';
@@ -141,6 +142,11 @@ class RemindersScreen extends ConsumerWidget {
                             group.occasions[index],
                           ),
                           enabled: !state.saving,
+                          // Without the permission nothing is planned, and
+                          // the banner above says so.
+                          next: state.permission == ReminderPermission.granted
+                              ? state.nextOccasions
+                              : null,
                         ),
                       ],
                     ],
@@ -311,11 +317,15 @@ class _OccasionTile extends ConsumerWidget {
     required this.occasion,
     required this.rule,
     required this.enabled,
+    required this.next,
   });
 
   final ReminderOccasion occasion;
   final ReminderRule? rule;
   final bool enabled;
+
+  /// The next time of each occasion that the system holds, once known.
+  final Map<ReminderOccasion, DateTime>? next;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -343,7 +353,11 @@ class _OccasionTile extends ConsumerWidget {
       key: Key('occasion-${occasion.value}'),
       secondary: Icon(icon, color: context.iqroColors.gold),
       title: Text(title),
-      subtitle: Text(hint),
+      subtitle: Text(
+        rule?.isEnabled == true && next != null
+            ? '$hint\n${_nextLine(context, next![occasion])}'
+            : hint,
+      ),
       value: rule?.isEnabled == true,
       onChanged: enabled
           ? (value) async {
@@ -361,6 +375,14 @@ class _OccasionTile extends ConsumerWidget {
     );
   }
 }
+
+String _nextLine(BuildContext context, DateTime? time) => time == null
+    ? context.l10n.occasionNextNone
+    : context.l10n.occasionNextAt(
+        DateFormat.MMMEd(
+          Localizations.localeOf(context).toLanguageTag(),
+        ).add_Hm().format(time.toLocal()),
+      );
 
 /// The after-prayer plan's switch, shared with the site: the prayer
 /// reminders then name the pages to read after the prayer.

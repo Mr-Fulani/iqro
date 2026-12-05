@@ -166,6 +166,88 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+
+  testWidgets('a Friday reminder that is on shows when the system rings it '
+      'next, or that it is not planned', (tester) async {
+    SharedPreferences.setMockInitialValues(const <String, Object>{});
+    final store = PreferencesStore(
+      (await tester.runAsync(SharedPreferences.getInstance))!,
+    );
+    ReminderRule occasion(String id, ReminderOccasion occasion) => ReminderRule(
+      id: id,
+      type: ReminderType.occasion,
+      schedule: ReminderSchedule.occasion(occasion),
+      weekdaysMask: 127,
+      timezoneMode: ReminderTimezoneMode.deviceLocal,
+      signal: ReminderSignal.sound,
+      isEnabled: true,
+      revision: 1,
+      clientUpdatedAt: DateTime.utc(2026, 12, 3),
+    );
+    final database = _Database();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          appPreferencesProvider.overrideWith(
+            (ref) => AppPreferencesController(store, FakePlanRepository()),
+          ),
+          localDatabaseProvider.overrideWithValue(database),
+          planProvider.overrideWith((ref) => _NoPlan()),
+          prayerRepositoryProvider.overrideWithValue(_Prayer()),
+          reminderProvider.overrideWith(
+            (ref) => _PlannedReminders(
+              ReminderState(
+                loading: false,
+                permission: ReminderPermission.granted,
+                rules: <ReminderRule>[
+                  occasion('a', ReminderOccasion.fridayLastHour),
+                  occasion('b', ReminderOccasion.fridaySalawat),
+                ],
+                // The system holds the salawat, not the last hour.
+                nextOccasions: <ReminderOccasion, DateTime>{
+                  ReminderOccasion.fridaySalawat: DateTime(2026, 12, 11, 7, 34),
+                },
+              ),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: IqroTheme.light(),
+          home: const RemindersScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    String subtitle(ReminderOccasion occasion) {
+      final tile = tester.widget<SwitchListTile>(
+        find.byKey(Key('occasion-${occasion.value}')),
+      );
+      return (tile.subtitle! as Text).data!;
+    }
+
+    expect(
+      subtitle(ReminderOccasion.fridaySalawat),
+      endsWith(_ru.occasionNextAt('пт, 11 дек. 07:34')),
+    );
+    expect(
+      subtitle(ReminderOccasion.fridayLastHour),
+      endsWith(_ru.occasionNextNone),
+    );
+    // Off: only its hint.
+    expect(subtitle(ReminderOccasion.fridayKahf), _ru.occasionFridayKahfHint);
+  });
+}
+
+class _PlannedReminders extends StateNotifier<ReminderState>
+    implements ReminderController {
+  _PlannedReminders(super.state);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// Notifications the test answers for: refused.

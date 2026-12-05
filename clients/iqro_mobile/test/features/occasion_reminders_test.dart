@@ -126,6 +126,38 @@ void main() {
     });
   });
 
+  test('the next time of an occasion is the earliest the system holds', () {
+    final planned = <({int id, ReminderOccasion occasion, DateTime time})>[
+      (
+        id: 1,
+        occasion: ReminderOccasion.fridaySalawat,
+        time: DateTime.utc(2026, 12, 4, 12, 30),
+      ),
+      (
+        id: 2,
+        occasion: ReminderOccasion.fridayLastHour,
+        time: DateTime.utc(2026, 12, 4, 12, 40),
+      ),
+      (
+        id: 3,
+        occasion: ReminderOccasion.fridaySalawat,
+        time: DateTime.utc(2026, 12, 4, 13, 30),
+      ),
+      (
+        id: 4,
+        occasion: ReminderOccasion.fridayLastHour,
+        time: DateTime.utc(2026, 12, 11, 12, 40),
+      ),
+    ];
+
+    // The system dropped today's last hour: the screen must not show it.
+    expect(nextPendingOccasions(planned, pendingIds: <int>{1, 3, 4}), {
+      ReminderOccasion.fridaySalawat: DateTime.utc(2026, 12, 4, 12, 30),
+      ReminderOccasion.fridayLastHour: DateTime.utc(2026, 12, 11, 12, 40),
+    });
+    expect(nextPendingOccasions(planned, pendingIds: <int>{}), isEmpty);
+  });
+
   group('notification words', () {
     test('every occasion has its words in every language', () {
       for (final locale in const <String>['ru', 'en', 'ar', 'tr']) {
