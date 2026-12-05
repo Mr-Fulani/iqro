@@ -168,8 +168,8 @@ void main() {
       final matcher = RecitationMatcher(_fatiha);
       expect(matcher.hear('بسم الله الرحمن الرحيم الحمد لله').reached, 5);
       expect(matcher.hear(''), (reached: null, misses: 0));
-      // One word from before is not enough to go back.
-      expect(matcher.hear('الرحمن'), (reached: null, misses: 1));
+      // One word from before is not enough to go back, nor a mistake yet.
+      expect(matcher.hear('الرحمن'), (reached: null, misses: 0));
       expect(matcher.hear('الرحمن الرحيم'), (reached: 3, misses: 0));
       expect(matcher.hear('الرحمن الرحيم الحمد').reached, 4);
     });
@@ -270,13 +270,13 @@ void main() {
 
     group('a reader who stops and begins again a few words back', () {
       // Read to «طِبَاقًا» (4), a stop; begun again two or more words back.
-      // One word from before may be a slip, and is waited on for a moment;
-      // two in a row take the place back.
+      // One word from before moves nothing and is no mistake while it is
+      // the last heard; two in a row take the place back.
       test('in a new phrase, as the recogniser starts its text again', () {
         final matcher = RecitationMatcher(_mulk3);
         expect(matcher.hear('الذي خلق سبع سماوات طباقا').reached, 4);
         expect(matcher.hear(''), (reached: null, misses: 0));
-        expect(matcher.hear('سبع'), (reached: null, misses: 1));
+        expect(matcher.hear('سبع'), (reached: null, misses: 0));
         expect(matcher.hear('سبع سماوات'), (reached: 3, misses: 0));
         expect(matcher.hear('سبع سماوات طباقا'), (reached: 4, misses: 0));
         expect(matcher.hear('سبع سماوات طباقا ما').reached, 6);
@@ -286,7 +286,7 @@ void main() {
         final matcher = RecitationMatcher(_mulk3);
         const read = 'الذي خلق سبع سماوات طباقا';
         expect(matcher.hear(read).reached, 4);
-        expect(matcher.hear('$read سبع'), (reached: null, misses: 1));
+        expect(matcher.hear('$read سبع'), (reached: null, misses: 0));
         expect(matcher.hear('$read سبع سماوات'), (reached: 3, misses: 0));
         expect(matcher.hear('$read سبع سماوات طباقا'), (reached: 4, misses: 0));
         expect(matcher.hear('$read سبع سماوات طباقا ما ترى').reached, 7);
@@ -307,6 +307,95 @@ void main() {
         expect(matcher.hear(read).reached, 4);
         expect(matcher.hear('$read سبع الذي'), (reached: null, misses: 2));
         expect(matcher.expected, 6);
+      });
+
+      test('a word said three times, then the next: w1 w2 w3 w3 w3 w4', () {
+        final matcher = RecitationMatcher(_mulk3);
+        expect(matcher.hear('الذي خلق سبع').reached, 2);
+        expect(matcher.hear('الذي خلق سبع سبع'), (reached: null, misses: 0));
+        expect(matcher.hear('الذي خلق سبع سبع سبع'), (
+          reached: null,
+          misses: 0,
+        ));
+        expect(matcher.expected, 3);
+        expect(matcher.hear('الذي خلق سبع سبع سبع سماوات'), (
+          reached: 3,
+          misses: 0,
+        ));
+      });
+
+      test('three words back, then on: w1 w2 w3 w4 | w2 w3 w4 w5', () {
+        final matcher = RecitationMatcher(_mulk3);
+        const read = 'الذي خلق سبع سماوات';
+        expect(matcher.hear(read).reached, 3);
+        expect(matcher.hear('$read خلق'), (reached: null, misses: 0));
+        // The place is on the second of the words read again.
+        expect(matcher.hear('$read خلق سبع'), (reached: 2, misses: 0));
+        expect(matcher.hear('$read خلق سبع سماوات'), (reached: 3, misses: 0));
+        expect(matcher.hear('$read خلق سبع سماوات طباقا'), (
+          reached: 4,
+          misses: 0,
+        ));
+      });
+
+      test('of two places with the same words, the nearer is gone back '
+          'to', () {
+        // «ٱلرَّحْمَٰنِ ٱلرَّحِيمِ» is at 2–3 and at 8–9; read to «يَوْمِ» (11).
+        final matcher = RecitationMatcher(_fatiha);
+        const read =
+            'بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم '
+            'مالك يوم';
+        expect(matcher.hear(read).reached, 11);
+        expect(matcher.hear('$read الرحمن الرحيم'), (reached: 9, misses: 0));
+        expect(matcher.hear('$read الرحمن الرحيم مالك يوم الدين'), (
+          reached: 12,
+          misses: 0,
+        ));
+      });
+
+      test('a short word that stands twice does not take the place back '
+          'by itself', () {
+        // «فِى» is at 16 and at 19 of 2:255; read to «ٱلْأَرْضِ» (20).
+        final matcher = RecitationMatcher(_kursi)..moveTo(14);
+        const read = 'له ما في السماوات وما في الارض';
+        expect(matcher.hear(read).reached, 20);
+        expect(matcher.hear('$read في'), (reached: null, misses: 0));
+        expect(matcher.expected, 22);
+        // The next word of the text after it: the place goes on.
+        expect(matcher.hear('$read في من').reached, 22);
+        expect(matcher.hear('$read في من ذا').reached, 23);
+      });
+
+      test('one word from before and then another word is a mistake', () {
+        final matcher = RecitationMatcher(_mulk3);
+        const read = 'الذي خلق سبع سماوات طباقا';
+        expect(matcher.hear(read).reached, 4);
+        expect(matcher.hear('$read خلق'), (reached: null, misses: 0));
+        expect(matcher.hear('$read خلق كتاب'), (reached: null, misses: 2));
+        expect(matcher.expected, 6);
+      });
+
+      test('a word waited on in red is read after the reader goes back: '
+          'the place moves on from it', () {
+        final matcher = RecitationMatcher(_mulk3);
+        expect(matcher.hear('الذي خلق سبع').reached, 2);
+        // «سَمَٰوَٰتٍ» left out: waited on.
+        expect(matcher.hear('الذي خلق سبع طباقا ما'), (
+          reached: null,
+          misses: 2,
+        ));
+        expect(matcher.expected, 3);
+        expect(matcher.hear(''), (reached: null, misses: 0));
+        expect(matcher.hear('خلق سبع'), (reached: 2, misses: 0));
+        expect(matcher.hear('خلق سبع سماوات'), (reached: 3, misses: 0));
+        expect(matcher.hear('خلق سبع سماوات طباقا').reached, 4);
+        // Left out again on the way, it is a mistake again.
+        final again = RecitationMatcher(_mulk3);
+        expect(again.hear('الذي خلق سبع').reached, 2);
+        expect(again.hear('الذي خلق سبع طباقا ما').misses, 2);
+        expect(again.hear(''), (reached: null, misses: 0));
+        expect(again.hear('خلق سبع طباقا ما'), (reached: 2, misses: 2));
+        expect(again.expected, 3);
       });
 
       test('a word left out on the way back is a mistake', () {

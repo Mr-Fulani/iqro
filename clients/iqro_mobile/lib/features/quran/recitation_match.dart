@@ -90,8 +90,11 @@ typedef RecitationHearing = ({int? reached, int misses});
 /// tests himself: the place moves on only to the word expected next. A word
 /// left out or said as another is not stepped over: the place waits at it,
 /// and [RecitationHearing.misses] counts the words heard instead. A reader
-/// may say the last word again, or go back and read from two words in a row
-/// that came before; to start elsewhere he is put there with [moveTo].
+/// may say the last word again, any number of times, or go back and read
+/// from two words in a row that came before: the place goes back with him,
+/// to the nearest such two. One word from before, with no more heard yet,
+/// is neither: the next word tells. To start elsewhere he is put there with
+/// [moveTo].
 ///
 /// With [lossy] (Apple's recognition, iPhone): Apple leaves out a word now
 /// and then, or writes another in its place, though it was read, and
@@ -276,6 +279,12 @@ class RecitationMatcher {
           index += taken - 1;
           misses = 0;
         }
+      } else if (misses == 0 &&
+          index + 1 == heard.length &&
+          _before(heard[index], at)) {
+        // One word from before, the last heard so far: the reader may have
+        // gone back, and the next word tells. A short word («مِن», «وَ»)
+        // stands in many places, so the place is not moved by one word.
       } else if (_names[at] case final names?) {
         if (named < names.length && similarArabic(heard[index], names[named])) {
           named += 1;
@@ -321,6 +330,15 @@ class RecitationMatcher {
             similarArabic(heard[index + 1], _words[at + 2])
         ? 2
         : null;
+  }
+
+  /// Whether [heard] is one of the few words before the word at [at] that
+  /// a reader may go back to.
+  bool _before(String heard, int at) {
+    for (var word = at - 2; word >= 0 && word >= at - _backWords; word--) {
+      if (similarArabic(heard, _words[word])) return true;
+    }
+    return false;
   }
 
   /// The word, of the few before the word at [at] that is waited for, that
