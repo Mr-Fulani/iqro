@@ -460,6 +460,20 @@ void main() {
   });
 
   for (final locale in ['ru', 'ar']) {
+    testWidgets('$locale: the chapters fit a 320 px phone, open or closed', (
+      tester,
+    ) async {
+      await _pump(tester, locale: locale, size: const Size(320, 640));
+      expect(tester.takeException(), isNull);
+      for (final chapter in ['noon-sakinah', 'meem-sakinah']) {
+        final toggle = find.byKey(ValueKey('tajweed-chapter-toggle-$chapter'));
+        await tester.ensureVisible(toggle);
+        await tester.tap(toggle);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }
+    });
+
     testWidgets('$locale: every step fits a 360×740 phone', (tester) async {
       await _pump(tester, locale: locale, size: const Size(360, 740));
       expect(tester.takeException(), isNull);
