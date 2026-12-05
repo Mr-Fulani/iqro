@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { TajweedAyah, TajweedReference } from "../lib/api";
 import { useI18n } from "../lib/i18n-context";
 import { legendSections, localizedText, ruleLabel, ruleOccurrences } from "../lib/tajweed";
-import { colorStyle, FamilyBadge, NamesSwitch, useTajweedNames } from "./TajweedParts";
+import { colorStyle } from "./TajweedParts";
+import { FamilyBadge, NamesSwitch, useTajweedNames } from "./TajweedRuleCard";
 
 type TajweedLegendProps = {
   reference: TajweedReference;

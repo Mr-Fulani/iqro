@@ -1,0 +1,264 @@
+/* Tajweed for beginners: legend sections by family, the names switch and the
+   rule card. Loaded with the components that draw them, not on every page. */
+.tajweed-legend-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+/* A section per family: its plain line, then the chips of its rules. */
+.tajweed-legend-list {
+  display: grid;
+  gap: 12px;
+}
+
+.tajweed-family {
+  display: grid;
+  gap: 6px;
+}
+
+.tajweed-family-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.tajweed-family ul,
+.tajweed-summary-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tajweed-family-badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--tajweed-color);
+  color: #fff;
+}
+
+/* «Простые / Термины». */
+.tajweed-names {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--panel);
+}
+
+.tajweed-names button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.tajweed-names button[aria-checked="true"] {
+  background: var(--primary-subtle);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+.tajweed-names button:focus-visible,
+.tajweed-rule-more:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.tajweed-chip-count {
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tajweed-sheet > .tajweed-names {
+  margin-top: 8px;
+}
+
+/* A rule's card, tinted with the colour its letters have in the Mushaf. */
+.tajweed-rule {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  padding: 12px 14px 4px;
+  border: 1px solid color-mix(in srgb, var(--tajweed-color) 50%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tajweed-color) 10%, var(--panel));
+}
+
+.tajweed-rule-family {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.tajweed-rule-family > span:nth-child(2) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tajweed-counts {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-primary);
+}
+
+.tajweed-counts i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--tajweed-color);
+  border-radius: 50%;
+}
+
+.tajweed-counts i[data-dot="full"] {
+  background: var(--tajweed-color);
+}
+
+.tajweed-counts i[data-dot="half"] {
+  background: color-mix(in srgb, var(--tajweed-color) 35%, transparent);
+}
+
+.tajweed-counts i[data-dot="empty"] {
+  border-color: var(--border-strong, var(--text-muted));
+}
+
+.tajweed-counts b {
+  margin-inline-start: 3px;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+
+/* Plain names put the reading first and large, the term in small print;
+   «Термины» turns them over. The heading stays first for a screen reader. */
+.tajweed-rule-how {
+  order: 1;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tajweed-rule-name {
+  order: 2;
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.tajweed-rule[data-names="terms"] .tajweed-rule-name {
+  order: 1;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tajweed-rule[data-names="terms"] .tajweed-rule-how {
+  order: 2;
+  margin-top: 4px;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.tajweed-rule-name bdi {
+  font-family: var(--font-arabic);
+}
+
+.tajweed-rule-more {
+  order: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tajweed-rule-more svg {
+  flex: none;
+  transition: transform 0.15s;
+}
+
+.tajweed-rule-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.tajweed-rule-detail {
+  order: 4;
+  padding-bottom: 8px;
+}
+
+.tajweed-rule > h4,
+.tajweed-rule > ul {
+  order: 5;
+}
+
+.tajweed-rule > ul {
+  margin-bottom: 10px;
+}
+
+.tajweed-rule h4 {
+  margin: 12px 0 4px;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.tajweed-rule p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.tajweed-rule-how p {
+  line-height: inherit;
+}
+
+.tajweed-rule-detail p {
+  margin-bottom: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tajweed-rule-more svg {
+    transition: none;
+  }
+}

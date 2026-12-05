@@ -15,7 +15,8 @@ import {
 } from "../lib/tajweed";
 import { StepNav } from "./StepNav";
 import { ClipButtons, useAyahAudio, useClipPlayer } from "./TajweedAudio";
-import { colorStyle, Letters, NamesSwitch, RuleCard, TajweedDialog, useTajweedNames } from "./TajweedParts";
+import { colorStyle, Letters, TajweedDialog } from "./TajweedParts";
+import { NamesSwitch, RuleCard, useTajweedNames } from "./TajweedRuleCard";
 import { useStepNavigation } from "./useStepNavigation";
 
 type TajweedBreakdownProps = {

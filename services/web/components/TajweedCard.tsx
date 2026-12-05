@@ -13,7 +13,8 @@ import {
   type TajweedSelection,
 } from "../lib/tajweed";
 import { WordAudio, type StandInVoice } from "./TajweedAudio";
-import { HighlightedWord, Letters, NamesSwitch, RuleCard, TajweedDialog, useTajweedNames } from "./TajweedParts";
+import { HighlightedWord, Letters, TajweedDialog } from "./TajweedParts";
+import { NamesSwitch, RuleCard, useTajweedNames } from "./TajweedRuleCard";
 
 type TajweedCardProps = {
   reference: TajweedReference;
