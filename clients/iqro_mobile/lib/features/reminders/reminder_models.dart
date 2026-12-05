@@ -307,6 +307,7 @@ class ReminderState {
     this.saving = false,
     this.offline = false,
     this.exactScheduling = true,
+    this.nextOccasions,
     this.error,
   });
 
@@ -316,6 +317,10 @@ class ReminderState {
   final bool saving;
   final bool offline;
   final bool exactScheduling;
+
+  /// When each occasion sounds next, as the system holds it after the last
+  /// plan; null until a plan has said.
+  final Map<ReminderOccasion, DateTime>? nextOccasions;
   final Object? error;
 
   ReminderState copyWith({
@@ -325,6 +330,7 @@ class ReminderState {
     bool? saving,
     bool? offline,
     bool? exactScheduling,
+    Map<ReminderOccasion, DateTime>? nextOccasions,
     Object? error,
     bool clearError = false,
   }) => ReminderState(
@@ -334,6 +340,7 @@ class ReminderState {
     saving: saving ?? this.saving,
     offline: offline ?? this.offline,
     exactScheduling: exactScheduling ?? this.exactScheduling,
+    nextOccasions: nextOccasions ?? this.nextOccasions,
     error: clearError ? null : error ?? this.error,
   );
 }

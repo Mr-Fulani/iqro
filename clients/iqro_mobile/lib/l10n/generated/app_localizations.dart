@@ -6930,6 +6930,18 @@ abstract class AppLocalizations {
   /// **'From Fajr to Maghrib: a short salawat and a vibration'**
   String get occasionFridaySalawatHint;
 
+  /// No description provided for @occasionNextAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {time}'**
+  String occasionNextAt(String time);
+
+  /// No description provided for @occasionNextNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The next one is not planned yet'**
+  String get occasionNextNone;
+
   /// No description provided for @phoneNotificationSettings.
   ///
   /// In en, this message translates to:

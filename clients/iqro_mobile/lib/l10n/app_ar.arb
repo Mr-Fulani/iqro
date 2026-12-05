@@ -1188,6 +1188,8 @@
   "salawatSection": "الصلاة على النبي ﷺ",
   "occasionFridaySalawat": "كل ساعة يوم الجمعة",
   "occasionFridaySalawatHint": "من الفجر إلى المغرب: صلاة قصيرة على النبي واهتزاز",
+  "occasionNextAt": "القادم: {time}",
+  "occasionNextNone": "لم يُجدول القادم بعد",
   "phoneNotificationSettings": "إعدادات إشعارات الهاتف",
   "phoneNotificationSettingsHint": "الصوت واللافتات وعدم الإزعاج",
   "moreContactSection": "تواصل معنا",

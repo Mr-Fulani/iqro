@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/account_scope.dart';
@@ -46,6 +48,9 @@ class ReminderController extends StateNotifier<ReminderState> {
   /// read an empty list and cancel every reminder, so it reads them itself.
   var _localRulesLoaded = false;
 
+  /// What the last plan was made from, null before the first one.
+  Set<String>? _plannedRules;
+
   /// Reads the rules; [renew] also reschedules the OS notifications.
   Future<void> reload({bool renew = true}) async {
     final scope = _accountScope;
@@ -70,7 +75,13 @@ class ReminderController extends StateNotifier<ReminderState> {
         offline: result.offline,
         clearError: true,
       );
-      if (renew) await replan();
+      // The app may have planned from the stored rules while the server was
+      // answering. A rule switched on elsewhere shows as on from here, so
+      // its notifications are planned now and not at the next opening.
+      final planned = _plannedRules;
+      final outdated =
+          planned != null && !setEquals(planned, _planKey(result.rules));
+      if (renew || outdated) await replan();
     } on AccountScopeChanged {
       // This controller belongs to the disposed account generation.
     } on Object catch (error) {
@@ -116,6 +127,7 @@ class ReminderController extends StateNotifier<ReminderState> {
           ? state.rules
           : await _repository.localRules(accountScope: scope);
       _database.ensureCurrent(scope);
+      _plannedRules = _planKey(rules);
       Map<String, int>? afterPrayerPages;
       try {
         afterPrayerPages = await _afterPrayerPages?.call(scope);
@@ -135,6 +147,7 @@ class ReminderController extends StateNotifier<ReminderState> {
       state = state.copyWith(
         permission: result.permission,
         exactScheduling: result.exact,
+        nextOccasions: result.nextOccasions,
       );
     } on ApiException catch (error) {
       if (!error.isOffline && _database.accountScope.isCurrent(scope)) {
@@ -301,6 +314,12 @@ class ReminderController extends StateNotifier<ReminderState> {
       rethrow;
     }
   }
+
+  /// Everything of [rules] a plan depends on.
+  static Set<String> _planKey(List<ReminderRule> rules) => <String>{
+    for (final rule in rules.where((item) => item.active))
+      jsonEncode(<Object?>[rule.id, rule.functionalJson]),
+  };
 
   AccountScopeSnapshot _requireScope() =>
       _accountScope ?? (throw const AccountScopeChanged());

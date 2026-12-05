@@ -1188,6 +1188,8 @@
   "salawatSection": "Peygamberimize ﷺ salavat",
   "occasionFridaySalawat": "Cuma günü her saat",
   "occasionFridaySalawatHint": "Sabahtan akşama: kısa bir salavat ve titreşim",
+  "occasionNextAt": "Sıradaki: {time}",
+  "occasionNextNone": "Sıradaki henüz planlanmadı",
   "phoneNotificationSettings": "Telefon bildirim ayarları",
   "phoneNotificationSettingsHint": "Ses, afişler, Rahatsız Etmeyin",
   "moreContactSection": "Bize ulaşın",

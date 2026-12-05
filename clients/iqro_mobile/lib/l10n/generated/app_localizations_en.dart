@@ -3972,6 +3972,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'From Fajr to Maghrib: a short salawat and a vibration';
 
   @override
+  String occasionNextAt(String time) {
+    return 'Next: $time';
+  }
+
+  @override
+  String get occasionNextNone => 'The next one is not planned yet';
+
+  @override
   String get phoneNotificationSettings => 'Phone notification settings';
 
   @override

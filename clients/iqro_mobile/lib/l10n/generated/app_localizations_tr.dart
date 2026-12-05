@@ -3920,6 +3920,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sabahtan akşama: kısa bir salavat ve titreşim';
 
   @override
+  String occasionNextAt(String time) {
+    return 'Sıradaki: $time';
+  }
+
+  @override
+  String get occasionNextNone => 'Sıradaki henüz planlanmadı';
+
+  @override
   String get phoneNotificationSettings => 'Telefon bildirim ayarları';
 
   @override
