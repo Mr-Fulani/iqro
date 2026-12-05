@@ -494,3 +494,281 @@ button.tajweed-course-word.is-lit {
   margin-inline-start: 8px;
   padding: 2px 8px;
 }
+
+/* Chapters of the course home ------------------------------------------- */
+.tajweed-chapters {
+  display: grid;
+  gap: 12px;
+}
+
+/* Tinted with a tajweed colour, as the rule cards of the Mushaf. */
+.tajweed-chapter,
+.tajweed-do,
+.tajweed-listen-for,
+.tajweed-learned,
+.tajweed-block .tajweed-lesson-letters li {
+  border: 1px solid color-mix(in srgb, var(--tajweed-color) 50%, transparent);
+  background: color-mix(in srgb, var(--tajweed-color) 10%, var(--panel));
+}
+
+.tajweed-chapter {
+  border-radius: var(--radius-lg);
+}
+
+.tajweed-chapter summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border-radius: inherit;
+  cursor: pointer;
+  list-style: none;
+}
+
+:is(.tajweed-chapter, .tajweed-details) summary::-webkit-details-marker {
+  display: none;
+}
+
+:is(.tajweed-chapter, .tajweed-details) summary::after {
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  content: "";
+  transform: rotate(45deg);
+}
+
+:is(.tajweed-chapter, .tajweed-details)[open] summary::after {
+  margin-bottom: -4px;
+  transform: rotate(225deg);
+}
+
+.tajweed-chapter-glyph {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tajweed-color);
+  color: var(--tajweed-ink);
+  font-family: var(--font-arabic);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.tajweed-chapter h2 {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.tajweed-chapter h2 small {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.tajweed-chapter-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.tajweed-chapter-count.is-done::before {
+  color: var(--primary-text);
+  content: "✓ ";
+}
+
+/* The lessons of a chapter as a path: a rail through their marks. */
+.tajweed-path {
+  display: grid;
+  margin: 0;
+  padding: 0 12px 10px;
+  list-style: none;
+}
+
+.tajweed-path-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tajweed-path-row::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 21px;
+  width: 2px;
+  background: color-mix(in srgb, var(--tajweed-color) 50%, transparent);
+  content: "";
+}
+
+.tajweed-path li:first-child .tajweed-path-row::before {
+  top: 50%;
+}
+
+.tajweed-path li:last-child .tajweed-path-row::before {
+  bottom: 50%;
+}
+
+.tajweed-path-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-inline: 7px;
+  border: 1.5px solid var(--border-strong, var(--text-muted));
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tajweed-path-row[data-status="completed"] .tajweed-path-mark {
+  border-color: var(--tajweed-color);
+  background: var(--tajweed-color);
+  color: var(--tajweed-ink);
+}
+
+.tajweed-path-row[data-status="current"] .tajweed-path-mark {
+  border: 2.5px solid var(--tajweed-color);
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.tajweed-path-copy {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tajweed-path-copy strong {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.tajweed-path-row[data-status="current"] strong {
+  font-weight: 800;
+}
+
+.tajweed-path-row:hover strong {
+  text-decoration: underline;
+}
+
+.tajweed-path-copy small {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.tajweed-path-copy .tajweed-dot {
+  display: inline-block;
+  margin-inline-end: 6px;
+}
+
+.tajweed-path-copy .btn {
+  margin-top: 4px;
+}
+
+/* A lesson for a beginner: what to do, when, what it looks like ----------- */
+.tajweed-lesson-chapter,
+.tajweed-lesson-term {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tajweed-lesson-status .tajweed-lesson-chapter {
+  color: var(--text-primary);
+}
+
+.tajweed-lesson-term {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Regular: a bold Arabic name would fetch the bold face of the Quran font (about 100 KB). */
+.tajweed-lesson-term .tajweed-lesson-arabic-name {
+  font-weight: 400;
+}
+
+.tajweed-block {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.tajweed-block h3,
+.tajweed-learned small {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Spaced letters would break Arabic joining. */
+:is(.tajweed-block h3, .tajweed-learned small):lang(ar) {
+  letter-spacing: 0;
+}
+
+.tajweed-do > p {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tajweed-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.tajweed-details[open] {
+  display: grid;
+  gap: 12px;
+}
+
+.tajweed-listen-for,
+.tajweed-learned {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+}
+
+.tajweed-learned {
+  gap: 2px;
+  margin: 0;
+}
+
+.tajweed-learned b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+
+.tajweed-learned > span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}

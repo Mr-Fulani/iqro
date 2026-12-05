@@ -5,6 +5,7 @@ import test from "node:test";
 import { mergeCourseProgress, summarizeCourseProgress, type CourseProgress } from "./course-progress.ts";
 import {
   courseLessons,
+  inkOn,
   lessonOutline,
   lessonStepSlugs,
   nextTajweedLesson,
@@ -60,6 +61,41 @@ test("the contract example parses into lessons in course order with their target
     () => parseTajweedCourseDocument({ ...documentJson, lessons: [{ ...documentJson.lessons[0], target: "tafkhim" }] }),
     TajweedCourseDocumentError,
   );
+});
+
+test("chapters and plain lesson texts; a server before them sends none", () => {
+  const document = parseTajweedCourseDocument(documentJson);
+  const noon = document.sections[0]!;
+  assert.deepEqual(
+    [noon.color, noon.glyph, noon.summary],
+    ["#09B000", "نْ", "Как звучит «н» перед разными буквами"],
+  );
+  assert.equal(document.sections.every((section) => section.color && section.glyph && section.summary), true);
+  const lesson = (slug: string) => document.lessons.find((item) => item.slug === slug)!;
+  // A lesson on a rule of the Mushaf says what the rule's card says; «clear reading» has its own words.
+  assert.equal(lesson("ikhfa").simple!.do, "Не договаривайте нун: звук идёт через нос 2 счёта.");
+  assert.deepEqual(
+    [lesson("izhar").simple!.family, lesson("izhar").simple!.name],
+    ["clear", "Ясный нун"],
+  );
+  assert.deepEqual(lesson("madd-permissible").simple!.counts, [2, 4, 6]);
+  assert.equal(document.lessons.every((item) => item.simple), true);
+
+  const raw = structuredClone(documentJson) as {
+    sections: Record<string, unknown>[];
+    lessons: Record<string, unknown>[];
+  };
+  delete raw.sections[0]!.color;
+  raw.sections[1]!.color = "green";
+  delete raw.lessons[0]!.simple;
+  raw.lessons[1]!.simple = { ...(raw.lessons[1]!.simple as object), when: " " };
+  const older = parseTajweedCourseDocument(raw);
+  assert.deepEqual([older.sections[0]!.color, older.sections[1]!.color], [null, null]);
+  assert.deepEqual([older.lessons[0]!.simple, older.lessons[1]!.simple], [null, null]);
+
+  // Dark ink on the Mushaf's colours, white on the purple of «clear reading».
+  assert.deepEqual(["#09B000", "#2FADFF", "#FF7B00", "#A3A5A5", "#7B5EA7"].map(inkOn),
+    ["#1b1b1b", "#1b1b1b", "#1b1b1b", "#1b1b1b", "#fff"]);
 });
 
 type RawLesson = Record<string, unknown> & { media?: Record<string, unknown>[] };

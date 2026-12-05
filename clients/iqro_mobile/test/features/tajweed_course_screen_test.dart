@@ -48,25 +48,50 @@ void main() {
       find.byKey(const ValueKey('tajweed-course-review-note')),
       findsOneWidget,
     );
+    // Chapters: a plain line and a counter each; the chapter of the current
+    // lesson is open, the others wait for a tap.
     expect(find.text('Нун с сукуном и танвин'), findsOneWidget);
+    expect(find.text('Как звучит «н» перед разными буквами'), findsOneWidget);
+    expect(_count(tester, 'noon-sakinah'), '1/2');
+    expect(_count(tester, 'meem-sakinah'), '0/1');
+    expect(find.byKey(const ValueKey('tajweed-lesson-izhar')), findsNothing);
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(const ValueKey('tajweed-lesson-status-ikhfa-shafawi')),
+          )
+          .label,
+      contains('Начат'),
+    );
+    // The plain name of the rule, as on its card in the Mushaf.
+    expect(find.text('Мягкий мим перед ب'), findsOneWidget);
+    // «Continue» on the progress card and on the current lesson of the path.
+    expect(find.text('Продолжить'), findsNWidgets(2));
+    expect(
+      find.byKey(const ValueKey('tajweed-lesson-continue')),
+      findsOneWidget,
+    );
+    expect(harness.sync.calls, 1);
+
+    await tester.tap(
+      find.byKey(const ValueKey('tajweed-chapter-toggle-noon-sakinah')),
+    );
+    await tester.pump();
     expect(find.byKey(const ValueKey('tajweed-lesson-iqlab')), findsNothing);
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('tajweed-lesson-status-izhar')),
-        matching: find.text('Пройден'),
-      ),
-      findsOneWidget,
+      tester
+          .getSemantics(
+            find.byKey(const ValueKey('tajweed-lesson-status-izhar')),
+          )
+          .label,
+      contains('Пройден'),
     );
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('tajweed-lesson-status-ikhfa-shafawi')),
-        matching: find.text('Начат'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Ясный нун'), findsOneWidget);
     expect(find.text('4 мин'), findsWidgets);
-    expect(find.text('Продолжить'), findsOneWidget);
-    expect(harness.sync.calls, 1);
+    expect(
+      find.byKey(const ValueKey('tajweed-chapter-done-noon-sakinah')),
+      findsNothing,
+    );
 
     await tester.tap(find.byKey(const ValueKey('tajweed-course-continue')));
     await _settle(tester);
@@ -78,13 +103,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a server before chapters: the list of lessons and the full '
+      'explanation, as before', (tester) async {
+    await _pump(
+      tester,
+      beforeChapters: true,
+      progress: _progress({
+        'izhar': ('completed', 'find', '2026-10-22T10:00:00.000Z'),
+      }),
+    );
+    expect(
+      find.byKey(const ValueKey('tajweed-chapter-noon-sakinah')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('tajweed-lesson-status-izhar')),
+        matching: find.text('Пройден'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('tajweed-lesson-izhar')));
+    await _settle(tester);
+    expect(_label(tester), 'Шаг 1 из 6');
+    expect(find.byKey(const ValueKey('tajweed-course-chapter')), findsNothing);
+    expect(find.byKey(const ValueKey('tajweed-course-do')), findsNothing);
+    expect(find.textContaining('Изхар (الإظهار)'), findsOneWidget);
+    expect(_text(tester, 'tajweed-course-letters'), 'ء ه ع ح غ خ');
+    await _next(tester);
+    await _next(tester);
+    expect(
+      find.byKey(const ValueKey('tajweed-course-listen-for')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a new learner starts the course from the first lesson', (
     tester,
   ) async {
     await _pump(tester);
     expect(_text(tester, 'tajweed-course-progress'), '0 из 3 уроков');
     expect(find.text('Начать курс'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('tajweed-course-continue')));
+    // The first chapter is open, and its first lesson is the current one.
+    expect(find.byKey(const ValueKey('tajweed-lesson-izhar')), findsOneWidget);
+    expect(find.text('Начать'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tajweed-lesson-continue')));
     await _settle(tester);
     expect(find.text('Изхар — нун звучит ясно'), findsOneWidget);
     expect(_label(tester), 'Шаг 1 из 6');
@@ -98,9 +162,41 @@ void main() {
     expect(harness.repository.requests, ['izhar 0 4']);
     expect(_label(tester), 'Шаг 1 из 6');
     expect(find.text('Правило'), findsOneWidget);
+    expect(_text(tester, 'tajweed-course-chapter'), 'Нун с сукуном и танвин');
+    expect(_text(tester, 'tajweed-course-plain-name'), 'Ясный нун');
     expect(find.byKey(const ValueKey('tajweed-course-target')), findsOne);
     expect(find.text('الإظهار الحلقي'), findsOneWidget);
-    expect(_text(tester, 'tajweed-course-letters'), 'ء ه ع ح غ خ');
+    // Three short blocks: what to do, when (with the letters as tiles) and
+    // what it looks like; the full explanation is folded.
+    expect(
+      _text(tester, 'tajweed-course-do'),
+      'Произнесите нун ясно и коротко, без звука в нос.',
+    );
+    expect(
+      _text(tester, 'tajweed-course-when'),
+      'Нун с сукуном или танвин, а сразу за ним — одна из шести горловых букв.',
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('tajweed-course-letters')),
+        matching: find.byType(Text),
+      ),
+      findsNWidgets(6),
+    );
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('tajweed-course-looks')))
+          .textSpan!
+          .toPlainText(),
+      'وَلَيَالٍ عَشْرٍ',
+    );
+    expect(find.textContaining('Изхар (الإظهار)'), findsNothing);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('tajweed-course-details')),
+    );
+    await tester.tap(find.byKey(const ValueKey('tajweed-course-details')));
+    await tester.pump();
+    expect(find.textContaining('Изхар (الإظهار)'), findsOneWidget);
     expect(harness.store.progress.lessons['izhar']?.stepSlug, 'intro');
     expect(_button(tester, 'tajweed-course-back').onPressed, isNull);
 
@@ -115,6 +211,13 @@ void main() {
     // Both words of the izhar «وَلَيَالٍ عَشْرٍ» are lit.
     expect(_lit(tester, 2), [1, 2]);
     expect(_occurrence(tester), 'وَلَيَالٍ عَشْرٍ');
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('tajweed-course-listen-for')))
+          .textSpan!
+          .toPlainText(),
+      'Прислушайтесь: Нун звучит коротко и чётко, в носу звук не задерживается.',
+    );
     expect(harness.store.progress.lessons['izhar']?.stepSlug, 'example-1');
 
     await tester.tap(find.byKey(const ValueKey('tajweed-course-slow')));
@@ -220,6 +323,18 @@ void main() {
       TajweedLessonStatus.completed,
     );
     expect(find.text('Урок пройден'), findsOneWidget);
+    // The rule just learned, in its colour, and the chapter's counter.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('tajweed-course-learned')),
+        matching: find.text('Ясный нун'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      _text(tester, 'tajweed-course-chapter-count'),
+      'Нун с сукуном и танвин: 1 из 2',
+    );
     expect(
       find.text('Следующий урок: Идгам с гунной — слияние с носовым звуком'),
       findsOneWidget,
@@ -345,6 +460,20 @@ void main() {
   });
 
   for (final locale in ['ru', 'ar']) {
+    testWidgets('$locale: the chapters fit a 320 px phone, open or closed', (
+      tester,
+    ) async {
+      await _pump(tester, locale: locale, size: const Size(320, 640));
+      expect(tester.takeException(), isNull);
+      for (final chapter in ['noon-sakinah', 'meem-sakinah']) {
+        final toggle = find.byKey(ValueKey('tajweed-chapter-toggle-$chapter'));
+        await tester.ensureVisible(toggle);
+        await tester.tap(toggle);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }
+    });
+
     testWidgets('$locale: every step fits a 360×740 phone', (tester) async {
       await _pump(tester, locale: locale, size: const Size(360, 740));
       expect(tester.takeException(), isNull);
@@ -520,6 +649,7 @@ Future<_Harness> _pump(
   int failures = 0,
   bool media = false,
   bool sources = false,
+  bool beforeChapters = false,
   FakeVideoFactory? videos,
   CourseProgressStore? positions,
 }) async {
@@ -532,6 +662,8 @@ Future<_Harness> _pump(
         ? tajweedCourseDocumentWithMediaJson()
         : sources
         ? tajweedCourseDocumentWithSourcesJson()
+        : beforeChapters
+        ? tajweedCourseDocumentBeforeChaptersJson()
         : tajweedCourseDocumentJson(),
   );
   final store = _MemoryStore(progress);
@@ -640,6 +772,15 @@ Future<void> _tapWord(WidgetTester tester, int position) async {
   await tester.tap(find.byKey(ValueKey('tajweed-course-find-$position')));
   await _settle(tester);
 }
+
+String _count(WidgetTester tester, String chapter) => tester
+    .widget<Text>(
+      find.descendant(
+        of: find.byKey(ValueKey('tajweed-chapter-count-$chapter')),
+        matching: find.byType(Text),
+      ),
+    )
+    .data!;
 
 String? _text(WidgetTester tester, String key) =>
     tester.widget<Text>(find.byKey(ValueKey(key))).data;

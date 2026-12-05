@@ -4,7 +4,8 @@ import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { TajweedReference } from "../lib/api";
 import { useI18n } from "../lib/i18n-context";
 import { localizedText, ruleText } from "../lib/tajweed";
-import { countDots, countsLabel, readTajweedNames, subscribeTajweedNames, writeTajweedNames, type TajweedNames } from "../lib/tajweed-rules";
+import { readTajweedNames, subscribeTajweedNames, writeTajweedNames, type TajweedNames } from "../lib/tajweed-rules";
+import { CountDots } from "./TajweedCountDots";
 import { colorStyle, Explanation } from "./TajweedParts";
 import "./tajweed-rules.css";
 
@@ -50,18 +51,6 @@ export function FamilyBadge({ family }: { family: string | undefined }) {
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <path d={FAMILY_ICONS[family ?? ""] ?? "M12 5v14M5 12h14"} />
       </svg>
-    </span>
-  );
-}
-
-/** How long a lengthening is held: six dots, filled for its counts. */
-export function CountDots({ counts }: { counts: readonly number[] }) {
-  const { t } = useI18n();
-  const label = countsLabel(counts);
-  return (
-    <span className="tajweed-counts" role="img" aria-label={t("tajweed.counts", { counts: label })}>
-      {countDots(counts).map((dot, index) => <i key={index} data-dot={dot} />)}
-      <b>{label}</b>
     </span>
   );
 }

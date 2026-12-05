@@ -59,6 +59,7 @@ export default async function TajweedLessonPage({ params }: { params: Promise<Ro
   const route = parseParams(await params);
   const { document, lesson } = await publishedLesson(route);
   const next = nextTajweedLesson(document, lesson.slug);
+  const chapter = document.sections.find((section) => section.color && section.lessons.includes(lesson.slug));
   const format = new Intl.NumberFormat(localeTag(route.locale));
 
   return (
@@ -85,6 +86,7 @@ export default async function TajweedLessonPage({ params }: { params: Promise<Ro
         courseVersion={document.course.version}
         lesson={lesson}
         target={document.targets[lesson.target]!}
+        chapter={chapter ? { title: chapter.title, color: chapter.color!, lessons: chapter.lessons } : null}
         reviewPending={document.course.review_status === "pending_teacher_review"}
         nextLesson={next ? { slug: next.slug, title: next.title } : null}
         // The rule step shows them above the explanation, as the app does; the video remembers

@@ -17,6 +17,7 @@ import '../courses/course_notes_view.dart';
 import '../courses/course_sources.dart';
 import '../courses/lesson_media_view.dart';
 import '../courses/lesson_video_player.dart';
+import '../tajweed/tajweed_rule_card.dart' show tajweedMixedText;
 import '../tajweed/tajweed_sheet.dart'
     show TajweedRuleDot, tajweedArabicStyle, tajweedBodyStyle, tajweedLabel;
 import 'tajweed_course_home_screen.dart'
@@ -25,6 +26,7 @@ import 'tajweed_course_models.dart';
 import 'tajweed_course_progress.dart';
 import 'tajweed_course_sound.dart';
 import 'tajweed_course_words.dart';
+import 'tajweed_lesson_simple.dart';
 
 /// One lesson of the tajweed course. Opens on [stepSlug] once the lesson has
 /// it, otherwise on the saved step of an unfinished lesson.
@@ -499,12 +501,16 @@ class _TajweedLessonPlayerState extends ConsumerState<TajweedLessonPlayer>
   @override
   Widget build(BuildContext context) {
     final lesson = widget.lesson;
+    final chapter = widget.document.sectionOf(lesson);
     return Scaffold(
       appBar: IqroTopBar(title: lesson.title),
       body: SafeArea(
         top: false,
         child: _completed
             ? _CompletedView(
+                lesson: lesson,
+                target: widget.document.target(lesson),
+                chapter: _chapterProgress(chapter),
                 next: widget.document.nextLesson(lesson.slug),
                 onNext: (next) =>
                     context.pushReplacement(tajweedLessonPath(next.slug)),
@@ -516,6 +522,7 @@ class _TajweedLessonPlayerState extends ConsumerState<TajweedLessonPlayer>
                   ValueListenableBuilder<int>(
                     valueListenable: _pager.index,
                     builder: (context, index, _) => _StepHeader(
+                      chapter: chapter,
                       label: context.l10n.tajweedCourseStepOf(
                         index + 1,
                         _steps.length,
@@ -564,6 +571,25 @@ class _TajweedLessonPlayerState extends ConsumerState<TajweedLessonPlayer>
     );
   }
 
+  /// The lesson's chapter and how much of it is done, this lesson included.
+  ({String title, int done, int total})? _chapterProgress(
+    TajweedCourseSection? chapter,
+  ) {
+    if (chapter == null || chapter.color == null) return null;
+    final progress = ref
+        .watch(tajweedCourseProgressProvider(widget.courseSlug))
+        .valueOrNull;
+    final lessons = widget.document.sectionLessons(chapter);
+    final done = lessons
+        .where(
+          (lesson) =>
+              lesson.slug == widget.lesson.slug ||
+              progress?.statusOf(lesson.slug) == TajweedLessonStatus.completed,
+        )
+        .length;
+    return (title: chapter.title, done: done, total: lessons.length);
+  }
+
   Widget _page(BuildContext context, String slug) {
     final document = widget.document;
     final lesson = widget.lesson;
@@ -575,6 +601,9 @@ class _TajweedLessonPlayerState extends ConsumerState<TajweedLessonPlayer>
         lesson: lesson,
         target: target,
         pendingReview: document.pendingReview,
+        example: _loading || _failed ? null : _shown.firstOrNull,
+        examplesLoading: _loading,
+        sound: _sound,
       );
     }
     if (slug == 'how') return _HowPage(lesson: lesson);
@@ -610,6 +639,7 @@ class _TajweedLessonPlayerState extends ConsumerState<TajweedLessonPlayer>
       number: number,
       total: _shown.length,
       target: target,
+      simple: lesson.simple,
       sound: _sound,
       onMore: last && _cursor != null ? _moreExamples : null,
       moreLoading: _moreLoading,
@@ -620,8 +650,14 @@ class _TajweedLessonPlayerState extends ConsumerState<TajweedLessonPlayer>
 
 /// «Step N of M» over a bar; screen readers hear it as the step changes.
 class _StepHeader extends StatelessWidget {
-  const _StepHeader({required this.label, required this.value});
+  const _StepHeader({
+    required this.chapter,
+    required this.label,
+    required this.value,
+  });
 
+  /// Named over the step, with its colour, once the server sends chapters.
+  final TajweedCourseSection? chapter;
   final String label;
   final double value;
 
@@ -632,11 +668,30 @@ class _StepHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Semantics(
         liveRegion: true,
-        label: label,
+        label: chapter?.color == null ? label : '${chapter!.title}. $label',
         excludeSemantics: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
+            if (chapter case TajweedCourseSection(:final color?, :final title))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  children: <Widget>[
+                    TajweedRuleDot(color),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        title,
+                        key: const ValueKey('tajweed-course-chapter'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelLarge,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             Text(
               label,
               key: const ValueKey('tajweed-course-step-label'),
@@ -737,9 +792,12 @@ List<Widget> _lessonText(
 
 /// The target's colour dot and name; the Arabic name when it is another.
 class _TargetHeading extends StatelessWidget {
-  const _TargetHeading({required this.target});
+  const _TargetHeading({required this.target, this.plainName});
 
   final TajweedCourseTarget target;
+
+  /// The rule in plain words, over its term; null from a server before them.
+  final String? plainName;
 
   @override
   Widget build(BuildContext context) {
@@ -747,6 +805,17 @@ class _TargetHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
+        if (plainName case final plain? when plain != target.name)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: tajweedMixedText(
+              plain,
+              key: const ValueKey('tajweed-course-plain-name'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
         Row(
           children: <Widget>[
             TajweedRuleDot(target.color),
@@ -784,6 +853,9 @@ class _IntroPage extends StatelessWidget {
     required this.lesson,
     required this.target,
     required this.pendingReview,
+    required this.example,
+    required this.examplesLoading,
+    required this.sound,
   });
 
   /// Keeps the video's position, under `courses.position.<courseSlug>`.
@@ -792,6 +864,11 @@ class _IntroPage extends StatelessWidget {
   final TajweedCourseLesson lesson;
   final TajweedCourseTarget target;
   final bool pendingReview;
+
+  /// «What it looks like»: the first example of the lesson, once it is here.
+  final TajweedCourseExample? example;
+  final bool examplesLoading;
+  final TajweedCourseSound sound;
 
   @override
   Widget build(BuildContext context) {
@@ -821,19 +898,43 @@ class _IntroPage extends StatelessWidget {
           ),
         _stepTitle(context, context.l10n.tajweedCourseRule),
         const SizedBox(height: 10),
-        _TargetHeading(target: target),
+        _TargetHeading(target: target, plainName: lesson.simple?.name),
         const SizedBox(height: 14),
-        ..._lessonText(context, lesson.explanationBlocks, lesson.explanation),
-        if (lesson.letters.trim().isNotEmpty) ...<Widget>[
-          const SizedBox(height: 4),
-          tajweedLabel(context, context.l10n.tajweedCourseLetters),
-          Text(
-            lesson.letters,
-            key: const ValueKey('tajweed-course-letters'),
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.rtl,
-            style: tajweedArabicStyle(context, 34),
+        if (lesson.simple case final simple?) ...<Widget>[
+          // For a beginner: what to do, when, and what it looks like; the
+          // full explanation waits under «Detailed explanation».
+          TajweedWhatToDo(simple: simple, color: target.color),
+          const SizedBox(height: 10),
+          TajweedWhen(
+            simple: simple,
+            letters: lesson.letters,
+            color: target.color,
           ),
+          if (example != null || examplesLoading) ...<Widget>[
+            const SizedBox(height: 10),
+            _LooksBlock(example: example, target: target, sound: sound),
+          ],
+          const SizedBox(height: 4),
+          TajweedDetails(
+            children: _lessonText(
+              context,
+              lesson.explanationBlocks,
+              lesson.explanation,
+            ),
+          ),
+        ] else ...<Widget>[
+          ..._lessonText(context, lesson.explanationBlocks, lesson.explanation),
+          if (lesson.letters.trim().isNotEmpty) ...<Widget>[
+            const SizedBox(height: 4),
+            tajweedLabel(context, context.l10n.tajweedCourseLetters),
+            Text(
+              lesson.letters,
+              key: const ValueKey('tajweed-course-letters'),
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: tajweedArabicStyle(context, 34),
+            ),
+          ],
         ],
         if (pendingReview) ...<Widget>[
           const SizedBox(height: 16),
@@ -842,6 +943,70 @@ class _IntroPage extends StatelessWidget {
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// «What it looks like»: one word of the Quran with the rule's letters in
+/// colour, and its sound.
+class _LooksBlock extends StatelessWidget {
+  const _LooksBlock({
+    required this.example,
+    required this.target,
+    required this.sound,
+  });
+
+  /// Null while the examples load.
+  final TajweedCourseExample? example;
+  final TajweedCourseTarget target;
+  final TajweedCourseSound sound;
+
+  @override
+  Widget build(BuildContext context) {
+    final example = this.example;
+    return TajweedRuleBlock(
+      label: context.l10n.tajweedCourseLooks,
+      children: <Widget>[
+        if (example == null)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: SizedBox.square(
+                dimension: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          )
+        else ...<Widget>[
+          Text.rich(
+            tajweedOccurrenceSpan(example, example.occurrences.first, target),
+            key: const ValueKey('tajweed-course-looks'),
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            // Room for the marks under the letters.
+            style: tajweedArabicStyle(context, 36).copyWith(height: 2.1),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.tajweedCourseAyahReference(
+              example.surah,
+              example.ayah,
+            ),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          TajweedCourseSoundControls(
+            sound: sound,
+            example: example,
+            occurrence: example.occurrences.first,
+            part: 'intro',
+            wholeAyah: false,
+            keyPrefix: 'tajweed-course-intro',
+            listenLabel: context.l10n.tajweedCourseHear,
           ),
         ],
       ],
@@ -933,6 +1098,7 @@ class _ExamplePage extends StatelessWidget {
     required this.number,
     required this.total,
     required this.target,
+    required this.simple,
     required this.sound,
     required this.onMore,
     required this.moreLoading,
@@ -943,6 +1109,9 @@ class _ExamplePage extends StatelessWidget {
   final int number;
   final int total;
   final TajweedCourseTarget target;
+
+  /// Gives the «listen for» line; null from a server before plain texts.
+  final TajweedLessonSimple? simple;
   final TajweedCourseSound sound;
 
   /// «More examples», on the last example while there are more.
@@ -974,6 +1143,10 @@ class _ExamplePage extends StatelessWidget {
           style: tajweedArabicStyle(context, 36).copyWith(height: 2.1),
         ),
         const SizedBox(height: 8),
+        if (simple case final simple?) ...<Widget>[
+          TajweedListenHint(simple: simple, color: target.color),
+          const SizedBox(height: 10),
+        ],
         TajweedCourseSoundControls(
           sound: sound,
           example: example,
@@ -1149,12 +1322,21 @@ class _FindPage extends StatelessWidget {
 /// all lessons.
 class _CompletedView extends StatelessWidget {
   const _CompletedView({
+    required this.lesson,
+    required this.target,
+    required this.chapter,
     required this.next,
     required this.onNext,
     required this.onPractice,
     required this.onAllLessons,
   });
 
+  final TajweedCourseLesson lesson;
+  final TajweedCourseTarget target;
+
+  /// The lesson's chapter and how many of its lessons are done; null from a
+  /// server before chapters.
+  final ({String title, int done, int total})? chapter;
   final TajweedCourseLesson? next;
   final ValueChanged<TajweedCourseLesson> onNext;
   final VoidCallback onPractice;
@@ -1189,6 +1371,39 @@ class _CompletedView extends StatelessWidget {
                   style: theme.textTheme.headlineSmall,
                 ),
               ),
+              if (lesson.simple case final simple?) ...<Widget>[
+                const SizedBox(height: 16),
+                TajweedLearnedBadge(simple: simple, target: target),
+              ],
+              if (chapter case final chapter?) ...<Widget>[
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    if (chapter.done == chapter.total)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 6),
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          size: 18,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    Flexible(
+                      child: Text(
+                        context.l10n.tajweedCourseChapterOf(
+                          chapter.title,
+                          chapter.done,
+                          chapter.total,
+                        ),
+                        key: const ValueKey('tajweed-course-chapter-count'),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 24),
               if (next != null) ...<Widget>[
                 FilledButton.icon(
