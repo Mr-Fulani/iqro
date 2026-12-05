@@ -166,6 +166,11 @@ void main() {
       expect(reader.surah, 3);
       expect(reader.initialAyah, 7);
       expect(find.text('Али Имран'), findsOneWidget);
+      // The other surah opens anew, at its ayah: nothing of the one left.
+      expect(
+        top(tester, find.byKey(const ValueKey('reader-ayah-7'))),
+        inInclusiveRange(0, 120),
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -212,6 +217,10 @@ void main() {
       final reader = tester.widget<ReaderScreen>(find.byType(ReaderScreen));
       expect(reader.surah, 3);
       expect(reader.initialAyah, 7);
+      expect(
+        top(tester, find.byKey(const ValueKey('reader-ayah-7'))),
+        inInclusiveRange(0, 120),
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -1378,8 +1387,9 @@ Future<_App> _pump(
     routes: <RouteBase>[
       GoRoute(
         path: '/reader/:surah',
+        // Keyed by the surah, as in the app's router.
         builder: (context, state) => ReaderScreen(
-          key: state.pageKey,
+          key: ValueKey<int>(int.parse(state.pathParameters['surah']!)),
           surah: int.parse(state.pathParameters['surah']!),
           initialAyah: int.parse(state.uri.queryParameters['ayah'] ?? '1'),
         ),

@@ -158,10 +158,14 @@ GoRouter createRouter({required bool onboardingComplete}) {
       GoRoute(
         path: '/reader/:surah',
         pageBuilder: (context, state) {
+          final surah = int.tryParse(state.pathParameters['surah'] ?? '') ?? 1;
           final child = AudioNavigationBoundary(
             section: AudioNavigationSection.quran,
             child: ReaderScreen(
-              surah: int.tryParse(state.pathParameters['surah'] ?? '') ?? 1,
+              // `replace` keeps the page: another surah is a reader of its
+              // own, with none of the place and translations of the one left.
+              key: ValueKey<int>(surah),
+              surah: surah,
               initialAyah:
                   int.tryParse(state.uri.queryParameters['ayah'] ?? '') ?? 1,
               savesReadingPlace:
