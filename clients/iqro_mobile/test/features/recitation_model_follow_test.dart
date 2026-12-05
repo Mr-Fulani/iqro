@@ -249,6 +249,201 @@ void main() {
     );
   });
 
+  group('a reader who begins again', () {
+    // Words as long as the text's: six sounds each, and a short word of
+    // two that stands twice, as «مِن» and «وَ» do.
+    const long = <List<int>>[
+      <int>[2, 3, 4, 5, 8, 9],
+      <int>[10, 11, 12, 13, 14, 15],
+      <int>[16, 17, 20, 21, 22, 23],
+      <int>[24, 25, 27, 28, 2, 10],
+      <int>[3, 11, 4, 12, 5, 13],
+      <int>[8, 14, 9, 15, 16, 20],
+      <int>[21, 2, 22, 3, 23, 4],
+    ];
+    const short = <int>[6, 7];
+    final twice = <List<int>>[
+      long[0], short, long[1], short, long[2], long[3], long[4], //
+    ];
+    RecitationFollowCore core(List<List<int>> words) {
+      final sounds = <int>[];
+      final spans = <(int, int)>[];
+      for (final word in words) {
+        spans.add((sounds.length, sounds.length + word.length));
+        sounds.addAll(word);
+      }
+      return RecitationFollowCore(
+        RecitationPassage(<ExpectedAyah>[
+          ExpectedAyah(
+            Uint8List.fromList(sounds),
+            spans,
+            <(int, int, int, int, int)>[],
+          ),
+        ]),
+      );
+    }
+
+    // The words at [order] said one after another; -n is n counts of
+    // silence.
+    List<int> said(List<List<int>> words, List<int> order) => <int>[
+      for (final at in order)
+        if (at < 0) ...List<int>.filled(-at, 0) else ...words[at],
+      0, 0, 0, //
+    ];
+
+    test('a word said three times, then the next: w1 w2 w3 w3 w3 w4. No '
+        'mistake on the next word, and the place is on the word said', () {
+      for (final pause in <int>[0, 3]) {
+        final follower = core(long);
+        final seen = _follow(
+          follower,
+          said(long, <int>[
+            0, 1, 2, //
+            if (pause > 0) -pause, 2,
+            if (pause > 0) -pause, 2,
+            if (pause > 0) -pause, 3, 4,
+          ]),
+        );
+        expect(seen, <String>[
+          'on 0', 'on 1', 'on 2', 'on 2', 'on 2', 'on 3', 'on 4', //
+        ], reason: 'pause $pause');
+        expect(follower.next, 5);
+      }
+    });
+
+    test('a long word said again and again is no word left out, though '
+        'sounds of a later word are in it', () {
+      final words = <List<int>>[
+        long[0],
+        <int>[...long[1], ...long[2]],
+        <int>[...long[3], ...long[4]],
+        long[5],
+        long[6],
+      ];
+      final follower = core(words);
+      final seen = _follow(follower, said(words, <int>[0, 1, 1, 1, 2, 3]));
+      expect(seen.where((e) => e.startsWith('miss')), isEmpty);
+      expect(follower.next, 4);
+    });
+
+    test('a short word said again has twice its letters, and none put '
+        'in', () {
+      final follower = core(twice);
+      final seen = _follow(follower, said(twice, <int>[0, 1, 1, 1, 2, 3, 3]));
+      expect(seen.where((e) => e.startsWith('miss')), isEmpty);
+      expect(follower.next, 4);
+    });
+
+    test('three words back, then on: w1 w2 w3 w4 | w2 w3 w4 w5. The place '
+        'goes back to the word begun from and follows from there', () {
+      for (final pause in <int>[0, 4]) {
+        final follower = core(long);
+        final seen = _follow(
+          follower,
+          said(long, <int>[0, 1, 2, 3, if (pause > 0) -pause, 1, 2, 3, 4, 5]),
+        );
+        expect(seen, <String>[
+          'on 0', 'on 1', 'on 2', 'on 3', //
+          'on 1', 'on 2', 'on 3', 'on 4', 'on 5',
+        ], reason: 'pause $pause');
+        expect(follower.next, 6);
+      }
+    });
+
+    test('begun again twice over, and from the start of the ayah', () {
+      final follower = core(long);
+      final seen = _follow(
+        follower,
+        said(long, <int>[0, 1, 2, 3, -4, 2, 3, -4, 2, 3, 4, -4, 0, 1, 2, 3, 4]),
+      );
+      expect(seen.where((e) => e.startsWith('miss')), isEmpty);
+      expect(seen.sublist(4), <String>[
+        'on 2', 'on 3', 'on 2', 'on 3', 'on 4', //
+        'on 0', 'on 1', 'on 2', 'on 3', 'on 4',
+      ]);
+      expect(follower.next, 5);
+    });
+
+    test('of two places with the same short word, the one the next word '
+        'tells is gone back to; the short word alone moves nothing', () {
+      // Read to the fifth word; begun again from the second short word.
+      final near = core(twice);
+      final nearSeen = _follow(
+        near,
+        said(twice, <int>[0, 1, 2, 3, 4, -4, 3, 4, 5, 6]),
+      );
+      expect(nearSeen.where((e) => e.startsWith('miss')), isEmpty);
+      expect(nearSeen.sublist(5), <String>['on 4', 'on 5', 'on 6']);
+      expect(near.next, 7);
+      // From the first.
+      final far = core(twice);
+      final farSeen = _follow(
+        far,
+        said(twice, <int>[0, 1, 2, 3, 4, -4, 1, 2, 3, 4, 5, 6]),
+      );
+      expect(farSeen.where((e) => e.startsWith('miss')), isEmpty);
+      expect(farSeen.sublist(5), <String>[
+        'on 2', 'on 3', 'on 4', 'on 5', 'on 6', //
+      ]);
+      // The short word by itself, then on with the text: the place did
+      // not go back to either of its two.
+      final alone = core(twice);
+      final aloneSeen = _follow(
+        alone,
+        said(twice, <int>[0, 1, 2, 3, 4, -4, 1, 5, 6]),
+      );
+      expect(aloneSeen, <String>[
+        'on 0', 'on 1', 'on 2', 'on 3', 'on 4', 'on 5', 'on 6', //
+      ]);
+    });
+
+    test('a word left out after going back is a mistake on that word', () {
+      final follower = core(long);
+      final whys = <FollowWhy>[];
+      final seen = _follow(
+        follower,
+        said(long, <int>[0, 1, 2, 3, -4, 1, 3, 4, 5]),
+        whys,
+      );
+      expect(seen.sublist(4), <String>['on 1', 'miss 2']);
+      expect(whys, <FollowWhy>[FollowWhy.skipped]);
+      expect(follower.next, 2);
+    });
+
+    test('a word in red stays red while the reader reads again from '
+        'before it, and is read when he comes to it', () {
+      final follower = core(long);
+      // The third word left out; then from the second word on.
+      final seen = _follow(
+        follower,
+        said(long, <int>[0, 1, 3, 4, -4, 1, 2, 3, 4]),
+      );
+      expect(seen, <String>[
+        'on 0', 'on 1', 'miss 2', 'on 2', 'on 3', 'on 4', //
+      ]);
+      expect(follower.wrong, isFalse);
+      // Left out again on the way, it is still waited on.
+      final again = core(long);
+      final seenAgain = _follow(
+        again,
+        said(long, <int>[0, 1, 3, 4, -4, 1, 3, 4]),
+      );
+      expect(seenAgain, <String>['on 0', 'on 1', 'miss 2']);
+      expect(again.wrong, isTrue);
+      expect(again.next, 2);
+    });
+
+    test('speech that is none of the words before is a mistake still', () {
+      final follower = core(long);
+      final seen = _follow(follower, <int>[
+        ...long[0], ...long[1], //
+        30, 31, 36, 37, 30, 31, 36, 37, 30, 31, 36, 37, 0, 0, 0,
+      ]);
+      expect(seen, contains('miss 2'));
+      expect(follower.next, 2);
+    });
+  });
+
   group('silence', () {
     // Ten seconds: the reader's voice, then nothing.
     Float32List loudness() => Float32List(3000)

@@ -235,7 +235,18 @@ const _settle = 10; // frames a word has been over before it is final
 const _stallSounds = 10; // sounds of other speech that are a mistake
 const _skipSounds = 3; // sounds of a later word that are a word left out
 const _alikeSounds = 5; // … of one that begins as the word expected
-const _backSounds = 6; // … that may be two words read again
+const _backSounds = 6; // … that may be words read again
+const _backWords = 10; // words before the place a reader may go back to
+// Beginning again from a word said before: less than a sound passed over
+// costs, so a word said twice is that, not a word with sounds put in.
+const _againPrice = -8.0;
+// … and, of words that are the same, from the nearest: each word further
+// back costs this much more.
+const _furtherBack = -.5;
+// By how much a word read again must fit better than a word left out or
+// said as another does, to be taken for that by itself: more than leaving
+// a word out costs.
+const _clearlyBetter = 15.0;
 const _pauseFrames = 10; // frames of silence that are a stop
 const _qalqalah = 38; // ڇ
 const _nun = 25;
@@ -259,7 +270,16 @@ const _sureSound = -.36; // log .7: the model is sure of what it hears
 const _never = -1e30;
 
 class _Path {
-  _Path(this.lo, this.frame, this.best, this.other, this.skips, this.endOther);
+  _Path(
+    this.lo,
+    this.frame,
+    this.best,
+    this.other,
+    this.skips,
+    this.endOther,
+    this.again,
+    this.score,
+  );
 
   /// First sound of the slice, in the passage.
   final int lo;
@@ -279,6 +299,13 @@ class _Path {
 
   /// The word before which the path ends in other speech, or null.
   final int? endOther;
+
+  /// The frame the reader last began again from an earlier word on, when
+  /// the path may do so; null when it does not.
+  final int? again;
+
+  /// How well the path fits what was heard: the more, the better.
+  final double score;
 }
 
 /// Follows a reader through a [RecitationPassage], strictly: the place
@@ -452,6 +479,22 @@ class RecitationFollowCore {
             alike ? _alikeSounds : _skipSounds,
             passage.wordEnd[word] - passage.wordStart[word],
           )) {
+        // Unless the words before, read again, are what is heard: a long
+        // word said again has sounds of a later word in it, here and
+        // there.
+        if (!wrong &&
+            _stall(
+                  lp,
+                  from,
+                  <int>[0, last],
+                  first,
+                  events,
+                  mistake: false,
+                  beats: path.score,
+                ) !=
+                null) {
+          return events;
+        }
         _miss(events, why: FollowWhy.skipped);
         _dropTo(first + from + _lastFrame(path) + 1);
       }
@@ -588,7 +631,7 @@ class RecitationFollowCore {
           }
         }
       }
-      final extra = checkAdded && whole && lastFrame >= 0 && firstFrame >= 0
+      var extra = checkAdded && whole && lastFrame >= 0 && firstFrame >= 0
           ? _added(
               path,
               lp,
@@ -607,6 +650,11 @@ class RecitationFollowCore {
                   : previousFrame + 1,
             )
           : null;
+      // The word said twice has twice its letters, and none put in.
+      if (extra != null &&
+          _saidAgain(lp, from + firstFrame, lastFrame - firstFrame + 1, word)) {
+        extra = null;
+      }
       final frameBefore = previousFrame;
       if (lastFrame >= 0) previousFrame = lastFrame;
       // The first word after silence has no word before it to vouch for
@@ -674,6 +722,24 @@ class RecitationFollowCore {
             'rejected word=$word other=$other bad=$bad '
             'omitted=$omitted extra=$extra',
           );
+          // Unless the words before, read again, are what is heard, and
+          // fit it better than this word does with its wrong sounds: a
+          // word read again has sounds of the next one in it, its vowels
+          // if no more.
+          if (!fresh &&
+              !wrong &&
+              _stall(
+                    lp,
+                    from,
+                    <int>[0, last],
+                    first,
+                    events,
+                    mistake: false,
+                    beats: path.score,
+                  ) !=
+                  null) {
+            return events;
+          }
           _sound = start;
           _bad = 0;
           // Even as the first word read, when it is this word that was
@@ -742,16 +808,14 @@ class RecitationFollowCore {
     if (stalled != null && stalled == next) {
       final other = path.other[next] ?? const <int>[];
       final sounds = _soundsIn(lp, from, other);
-      if (sounds >= _stallSounds) {
-        if (fresh || wrong) {
-          _dropTo(first + from + other.last - 4);
-        } else {
-          _stall(lp, from, other, first, events, mistake: true);
-        }
-      } else if (sounds >= _backSounds && !fresh && !wrong) {
-        // Too little to call a mistake, enough to be two short words
-        // read again.
-        _stall(lp, from, other, first, events, mistake: false);
+      if (sounds >= _backSounds && !fresh && !wrong) {
+        // From ten sounds on it may be a mistake; fewer are enough to be
+        // words read again.
+        _stall(lp, from, other, first, events, mistake: sounds >= _stallSounds);
+      } else if (sounds >= _stallSounds) {
+        // A word waited on in red stays so until it is read: what is said
+        // meanwhile, words from before too, moves nothing.
+        _dropTo(first + from + other.last - 4);
       }
     } else if (midWord &&
         _sound == soundBefore &&
@@ -1145,20 +1209,67 @@ class RecitationFollowCore {
     return sounds;
   }
 
-  /// Other speech where the next word should be: the last word said
-  /// again (no mistake), two words from before (the reader went back), or
-  /// a mistake.
-  void _stall(
+  /// The [count] frames from [from] are [word] begun more than once, the
+  /// last time read whole, and nothing else: a reader who says a word
+  /// again, or stumbles on it and begins it again.
+  bool _saidAgain(Float32List lp, int from, int count, int word) {
+    final start = passage.wordStart[word];
+    final end = passage.wordEnd[word];
+    final all = _align(
+      lp,
+      from,
+      count,
+      start,
+      prior: false,
+      boundary: true,
+      skip: false,
+      again: true,
+      until: word + 1,
+    );
+    final since = all.again;
+    if (since == null || all.other.isNotEmpty) return false;
+    final path = _align(
+      lp,
+      from + since,
+      count - since,
+      start,
+      prior: false,
+      boundary: true,
+      skip: false,
+      until: word + 1,
+    );
+    for (var i = start; i < end; i++) {
+      if (path.frame[i - path.lo] < 0
+          ? !passage.optional[i]
+          : _unfit(path, i)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// Other speech where the next word should be: words read before, said
+  /// again (no mistake), or a mistake. A reader who stops begins again a
+  /// few words back, and may do so more than once: what he read last tells
+  /// where he is. Six sounds of words read again in a row take the place
+  /// back to after them; fewer do so only when they end with the last
+  /// word read, as a short word («مِن», «وَ») stands in many places. He may
+  /// go back as far as [_backWords] words: to the start of most ayahs,
+  /// and not so far that the same words are met again and again.
+  /// Whether the place went back; null when the words before fit what is
+  /// heard no better than [beats], and nothing was done.
+  bool? _stall(
     Float32List lp,
     int from,
     List<int> other,
     int first,
     List<FollowEvent> events, {
     required bool mistake,
+    double? beats,
   }) {
     var back = next;
     var words = 0;
-    while (back > 0 && words < 10) {
+    while (back > 0 && words < _backWords) {
       back -= 1;
       if (!passage.silent(back)) words += 1;
     }
@@ -1166,13 +1277,16 @@ class RecitationFollowCore {
     final count = other.last - begin + 1;
     final drop = first + from + other.last - 4;
     if (passage.wordStart[back] >= passage.wordStart[next]) {
+      if (beats != null) return null;
       if (mistake) {
         _miss(events);
         _dropTo(drop);
       }
-      return;
+      return false;
     }
-    final path = _align(
+    // All of it, with every time the reader began again; then what he
+    // read since the last time, by itself.
+    final all = _align(
       lp,
       from + begin,
       count,
@@ -1181,57 +1295,124 @@ class RecitationFollowCore {
       boundary: true,
       skip: false,
       anyStart: true,
+      again: true,
       until: next,
     );
+    if (beats != null && all.score <= beats) return null;
+    final since = all.again ?? 0;
+    final path = since == 0
+        ? all
+        : _align(
+            lp,
+            from + begin + since,
+            count - since,
+            passage.wordStart[back],
+            prior: false,
+            boundary: true,
+            skip: false,
+            anyStart: true,
+            until: next,
+          );
+    // The last word read before the place.
+    var before = next - 1;
+    while (before > back && passage.silent(before)) {
+      before -= 1;
+    }
     int? firstRead;
     int? lastRead;
+    // Sounds of the words read again.
+    var sounds = 0;
+    // A word begun and not yet read whole: the first after the words
+    // read again, or the only one.
+    int? going;
     for (var word = back; word < next; word++) {
       if (passage.silent(word)) continue;
+      final start = passage.wordStart[word];
+      final end = passage.wordEnd[word];
       var bad = 0;
       var done = true;
-      for (var i = passage.wordStart[word]; i < passage.wordEnd[word]; i++) {
+      var said = 0;
+      for (var i = start; i < end; i++) {
         if (path.frame[i - path.lo] < 0) {
           if (passage.optional[i]) continue;
           done = false;
           break;
         }
+        said += 1;
         if (_unfit(path, i)) bad += 1;
       }
+      // A short word has no sound to spare.
       final read =
           done &&
           bad <=
-              _allowedBad(passage.wordEnd[word] - passage.wordStart[word]) -
-                  (passage.wordEnd[word] - passage.wordStart[word] < 4 ? 1 : 0);
+              math.max(0, _allowedBad(end - start) - (end - start < 4 ? 1 : 0));
       if (read) {
         firstRead ??= word;
         lastRead = word;
-      } else if (firstRead != null) {
-        break;
+        sounds += said;
+        going = null;
+        continue;
       }
+      if (said >= 2 && bad == 0) going = word;
+      if (firstRead != null) break;
     }
-    if (firstRead != null && lastRead! > firstRead) {
-      // Back to after the words read again.
+    // Six sounds of words read again, in a row: «وَمَا» alone is in too
+    // many places. One word by itself only when a word left out or said
+    // as another does not fit nearly as well ([beats]): of two places
+    // that have the same word, the one ahead is then as likely as the one
+    // behind.
+    final sure =
+        firstRead != null &&
+        sounds >= _backSounds &&
+        (lastRead! > firstRead ||
+            beats == null ||
+            all.score > beats + _clearlyBetter);
+    if (firstRead != null && (sure || lastRead == before)) {
+      // On from after the words read again: the frames after them are the
+      // next word's.
+      var frame = 0;
+      for (
+        var i = passage.wordStart[lastRead!];
+        i < passage.wordEnd[lastRead];
+        i++
+      ) {
+        frame = math.max(frame, path.frame[i - path.lo]);
+      }
       next = lastRead + 1;
       _sound = passage.wordEnd[lastRead];
+      _heard = null;
       _bad = 0;
-      _shown = null;
       _passSilent();
-      _frame = drop;
-      events.add(FollowPlace(lastRead));
-    } else if (!mistake) {
-      return;
-    } else if (firstRead != null && lastRead == next - 1) {
-      _dropTo(drop);
-    } else {
+      _frame = first + from + begin + since + frame + 1;
+      if (sure || _shown != lastRead) {
+        _shown = lastRead;
+        events.add(FollowPlace(lastRead));
+      }
+      return true;
+    }
+    if (beats != null) {
+      // Not yet words read again, and may be: the last word begun again,
+      // or a word from before with the next one begun after it.
+      return (firstRead == null ? going == before : going != null)
+          ? false
+          : null;
+    }
+    // Speech that is none of the words before, as far as it goes.
+    final strange = _soundsIn(lp, from + begin, <int>[
+      for (final frames in all.other.values) ...frames,
+    ]);
+    if (mistake && strange >= _backSounds) {
       _miss(events);
       _dropTo(drop);
     }
+    return false;
   }
 
   /// The best path of [count] frames from [from] over the text from sound
   /// [lo]; it may end anywhere. Before each word there may be speech that
   /// is not the text; with [skip], words may be left out; with [anyStart]
-  /// the path begins with any word.
+  /// the path begins with any word; with [again], the reader may break off
+  /// anywhere and begin again from the word he is in or one before it.
   _Path _align(
     Float32List lp,
     int from,
@@ -1241,12 +1422,13 @@ class RecitationFollowCore {
     required bool boundary,
     required bool skip,
     bool anyStart = false,
+    bool again = false,
     int? until,
   }) {
     final sounds = passage.sounds;
     var hi = math.min(sounds.length, lo + _ahead);
     if (until != null) {
-      hi = passage.wordStart[until];
+      hi = until < passage.words ? passage.wordStart[until] : sounds.length;
     } else if (hi < sounds.length) {
       hi = passage.wordEnd[passage.wordOf[hi - 1]];
     }
@@ -1278,7 +1460,7 @@ class RecitationFollowCore {
     }
     if (anyStart) {
       for (var j = 0; j < starts.length; j++) {
-        score[lattice + j] = 0;
+        score[lattice + j] = (starts.length - 1 - j) * _furtherBack;
       }
     } else if (boundary && starts.isNotEmpty) {
       score[lattice] = 0;
@@ -1294,8 +1476,20 @@ class RecitationFollowCore {
       }
     }
     final optional = passage.optional;
+    // Per sound: the best state of the sounds after it, to begin again from.
+    final later = Int32List(again ? length + 1 : 0);
     for (var t = 0; t < count; t++) {
       final row = (from + t) * recitationClasses;
+      if (again) {
+        later[length] = 0;
+        var state = -1;
+        for (var i = length - 1; i >= 0; i--) {
+          later[i] = state;
+          for (final s in <int>[2 * i + 1, 2 * i + 2]) {
+            if (state < 0 || score[s] > score[state]) state = s;
+          }
+        }
+      }
       // A frame on which the model hears a sound, however unsure of it,
       // is no silence: passing over it costs what a wrong sound does.
       // What the model writes on the frame; 0 is nothing.
@@ -1342,6 +1536,16 @@ class RecitationFollowCore {
                 best = jump;
                 source = lattice + k;
               }
+            }
+          }
+          if (again && later[i] >= 0) {
+            final begun =
+                score[later[i]] +
+                _againPrice +
+                (starts.length - 1 - j) * _furtherBack;
+            if (begun > best) {
+              best = begun;
+              source = later[i];
             }
           }
         }
@@ -1433,6 +1637,8 @@ class RecitationFollowCore {
     final other = <int, List<int>>{};
     final skips = <(int, int, int)>[];
     final endOther = state >= lattice ? wordIds[state - lattice] : null;
+    final fit = score[state];
+    int? began;
     for (var t = count - 1; t >= 0; t--) {
       if (state >= lattice) {
         (other[wordIds[state - lattice]] ??= <int>[]).add(t);
@@ -1443,6 +1649,10 @@ class RecitationFollowCore {
         if (value > best[i]) best[i] = value;
       }
       final source = back[t * states + state];
+      // Only beginning again goes from a later sound to a word's first.
+      if (state < lattice && source < lattice && source > state + 1) {
+        began ??= t;
+      }
       if (source >= lattice && state < lattice) {
         final to = wordAt[state ~/ 2];
         if (to != source - lattice) {
@@ -1454,6 +1664,15 @@ class RecitationFollowCore {
     for (final frames in other.values) {
       frames.sort();
     }
-    return _Path(lo, frame, best, other, skips.reversed.toList(), endOther);
+    return _Path(
+      lo,
+      frame,
+      best,
+      other,
+      skips.reversed.toList(),
+      endOther,
+      began,
+      fit,
+    );
   }
 }
