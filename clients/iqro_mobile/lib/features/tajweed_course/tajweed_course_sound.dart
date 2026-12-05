@@ -128,6 +128,8 @@ class TajweedCourseSoundControls extends ConsumerWidget {
     required this.occurrence,
     required this.part,
     this.wholeAyah = true,
+    this.keyPrefix = 'tajweed-course',
+    this.listenLabel,
     super.key,
   });
 
@@ -138,6 +140,12 @@ class TajweedCourseSoundControls extends ConsumerWidget {
   /// Names the fragment's clip.
   final String part;
   final bool wholeAyah;
+
+  /// Tells the buttons of the rule step from those of an example.
+  final String keyPrefix;
+
+  /// «Listen» of the rule step; «Listen to the fragment» without it.
+  final String? listenLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -185,7 +193,7 @@ class TajweedCourseSoundControls extends ConsumerWidget {
                   children: <Widget>[
                     Expanded(
                       child: FilledButton.tonalIcon(
-                        key: const ValueKey('tajweed-course-listen'),
+                        key: ValueKey('$keyPrefix-listen'),
                         onPressed: active(fragmentId)
                             ? () => sound.stop(fragmentId)
                             : () => sound.play(
@@ -203,13 +211,13 @@ class TajweedCourseSoundControls extends ConsumerWidget {
                         label: Text(
                           active(fragmentId)
                               ? context.l10n.tajweedStop
-                              : context.l10n.tajweedListen,
+                              : listenLabel ?? context.l10n.tajweedListen,
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      key: const ValueKey('tajweed-course-slow'),
+                      key: ValueKey('$keyPrefix-slow'),
                       label: Text(context.l10n.tajweedSlow),
                       tooltip: context.l10n.tajweedSlowLabel,
                       selected: sound.slow,
@@ -225,7 +233,7 @@ class TajweedCourseSoundControls extends ConsumerWidget {
               if (whole != null)
                 Center(
                   child: TextButton.icon(
-                    key: const ValueKey('tajweed-course-play-ayah'),
+                    key: ValueKey('$keyPrefix-play-ayah'),
                     onPressed: active(ayahId)
                         ? () => sound.stop(ayahId)
                         : () => sound.play(

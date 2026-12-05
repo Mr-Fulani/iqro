@@ -490,6 +490,33 @@ void main() {
       );
     });
 
+    test('a copy kept before chapters is asked for again; without an answer '
+        'it still opens', () async {
+      final repository = TajweedCourseRepository(
+        remote: remote,
+        database: database,
+      );
+      remote.document = tajweedCourseDocumentBeforeChaptersJson();
+      expect((await repository.course('tajweed', 'ru')).hasChapters, isFalse);
+
+      remote.document = tajweedCourseDocumentJson();
+      final document = await repository.course('tajweed', 'ru');
+      expect(remote.documentRequests, hasLength(2));
+      expect(document.hasChapters, isTrue);
+      expect(document.lesson('izhar')!.simple!.name, 'Ясный нун');
+      await repository.course('tajweed', 'ru');
+      expect(remote.documentRequests, hasLength(2));
+
+      // The list answers, the document does not: the kept copy opens.
+      await database.writeCache(
+        'tajweed-course:tajweed:ru:2026-10-22',
+        tajweedCourseDocumentBeforeChaptersJson(),
+        maxAge: const Duration(days: 1),
+      );
+      remote.documentFails = true;
+      expect((await repository.course('tajweed', 'ru')).hasChapters, isFalse);
+    });
+
     test('keeps the pictures of the lessons with the document', () async {
       final kept = <List<LessonMedia>>[];
       remote.document = tajweedCourseDocumentWithMediaJson();
@@ -658,6 +685,7 @@ AuthSession _session(String userId, {String status = 'active'}) => AuthSession(
 
 class _FakeRemote implements TajweedCourseRemoteGateway {
   var offline = false;
+  var documentFails = false;
   var published = true;
   var listRequests = 0;
   final documentRequests = <String>[];
@@ -699,6 +727,7 @@ class _FakeRemote implements TajweedCourseRemoteGateway {
   Future<Object?> course(String slug, String language) async {
     documentRequests.add('$slug:$language');
     _check();
+    if (documentFails) throw const ApiException(message: 'offline');
     return document ?? tajweedCourseDocumentJson();
   }
 

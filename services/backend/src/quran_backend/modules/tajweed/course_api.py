@@ -1,6 +1,7 @@
 """Public read-only API of the tajweed course, shared by the app and the site.
 
-The course document is compiled at publication and stored per language;
+The course document is compiled at publication and stored per language, and
+served with the chapters and plain texts of `course_simple.py`;
 examples are picked from the published tajweed markup on request. ETag/304 and
 public caching come from PublicReadOnlyViewMixin.
 """
@@ -26,6 +27,7 @@ from quran_backend.modules.tajweed.course_examples import (
     MAX_OFFSET,
     lesson_examples,
 )
+from quran_backend.modules.tajweed.course_simple import with_beginner_view
 from quran_backend.modules.tajweed.models import (
     TAJWEED_COURSE_LANGUAGES,
     AyahTajweed,
@@ -172,7 +174,8 @@ class TajweedCourseDocumentView(PublicReadOnlyViewMixin, APIView):
         )
         if document is None:
             raise NotFound("Такого курса нет.")
-        return Response(document.payload)
+        # Chapters and plain texts are not part of a version: see course_simple.py.
+        return Response(with_beginner_view(document.payload))
 
 
 class TajweedLessonExamplesView(PublicReadOnlyViewMixin, APIView):

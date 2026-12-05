@@ -9,6 +9,7 @@ import '../../core/design_system/iqro_widgets.dart';
 import '../../core/theme/iqro_theme.dart';
 import '../courses/course_sources.dart';
 import '../tajweed/tajweed_sheet.dart' show TajweedRuleDot;
+import 'tajweed_course_chapters.dart';
 import 'tajweed_course_models.dart';
 import 'tajweed_course_progress.dart';
 
@@ -20,7 +21,8 @@ String tajweedLessonPath(String lesson) =>
 
 const tajweedPracticePath = '/tajweed/practice';
 
-/// Course home: progress and «Continue», then the sections with lesson cards.
+/// Course home: progress and «Continue», the practice, then the chapters;
+/// the chapter of the current lesson is open and shows its lessons as a path.
 class TajweedCourseHomeScreen extends ConsumerStatefulWidget {
   const TajweedCourseHomeScreen({
     this.courseSlug = tajweedCourseSlug,
@@ -63,19 +65,35 @@ class _TajweedCourseHomeScreenState
   }
 }
 
-class _CourseContents extends ConsumerWidget {
+class _CourseContents extends ConsumerStatefulWidget {
   const _CourseContents({required this.courseSlug, required this.document});
 
   final String courseSlug;
   final TajweedCourseDocument document;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_CourseContents> createState() => _CourseContentsState();
+}
+
+class _CourseContentsState extends ConsumerState<_CourseContents> {
+  /// Chapters the learner opened or closed; the others follow the current
+  /// lesson.
+  final _toggled = <String, bool>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final document = widget.document;
     final progress =
-        ref.watch(tajweedCourseProgressProvider(courseSlug)).valueOrNull ??
+        ref
+            .watch(tajweedCourseProgressProvider(widget.courseSlug))
+            .valueOrNull ??
         const TajweedCourseProgress();
     void open(TajweedCourseLesson lesson) =>
         context.push(tajweedLessonPath(lesson.slug));
+    final current = progress.resumeLesson(document);
+    final currentChapter = current == null
+        ? null
+        : document.sectionOf(current)?.slug;
     return IqroPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,22 +101,43 @@ class _CourseContents extends ConsumerWidget {
           _OverviewCard(document: document, progress: progress, onOpen: open),
           const SizedBox(height: 12),
           _PracticeCard(onOpen: () => context.push(tajweedPracticePath)),
+          if (document.hasChapters) const SizedBox(height: 12),
           for (final section in document.sections)
             if (document.sectionLessons(section) case final lessons
-                when lessons.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 24),
-              IqroSectionHeader(title: section.title),
-              const SizedBox(height: 10),
-              for (final lesson in lessons) ...<Widget>[
-                _LessonCard(
-                  lesson: lesson,
-                  target: document.target(lesson),
-                  status: progress.statusOf(lesson.slug),
-                  onTap: () => open(lesson),
-                ),
+                when lessons.isNotEmpty)
+              if (document.hasChapters) ...<Widget>[
                 const SizedBox(height: 10),
+                TajweedChapterCard(
+                  section: section,
+                  lessons: lessons,
+                  document: document,
+                  progress: progress,
+                  current: section.slug == currentChapter ? current : null,
+                  started: progress.lessons.isNotEmpty,
+                  open:
+                      _toggled[section.slug] ?? section.slug == currentChapter,
+                  onToggle: () => setState(
+                    () => _toggled[section.slug] =
+                        !(_toggled[section.slug] ??
+                            section.slug == currentChapter),
+                  ),
+                  onOpenLesson: open,
+                ),
+              ] else ...<Widget>[
+                // A server before chapters: the plain list of lessons.
+                const SizedBox(height: 24),
+                IqroSectionHeader(title: section.title),
+                const SizedBox(height: 10),
+                for (final lesson in lessons) ...<Widget>[
+                  _LessonCard(
+                    lesson: lesson,
+                    target: document.target(lesson),
+                    status: progress.statusOf(lesson.slug),
+                    onTap: () => open(lesson),
+                  ),
+                  const SizedBox(height: 10),
+                ],
               ],
-            ],
         ],
       ),
     );

@@ -6,7 +6,32 @@
 import 'dart:convert';
 import 'dart:io';
 
-Map<String, Object?> tajweedCourseDocumentJson() =>
+/// The trimmed document as the server sends it now: with the chapters of its
+/// sections and the plain texts of its lessons, taken from the example.
+Map<String, Object?> tajweedCourseDocumentJson() {
+  final example = tajweedCourseExampleDocumentJson();
+  Map<Object?, Map<String, Object?>> bySlug(String list) => {
+    for (final item in (example[list]! as List).cast<Map<String, Object?>>())
+      item['slug']: item,
+  };
+  final sections = bySlug('sections');
+  final lessons = bySlug('lessons');
+  final json = tajweedCourseDocumentBeforeChaptersJson();
+  for (final section
+      in (json['sections']! as List).cast<Map<String, Object?>>()) {
+    for (final field in ['color', 'glyph', 'summary']) {
+      section[field] = sections[section['slug']]![field];
+    }
+  }
+  for (final lesson
+      in (json['lessons']! as List).cast<Map<String, Object?>>()) {
+    lesson['simple'] = lessons[lesson['slug']]!['simple'];
+  }
+  return json;
+}
+
+/// The trimmed document of a server before chapters and plain texts.
+Map<String, Object?> tajweedCourseDocumentBeforeChaptersJson() =>
     jsonDecode(_document) as Map<String, Object?>;
 
 /// docs/tajweed/course-document.example.json itself, the file the site and

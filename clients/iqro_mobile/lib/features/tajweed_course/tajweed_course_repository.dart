@@ -179,14 +179,23 @@ class TajweedCourseRepository {
     }
 
     final cached = await _cachedDocument(slug, language, version);
-    if (cached != null) {
+    // The chapters come with the document but are not part of a version: a
+    // copy kept before the server had them is asked for again.
+    if (cached != null && cached.hasChapters) {
       await _rememberVersion(slug, language, version);
       // Pictures that did not arrive with the document are fetched now.
       _keepPictures(cached);
       return cached;
     }
 
-    final payload = await _remote.course(slug, language);
+    final Object? payload;
+    try {
+      payload = await _remote.course(slug, language);
+    } on Object {
+      // The copy without chapters still opens the course.
+      if (cached == null) rethrow;
+      return cached;
+    }
     final document = TajweedCourseDocument.fromJson(payload);
     if (document.course.slug != slug) {
       throw const FormatException('Tajweed document belongs to another course');

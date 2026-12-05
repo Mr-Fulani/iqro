@@ -15,6 +15,7 @@ from rest_framework.test import APIClient
 from quran_backend.modules.accounts.models import User
 from quran_backend.modules.tajweed.course import (
     TajweedCourseError,
+    compile_course_document,
     load_course_snapshot,
     missing_texts,
     validate_course_snapshot,
@@ -25,6 +26,15 @@ from quran_backend.modules.tajweed.course_publication import (
     import_tajweed_course,
     publish_tajweed_course,
     sign_tajweed_course,
+)
+from quran_backend.modules.tajweed.course_simple import (
+    CHAPTERS,
+    CLEAR_COLOR,
+    CLEAR_FAMILY,
+    LESSON_TEXTS,
+    lesson_simple,
+    target_rule,
+    with_beginner_view,
 )
 from quran_backend.modules.tajweed.markup import parse_tajweed_verse
 from quran_backend.modules.tajweed.models import (
@@ -39,6 +49,13 @@ from quran_backend.modules.tajweed.progress import merge_lessons
 from quran_backend.modules.tajweed.quran_foundation_sync import (
     VerseWords,
     sync_quran_foundation_tajweed,
+)
+from quran_backend.modules.tajweed.rules import RULES_BY_CODE
+from quran_backend.modules.tajweed.simple import (
+    FAMILIES_BY_CODE,
+    RULE_COUNTS,
+    RULE_FAMILY,
+    SIMPLE_TEXTS,
 )
 from quran_backend.modules.website.models import AllowedLinkSite
 from tests.test_tajweed import FakeTajweedClient
@@ -681,3 +698,89 @@ def test_documents_of_a_published_or_withdrawn_version_are_not_deleted(
         selected = {"action": "delete_selected", "_selected_action": [document.pk], "post": "yes"}
         assert client.post(DOCUMENTS, selected).status_code == 403
         assert version.documents.count() == len(TAJWEED_COURSE_LANGUAGES)
+
+
+# --- Chapters and plain texts for beginners (course_simple.py) ---
+
+
+def test_every_chapter_and_lesson_of_the_course_has_beginner_texts() -> None:
+    snapshot = load_course_snapshot()
+    assert {section["slug"] for section in snapshot["sections"]} == set(CHAPTERS)
+    assert {lesson["target"] for lesson in snapshot["lessons"]} == set(LESSON_TEXTS)
+    for chapter in CHAPTERS.values():
+        assert set(chapter.summary) == set(TAJWEED_COURSE_LANGUAGES)
+        assert all(text.strip() for text in chapter.summary.values())
+        assert chapter.glyph.strip()
+    for target in LESSON_TEXTS:
+        for language in TAJWEED_COURSE_LANGUAGES:
+            simple = lesson_simple(target, language)
+            assert simple is not None
+            assert all(simple[field].strip() for field in ("name", "do", "when", "listen"))
+
+
+def test_a_lesson_on_a_mushaf_rule_says_what_its_mushaf_card_says() -> None:
+    for target, texts in LESSON_TEXTS.items():
+        rule = target_rule(target)
+        simple = lesson_simple(target, "ru")
+        assert simple is not None
+        if rule is None:
+            # «Clear reading» has no colour in the Mushaf: its own words and family.
+            assert texts.name
+            assert texts.do
+            assert simple["family"] == CLEAR_FAMILY
+            continue
+        # One wording per rule: the «what to do» line is the card's «how to read».
+        assert texts.do is None
+        assert simple["do"] == SIMPLE_TEXTS[rule].how["ru"]
+        assert simple["family"] == RULE_FAMILY[rule]
+        assert simple["counts"] == list(RULE_COUNTS.get(rule, ()))
+        if target == rule:
+            assert texts.name is None
+            assert simple["name"] == SIMPLE_TEXTS[rule].name["ru"]
+
+
+def test_chapter_colours_mean_what_they_mean_in_the_mushaf() -> None:
+    mushaf = {rule.color for rule in RULES_BY_CODE.values()}
+    assert CLEAR_COLOR not in mushaf
+    document = with_beginner_view(
+        compile_course_document(load_course_snapshot(), language="ru", course_meta={})
+    )
+    lessons = {lesson["slug"]: lesson for lesson in document["lessons"]}
+    for section in document["sections"]:
+        families = [lessons[slug]["simple"]["family"] for slug in section["lessons"]]
+        chapter = CHAPTERS[section["slug"]]
+        # The chapter takes the colour of what most of its lessons do.
+        assert families.count(chapter.family) * 2 >= len(families)
+        expected = (
+            CLEAR_COLOR
+            if chapter.family == CLEAR_FAMILY
+            else FAMILIES_BY_CODE[chapter.family].color
+        )
+        assert section["color"] == expected
+
+
+def test_the_served_document_has_chapters_and_the_stored_one_does_not(
+    api_client: APIClient, published: Any
+) -> None:
+    document = api_client.get("/api/v1/tajweed/courses/tajweed?language=tr").json()
+    section = document["sections"][0]
+    assert section["color"] == "#09B000"
+    assert section["glyph"] == "نْ"
+    assert section["summary"] == CHAPTERS["noon-sakinah"].summary["tr"]
+    by_slug = {lesson["slug"]: lesson for lesson in document["lessons"]}
+    assert by_slug["izhar"]["simple"]["family"] == "clear"
+    assert by_slug["ikhfa"]["simple"]["do"] == SIMPLE_TEXTS["ikhafa"].how["tr"]
+    assert by_slug["madd-connected"]["simple"]["counts"] == [4, 5]
+    assert by_slug["qalqalah"]["simple"]["counts"] == []
+    stored = TajweedCourseDocument.objects.get(version=published, language="tr").payload
+    assert "color" not in stored["sections"][0]
+    assert all("simple" not in lesson for lesson in stored["lessons"])
+
+
+def test_a_section_or_target_without_texts_is_served_as_it_is() -> None:
+    document = {
+        "course": {"language": "ru"},
+        "sections": [{"slug": "new-section", "title": "…", "lessons": ["new"]}],
+        "lessons": [{"slug": "new", "target": "unknown"}],
+    }
+    assert with_beginner_view(document) == document
