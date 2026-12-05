@@ -18,7 +18,10 @@ Widget _blockLabel(BuildContext context, String text) => Padding(
       text.toUpperCase(),
       style: Theme.of(context).textTheme.labelMedium?.copyWith(
         color: Theme.of(context).colorScheme.onSurfaceVariant,
-        letterSpacing: .6,
+        // Spaced letters would break Arabic joining.
+        letterSpacing: Localizations.localeOf(context).languageCode == 'ar'
+            ? 0
+            : .6,
         fontWeight: FontWeight.w700,
       ),
     ),

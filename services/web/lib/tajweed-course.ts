@@ -57,9 +57,38 @@ export type TajweedCourseLesson = {
   media: CourseMediaBlock[];
   /** «Sources» at the end of the lesson; `[]` without them and in older documents. */
   sources: string[];
+  /** The lesson in plain words; null from a server before them. */
+  simple: TajweedLessonSimple | null;
 };
 
-export type TajweedCourseSection = { slug: string; title: string; lessons: string[] };
+/**
+ * A lesson for a beginner. A lesson on a rule of the coloured Mushaf says what the rule's
+ * card in the Mushaf says (docs/tajweed/course.md, «Главы и простые тексты»).
+ */
+export type TajweedLessonSimple = {
+  /** `madd`, `nasal`, `qalqalah`, `silent`, or `clear` for a letter read as written. */
+  family: string;
+  name: string;
+  /** «What to do». */
+  do: string;
+  when: string;
+  listen: string;
+  /** How many counts a lengthening is held; `[]` for other rules. */
+  counts: number[];
+};
+
+/**
+ * A section of the course. `color`, `glyph` and `summary` make it a chapter of the course
+ * home; a server before chapters sends none of them (`color` is null then).
+ */
+export type TajweedCourseSection = {
+  slug: string;
+  title: string;
+  lessons: string[];
+  color: string | null;
+  glyph: string;
+  summary: string;
+};
 
 export type TajweedCourseDocument = {
   schema_version: number;
@@ -133,6 +162,34 @@ function media(value: unknown, where: string): CourseMediaBlock[] {
   }
 }
 
+const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+/** Null unless every text is there: a half-written lesson is drawn the old way. */
+function simple(value: unknown): TajweedLessonSimple | null {
+  if (!isRecord(value)) return null;
+  const line = (key: string) => (typeof value[key] === "string" ? (value[key] as string).trim() : "");
+  const result: TajweedLessonSimple = {
+    family: line("family"),
+    name: line("name"),
+    do: line("do"),
+    when: line("when"),
+    listen: line("listen"),
+    counts: Array.isArray(value.counts)
+      ? value.counts.filter((count): count is number => Number.isInteger(count) && count > 0)
+      : [],
+  };
+  return result.name && result.do && result.when && result.listen ? result : null;
+}
+
+/** Ink that reads on a disc of a tajweed colour: dark on the Mushaf's colours, white on purple. */
+export function inkOn(color: string): string {
+  const [red, green, blue] = [1, 3, 5].map((start) => {
+    const channel = parseInt(color.slice(start, start + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue! > 0.3 ? "#1b1b1b" : "#fff";
+}
+
 export function isTajweedLessonSlug(value: string): boolean {
   return value.length <= 64 && SLUG_PATTERN.test(value);
 }
@@ -180,6 +237,7 @@ export function parseTajweedCourseDocument(value: unknown): TajweedCourseDocumen
       letters: typeof lesson.letters === "string" ? lesson.letters : "",
       media: media(lesson.media, `lessons[${index}].media`),
       sources: optionalLessonSources(lesson.sources),
+      simple: simple(lesson.simple),
     };
   });
   const known = new Set(lessons.map((lesson) => lesson.slug));
@@ -192,6 +250,9 @@ export function parseTajweedCourseDocument(value: unknown): TajweedCourseDocumen
       slug: text(section.slug, `sections[${index}].slug`),
       title: text(section.title, `sections[${index}].title`),
       lessons: section.lessons.filter((slug): slug is string => typeof slug === "string" && known.has(slug)),
+      color: typeof section.color === "string" && COLOR_PATTERN.test(section.color) ? section.color : null,
+      glyph: typeof section.glyph === "string" ? section.glyph : "",
+      summary: typeof section.summary === "string" ? section.summary : "",
     };
   });
   return {

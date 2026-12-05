@@ -94,6 +94,9 @@ test("course and lesson pages render on the server and unknown lessons are 404",
     expect(courseHtml).toContain(text);
   }
   expect(courseHtml).toContain('href="/ru/tajweed/izhar"');
+  // Chapters: one plain line each; the lessons of every chapter are in the HTML, open or not.
+  expect(courseHtml).toContain("Как звучит «н» перед разными буквами");
+  expect(courseHtml).toContain('href="/ru/tajweed/silent-letters"');
   expect(courseHtml).toMatch(/<link rel="canonical" href="[^"]+\/ru\/tajweed"/);
 
   const lesson = await request.get("/ru/tajweed/idgham-without-ghunnah");
@@ -101,6 +104,9 @@ test("course and lesson pages render on the server and unknown lessons are 404",
   const html = await lesson.text();
   expect(html).toContain("· Таджвид | IQRO</title>");
   expect(html).toContain("Как читать");
+  // The rule step in plain words, in the words of the rule's card in the Mushaf.
+  expect(html).toContain("Нун не читается");
+  expect(html).toContain("Пропустите нун и сразу читайте удвоенную");
   expect(html).toContain("الإدغام بغير غنة");
   expect(html).not.toContain("noindex");
 
@@ -147,8 +153,24 @@ test("a lesson explains the rule, plays its examples and asks to find it", async
   await expect(counter(page)).toHaveText("Шаг 1 из 6: Правило");
   await expect(counter(page)).toHaveAttribute("aria-live", "polite");
   const step = lesson.locator(".tajweed-lesson-step:not([hidden])");
-  await expect(step.getByRole("heading", { name: /Ихфа/ })).toBeVisible();
+  await expect(lesson.getByTestId("tajweed-lesson-chapter")).toHaveText("Нун с сукуном и танвин");
+  // Three short blocks: what to do, when (the letters as tiles), what it looks like.
+  await expect(step.getByRole("heading", { level: 2, name: "Скрытый нун" })).toBeVisible();
+  await expect(step.locator(".tajweed-lesson-term")).toContainText("Ихфа");
+  await expect(step.getByTestId("tajweed-course-do")).toHaveText("Не договаривайте нун: звук идёт через нос 2 счёта.");
+  await expect(step.getByTestId("tajweed-course-when"))
+    .toHaveText("Нун с сукуном или танвин, а сразу за ним — одна из этих 15 букв.");
   await expect(step.locator(".tajweed-lesson-letters li")).toHaveCount(15);
+  const looks = step.getByTestId("tajweed-course-looks");
+  await expect(looks.locator(".tajweed-lesson-word mark").first()).toBeVisible();
+  // The sound of the rule step is asked for on the press, not when the lesson opens.
+  await looks.getByRole("button", { name: "Послушать" }).click();
+  await expect(looks.getByRole("button", { name: "Остановить" })).toBeVisible();
+  // The full explanation waits under «Подробное объяснение».
+  const details = step.locator(".tajweed-details");
+  await expect(details.locator("p").first()).toBeHidden();
+  await details.getByText("Подробное объяснение").click();
+  await expect(details.locator("p").first()).toBeVisible();
   await expect(lesson.getByRole("button", { name: "Назад" })).toBeDisabled();
 
   await page.keyboard.press("ArrowRight");
@@ -164,6 +186,7 @@ test("a lesson explains the rule, plays its examples and asks to find it", async
   await expect(step.locator(".tajweed-course-ayah")).toHaveAttribute("dir", "rtl");
   expect((await step.locator(".tajweed-course-ayah").textContent())?.replaceAll("\u200d", ""))
     .toBe(first.words.map((word) => word.text).join(" "));
+  await expect(step.getByTestId("tajweed-course-listen-for")).toContainText("Прислушайтесь: Чистого «н» нет");
   const firstWord = Math.min(...first.occurrences[0]!.parts.map((part) => part.position));
   await step.getByRole("button", { name: "Медленнее, 0,75×" }).click();
   await step.getByRole("button", { name: "Прослушать фрагмент" }).click();
@@ -205,6 +228,8 @@ test("a lesson explains the rule, plays its examples and asks to find it", async
   // Finishing marks the lesson passed and offers the next one.
   await lesson.getByRole("button", { name: "Завершить урок" }).click();
   await expect(lesson.getByRole("status").filter({ hasText: "Урок пройден" })).toBeVisible();
+  await expect(lesson.getByTestId("tajweed-course-learned")).toContainText("Скрытый нун");
+  await expect(lesson.getByTestId("tajweed-course-chapter-count")).toHaveText("Нун с сукуном и танвин: 1 из 5");
   await expect(lesson.getByRole("link", { name: /^Следующий урок:/ })).toHaveAttribute("href", "/ru/tajweed/ikhfa-shafawi");
   expect((await storedProgress(page)).lessons.ikhfa.status).toBe("completed");
   // Opening and finishing are counted like a thematic course's (docs/courses/README.md, «События статистики»).
@@ -215,12 +240,27 @@ test("a lesson explains the rule, plays its examples and asks to find it", async
 
   await page.goto("/ru/tajweed");
   await expect(page.getByTestId("tajweed-course-progress")).toContainText("1 из 21 уроков");
-  await expect(page.locator('a[href="/ru/tajweed/ikhfa"] .tajweed-course-status')).toHaveText("Пройден");
+  // The first chapter holds the next lesson: it is open, its counter and path show the passed one.
+  const chapter = page.getByTestId("tajweed-chapter-noon-sakinah");
+  await expect(chapter).toHaveAttribute("open", "");
+  await expect(chapter.locator(".tajweed-chapter-count")).toHaveText("1/5");
+  await expect(chapter.locator('a[href="/ru/tajweed/ikhfa"]')).toHaveAttribute("data-status", "completed");
+  await expect(chapter.locator('a[href="/ru/tajweed/ikhfa"] .tajweed-path-mark')).toHaveAttribute("aria-label", "Пройден");
+  const current = chapter.locator('a[data-status="current"]');
+  await expect(current).toHaveAttribute("href", "/ru/tajweed/izhar");
+  await expect(current).toContainText("Продолжить");
+  // Another chapter opens on a press; any of its lessons can be opened.
+  const madd = page.getByTestId("tajweed-chapter-madd");
+  await expect(madd.getByRole("link", { name: /Мадд табии/ })).toBeHidden();
+  await madd.locator("summary").click();
+  await expect(madd.getByRole("link", { name: /Мадд табии/ })).toBeVisible();
+  await expect(madd.locator(".tajweed-chapter-count")).toHaveText("0/5");
 });
 
 test("izhar's explanation and «how» draw their «?» and «!» notes and the ayah link", async ({ page }) => {
   const lesson = await openLesson(page, "/ru/tajweed/izhar");
   const step = lesson.locator(".tajweed-lesson-step:not([hidden])");
+  await step.getByText("Подробное объяснение").click();
   const help = step.getByRole("button", { name: "Пояснение" });
   await help.click();
   await expect(page.getByRole("dialog", { name: "Пояснение" })).toContainText("Маленький кружок над буквой");

@@ -25,14 +25,15 @@ import {
   type TajweedCourseTarget,
   type TajweedOccurrence,
 } from "../lib/tajweed-course";
-import { useCourseRecitation } from "../lib/use-course-recitation";
+import { loadCourseRecitation, useCourseRecitation } from "../lib/use-course-recitation";
 import { usePageLoaded } from "../lib/use-page-loaded";
 import { useTajweedProgressSync } from "../lib/use-tajweed-progress";
 import { trackEvent } from "../lib/analytics";
 import { trackCourseEvent } from "../lib/course-feedback";
 import { useLessonOpened } from "./courses/useLessonOpened";
 import { StepNav } from "./StepNav";
-import { ClipButtons, useAyahAudio, useClipPlayer } from "./TajweedAudio";
+import { ClipButtons, loadAyahAudio, useAyahAudio, useClipPlayer } from "./TajweedAudio";
+import { CountDots } from "./TajweedCountDots";
 import { colorStyle, Explanation } from "./TajweedParts";
 import { useStepNavigation } from "./useStepNavigation";
 
@@ -143,6 +144,7 @@ export function TajweedLessonPlayer({
   courseVersion,
   lesson,
   target,
+  chapter = null,
   reviewPending,
   nextLesson,
   media,
@@ -154,6 +156,8 @@ export function TajweedLessonPlayer({
   courseVersion: string;
   lesson: TajweedCourseLesson;
   target: TajweedCourseTarget;
+  /** The lesson's chapter: named over the steps and counted on «Lesson completed»; null from a server before chapters. */
+  chapter?: { title: string; color: string; lessons: string[] } | null;
   reviewPending: boolean;
   nextLesson: { slug: string; title: string } | null;
   /** The lesson's video, slides and banners (LessonMedia), drawn on the server; on the rule step. */
@@ -173,6 +177,9 @@ export function TajweedLessonPlayer({
   const [pendingStep, setPendingStep] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
   const [slow, setSlow] = useState(false);
+  // «Listen» of the rule step: its sound is asked for on the first press, so opening a lesson stays light.
+  const [introSound, setIntroSound] = useState<"idle" | "loading" | "none">("idle");
+  const shownStep = useRef("intro");
   const [readingMs, setReadingMs] = useState<number | null>(null);
   // The Quran font comes after the page has loaded on a phone (tajweed.css, .has-arabic-font).
   const arabicFont = usePageLoaded();
@@ -186,6 +193,7 @@ export function TajweedLessonPlayer({
   const steps = useMemo(() => lessonStepSlugs(shownCount, hasFind), [hasFind, shownCount]);
   const { index, setIndex, go, onKeyDown } = useStepNavigation(steps.length, direction);
   const slug = steps[index]!;
+  useEffect(() => { shownStep.current = slug; }, [slug]);
   const isLast = index === steps.length - 1;
   const exampleNumber = slug.startsWith("example-") ? Number(slug.slice(8)) : 0;
   const example = loaded && exampleNumber ? loaded.shown[exampleNumber - 1] ?? null : null;
@@ -198,7 +206,7 @@ export function TajweedLessonPlayer({
   const audio = useAyahAudio(recitationId, current?.verse_key ?? "");
   const fragmentPlayer = useClipPlayer();
   const ayahPlayer = useClipPlayer(setReadingMs);
-  const { stop: stopFragment } = fragmentPlayer;
+  const { stop: stopFragment, play: playFragment, playing: fragmentPlaying } = fragmentPlayer;
   const { attach, playing: ayahPlaying, error: ayahError, play: playAyah, stop: stopAyah, setRate: setAyahRate } = ayahPlayer;
   const clipTiming = audio && shownOccurrence ? occurrenceTiming(audio.words, shownOccurrence) : null;
   const reading = readingMs === null || !audio ? null : timedPosition(audio.words, readingMs);
@@ -322,6 +330,27 @@ export function TajweedLessonPlayer({
     void sync();
   };
 
+  /** «What it looks like»: the first example of the lesson. */
+  const looks = lesson.simple ? loaded?.shown[0] ?? null : null;
+
+  const playLooks = async () => {
+    const occurrence = looks?.occurrences[0];
+    if (!looks || !occurrence) return;
+    if (fragmentPlaying) {
+      stopFragment();
+      return;
+    }
+    setIntroSound("loading");
+    const recitation = await loadCourseRecitation();
+    const sound = recitation ? await loadAyahAudio(recitation, looks.verse_key) : null;
+    const timing = sound ? occurrenceTiming(sound.words, occurrence) : null;
+    // Without the reciter's timings there is nothing to play, as in the examples.
+    setIntroSound(sound && timing ? "idle" : "none");
+    if (sound && timing && shownStep.current === "intro") {
+      await playFragment({ url: sound.url, ...timing }, slow ? 0.75 : 1);
+    }
+  };
+
   const stepTitle = (step: string): string => {
     if (step === "intro") return t("tajweedCourse.stepRule");
     if (step === "how") return t("tajweed.howToRead");
@@ -359,6 +388,17 @@ export function TajweedLessonPlayer({
     </div>
   ) : null;
 
+  /** «Chapter: 2 of 5», this lesson included. */
+  const chapterCount = (item: { title: string; lessons: string[] }) => {
+    const saved = readTajweedProgress(courseSlug).lessons;
+    const done = item.lessons.filter((lessonSlug) => saved[lessonSlug]?.status === "completed").length;
+    return t("tajweedCourse.chapterOf", {
+      chapter: item.title,
+      completed: formatNumber(done),
+      total: formatNumber(item.lessons.length),
+    });
+  };
+
   const reference = (item: TajweedCourseExample) => (
     <p className="tajweed-lesson-reference">
       {t("tajweedCourse.ayahReference", {
@@ -369,6 +409,65 @@ export function TajweedLessonPlayer({
   );
 
   const renderStep = (step: string, active: boolean) => {
+    if (step === "intro" && lesson.simple) {
+      const simple = lesson.simple;
+      const occurrence = looks?.occurrences[0];
+      return (
+        <>
+          {media}
+          <h2>{simple.name}</h2>
+          <p className="tajweed-lesson-term">
+            <span className="tajweed-dot" style={{ background: target.color }} aria-hidden="true" />
+            {target.name}
+            {target.arabic_name !== target.name ? (
+              <span className="tajweed-lesson-arabic-name" lang="ar" dir="rtl">{target.arabic_name}</span>
+            ) : null}
+          </p>
+          {/* For a beginner: what to do, when, and what it looks like; the full explanation is folded. */}
+          <div className="tajweed-block tajweed-do" style={colorStyle(target.color)}>
+            <h3>{t("tajweedCourse.whatToDo")}</h3>
+            <p data-testid="tajweed-course-do">{simple.do}</p>
+            {simple.counts.length ? <CountDots counts={simple.counts} /> : null}
+          </div>
+          <div className="tajweed-block" style={colorStyle(target.color)}>
+            <h3>{t("tajweedCourse.when")}</h3>
+            <p data-testid="tajweed-course-when">{simple.when}</p>
+            {lesson.letters ? (
+              <ul className="tajweed-lesson-letters" dir="rtl" lang="ar" aria-label={t("tajweedCourse.letters")}>
+                {lesson.letters.split(/\s+/).filter(Boolean).map((letter, letterIndex) => (
+                  <li key={letterIndex}>{letter}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+          {looks && occurrence ? (
+            <div className="tajweed-block" data-testid="tajweed-course-looks">
+              <h3>{t("tajweedCourse.looks")}</h3>
+              <OccurrenceWords example={looks} occurrence={occurrence} color={target.color} />
+              {reference(looks)}
+              {active && introSound !== "none" ? (
+                <div className="tajweed-lesson-tools">
+                  <audio ref={fragmentPlayer.attach} preload="none" onEnded={stopFragment} />
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => void playLooks()}
+                    aria-busy={introSound === "loading"}
+                  >
+                    {fragmentPlaying ? t("tajweed.stop") : t("tajweedCourse.hear")}
+                  </button>
+                  {fragmentPlayer.error ? <p className="error-text" role="alert">{t("tajweed.audioError")}</p> : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          <details className="tajweed-details">
+            <summary>{t("tajweedCourse.details")}</summary>
+            {explanation ?? <Paragraphs text={lesson.explanation} plain={locale === "ar"} />}
+          </details>
+        </>
+      );
+    }
     if (step === "intro") {
       return (
         <>
@@ -483,6 +582,14 @@ export function TajweedLessonPlayer({
         <AyahText example={item} occurrence={occurrence} color={target.color} reading={active ? reading : null} />
         {reference(item)}
         <OccurrenceWords example={item} occurrence={occurrence} color={target.color} />
+        {lesson.simple ? (
+          <p className="tajweed-listen-for" style={colorStyle(target.color)} data-testid="tajweed-course-listen-for">
+            <span>
+              <b>{t("tajweedCourse.listenFor")}:</b> {lesson.simple.listen}
+            </span>
+            {lesson.simple.counts.length ? <CountDots counts={lesson.simple.counts} /> : null}
+          </p>
+        ) : null}
         {active ? audioTools : null}
         {lastExample && loaded.nextOffset !== null ? (
           <div>
@@ -504,6 +611,12 @@ export function TajweedLessonPlayer({
       data-testid="tajweed-lesson"
     >
       <div className="tajweed-lesson-status">
+        {chapter ? (
+          <p className="tajweed-lesson-chapter" data-testid="tajweed-lesson-chapter">
+            <span className="tajweed-dot" style={{ background: chapter.color }} aria-hidden="true" />
+            {chapter.title}
+          </p>
+        ) : null}
         <p aria-live="polite" data-testid="tajweed-lesson-counter">
           {t("tajweedCourse.stepOf", { current: formatNumber(index + 1), total: formatNumber(steps.length) })}
           <span className="sr-only">: {stepTitle(slug)}</span>
@@ -537,6 +650,17 @@ export function TajweedLessonPlayer({
       {completed && isLast ? (
         <div className="tajweed-lesson-completed" role="status">
           <strong>{t("tajweedCourse.lessonCompleted")}</strong>
+          {lesson.simple ? (
+            <p className="tajweed-learned" style={colorStyle(target.color)} data-testid="tajweed-course-learned">
+              <small>{t("tajweedCourse.learned")}</small>
+              <b>
+                <span className="tajweed-dot" style={{ background: target.color }} aria-hidden="true" />
+                {lesson.simple.name}
+              </b>
+              {target.name !== lesson.simple.name ? <span>{target.name}</span> : null}
+            </p>
+          ) : null}
+          {chapter ? <p data-testid="tajweed-course-chapter-count">{chapterCount(chapter)}</p> : null}
           <div>
             {nextLesson ? (
               <Link className="btn btn-primary" href={localizedPath(locale, `/tajweed/${nextLesson.slug}`)}>

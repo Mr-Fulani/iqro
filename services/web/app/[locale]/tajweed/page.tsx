@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
 import { CourseSource } from "@/components/courses/CourseSources";
+import { TajweedChapters } from "@/components/TajweedChapters";
 import { TajweedCourseProgress, TajweedLessonStatusBadge } from "@/components/TajweedCourseProgress";
 import { isLocale, localeTag, type Locale } from "@/lib/i18n";
 import { getPublishedTajweedCourse, PublicContentNotFoundError } from "@/lib/public-content";
@@ -80,7 +81,29 @@ export default async function TajweedCoursePage({ params }: { params: Promise<Ro
         </Link>
       </section>
 
-      {document.sections.map((section) => (
+      {document.sections.some((section) => section.color) ? (
+        <TajweedChapters
+          chapters={document.sections.map((section) => ({
+            slug: section.slug,
+            title: section.title,
+            summary: section.summary,
+            color: section.color ?? "#7B5EA7",
+            glyph: section.glyph,
+            lessons: section.lessons.map((slug) => {
+              const lesson = lessons.get(slug)!;
+              const target = document.targets[lesson.target]!;
+              return {
+                ...lessonOutline(lesson),
+                title: lesson.title,
+                name: lesson.simple?.name ?? target.name,
+                color: target.color,
+                minutes: lesson.minutes,
+              };
+            }),
+          }))}
+        />
+      ) : document.sections.map((section) => (
+        // A server before chapters: the plain list of lessons.
         <section
           key={section.slug}
           className="surface tajweed-course-section"
