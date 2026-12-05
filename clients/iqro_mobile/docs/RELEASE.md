@@ -98,9 +98,9 @@ Target поддерживает iOS/iPadOS 15+ (этого требует Fireba
 API. Для установки на устройство потребуется полный Xcode, Apple Developer Team и
 development provisioning profile.
 
-CI использует Xcode 26.3 и iOS 26 SDK: с 28 апреля 2026 года Apple принимает новые
-iOS/iPadOS-сборки только из Xcode 26+ с iOS/iPadOS 26 SDK. Локальный compile на более
-старом Xcode не доказывает готовность к App Store.
+CI использует образ GitHub `xcode-27`, Xcode 27.2 и iOS 27 SDK: с апреля 2027 года Apple
+принимает новые iOS/iPadOS-сборки только из Xcode 27+ с iOS/iPadOS 27 SDK (предупреждение
+ITMS-90725). Локальный compile на более старом Xcode не доказывает готовность к App Store.
 
 ## Подписанный Apple-релиз
 
