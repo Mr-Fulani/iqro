@@ -56,6 +56,8 @@ void main() {
       );
       expect(translation.single.text, 'Перевод 45 суры $surah');
     }
+    expect(await offline.translationEditions('ru'), hasLength(2));
+    expect(await offline.tafsirEditions('ru'), hasLength(1));
     expect((await offline.surahs()).surahs, hasLength(114));
     expect(await offline.juz(), isNotEmpty);
     expect(await offline.hizb(), isNotEmpty);
@@ -83,8 +85,9 @@ void main() {
 
     expect(server.requests, <String>[
       '/quran/editions/$_edition',
-      // Its copy is a day old; the reader asks for it as often.
+      // Their copies are a day old; the reader asks for them as often.
       '/quran/translations',
+      '/quran/tafsirs',
     ]);
   });
 
@@ -280,6 +283,16 @@ class _Server implements ApiClient {
               'published_at': '2026-10-21T00:00:00Z',
             },
           },
+      ];
+    }
+    if (path == '/quran/tafsirs') {
+      return <Object?>[
+        <String, Object?>{
+          'source_id': 170,
+          'language_code': 'ru',
+          'name': 'Тафсир',
+          'author_name': 'Автор',
+        },
       ];
     }
     if (surahAyahs != null) {

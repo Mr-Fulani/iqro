@@ -53,6 +53,7 @@ class QuranTextDownload {
     return <String>{
       'quran:${QuranRepository.edition}:',
       'quran:translations:catalog:',
+      'quran:tafsirs:catalog:',
       if (translation > 0) 'quran:translations:$translation:surah:',
     };
   }
@@ -123,6 +124,8 @@ class QuranTextDownload {
     // The translation the reader would show: the one chosen, else the first
     // in the interface language.
     final editions = await _repository.translationEditions(locale);
+    // The reader shows a translation only once it has both lists.
+    await _repository.tafsirEditions(locale);
     final chosen =
         editions
             .where((item) => item.sourceId == preferredTranslation)

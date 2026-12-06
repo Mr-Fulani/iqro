@@ -91,6 +91,7 @@ void main() {
     await h.entry('quran:madani-hafs:surah:57:ayahs', expires: expired);
     await h.entry('quran:madani-hafs:rub-el-hizb', expires: expired);
     await h.entry('quran:translations:catalog:ru', expires: expired);
+    await h.entry('quran:tafsirs:catalog:ru', expires: expired);
     await h.entry('quran:translations:45:surah:57', expires: expired);
     await h.entry('quran:translations:79:surah:57', expires: expired);
     await h.entry('quran:tafsirs:170:surah:57', expires: expired);
@@ -102,6 +103,7 @@ void main() {
       'quran:madani-hafs:surah:57:ayahs',
       'quran:madani-hafs:rub-el-hizb',
       'quran:translations:catalog:ru',
+      'quran:tafsirs:catalog:ru',
       'quran:translations:45:surah:57',
     });
   });

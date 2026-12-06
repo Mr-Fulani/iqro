@@ -98,6 +98,12 @@ class _IqroAppState extends ConsumerState<IqroApp> with WidgetsBindingObserver {
     _quranText = Timer(delay, () async {
       try {
         final preferences = ref.read(appPreferencesProvider);
+        // Not during the welcome screens: Home is not open yet, and the
+        // language chosen there decides which translation comes down.
+        if (!preferences.onboardingComplete) {
+          _scheduleQuranText(const Duration(seconds: 10));
+          return;
+        }
         await ref
             .read(quranTextDownloadProvider)
             .run(
