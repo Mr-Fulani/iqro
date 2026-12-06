@@ -91,6 +91,35 @@ export function orbitAngle(timeline: SkyTimeline, minute: number): number {
   return since <= day ? Math.PI * (since / day) : Math.PI + Math.PI * ((since - day) / (1440 - day));
 }
 
+/** How far under the horizon the sun's centre is by isha: its whole disc. */
+export const SUNSET_DEPTH = 12;
+/** Minutes after isha over which the moon appears. */
+export const MOON_FADE = 10;
+
+/**
+ * From maghrib to isha the sun is still setting at the maghrib mark: 0 on
+ * the horizon at maghrib, 1 fully gone at isha; null at any other time,
+ * when the sun follows the orbit.
+ */
+export function sunsetProgress(timeline: SkyTimeline, minute: number): number | null {
+  const [, , , , maghrib, isha] = timeline;
+  const since = wrapMinute(minute - maghrib);
+  return since <= isha - maghrib ? since / (isha - maghrib) : null;
+}
+
+/**
+ * The moon is not drawn while the sun goes down: from the middle of the day
+ * (so that its tip does not show at the sunrise mark before maghrib) until
+ * isha. It appears over a few minutes after isha and stays until the next
+ * midday; after sunrise the ground hides it.
+ */
+export function moonOpacity(timeline: SkyTimeline, minute: number): number {
+  const [, sunrise, , , maghrib, isha] = timeline;
+  const since = wrapMinute(minute - maghrib);
+  if (since >= 1440 - (maghrib - sunrise) / 2) return 0;
+  return Math.min(1, Math.max(0, (since - (isha - maghrib)) / MOON_FADE));
+}
+
 /** Minutes before the last sunrise or maghrib at which the opening starts. */
 export const ORBIT_LEAD = 40;
 

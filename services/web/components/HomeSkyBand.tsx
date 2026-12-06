@@ -9,6 +9,7 @@ import {
   easeInOutCubic,
   FALLBACK_TIMELINE,
   minutesInZone,
+  moonOpacity,
   nextStop,
   SKY_STOPS,
   skyInk,
@@ -18,6 +19,8 @@ import {
   skyTimeline,
   skyX,
   spreadLabels,
+  SUNSET_DEPTH,
+  sunsetProgress,
   type SkyTimeline,
 } from "../lib/sky-band";
 import { useOpenReplay } from "../lib/use-open-replay";
@@ -138,7 +141,15 @@ export function HomeSkyBand({ prayer }: Props) {
   // The sun and the moon stand opposite each other on one orbit; whichever is
   // under the horizon is hidden by the ground.
   const angle = orbitAngle(drawn, minute);
-  const sun = { x: cx - rx * Math.cos(angle), y: horizon - ry * Math.sin(angle) };
+  // From maghrib to isha the sun is still setting at the maghrib mark, and
+  // the moon waits for isha.
+  const sunset = sunsetProgress(drawn, minute);
+  const sun =
+    sunset === null
+      ? { x: cx - rx * Math.cos(angle), y: horizon - ry * Math.sin(angle) }
+      : { x: x1, y: horizon + SUNSET_DEPTH * sunset };
+  const sunOpacity = sunset === null ? 1 : Math.min(1, (1 - sunset) * 4);
+  const moonShown = moonOpacity(drawn, minute);
   const moon = { x: cx + rx * Math.cos(angle), y: horizon + ry * Math.sin(angle) };
   const trail =
     timeline && angle > 0 && angle < Math.PI
@@ -237,15 +248,15 @@ export function HomeSkyBand({ prayer }: Props) {
               strokeDasharray="3 5"
             />
             <g clipPath="url(#home-sky-above)">
-              {moon.y < horizon + 12 && (
-                <g>
+              {moon.y < horizon + 12 && moonShown > 0 && (
+                <g opacity={moonShown}>
                   <circle cx={moon.x} cy={moon.y} r={24} fill="url(#home-sky-moon)" />
                   <circle cx={moon.x} cy={moon.y} r={11} fill="#F3E7C4" mask="url(#home-sky-crescent)" />
                 </g>
               )}
               {trail && <path d={trail} fill="none" stroke={GOLD} strokeWidth="2.4" strokeLinecap="round" opacity={0.95} />}
               {sun.y < horizon + 12 && (
-                <g>
+                <g opacity={sunOpacity}>
                   <circle cx={sun.x} cy={sun.y} r={30} fill="url(#home-sky-glow)" />
                   <circle cx={sun.x} cy={sun.y} r={10.5} fill="#FFD55E" stroke="#FFF3C4" strokeWidth="2" />
                 </g>

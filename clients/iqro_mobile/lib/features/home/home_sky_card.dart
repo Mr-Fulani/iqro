@@ -178,6 +178,30 @@ class SkyTimeline {
         : math.pi + math.pi * (since - day) / (1440 - day);
   }
 
+  /// How far under the horizon the sun's centre is by isha: its whole disc.
+  static const sunsetDepth = 12.0;
+
+  /// Minutes after isha over which the moon appears.
+  static const moonFade = 10.0;
+
+  /// From maghrib to isha the sun is still setting at the maghrib mark: 0 on
+  /// the horizon at maghrib, 1 fully gone at isha; null at any other time,
+  /// when the sun follows the orbit.
+  double? sunsetProgress(double minute) {
+    final since = (minute - maghrib) % 1440;
+    return since <= isha - maghrib ? since / (isha - maghrib) : null;
+  }
+
+  /// The moon is not drawn while the sun goes down: from the middle of the
+  /// day (so that its tip does not show at the sunrise mark before maghrib)
+  /// until isha. It appears over a few minutes after isha and stays until the
+  /// next midday; after sunrise the ground hides it.
+  double moonOpacity(double minute) {
+    final since = (minute - maghrib) % 1440;
+    if (since >= 1440 - (maghrib - sunrise) / 2) return 0;
+    return ((since - (isha - maghrib)) / moonFade).clamp(0.0, 1.0);
+  }
+
   SkyPalette paletteAt(double at) {
     final minute = at % 1440;
     // The same moments as the site (sky-band.ts), around the real sunrise
@@ -620,17 +644,25 @@ class SkyPainter extends CustomPainter {
     // The sun and the moon stand opposite each other on one orbit; whichever
     // is under the horizon is hidden by the ground.
     final angle = timeline.orbitAngle(minute);
-    final sun = Offset(
-      cx - rx * math.cos(angle),
-      horizon - ry * math.sin(angle),
-    );
+    // From maghrib to isha the sun is still setting at the maghrib mark, and
+    // the moon waits for isha.
+    final sunset = timeline.sunsetProgress(minute);
+    final sun = sunset == null
+        ? Offset(cx - rx * math.cos(angle), horizon - ry * math.sin(angle))
+        : Offset(x1, horizon + SkyTimeline.sunsetDepth * sunset);
+    final sunOpacity = sunset == null ? 1.0 : math.min(1.0, (1 - sunset) * 4);
+    final moonOpacity = timeline.moonOpacity(minute);
     final moon = Offset(
       cx + rx * math.cos(angle),
       horizon + ry * math.sin(angle),
     );
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, 0, width, horizon));
-    if (moon.dy < horizon + 12) {
+    if (moon.dy < horizon + 12 && moonOpacity > 0) {
+      canvas.saveLayer(
+        Rect.fromCircle(center: moon, radius: 24),
+        Paint()..color = Colors.white.withValues(alpha: moonOpacity),
+      );
       canvas.drawCircle(
         moon,
         24,
@@ -648,6 +680,7 @@ class SkyPainter extends CustomPainter {
         ),
       );
       canvas.drawPath(crescent, Paint()..color = const Color(0xFFF3E7C4));
+      canvas.restore();
     }
     // By day the sun's way since sunrise is drawn in gold.
     if (showSun && angle > 0 && angle < math.pi) {
@@ -661,6 +694,10 @@ class SkyPainter extends CustomPainter {
       );
     }
     if (sun.dy < horizon + 12) {
+      canvas.saveLayer(
+        Rect.fromCircle(center: sun, radius: 30),
+        Paint()..color = Colors.white.withValues(alpha: sunOpacity),
+      );
       canvas.drawCircle(
         sun,
         30,
@@ -685,6 +722,7 @@ class SkyPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2,
       );
+      canvas.restore();
     }
     canvas.restore();
     // Ground under the horizon.

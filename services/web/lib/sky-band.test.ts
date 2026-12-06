@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   countdown,
   minutesInZone,
+  moonOpacity,
   nextStop,
   orbitAngle,
   orbitStart,
@@ -11,6 +12,7 @@ import {
   skyTimeline,
   skyX,
   spreadLabels,
+  sunsetProgress,
   wallMinutes,
 } from "./sky-band.ts";
 
@@ -58,6 +60,33 @@ test("the sun and the moon share one orbit through the day and the night", () =>
   assert.ok(Math.abs(orbitAngle(timeline, midnight) - 1.5 * Math.PI) < 1e-9);
   assert.ok(Math.abs(orbitAngle(timeline, midnight - 1440) - 1.5 * Math.PI) < 1e-9);
   assert.ok(orbitAngle(timeline, 460) > 1.99 * Math.PI);
+});
+
+test("from maghrib to isha the sun sets and the moon waits for isha", () => {
+  const timeline = skyTimeline(times)!;
+  // Maghrib 998, isha 1102: the sun sinks at the maghrib mark, no moon.
+  assert.equal(sunsetProgress(timeline, 998), 0);
+  assert.equal(sunsetProgress(timeline, 1050), 0.5);
+  assert.equal(sunsetProgress(timeline, 1102), 1);
+  for (const minute of [998, 1050, 1102]) assert.equal(moonOpacity(timeline, minute), 0);
+  // After isha the sun is back on its orbit under the ground and the moon appears.
+  assert.equal(sunsetProgress(timeline, 1103), null);
+  assert.equal(moonOpacity(timeline, 1107), 0.5);
+  assert.equal(moonOpacity(timeline, 1112), 1);
+  // The day and the deep night are as before, also past midnight and for
+  // yesterday's evening in the opening animation.
+  for (const minute of [461, 700, 1300, 120, 400]) {
+    assert.equal(sunsetProgress(timeline, minute), null);
+    assert.equal(moonOpacity(timeline, minute), 1);
+  }
+  // In the afternoon the sun is on its orbit and the moon's tip does not
+  // show at the sunrise mark before maghrib.
+  for (const minute of [788, 970, 997]) {
+    assert.equal(sunsetProgress(timeline, minute), null);
+    assert.equal(moonOpacity(timeline, minute), 0);
+  }
+  assert.equal(sunsetProgress(timeline, 1050 - 1440), 0.5);
+  assert.equal(moonOpacity(timeline, 1050 - 1440), 0);
 });
 
 test("the opening starts before the last sunrise or maghrib", () => {

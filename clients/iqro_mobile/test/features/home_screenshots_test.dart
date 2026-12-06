@@ -380,6 +380,18 @@ void main() {
     await _capture(tester, 'home-evening-dark-ru');
   }, skip: _directory.isEmpty);
 
+  // Between maghrib (16:38) and isha (18:22) the sun is still setting.
+  testWidgets('maghrib, dark', (tester) async {
+    await _pumpApp(
+      tester,
+      location: '/app?tab=0',
+      active: const [],
+      dark: true,
+      clock: DateTime(2026, 11, 6, 17, 30),
+    );
+    await _capture(tester, 'home-maghrib-dark-ru');
+  }, skip: _directory.isEmpty);
+
   testWidgets('night, dark', (tester) async {
     await _pumpApp(
       tester,

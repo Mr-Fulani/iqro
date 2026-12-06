@@ -71,6 +71,36 @@ void main() {
     expect(timeline.orbitAngle(460), greaterThan(1.99 * math.pi));
   });
 
+  test('from maghrib to isha the sun sets and the moon waits for isha', () {
+    final timeline = SkyTimeline.fromSchedule(_moscow)!;
+    // Maghrib 998, isha 1102: the sun sinks at the maghrib mark, no moon.
+    expect(timeline.sunsetProgress(998), 0);
+    expect(timeline.sunsetProgress(1050), 0.5);
+    expect(timeline.sunsetProgress(1102), 1);
+    for (final minute in [998.0, 1050.0, 1102.0]) {
+      expect(timeline.moonOpacity(minute), 0);
+    }
+    // After isha the sun is back on its orbit under the ground and the moon
+    // appears.
+    expect(timeline.sunsetProgress(1103), isNull);
+    expect(timeline.moonOpacity(1107), 0.5);
+    expect(timeline.moonOpacity(1112), 1);
+    // The day and the deep night are as before, also past midnight and for
+    // yesterday's evening in the opening animation.
+    for (final minute in [461.0, 700.0, 1300.0, 120.0, 400.0]) {
+      expect(timeline.sunsetProgress(minute), isNull);
+      expect(timeline.moonOpacity(minute), 1);
+    }
+    // In the afternoon the sun is on its orbit and the moon's tip does not
+    // show at the sunrise mark before maghrib.
+    for (final minute in [788.0, 970.0, 997.0]) {
+      expect(timeline.sunsetProgress(minute), isNull);
+      expect(timeline.moonOpacity(minute), 0);
+    }
+    expect(timeline.sunsetProgress(1050 - 1440), 0.5);
+    expect(timeline.moonOpacity(1050 - 1440), 0);
+  });
+
   test('the opening starts before the last sunrise or maghrib', () {
     final timeline = SkyTimeline.fromSchedule(_moscow)!;
     expect(timeline.startFor(788), 421);
