@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   countdown,
   minutesInZone,
+  moonOpacity,
   nextStop,
   orbitAngle,
   orbitStart,
@@ -11,6 +12,8 @@ import {
   skyTimeline,
   skyX,
   spreadLabels,
+  sunriseProgress,
+  sunsetProgress,
   wallMinutes,
 } from "./sky-band.ts";
 
@@ -58,6 +61,50 @@ test("the sun and the moon share one orbit through the day and the night", () =>
   assert.ok(Math.abs(orbitAngle(timeline, midnight) - 1.5 * Math.PI) < 1e-9);
   assert.ok(Math.abs(orbitAngle(timeline, midnight - 1440) - 1.5 * Math.PI) < 1e-9);
   assert.ok(orbitAngle(timeline, 460) > 1.99 * Math.PI);
+});
+
+test("from maghrib to isha the sun sets and the moon waits for isha", () => {
+  const timeline = skyTimeline(times)!;
+  // Maghrib 998, isha 1102: the sun sinks at the maghrib mark, no moon.
+  assert.equal(sunsetProgress(timeline, 998), 0);
+  assert.equal(sunsetProgress(timeline, 1050), 0.5);
+  assert.equal(sunsetProgress(timeline, 1102), 1);
+  for (const minute of [998, 1050, 1102]) assert.equal(moonOpacity(timeline, minute), 0);
+  // After isha the sun is back on its orbit under the ground and the moon appears.
+  assert.equal(sunsetProgress(timeline, 1103), null);
+  assert.equal(moonOpacity(timeline, 1107), 0.5);
+  assert.equal(moonOpacity(timeline, 1112), 1);
+  // The deep night is the moon's, also past midnight.
+  for (const minute of [1300, 120, 300]) {
+    assert.equal(sunsetProgress(timeline, minute), null);
+    assert.equal(moonOpacity(timeline, minute), 1);
+  }
+  // By day the sun is on its orbit and there is no moon: its tip does not
+  // show at the sunrise mark before maghrib.
+  for (const minute of [462, 700, 788, 970, 997]) {
+    assert.equal(sunsetProgress(timeline, minute), null);
+    assert.equal(sunriseProgress(timeline, minute), null);
+    assert.equal(moonOpacity(timeline, minute), 0);
+  }
+  // Yesterday's evening in the opening animation.
+  assert.equal(sunsetProgress(timeline, 1050 - 1440), 0.5);
+  assert.equal(moonOpacity(timeline, 1050 - 1440), 0);
+});
+
+test("from fajr to sunrise the sun rises and the moon has left before fajr", () => {
+  const timeline = skyTimeline(times)!;
+  // Fajr 352, sunrise 461: the sun comes up at the sunrise mark, no moon.
+  assert.equal(sunriseProgress(timeline, 352), 0);
+  assert.equal(sunriseProgress(timeline, 406.5), 0.5);
+  assert.equal(sunriseProgress(timeline, 461), 1);
+  for (const minute of [352, 406.5, 461]) assert.equal(moonOpacity(timeline, minute), 0);
+  // Before fajr there is no sun yet and the moon leaves over ten minutes.
+  assert.equal(sunriseProgress(timeline, 351), null);
+  assert.equal(moonOpacity(timeline, 342), 1);
+  assert.equal(moonOpacity(timeline, 347), 0.5);
+  // After sunrise the sun is on its orbit; at night and in the evening it does not rise.
+  for (const minute of [462, 788, 1050, 1300, 120]) assert.equal(sunriseProgress(timeline, minute), null);
+  assert.equal(sunriseProgress(timeline, 406.5 + 1440), 0.5);
 });
 
 test("the opening starts before the last sunrise or maghrib", () => {

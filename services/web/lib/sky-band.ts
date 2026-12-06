@@ -91,6 +91,45 @@ export function orbitAngle(timeline: SkyTimeline, minute: number): number {
   return since <= day ? Math.PI * (since / day) : Math.PI + Math.PI * ((since - day) / (1440 - day));
 }
 
+/** How far under the horizon the sun's centre is at isha and at fajr: its whole disc. */
+export const SUNSET_DEPTH = 12;
+/** Minutes over which the moon appears after isha and leaves before fajr. */
+export const MOON_FADE = 10;
+
+/**
+ * From maghrib to isha the sun is still setting at the maghrib mark: 0 on
+ * the horizon at maghrib, 1 fully gone at isha; null at any other time,
+ * when the sun follows the orbit.
+ */
+export function sunsetProgress(timeline: SkyTimeline, minute: number): number | null {
+  const [, , , , maghrib, isha] = timeline;
+  const since = wrapMinute(minute - maghrib);
+  return since <= isha - maghrib ? since / (isha - maghrib) : null;
+}
+
+/**
+ * From fajr to sunrise the sun is rising at the sunrise mark: 0 under the
+ * horizon at fajr, 1 on the horizon at sunrise; null at any other time.
+ */
+export function sunriseProgress(timeline: SkyTimeline, minute: number): number | null {
+  const [fajr, sunrise] = timeline;
+  const since = wrapMinute(minute - fajr);
+  return since <= sunrise - fajr ? since / (sunrise - fajr) : null;
+}
+
+/**
+ * The moon belongs to the night between isha and fajr: it appears over a few
+ * minutes after isha and leaves over a few minutes before fajr. While the
+ * sun rises, by day and while the sun sets it is not drawn.
+ */
+export function moonOpacity(timeline: SkyTimeline, minute: number): number {
+  const [fajr, , , , , isha] = timeline;
+  const night = wrapMinute(fajr - isha);
+  const since = wrapMinute(minute - isha);
+  if (since >= night) return 0;
+  return Math.min(1, since / MOON_FADE, (night - since) / MOON_FADE);
+}
+
 /** Minutes before the last sunrise or maghrib at which the opening starts. */
 export const ORBIT_LEAD = 40;
 

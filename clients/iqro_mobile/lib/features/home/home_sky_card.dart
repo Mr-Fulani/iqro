@@ -178,6 +178,38 @@ class SkyTimeline {
         : math.pi + math.pi * (since - day) / (1440 - day);
   }
 
+  /// How far under the horizon the sun's centre is at isha and at fajr: its
+  /// whole disc.
+  static const sunsetDepth = 12.0;
+
+  /// Minutes over which the moon appears after isha and leaves before fajr.
+  static const moonFade = 10.0;
+
+  /// From maghrib to isha the sun is still setting at the maghrib mark: 0 on
+  /// the horizon at maghrib, 1 fully gone at isha; null at any other time,
+  /// when the sun follows the orbit.
+  double? sunsetProgress(double minute) {
+    final since = (minute - maghrib) % 1440;
+    return since <= isha - maghrib ? since / (isha - maghrib) : null;
+  }
+
+  /// From fajr to sunrise the sun is rising at the sunrise mark: 0 under the
+  /// horizon at fajr, 1 on the horizon at sunrise; null at any other time.
+  double? sunriseProgress(double minute) {
+    final since = (minute - fajr) % 1440;
+    return since <= sunrise - fajr ? since / (sunrise - fajr) : null;
+  }
+
+  /// The moon belongs to the night between isha and fajr: it appears over a
+  /// few minutes after isha and leaves over a few minutes before fajr. While
+  /// the sun rises, by day and while the sun sets it is not drawn.
+  double moonOpacity(double minute) {
+    final night = (fajr - isha) % 1440;
+    final since = (minute - isha) % 1440;
+    if (since >= night) return 0;
+    return math.min(1, math.min(since, night - since) / moonFade);
+  }
+
   SkyPalette paletteAt(double at) {
     final minute = at % 1440;
     // The same moments as the site (sky-band.ts), around the real sunrise
@@ -620,17 +652,35 @@ class SkyPainter extends CustomPainter {
     // The sun and the moon stand opposite each other on one orbit; whichever
     // is under the horizon is hidden by the ground.
     final angle = timeline.orbitAngle(minute);
-    final sun = Offset(
-      cx - rx * math.cos(angle),
-      horizon - ry * math.sin(angle),
-    );
+    // From maghrib to isha the sun is still setting at the maghrib mark and
+    // from fajr to sunrise it is rising at the sunrise mark; between isha and
+    // fajr there is no sun, and the moon has the night.
+    final sunset = timeline.sunsetProgress(minute);
+    final sunrise = timeline.sunriseProgress(minute);
+    final Offset sun;
+    final double sunOpacity;
+    if (sunset != null) {
+      sun = Offset(x1, horizon + SkyTimeline.sunsetDepth * sunset);
+      sunOpacity = math.min(1, (1 - sunset) * 4);
+    } else if (sunrise != null) {
+      sun = Offset(x0, horizon + SkyTimeline.sunsetDepth * (1 - sunrise));
+      sunOpacity = math.min(1, sunrise * 4);
+    } else {
+      sun = Offset(cx - rx * math.cos(angle), horizon - ry * math.sin(angle));
+      sunOpacity = angle <= math.pi ? 1 : 0;
+    }
+    final moonOpacity = timeline.moonOpacity(minute);
     final moon = Offset(
       cx + rx * math.cos(angle),
       horizon + ry * math.sin(angle),
     );
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, 0, width, horizon));
-    if (moon.dy < horizon + 12) {
+    if (moon.dy < horizon + 12 && moonOpacity > 0) {
+      canvas.saveLayer(
+        Rect.fromCircle(center: moon, radius: 24),
+        Paint()..color = Colors.white.withValues(alpha: moonOpacity),
+      );
       canvas.drawCircle(
         moon,
         24,
@@ -648,6 +698,7 @@ class SkyPainter extends CustomPainter {
         ),
       );
       canvas.drawPath(crescent, Paint()..color = const Color(0xFFF3E7C4));
+      canvas.restore();
     }
     // By day the sun's way since sunrise is drawn in gold.
     if (showSun && angle > 0 && angle < math.pi) {
@@ -660,7 +711,11 @@ class SkyPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
     }
-    if (sun.dy < horizon + 12) {
+    if (sun.dy < horizon + 12 && sunOpacity > 0) {
+      canvas.saveLayer(
+        Rect.fromCircle(center: sun, radius: 30),
+        Paint()..color = Colors.white.withValues(alpha: sunOpacity),
+      );
       canvas.drawCircle(
         sun,
         30,
@@ -685,6 +740,7 @@ class SkyPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2,
       );
+      canvas.restore();
     }
     canvas.restore();
     // Ground under the horizon.

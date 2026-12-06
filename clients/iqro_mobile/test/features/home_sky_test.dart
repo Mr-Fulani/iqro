@@ -71,6 +71,58 @@ void main() {
     expect(timeline.orbitAngle(460), greaterThan(1.99 * math.pi));
   });
 
+  test('from maghrib to isha the sun sets and the moon waits for isha', () {
+    final timeline = SkyTimeline.fromSchedule(_moscow)!;
+    // Maghrib 998, isha 1102: the sun sinks at the maghrib mark, no moon.
+    expect(timeline.sunsetProgress(998), 0);
+    expect(timeline.sunsetProgress(1050), 0.5);
+    expect(timeline.sunsetProgress(1102), 1);
+    for (final minute in [998.0, 1050.0, 1102.0]) {
+      expect(timeline.moonOpacity(minute), 0);
+    }
+    // After isha the sun is back on its orbit under the ground and the moon
+    // appears.
+    expect(timeline.sunsetProgress(1103), isNull);
+    expect(timeline.moonOpacity(1107), 0.5);
+    expect(timeline.moonOpacity(1112), 1);
+    // The day and the deep night are as before, also past midnight and for
+    // yesterday's evening in the opening animation.
+    for (final minute in [1300.0, 120.0, 300.0]) {
+      expect(timeline.sunsetProgress(minute), isNull);
+      expect(timeline.moonOpacity(minute), 1);
+    }
+    // By day the sun is on its orbit and there is no moon: its tip does not
+    // show at the sunrise mark before maghrib.
+    for (final minute in [462.0, 700.0, 788.0, 970.0, 997.0]) {
+      expect(timeline.sunsetProgress(minute), isNull);
+      expect(timeline.sunriseProgress(minute), isNull);
+      expect(timeline.moonOpacity(minute), 0);
+    }
+    expect(timeline.sunsetProgress(1050 - 1440), 0.5);
+    expect(timeline.moonOpacity(1050 - 1440), 0);
+  });
+
+  test('from fajr to sunrise the sun rises and the moon has left', () {
+    final timeline = SkyTimeline.fromSchedule(_moscow)!;
+    // Fajr 352, sunrise 461: the sun comes up at the sunrise mark, no moon.
+    expect(timeline.sunriseProgress(352), 0);
+    expect(timeline.sunriseProgress(406.5), 0.5);
+    expect(timeline.sunriseProgress(461), 1);
+    for (final minute in [352.0, 406.5, 461.0]) {
+      expect(timeline.moonOpacity(minute), 0);
+    }
+    // Before fajr there is no sun yet and the moon leaves over ten minutes.
+    expect(timeline.sunriseProgress(351), isNull);
+    expect(timeline.moonOpacity(342), 1);
+    expect(timeline.moonOpacity(347), 0.5);
+    // After sunrise the sun is on its orbit; at night and in the evening it
+    // does not rise.
+    for (final minute in [462.0, 788.0, 1050.0, 1300.0, 120.0]) {
+      expect(timeline.sunriseProgress(minute), isNull);
+    }
+    expect(timeline.sunriseProgress(406.5 + 1440), 0.5);
+  });
+
   test('the opening starts before the last sunrise or maghrib', () {
     final timeline = SkyTimeline.fromSchedule(_moscow)!;
     expect(timeline.startFor(788), 421);
