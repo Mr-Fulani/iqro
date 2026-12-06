@@ -105,7 +105,11 @@ class _RecitationNoteCardState extends State<RecitationNoteCard>
       _go();
       return;
     }
-    setState(() => _shown = note);
+    setState(() {
+      // A new note is at the bottom, if the line being read lets it.
+      _top = false;
+      _shown = note;
+    });
     if (MediaQuery.disableAnimationsOf(context)) {
       _show.value = 1;
     } else {
@@ -227,6 +231,7 @@ class _NoteBox extends StatelessWidget {
     // the app's gold for the rest. Ink on a light card, as the text is ink
     // on paper in a dark theme too.
     final accent = mistake ? recitationWrong : const Color(0xFF8A6417);
+    final arabic = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
     return Semantics(
       container: true,
       liveRegion: true,
@@ -261,8 +266,9 @@ class _NoteBox extends StatelessWidget {
                     key: const ValueKey('recitation-note-text'),
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: mushafInkColor,
-                      fontSize: 17,
-                      height: 1.3,
+                      // Arabic letters are smaller at the same size.
+                      fontSize: arabic ? 21 : 17,
+                      height: arabic ? 1.45 : 1.3,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
