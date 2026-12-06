@@ -774,6 +774,7 @@ export type PrayerMethod = {
     isha: { type?: string; angle: string | number | null; interval_minutes: number | null };
     method_adjustments?: Partial<PrayerAdjustments>;
   };
+  high_latitude_rules?: { default?: string; supported?: string[] };
 };
 
 export type PrayerMethodsResponse = {

@@ -33,7 +33,7 @@ from quran_backend.modules.prayer_times.timezones import TZDB_VERSION
 def prayer_method_config(db: None) -> PrayerMethodConfig:
     return PrayerMethodConfig.objects.select_related("release", "method").get(
         method__code="muslim-world-league",
-        release__version="2026.3",
+        release__version="2026.4",
     )
 
 
@@ -81,7 +81,7 @@ def test_prayer_methods_is_public_versioned_and_conditionally_cacheable(
     )
     assert re.fullmatch(r'W/"[0-9a-f]{64}"', response.headers["ETag"])
     payload = response.json()
-    assert payload["catalog_version"] == "2026.3"
+    assert payload["catalog_version"] == "2026.4"
     assert payload["configuration_schema_version"] == 1
     assert payload["algorithm"] == {
         "id": ENGINE_ID,
@@ -90,7 +90,7 @@ def test_prayer_methods_is_public_versioned_and_conditionally_cacheable(
     }
     assert payload["timezone_database_version"] == TZDB_VERSION
     assert len(payload["checksum_sha256"]) == 64
-    assert len(payload["methods"]) == 10
+    assert len(payload["methods"]) == 12
     selected = next(item for item in payload["methods"] if item["code"] == "muslim-world-league")
     assert selected["id"] == str(prayer_method_config.id)
     assert selected["available"] is True
@@ -138,7 +138,7 @@ def test_calculate_is_stateless_private_and_never_echoes_coordinates(
     assert payload["method"] == {
         "id": str(prayer_method_config.id),
         "code": "muslim-world-league",
-        "catalog_version": "2026.3",
+        "catalog_version": "2026.4",
         "checksum_sha256": prayer_method_config.checksum_sha256,
     }
     assert set(payload["times"]) == {"fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"}

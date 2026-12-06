@@ -31,7 +31,14 @@ COUNTRY_METHOD_CODES: Final[dict[str, str]] = {
     "US": "north-america",
     "CA": "north-america",
     "GB": "moonsighting-committee",
+    "KZ": "kazakhstan",
+    "RU": "russia",
 }
+
+# The Asr rule that comes with a method, where its authority does not use the
+# standard one. It is a starting value like the method itself: a client applies
+# it when the method changes and the user has not set Asr by hand.
+METHOD_ASR_METHODS: Final[dict[str, str]] = {"kazakhstan": "hanafi"}
 
 
 def _tzdata_lines(name: str) -> list[str]:
@@ -77,6 +84,9 @@ def regional_defaults_snapshot(available_codes: set[str]) -> dict[str, Any]:
     return {
         "fallback": FALLBACK_METHOD_CODE,
         "countries": countries,
+        "asr_methods": {
+            code: asr for code, asr in sorted(METHOD_ASR_METHODS.items()) if code in available_codes
+        },
         "timezones": {
             name: country for name, country in timezone_countries().items() if country in countries
         },

@@ -52,7 +52,59 @@ final _methods = <PrayerMethod>[
     'Muslim World League',
     names: const <String, String>{'ru': 'Всемирная исламская лига'},
   ),
+  // DUMK brings its Hanafi Asr and its high-latitude rule along.
+  PrayerMethod.fromJson(const <String, Object?>{
+    'id': 'kazakhstan',
+    'code': 'kazakhstan',
+    'available': true,
+    'name': <String, Object?>{
+      'en': 'DUMK (Kazakhstan)',
+      'ru': 'ДУМК (Казахстан)',
+    },
+    'high_latitude_rules': <String, Object?>{
+      'default': 'twilight_angle',
+      'supported': <String>['middle_of_night', 'twilight_angle'],
+    },
+  }, asrMethod: 'hanafi'),
 ];
+
+const _astana = PrayerLocation(
+  latitude: 51.1333,
+  longitude: 71.4333,
+  timezone: 'Asia/Almaty',
+  cityId: 'astana',
+);
+
+// Astana on 5 December 2026, as the two methods calculate it.
+PrayerSchedule _astanaSchedule(String method) {
+  final dumk = method == 'kazakhstan';
+  DateTime at(String league, String ours) {
+    final value = dumk ? ours : league;
+    return DateTime(
+      2026,
+      12,
+      5,
+      int.parse(value.substring(0, 2)),
+      int.parse(value.substring(3)),
+    );
+  }
+
+  return PrayerSchedule(
+    date: DateTime(2026, 12, 5),
+    timezone: 'Asia/Almaty',
+    times: <String, DateTime>{
+      'fajr': at('06:00', '06:19'),
+      'sunrise': at('08:01', '07:57'),
+      'dhuhr': at('12:05', '12:09'),
+      'asr': at('13:51', '14:26'),
+      'maghrib': at('16:08', '16:12'),
+      'isha': at('18:03', '17:50'),
+    },
+    timesUtc: const <String, DateTime>{},
+    methodName: method,
+    warnings: const <String>[],
+  );
+}
 
 const _istanbul = PrayerLocation(
   latitude: 41.0082,
@@ -206,6 +258,41 @@ void main() {
     await _capture(tester, 'app-2-switched');
   });
 
+  testWidgets('in Kazakhstan «Switch» moves to DUMK with its Hanafi Asr and '
+      'its high-latitude rule', (tester) async {
+    final repository = _Repository(
+      code: 'muslim-world-league',
+      usualCode: 'kazakhstan',
+    );
+    final reminders = _Reminders();
+    await _pump(tester, repository, reminders);
+    final l10n = AppLocalizations.of(tester.element(find.byType(PrayerScreen)));
+
+    final card = find.byKey(const Key('prayer-method-suggestion'));
+    await tester.scrollUntilVisible(card, 200);
+    expect(
+      find.text(
+        l10n.prayerMethodSuggestion(
+          'ДУМК (Казахстан)',
+          'Всемирная исламская лига',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(repository.saved, isEmpty);
+    await _capture(tester, 'app-kz-1-suggestion');
+
+    await tester.tap(find.byKey(const Key('prayer-method-suggestion-accept')));
+    await tester.pumpAndSettle();
+
+    expect(repository.saved, [('kazakhstan', true)]);
+    expect(repository.savedPreferences?.asrMethod, 'hanafi');
+    expect(repository.savedPreferences?.highLatitudeRule, 'twilight_angle');
+    expect(reminders.replans, 1);
+    expect(card, findsNothing);
+    await _capture(tester, 'app-kz-2-switched');
+  });
+
   testWidgets('«Keep mine» changes nothing and is not asked again', (
     tester,
   ) async {
@@ -260,9 +347,17 @@ void main() {
 }
 
 class _Repository implements PrayerRepository {
-  _Repository({required this.code});
+  _Repository({required this.code, this.usualCode = 'diyanet'});
 
   String code;
+  final String usualCode;
+  PrayerPreferences? savedPreferences;
+
+  bool get _inKazakhstan => usualCode == 'kazakhstan';
+
+  PrayerSchedule _times(String method) =>
+      _inKazakhstan ? _astanaSchedule(method) : _schedule(method);
+
   var followsPlace = false;
   String? dismissed;
   final saved = <(String, bool?)>[];
@@ -272,7 +367,7 @@ class _Repository implements PrayerRepository {
   @override
   Future<PrayerSchedule?> cachedToday({
     AccountScopeSnapshot? accountScope,
-  }) async => _schedule(code);
+  }) async => _times(code);
 
   @override
   Future<String?> selectedMethodCode({
@@ -282,7 +377,7 @@ class _Repository implements PrayerRepository {
   @override
   Future<PrayerLocation?> storedLocation({
     AccountScopeSnapshot? accountScope,
-  }) async => _istanbul;
+  }) async => _inKazakhstan ? _astana : _istanbul;
 
   @override
   Future<PrayerProfileSelection> loadProfile({
@@ -308,7 +403,7 @@ class _Repository implements PrayerRepository {
     required List<PrayerMethod> methods,
     PrayerLocation? location,
     AccountScopeSnapshot? accountScope,
-  }) async => methods.firstWhere((item) => item.code == 'diyanet');
+  }) async => methods.firstWhere((item) => item.code == usualCode);
 
   @override
   Future<void> dismissMethodSuggestion(
@@ -326,6 +421,7 @@ class _Repository implements PrayerRepository {
     AccountScopeSnapshot? accountScope,
   }) async {
     saved.add((method.code, followsPlace));
+    savedPreferences = preferences;
     code = method.code;
     if (followsPlace != null) this.followsPlace = followsPlace;
     return PrayerProfileSelection(
@@ -339,7 +435,7 @@ class _Repository implements PrayerRepository {
   Future<PrayerSchedule?> calculateForStoredLocation({
     required PrayerMethod method,
     AccountScopeSnapshot? accountScope,
-  }) async => _schedule(method.code);
+  }) async => _times(method.code);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

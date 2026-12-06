@@ -33,6 +33,8 @@ export const DEFAULT_PRAYER_METHOD_CODE = "muslim-world-league";
 export type PrayerRegionalDefaults = {
   fallback: string;
   countries: Record<string, string>;
+  // The Asr rule that comes with a method; a method not listed uses the standard one.
+  asr_methods?: Record<string, string>;
   timezones: Record<string, string>;
 };
 
@@ -86,3 +88,37 @@ export function shouldSuggestPrayerMethod(input: {
     input.dismissedCode !== input.recommendedCode
   );
 }
+
+export type PrayerAsrMethod = "standard" | "hanafi";
+
+const DEFAULT_HIGH_LATITUDE_RULE = "middle_of_night";
+
+// The settings a method brings along: its high-latitude rule and the Asr rule of
+// its authority. A setting still at the starting value of the method being left
+// moves to the starting value of the new one; a setting changed by hand stays.
+export function prayerSettingsForMethod<Rule extends string>(
+  current: { asrMethod: PrayerAsrMethod; highLatitudeRule: Rule },
+  previous: PrayerMethodDefaultsSource | null | undefined,
+  next: PrayerMethodDefaultsSource,
+  defaults: PrayerRegionalDefaults | null | undefined,
+): { asrMethod: PrayerAsrMethod; highLatitudeRule: Rule } {
+  const asrOf = (method: PrayerMethodDefaultsSource | null | undefined): PrayerAsrMethod =>
+    method && defaults?.asr_methods?.[method.code] === "hanafi" ? "hanafi" : "standard";
+  const ruleOf = (method: PrayerMethodDefaultsSource | null | undefined) =>
+    method?.high_latitude_rules?.default || DEFAULT_HIGH_LATITUDE_RULE;
+  const supported = next.high_latitude_rules?.supported;
+  const nextRule = ruleOf(next) as Rule;
+  return {
+    asrMethod: current.asrMethod === asrOf(previous) ? asrOf(next) : current.asrMethod,
+    highLatitudeRule:
+      current.highLatitudeRule === ruleOf(previous) ||
+      (supported && !supported.includes(current.highLatitudeRule))
+        ? nextRule
+        : current.highLatitudeRule,
+  };
+}
+
+type PrayerMethodDefaultsSource = {
+  code: string;
+  high_latitude_rules?: { default?: string; supported?: string[] };
+};

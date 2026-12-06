@@ -16,6 +16,7 @@ import {
 import type { LocalPrayerMethod } from "./prayer-engine.ts";
 import {
   defaultPrayerMethod,
+  prayerSettingsForMethod,
   isValidPrayerAdjustment,
   isValidPrayerDate,
   recommendedPrayerMethodCode,
@@ -412,7 +413,7 @@ test("the starting method is the usual one of the place's country", () => {
   // A city from the search names its country, which wins over the timezone.
   assert.equal(usual({ countryCode: "sa", timezone: "Europe/Istanbul" }), "umm-al-qura");
   // A country outside the table, an unknown timezone, no place at all.
-  assert.equal(usual({ countryCode: "RU", timezone: "Europe/Moscow" }), "muslim-world-league");
+  assert.equal(usual({ countryCode: "DE", timezone: "Europe/Berlin" }), "muslim-world-league");
   assert.equal(usual({ timezone: "Europe/Istanbu" }), "muslim-world-league");
   assert.equal(usual({}), "muslim-world-league");
   assert.equal(recommendedPrayerMethodCode(null, { timezone: "Europe/Istanbul" }), "muslim-world-league");
@@ -451,59 +452,132 @@ test("a visitor from before the country table is asked once, never moved", () =>
   assert.equal(ask({ followsPlace: true }), false);
 });
 
-const diyanetFixture = JSON.parse(
-  readFileSync(
-    new URL("../../backend/tests/fixtures/prayer_times/diyanet_2026.json", import.meta.url),
-    "utf8",
-  ),
-) as {
+type TimetableFixture = {
   timezone: string;
   tolerance_minutes: number;
+  asr_method?: "standard" | "hanafi";
+  high_latitude_rule?: string;
   method: { code: string; fajr_angle: number; isha_angle: number; adjustments: Record<string, number> };
   cities: Array<{
     id: string;
     latitude: number;
     longitude: number;
-    days: Array<{ date: string; calculated: string[]; published: string[] }>;
+    days: Array<{
+      date: string;
+      calculated: string[];
+      published: string[];
+      isha_tolerance_minutes?: number;
+    }>;
   }>;
 };
 
-for (const city of diyanetFixture.cities) {
-  test(`Diyanet matches the backend, the app and the published timetable: ${city.id}`, () => {
-    const clock = new Intl.DateTimeFormat("en-GB", {
-      timeZone: diyanetFixture.timezone,
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
-    const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
-    for (const day of city.days) {
-      const { result } = calculateForCivilDate(
-        {
-          latitude: city.latitude,
-          longitude: city.longitude,
-          date: day.date,
-          method: {
-            code: diyanetFixture.method.code,
-            fajrAngle: diyanetFixture.method.fajr_angle,
-            ishaAngle: diyanetFixture.method.isha_angle,
-            ishaIntervalMinutes: null,
-            adjustments: diyanetFixture.method.adjustments,
-          },
-          highLatitudeRule: "middle_of_night",
-          polarResolution: "unresolved",
-        },
-        diyanetFixture.timezone,
-      );
-      const calculated = PRAYER_CODES.map((code) => clock.format(new Date(result.timesUtc[code])));
-      assert.deepEqual(calculated, day.calculated, day.date);
-      calculated.forEach((value, index) => {
-        assert.ok(
-          Math.abs(minutes(value) - minutes(day.published[index])) <=
-            diyanetFixture.tolerance_minutes,
-          `${day.date} ${PRAYER_CODES[index]}: ${value} vs ${day.published[index]}`,
-        );
+// The same files the backend and the app are tested against.
+for (const name of ["diyanet_2026", "dumk_2026", "dumrf_2026"]) {
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL(`../../backend/tests/fixtures/prayer_times/${name}.json`, import.meta.url),
+      "utf8",
+    ),
+  ) as TimetableFixture;
+  for (const city of fixture.cities) {
+    test(`${fixture.method.code} matches the backend, the app and the published timetable: ${city.id}`, () => {
+      const clock = new Intl.DateTimeFormat("en-GB", {
+        timeZone: fixture.timezone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
       });
-    }
-  });
+      const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+      for (const day of city.days) {
+        const { result } = calculateForCivilDate(
+          {
+            latitude: city.latitude,
+            longitude: city.longitude,
+            date: day.date,
+            method: {
+              code: fixture.method.code,
+              fajrAngle: fixture.method.fajr_angle,
+              ishaAngle: fixture.method.isha_angle,
+              ishaIntervalMinutes: null,
+              adjustments: fixture.method.adjustments,
+            },
+            highLatitudeRule: fixture.high_latitude_rule ?? "middle_of_night",
+            polarResolution: "unresolved",
+            hanafiAsr: fixture.asr_method === "hanafi",
+          },
+          fixture.timezone,
+        );
+        const calculated = PRAYER_CODES.map((code) => clock.format(new Date(result.timesUtc[code])));
+        assert.deepEqual(calculated, day.calculated, day.date);
+        calculated.forEach((value, index) => {
+          // The summer Isha of Moscow follows a rule of the tables' own.
+          const tolerance =
+            PRAYER_CODES[index] === "isha"
+              ? (day.isha_tolerance_minutes ?? fixture.tolerance_minutes)
+              : fixture.tolerance_minutes;
+          assert.ok(
+            Math.abs(minutes(value) - minutes(day.published[index])) <= tolerance,
+            `${day.date} ${PRAYER_CODES[index]}: ${value} vs ${day.published[index]}`,
+          );
+        });
+      }
+    });
+  }
 }
+
+test("a method brings its Asr and high-latitude rule along, unless they were set by hand", () => {
+  const defaults = { ...regionalDefaults, asr_methods: { kazakhstan: "hanafi" } };
+  const mwlMethod = { code: "muslim-world-league", high_latitude_rules: { default: "middle_of_night" } };
+  const dumk = { code: "kazakhstan", high_latitude_rules: { default: "twilight_angle" } };
+  const dumrf = { code: "russia", high_latitude_rules: { default: "twilight_angle" } };
+  const untouched = { asrMethod: "standard" as const, highLatitudeRule: "middle_of_night" };
+  // A visitor in Kazakhstan who accepts the suggestion gets the timetable of DUMK.
+  const inKazakhstan = prayerSettingsForMethod(untouched, mwlMethod, dumk, defaults);
+  assert.deepEqual(inKazakhstan, { asrMethod: "hanafi", highLatitudeRule: "twilight_angle" });
+  // The first method of a new visitor: there is no method being left.
+  assert.deepEqual(prayerSettingsForMethod(untouched, undefined, dumk, defaults), inKazakhstan);
+  // DUM RF keeps the standard Asr, and leaving DUMK gives it back.
+  assert.deepEqual(prayerSettingsForMethod(inKazakhstan, dumk, dumrf, defaults), {
+    asrMethod: "standard",
+    highLatitudeRule: "twilight_angle",
+  });
+  assert.deepEqual(prayerSettingsForMethod(inKazakhstan, dumk, mwlMethod, defaults), untouched);
+  // Settings changed by hand stay.
+  assert.deepEqual(
+    prayerSettingsForMethod(
+      { asrMethod: "hanafi", highLatitudeRule: "seventh_of_night" },
+      mwlMethod,
+      dumrf,
+      defaults,
+    ),
+    { asrMethod: "hanafi", highLatitudeRule: "seventh_of_night" },
+  );
+  assert.deepEqual(
+    prayerSettingsForMethod({ ...inKazakhstan, asrMethod: "standard" }, dumk, mwlMethod, defaults),
+    untouched,
+  );
+});
+
+test("Kazakhstan and Russia start with the methods of their muftiates", () => {
+  const defaults = {
+    fallback: "muslim-world-league",
+    countries: { KZ: "kazakhstan", RU: "russia" },
+    timezones: { "Asia/Almaty": "KZ", "Europe/Moscow": "RU", "Asia/Yekaterinburg": "RU" },
+  };
+  const methods = ["muslim-world-league", "kazakhstan", "russia"].map((code) => ({
+    code,
+    available: true,
+  }));
+  const usual = (place: { countryCode?: string | null; timezone?: string | null }) =>
+    defaultPrayerMethod(methods, defaults, place)?.code;
+  assert.equal(usual({ timezone: "Asia/Almaty" }), "kazakhstan");
+  assert.equal(usual({ timezone: "Europe/Moscow" }), "russia");
+  assert.equal(usual({ timezone: "Asia/Yekaterinburg" }), "russia");
+  assert.equal(usual({ countryCode: "kz", timezone: "Europe/Moscow" }), "kazakhstan");
+  // Whoever holds the old starting method there is asked once.
+  for (const recommendedCode of ["kazakhstan", "russia"]) {
+    const input = { selectedCode: "muslim-world-league", recommendedCode, followsPlace: false };
+    assert.equal(shouldSuggestPrayerMethod(input), true);
+    assert.equal(shouldSuggestPrayerMethod({ ...input, dismissedCode: recommendedCode }), false);
+  }
+});

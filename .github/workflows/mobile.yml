@@ -12,15 +12,15 @@ on:
       - ".github/workflows/mobile.yml"
       # Its tzdata pin must match the app's zone database (prayer_timezone_database_test.dart).
       - "services/backend/pyproject.toml"
-      # The Diyanet times the app must reproduce (prayer_regional_defaults_test.dart).
-      - "services/backend/tests/fixtures/prayer_times/diyanet_2026.json"
+      # The published timetables the app must reproduce (prayer_regional_defaults_test.dart).
+      - "services/backend/tests/fixtures/prayer_times/*_2026.json"
   push:
     branches: [master, main]
     paths:
       - "clients/iqro_mobile/**"
       - ".github/workflows/mobile.yml"
       - "services/backend/pyproject.toml"
-      - "services/backend/tests/fixtures/prayer_times/diyanet_2026.json"
+      - "services/backend/tests/fixtures/prayer_times/*_2026.json"
 
 permissions:
   contents: read

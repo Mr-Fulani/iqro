@@ -31,6 +31,7 @@ import {
   defaultPrayerMethod,
   isValidPrayerAdjustment,
   isValidPrayerDate,
+  prayerSettingsForMethod,
   shouldSuggestPrayerMethod,
 } from "../lib/prayer-input";
 
@@ -254,12 +255,27 @@ export default function PrayerPage() {
     dismissedCode: dismissedMethodHint,
   });
 
+  // A method brings its own Asr and high-latitude rule along, unless the visitor
+  // set them by hand. Returns the Asr rule now in force.
+  const changeMethod = (next: PrayerMethod) => {
+    const settings = prayerSettingsForMethod(
+      { asrMethod, highLatitudeRule },
+      selectedMethod,
+      next,
+      regionalDefaults,
+    );
+    setSelectedMethodId(next.id);
+    setAsrMethod(settings.asrMethod);
+    setHighLatitudeRule(settings.highLatitudeRule);
+    return settings.asrMethod;
+  };
+
   // The method of a visitor who has not chosen one is the usual one of the place.
   // It moves only when a place is picked, never while the form is being typed in.
   const followPlace = (place: { countryCode?: string | null; timezone: string }) => {
     if (!methodFollowsPlace) return;
     const usual = defaultPrayerMethod(methods, regionalDefaults, place);
-    if (usual) setSelectedMethodId(usual.id);
+    if (usual && usual.id !== selectedMethodId) changeMethod(usual);
   };
 
   // Until the saved place, the profile and the catalog are read, nothing is selected.
@@ -267,7 +283,7 @@ export default function PrayerPage() {
     if (!locationReady || !profileReady || methods.length === 0) return;
     if (methodFollowsPlace || !methods.some((method) => method.id === selectedMethodId)) {
       const usual = defaultPrayerMethod(methods, regionalDefaults, { countryCode, timezone });
-      if (usual && usual.id !== selectedMethodId) setSelectedMethodId(usual.id);
+      if (usual && usual.id !== selectedMethodId) changeMethod(usual);
     }
     // The place is read once here; later it changes the method through followPlace.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -303,6 +319,7 @@ export default function PrayerPage() {
   const persistMethodChoice = (
     methodConfigId: string,
     choice: { method_auto: boolean; method_hint_dismissed?: string },
+    asr: "standard" | "hanafi" = asrMethod,
   ) => {
     savePrayerLocationPreference(session?.user.id, {
       latitude,
@@ -310,16 +327,16 @@ export default function PrayerPage() {
       timezone,
       country_code: countryCode || undefined,
       method_config_id: methodConfigId,
-      asr_method: asrMethod,
+      asr_method: asr,
       ...choice,
     });
   };
 
   const handleAcceptSuggestedMethod = () => {
     if (!recommendedMethod) return;
-    setSelectedMethodId(recommendedMethod.id);
+    const asr = changeMethod(recommendedMethod);
     setMethodFollowsPlace(true);
-    persistMethodChoice(recommendedMethod.id, { method_auto: true });
+    persistMethodChoice(recommendedMethod.id, { method_auto: true }, asr);
   };
 
   const handleKeepMethod = () => {
@@ -596,14 +613,16 @@ export default function PrayerPage() {
                 value={selectedMethodId}
                 onChange={(e) => {
                   // A method chosen by hand stays, wherever the place moves.
-                  const methodConfigId = e.target.value;
-                  setSelectedMethodId(methodConfigId);
+                  const chosen = methods.find((method) => method.id === e.target.value);
+                  if (!chosen) return;
+                  const asr = changeMethod(chosen);
                   setMethodFollowsPlace(false);
                   if (recommendedMethod) setDismissedMethodHint(recommendedMethod.code);
-                  persistMethodChoice(methodConfigId, {
-                    method_auto: false,
-                    method_hint_dismissed: recommendedMethod?.code,
-                  });
+                  persistMethodChoice(
+                    chosen.id,
+                    { method_auto: false, method_hint_dismissed: recommendedMethod?.code },
+                    asr,
+                  );
                 }}
                 disabled={methods.length === 0}
                 aria-describedby="prayer-method-note"

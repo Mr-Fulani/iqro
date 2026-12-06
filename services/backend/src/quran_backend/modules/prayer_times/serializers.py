@@ -156,6 +156,9 @@ class PrayerAlgorithmSerializer(serializers.Serializer[Any]):
 class PrayerRegionalDefaultsSerializer(serializers.Serializer[Any]):
     fallback = serializers.CharField()
     countries = serializers.DictField(child=serializers.CharField())
+    asr_methods = serializers.DictField(
+        child=serializers.ChoiceField(choices=PrayerAsrMethod.choices)
+    )
     timezones = serializers.DictField(child=serializers.CharField())
 
 

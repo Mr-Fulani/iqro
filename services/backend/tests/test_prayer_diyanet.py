@@ -43,7 +43,7 @@ def _minutes(value: str) -> int:
 def diyanet(db: None) -> PrayerMethodConfig:
     return PrayerMethodConfig.objects.select_related("release", "method").get(
         method__code="diyanet",
-        release__version="2026.3",
+        release__version="2026.4",
     )
 
 
@@ -140,7 +140,7 @@ def test_catalog_publishes_the_default_method_of_each_country(
         "Europe/London": "GB",
     }.items():
         assert defaults["timezones"][name] == country
-    assert "Europe/Moscow" not in defaults["timezones"]
+    assert "Europe/Berlin" not in defaults["timezones"]
 
 
 def test_every_country_default_has_a_documented_source() -> None:
