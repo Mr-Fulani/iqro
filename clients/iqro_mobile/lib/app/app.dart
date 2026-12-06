@@ -39,6 +39,8 @@ class _IqroAppState extends ConsumerState<IqroApp> with WidgetsBindingObserver {
   late Uri _previousAudioUri;
   var _backgroundWorkRequested = false;
   Timer? _cacheMaintenance;
+  Timer? _quranText;
+  var _quranTextRetry = const Duration(minutes: 1);
   Timer? _storeReview;
   Timer? _reminderRenewal;
   void Function()? _renewReminders;
@@ -83,6 +85,35 @@ class _IqroAppState extends ConsumerState<IqroApp> with WidgetsBindingObserver {
       _checkForAppUpdate();
       _scheduleCacheMaintenance();
       _scheduleStoreReview();
+      _scheduleQuranText(const Duration(seconds: 6));
+    });
+  }
+
+  /// The whole Quran text comes down for reading without a network: once
+  /// Home has opened, and never again while it is all there and unchanged.
+  /// Without a network it is tried again, ever less often, while the app
+  /// stays open, and whenever the app comes back to the front.
+  void _scheduleQuranText(Duration delay) {
+    _quranText?.cancel();
+    _quranText = Timer(delay, () async {
+      try {
+        final preferences = ref.read(appPreferencesProvider);
+        await ref
+            .read(quranTextDownloadProvider)
+            .run(
+              locale: preferences.locale,
+              preferredTranslation: preferences.preferredTranslationSourceId,
+            );
+        _quranTextRetry = const Duration(minutes: 1);
+        // A surah list that failed for want of a network draws itself now.
+        if (mounted && ref.read(quranCatalogProvider).hasError) {
+          ref.invalidate(quranCatalogProvider);
+        }
+      } on Object {
+        if (!mounted) return;
+        _scheduleQuranText(_quranTextRetry);
+        if (_quranTextRetry < const Duration(minutes: 30)) _quranTextRetry *= 2;
+      }
     });
   }
 
@@ -287,6 +318,7 @@ class _IqroAppState extends ConsumerState<IqroApp> with WidgetsBindingObserver {
       _renewReminders?.call();
     }
     if (state == AppLifecycleState.resumed) {
+      _scheduleQuranText(const Duration(seconds: 3));
       _requestMaintenance();
       _checkForAppUpdate();
       unawaited(ref.read(planProvider.notifier).reload());
@@ -296,6 +328,7 @@ class _IqroAppState extends ConsumerState<IqroApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     _cacheMaintenance?.cancel();
+    _quranText?.cancel();
     _storeReview?.cancel();
     _reminderRenewal?.cancel();
     WidgetsBinding.instance.removeObserver(this);

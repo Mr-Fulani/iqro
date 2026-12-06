@@ -56,6 +56,21 @@ def published_ayahs(edition_code: str, surah_number: int) -> QuerySet[Ayah]:
     )
 
 
+def published_edition_ayahs(edition_code: str) -> QuerySet[Ayah]:
+    """Every ayah of the edition, in reading order: the app keeps the text for offline."""
+
+    return (
+        Ayah.objects.filter(
+            surah__edition_version__edition__code=edition_code,
+            surah__edition_version__edition__active_version_id=F("surah__edition_version_id"),
+            surah__edition_version__status=PublicationStatus.PUBLISHED,
+        )
+        .select_related("surah", "surah__edition_version", "surah__edition_version__edition")
+        .prefetch_related("page_mappings__page")
+        .order_by("surah__number", "number")
+    )
+
+
 def published_active_ayahs_by_id(ayah_ids: Collection[object]) -> QuerySet[Ayah]:
     """Resolve opaque ids without exposing draft or superseded Quran content."""
 

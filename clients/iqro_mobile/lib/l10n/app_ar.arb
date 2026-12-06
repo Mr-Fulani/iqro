@@ -198,6 +198,8 @@
   "meccan": "مكية",
   "medinan": "مدنية",
   "noQuranData": "فهرس القرآن غير متاح",
+  "quranTextNotDownloaded": "لم يُنزَّل نص القرآن بعد",
+  "quranTextDownloadsItself": "اتصل بالإنترنت وسيُنزَّل النص تلقائيًا، ثم تُفتح كل سورة دون اتصال.",
   "offlineUsingCache": "غير متصل — نعرض المحتوى المحفوظ",
   "readerSettings": "إعدادات القراءة",
   "textAppearance": "تنسيق النص",

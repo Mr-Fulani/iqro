@@ -19,6 +19,7 @@ import '../plan/plan_repository.dart';
 import 'ayah_annotations.dart';
 import 'ayah_action_sheet.dart';
 import 'quran_models.dart';
+import 'quran_text_download.dart';
 import '../../core/audio/playback_speed.dart';
 import 'ayah_share.dart';
 import 'mushaf_paper.dart';
@@ -532,8 +533,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
           : null,
       body: ayahs.when(
         loading: () => const IqroLoading(),
-        error: (error, stack) => IqroAsyncError(
-          title: context.l10n.noQuranData,
+        error: (error, stack) => quranTextError(
+          context,
+          error,
           onRetry: () => ref.invalidate(ayahsProvider(widget.surah)),
         ),
         data: (items) => Column(

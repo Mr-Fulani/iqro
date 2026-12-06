@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../features/quran/quran_models.dart';
+import '../../features/quran/quran_text_download.dart';
 import '../utils/json_helpers.dart';
 import 'local_database.dart';
 import 'offline_package_paths.dart';
@@ -173,7 +174,13 @@ class CacheMaintenance {
       columns: const <String>['package_type', 'content_key'],
     );
     // The catalog authorizes a downloaded edition on a cold offline start.
-    final prefixes = <String>{'mushaf-renditions:'};
+    final prefixes = <String>{
+      'mushaf-renditions:',
+      // The Quran text kept for reading without a network.
+      ...QuranTextDownload.cachePrefixes(
+        await _database.readDeviceState(QuranTextDownload.stateKey),
+      ),
+    };
     for (final row in rows) {
       final contentKey = row['content_key']?.toString() ?? '';
       if (contentKey.isEmpty) continue;

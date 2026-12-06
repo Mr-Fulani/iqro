@@ -210,6 +210,8 @@
   "meccan": "Meccan",
   "medinan": "Medinan",
   "noQuranData": "Quran catalog is unavailable",
+  "quranTextNotDownloaded": "The Quran text is not downloaded yet",
+  "quranTextDownloadsItself": "Connect to the internet: the text downloads by itself, and every surah then opens offline.",
   "offlineUsingCache": "Offline — showing saved content",
   "readerSettings": "Reading settings",
   "textAppearance": "Text appearance",

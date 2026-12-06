@@ -35,6 +35,7 @@ from quran_backend.modules.quran.selectors import (
     public_quran_foundation_mushaf_pages,
     public_quran_foundation_mushafs,
     published_ayahs,
+    published_edition_ayahs,
     published_editions,
     published_hizb,
     published_juz,
@@ -119,6 +120,20 @@ class AyahListView(PublicQuranViewMixin, generics.ListAPIView[Ayah]):
 
     def get_queryset(self) -> QuerySet[Ayah]:
         return published_ayahs(self.kwargs["edition"], self.kwargs["surah"])
+
+
+@extend_schema(
+    tags=["quran"],
+    parameters=[OpenApiParameter("edition", str, OpenApiParameter.PATH)],
+)
+class EditionAyahListView(PublicQuranViewMixin, generics.ListAPIView[Ayah]):
+    """The whole text in one answer, so the app need not ask for 114 surahs."""
+
+    serializer_class = AyahSerializer
+    pagination_class = None
+
+    def get_queryset(self) -> QuerySet[Ayah]:
+        return published_edition_ayahs(self.kwargs["edition"])
 
 
 @extend_schema(

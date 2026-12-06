@@ -15,6 +15,7 @@ import 'mushaf_edition_picker.dart';
 import 'mushaf_offline_repository.dart';
 import 'quick_jump_sheet.dart';
 import 'quran_models.dart';
+import 'quran_text_download.dart';
 import 'surah_ayah_picker.dart';
 import 'surah_name_art.dart';
 
@@ -197,9 +198,9 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
     ];
     final surahList = catalog.when(
       loading: () => const IqroLoading(),
-      error: (error, stack) => IqroAsyncError(
-        title: context.l10n.noQuranData,
-        message: context.l10n.networkError,
+      error: (error, stack) => quranTextError(
+        context,
+        error,
         onRetry: () => ref.invalidate(quranCatalogProvider),
       ),
       data: (data) {

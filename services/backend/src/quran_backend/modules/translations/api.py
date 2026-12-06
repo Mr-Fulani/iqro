@@ -9,6 +9,7 @@ from quran_backend.modules.core.public_api import PublicReadOnlyViewMixin
 from quran_backend.modules.translations.models import AyahTranslation, TranslationEdition
 from quran_backend.modules.translations.selectors import (
     published_surah_translation,
+    published_translation,
     published_translation_editions,
 )
 from quran_backend.modules.translations.serializers import (
@@ -62,4 +63,24 @@ class SurahTranslationListView(
             settings.QURAN_QF_ENV,
             source_id=self.kwargs["translation"],
             surah_number=self.kwargs["surah"],
+        )
+
+
+@extend_schema(
+    tags=["quran-translations"],
+    parameters=[OpenApiParameter("translation", int, OpenApiParameter.PATH)],
+)
+class TranslationAyahListView(
+    PublicReadOnlyViewMixin,
+    generics.ListAPIView[AyahTranslation],
+):
+    """The whole translation in one answer, so the app need not ask for 114 surahs."""
+
+    serializer_class = AyahTranslationSerializer
+    pagination_class = None
+
+    def get_queryset(self) -> QuerySet[AyahTranslation]:
+        return published_translation(
+            settings.QURAN_QF_ENV,
+            source_id=self.kwargs["translation"],
         )
