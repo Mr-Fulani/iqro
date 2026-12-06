@@ -1781,6 +1781,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'No offline packages have been downloaded yet.';
 
   @override
+  String get noOfflinePackagesHint =>
+      'Download a reciter on the Audio tab or the Mushaf pages on the Quran tab to use them without internet. The prayer course pictures are downloaded inside the course. Everything you download appears here.';
+
+  @override
+  String get offlineStorageGetAudio => 'Download audio';
+
+  @override
+  String get offlineStorageGetMushaf => 'Download Mushaf';
+
+  @override
   String get storageReadFailed => 'Could not read offline storage';
 
   @override

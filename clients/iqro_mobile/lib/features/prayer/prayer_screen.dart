@@ -18,6 +18,7 @@ import '../../core/theme/iqro_theme.dart';
 import '../audio/mini_player.dart';
 import '../calendar/hijri_calendar_service.dart';
 import '../home/home_sky_card.dart';
+import 'prayer_country_names.dart';
 import 'prayer_repository.dart';
 import 'prayer_places.dart';
 import 'qibla_compass_sheet.dart';
@@ -1480,7 +1481,15 @@ class _PrayerCitySheetState extends State<PrayerCitySheet> {
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.location_city_outlined),
                           title: Text(city.nameFor(widget.locale)),
-                          subtitle: Text(city.timezone),
+                          // The country; the timezone only for a place
+                          // whose country is unknown.
+                          subtitle: Text(
+                            prayerCountryName(
+                                  city.countryCode,
+                                  widget.locale,
+                                ) ??
+                                city.timezone,
+                          ),
                           trailing: const Icon(
                             Icons.arrow_forward_ios,
                             size: 15,

@@ -320,6 +320,40 @@ def test_bracketed_commentary_becomes_a_note_and_the_count_stays_with_the_counte
 
 
 @pytest.mark.django_db
+def test_a_card_carries_its_translation_instead_of_pointing_to_another_du_a(
+    api_client: APIClient,
+) -> None:
+    """A card shows one du'a: «the translation is given in du'a №71» left it without one."""
+
+    published = {"entry__collection_version__status": DuaPublicationStatus.PUBLISHED}
+    for row in [
+        *DuaEntryTranslation.objects.filter(**published),
+        *DuaEntryTimeVariant.objects.filter(**published),
+    ]:
+        for field in ("meaning_text", "note"):
+            assert "Перевод приведен" not in getattr(row, field), (row, field)
+
+    # The Ayat al-Kursi of the adhkar reads as it does after the prayer (entry 71).
+    after_prayer = _hisn_entry(api_client, 71, "ru")["translation"]
+    ayah = after_prayer["meaning_text"].split('"аят Аль-Курси": ')[1]
+    assert ayah.startswith("Аллах - нет бога, кроме Него")  # noqa: RUF001
+    footnote = after_prayer["note"].split("\n")[0]
+    for source_number in (75, 100):
+        translation = _hisn_entry(api_client, source_number, "ru")["translation"]
+        assert translation["meaning_text"] == f'Читать аят "Аль-Курси": {ayah}'
+        assert translation["note"].split("\n")[:2] == ['Сура "Корова", аят 255.', footnote]  # noqa: RUF001
+    assert "перед сном" in _hisn_entry(api_client, 100, "ru")["translation"]["note"]
+
+    # The three surahs read as they do after the prayer (entry 70), three times.
+    after_prayer = _hisn_entry(api_client, 70, "ru")["translation"]
+    surahs = after_prayer["meaning_text"].split("по три раза: ")[1]
+    three = _hisn_entry(api_client, 76, "ru")
+    assert three["repetitions"] == 3
+    assert three["translation"]["meaning_text"].endswith(f"суры: {surahs}")
+    assert three["translation"]["note"] == after_prayer["note"]
+
+
+@pytest.mark.django_db
 def test_dua_audio_catalog_covers_every_published_entry() -> None:
     assets = DuaAudioAsset.objects.filter(
         collection__slug="hisn-al-muslim",

@@ -251,6 +251,9 @@ GoRouter createRouter({required bool onboardingComplete}) {
       GoRoute(
         path: '/prayer',
         builder: (context, state) => AppShell(
+          // More opens it with ?tab=4, so its own tab stays lit, not Home.
+          initialIndex:
+              int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0,
           child: PrayerScreen(
             openQibla: state.uri.queryParameters['qibla'] == '1',
           ),

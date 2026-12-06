@@ -118,6 +118,44 @@ void main() {
     });
   }
 
+  testWidgets('prayer times opened from More keep the More tab lit', (
+    tester,
+  ) async {
+    final router = createRouter(onboardingComplete: true);
+    addTearDown(router.dispose);
+    router.go('/prayer?tab=4');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sessionProvider.overrideWith((ref) => _SignedOut()),
+          audioControllerProvider.overrideWith((ref) => _IdleAudio()),
+          localDatabaseProvider.overrideWithValue(_Database()),
+          activeAccountScopeKeyProvider.overrideWithValue(null),
+          planProvider.overrideWith((ref) => _UnavailablePlan()),
+          prayerMethodsProvider.overrideWith((ref) async => []),
+        ],
+        child: MaterialApp.router(
+          theme: IqroTheme.light(),
+          routerConfig: router,
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    int selected() =>
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+    expect(find.byType(PrayerScreen), findsOneWidget);
+    expect(selected(), 4);
+    // From Home, a reminder or the widget it stays under Home.
+    router.go('/prayer');
+    await tester.pumpAndSettle();
+    expect(find.byType(PrayerScreen), findsOneWidget);
+    expect(selected(), 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('system back from another tab returns Home instead of exiting', (
     tester,
   ) async {
