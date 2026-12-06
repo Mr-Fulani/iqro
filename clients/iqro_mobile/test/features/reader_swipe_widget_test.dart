@@ -27,6 +27,7 @@ import 'package:iqro_mobile/features/quran/quick_jump_sheet.dart';
 import 'package:iqro_mobile/features/quran/reader_screen.dart';
 import 'package:iqro_mobile/features/quran/reader_words.dart';
 import 'package:iqro_mobile/features/quran/recitation_follow.dart';
+import 'package:iqro_mobile/features/quran/recitation_note.dart';
 import 'package:iqro_mobile/features/quran/rub_mark.dart';
 import 'package:iqro_mobile/features/quran/word_range.dart';
 import 'package:iqro_mobile/l10n/generated/app_localizations.dart';
@@ -439,14 +440,47 @@ void main() {
     String line() => tester
         .widget<Text>(find.byKey(const ValueKey('reader-flow-follow-heard')))
         .data!;
-    expect(line(), 'Слушаю…');
+    // What the check tells the reader is on a card over the text, not in
+    // the line under it.
+    final card = find.byKey(const ValueKey('recitation-note'));
+    String note() => tester
+        .widget<Text>(find.byKey(const ValueKey('recitation-note-text')))
+        .data!;
+    expect(note(), 'Слушаю…');
+    expect(
+      find.byKey(const ValueKey('reader-flow-follow-heard')),
+      findsNothing,
+    );
     // A listening microphone sends out rings too, in its own colour.
     expect(pulse(), isTrue);
     expect(mic(), isNot(recitationGold));
     await tester.pump(recitationHintPause + recitationHintTime);
     expect(hint(), 0);
     // No word for a while: the reader is told the phone does not hear.
-    expect(line(), 'Не слышу. Читайте вслух и проверьте интернет');
+    expect(note(), 'Не слышу. Читайте вслух и проверьте интернет');
+    // The card is over the text and clear of the line being read; a tap
+    // on it goes to the text under it.
+    Rect plateWord() => tester
+        .widget<ReaderAyahWords>(
+          find.byKey(const ValueKey('reader-flow-ayah-1')),
+        )
+        .registry
+        .wordRect(plates().single.word)!;
+    final text = tester.getRect(
+      find.byKey(const ValueKey('reader-flow-ayah-1')),
+    );
+    expect(tester.getRect(card).overlaps(text), isTrue);
+    expect(tester.getRect(card).overlaps(plateWord()), isFalse);
+    expect(
+      find.ancestor(of: card, matching: find.byType(IgnorePointer)),
+      findsWidgets,
+    );
+    // It goes by itself after a while, though the reader is still not
+    // heard: the crossed ear under the text stays.
+    await tester.pump(recitationNoteTime);
+    await tester.pumpAndSettle();
+    expect(card, findsNothing);
+    expect(find.byIcon(Icons.hearing_disabled_rounded), findsOneWidget);
     // Under the first word of the ayah at the top, before a word is said:
     // where to read from. One plate, and nothing over the text.
     expect(on(), const QuranWord(2, 3, 1));
@@ -529,11 +563,16 @@ void main() {
     // Why it waits is said in the reader's language, Russian here; only
     // the words quoted are Arabic. The word named is the one heard in its
     // place, not the last heard: that may be the next word, read rightly.
-    expect(line(), startsWith('Слышно «كتاب» вместо «'));
+    expect(note(), startsWith('Слышно «كتاب» вместо «'));
+    expect(tester.getRect(card).overlaps(plateWord()), isFalse);
     hear('الذين يؤمنون بالغيب كتاب نور ظلام');
     await tester.pumpAndSettle();
     expect(buzzes, 1);
-    expect(line(), startsWith('Слышно «كتاب» вместо «'));
+    expect(note(), startsWith('Слышно «كتاب» вместо «'));
+    // While the word is waited on the card stays, however long.
+    await tester.pump(recitationNoteTime * 3);
+    await tester.pumpAndSettle();
+    expect(note(), startsWith('Слышно «كتاب» вместо «'));
     // Read rightly: the plate under it is gold again.
     hear('');
     hear('ويقيمون');
@@ -541,6 +580,8 @@ void main() {
     expect(waited(), isNull);
     expect(on(), expected);
     expect(line(), 'ويقيمون');
+    // The reader read on: the card is gone.
+    expect(card, findsNothing);
 
     // One word that is not the next one, and then nothing: a mistake
     // after a moment.
@@ -598,7 +639,7 @@ void main() {
       }),
     );
     await tester.pump(const Duration(milliseconds: 400));
-    expect(line(), contains('Проверьте интернет'));
+    expect(note(), contains('Проверьте интернет'));
 
     // Pressed, and again at once as a finger bounces: it is off, once.
     await tester.pump(const Duration(milliseconds: 600));

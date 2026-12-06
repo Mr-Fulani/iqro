@@ -29,6 +29,7 @@ import 'recitation_follow.dart';
 import 'recitation_match.dart';
 import 'recitation_model/follow_core.dart' show FollowWhy;
 import 'recitation_model/model_listener.dart';
+import 'recitation_note.dart';
 import 'rub_mark.dart';
 import 'surah_name_art.dart';
 import 'word_range.dart';
@@ -202,6 +203,26 @@ class _FlowPageState extends ConsumerState<_FlowPage>
   Timer? _missTimer;
   Offset? _tapped;
 
+  /// The box of the word the reader is on, in the text's stack, as last
+  /// laid out: the card of the recitation check keeps clear of its line.
+  final _followLine = ValueNotifier<Rect?>(null);
+  var _followLineAsked = false;
+
+  void _trackFollowLine() {
+    if (_followLineAsked) return;
+    _followLineAsked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _followLineAsked = false;
+      if (!mounted) return;
+      final word = _followWord;
+      final stack = _stackKey.currentContext?.findRenderObject();
+      _followLine.value =
+          _listener == null || word == null || stack is! RenderBox
+          ? null
+          : _wordRegistry.wordRectIn(word, stack);
+    });
+  }
+
   /// The hint by the microphone is up: it comes a moment after the text
   /// opens and now and then after, to a reader who has not yet turned the
   /// microphone on.
@@ -278,6 +299,7 @@ class _FlowPageState extends ConsumerState<_FlowPage>
     _scriptTimer?.cancel();
     _followHintTimer?.cancel();
     _missTimer?.cancel();
+    _followLine.dispose();
     if (_listener case final listener?) {
       listener.dispose();
       unawaited(WakelockPlus.disable());
@@ -845,6 +867,7 @@ class _FlowPageState extends ConsumerState<_FlowPage>
     final stack = _stackKey.currentContext?.findRenderObject();
     if (!mounted) return;
     setState(() {});
+    _trackFollowLine();
     if (word == null || stack is! RenderBox) return;
     final rect = _wordRegistry.wordRectIn(word, stack);
     // Its ayah is not on screen.
@@ -1112,22 +1135,9 @@ class _FlowPageState extends ConsumerState<_FlowPage>
                   height: 40,
                   child: Center(
                     child: _listener != null
-                        ? _FollowEar(
-                            ear: _listener!.ear,
-                            hint: switch (_listener) {
-                              final ModelRecitationListener model => model.hint,
-                              _ => null,
-                            },
-                            onDevice: _listener is ModelRecitationListener,
-                            waited:
-                                _followWrong &&
-                                    _followWord != null &&
-                                    _listener is! ModelRecitationListener
-                                ? _followTexts[_followWords.indexOf(
-                                    _followWord!,
-                                  )]
-                                : null,
-                            heardInstead: () => _matcher?.heardInstead,
+                        ? _followEar(
+                            (context, ear, note) =>
+                                _FollowHeard(ear: ear, note: note),
                           )
                         : page == null
                         ? null
@@ -1149,6 +1159,27 @@ class _FlowPageState extends ConsumerState<_FlowPage>
       ),
     );
   }
+
+  /// The listener's ear and what there is to tell the reader, for the card
+  /// over the text and the line under it.
+  Widget _followEar(
+    Widget Function(BuildContext, RecitationEar, RecitationNote?) builder,
+  ) => _FollowEar(
+    ear: _listener!.ear,
+    hint: switch (_listener) {
+      final ModelRecitationListener model => model.hint,
+      _ => null,
+    },
+    onDevice: _listener is ModelRecitationListener,
+    waited:
+        _followWrong &&
+            _followWord != null &&
+            _listener is! ModelRecitationListener
+        ? _followTexts[_followWords.indexOf(_followWord!)]
+        : null,
+    heardInstead: () => _matcher?.heardInstead,
+    builder: builder,
+  );
 
   List<QuranAyah>? _groupedItems;
   Map<String, List<int>>? _groupedPages;
@@ -1292,6 +1323,7 @@ class _FlowPageState extends ConsumerState<_FlowPage>
                           if (!_jumping && _pinch == null) {
                             _schedulePlaceUpdate();
                           }
+                          if (_listener != null) _trackFollowLine();
                         }
                         _nextPull.handle(
                           notification,
@@ -1465,6 +1497,15 @@ class _FlowPageState extends ConsumerState<_FlowPage>
                     ),
                   if (_loupe case final point?) WordRangeLoupe(point: point),
                   RubMarkToast(controller: _rubMark),
+                  // What the recitation check tells the reader: over the
+                  // text, clear of the line being read.
+                  if (_listener != null)
+                    Positioned.fill(
+                      child: _followEar(
+                        (context, ear, note) =>
+                            RecitationNoteCard(note: note, line: _followLine),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -1568,13 +1609,77 @@ String recitationWhyText(AppLocalizations l10n, RecitationWhy why) {
   };
 }
 
-/// The line under the text while the microphone is on: the last words
-/// heard; that it listens, before any; that none have come for a while;
-/// or what is wrong.
+/// What the recitation check has to tell the reader, if anything: what is
+/// wrong with the listening; why the word waited on in red is waited on;
+/// that the reader is not heard; that it listens, before any word.
+RecitationNote? recitationNoteOf(
+  AppLocalizations l10n,
+  RecitationEar ear, {
+  required bool onDevice,
+  RecitationWhy? why,
+  String? waited,
+  String? heardInstead,
+}) {
+  final instead = heardInstead ?? ear.heard.trim().split(RegExp(r'\s+')).last;
+  // Why the word is waited on, while it is: more to the point than
+  // that the reader is heard, or is not.
+  final reason = why != null
+      ? recitationWhyText(l10n, why)
+      : waited == null
+      ? null
+      : instead.isEmpty
+      ? l10n.recitationHintUnknown
+      : l10n.recitationHintLetter(instead, waited);
+  RecitationNote cannot(String text) => RecitationNote(
+    text,
+    kind: RecitationNoteKind.hint,
+    icon: Icons.hearing_disabled_rounded,
+    stays: true,
+  );
+  return switch (ear.trouble) {
+    RecitationTrouble.network => cannot(l10n.recitationNoNetwork),
+    RecitationTrouble.language => cannot(l10n.recitationNoArabic),
+    RecitationTrouble.unavailable => cannot(l10n.recitationUnavailable),
+    RecitationTrouble.denied => cannot(l10n.recitationDenied),
+    RecitationTrouble.dictation => cannot(l10n.recitationDictationOff),
+    RecitationTrouble.microphone => cannot(l10n.recitationMicBusy),
+    _ when reason != null => RecitationNote(
+      reason,
+      kind: RecitationNoteKind.mistake,
+      icon: Icons.error_outline_rounded,
+      stays: true,
+    ),
+    // (Heard, though not taken for the word: the ear is not crossed out.)
+    RecitationTrouble.unrecognised => RecitationNote(
+      l10n.recitationNotRecognised,
+      kind: RecitationNoteKind.hint,
+      icon: Icons.hearing_rounded,
+      stays: false,
+    ),
+    null when ear.deaf => RecitationNote(
+      onDevice ? l10n.recitationNotHearingOnDevice : l10n.recitationNotHearing,
+      kind: RecitationNoteKind.hint,
+      icon: Icons.hearing_disabled_rounded,
+      stays: false,
+    ),
+    null when ear.heard.trim().isEmpty => RecitationNote(
+      l10n.recitationListening,
+      kind: RecitationNoteKind.hint,
+      icon: Icons.hearing_rounded,
+      stays: false,
+    ),
+    null => null,
+  };
+}
+
+/// The recitation check while the microphone is on, for the card over the
+/// text and the line under it: the listener's ear and what there is to
+/// tell the reader.
 class _FollowEar extends StatelessWidget {
   const _FollowEar({
     required this.ear,
     required this.onDevice,
+    required this.builder,
     this.hint,
     this.waited,
     this.heardInstead,
@@ -1583,21 +1688,23 @@ class _FollowEar extends StatelessWidget {
   final ValueNotifier<RecitationEar> ear;
 
   /// Why the word waited on in red is waited on, where the listener can
-  /// say: shown while it is waited on, in place of the words heard.
+  /// say: told while it is waited on.
   final ValueListenable<RecitationWhy?>? hint;
 
   /// The model on the phone listens: no network is to be checked.
   final bool onDevice;
 
   /// The word waited on in red where the phone's speech recognition
-  /// listens: the line says, in the reader's language, what was heard in
-  /// its place, not the words heard alone.
+  /// listens: the reader is told, in their language, what was heard in
+  /// its place.
   final String? waited;
 
-  /// The word heard where [waited] was expected, read when the line is
+  /// The word heard where [waited] was expected, read when the note is
   /// built: the words heard go on after it, and the last of them may be
   /// the next word, read rightly.
   final String? Function()? heardInstead;
+
+  final Widget Function(BuildContext, RecitationEar, RecitationNote?) builder;
 
   @override
   Widget build(BuildContext context) => hint == null
@@ -1610,72 +1717,68 @@ class _FollowEar extends StatelessWidget {
   Widget _line(BuildContext context, RecitationWhy? why) =>
       ValueListenableBuilder<RecitationEar>(
         valueListenable: ear,
-        builder: (context, value, _) {
-          final l10n = context.l10n;
-          final heard = value.heard.trim().split(RegExp(r'\s+'));
-          final instead = heardInstead?.call() ?? heard.last;
-          // Why the word is waited on, while it is: more to the point than
-          // that the reader is heard, or is not.
-          final reason = why != null
-              ? recitationWhyText(l10n, why)
-              : waited == null
-              ? null
-              : instead.isEmpty
-              ? l10n.recitationHintUnknown
-              : l10n.recitationHintLetter(instead, waited!);
-          final message = switch (value.trouble) {
-            RecitationTrouble.network => l10n.recitationNoNetwork,
-            RecitationTrouble.language => l10n.recitationNoArabic,
-            RecitationTrouble.unavailable => l10n.recitationUnavailable,
-            RecitationTrouble.denied => l10n.recitationDenied,
-            RecitationTrouble.dictation => l10n.recitationDictationOff,
-            RecitationTrouble.microphone => l10n.recitationMicBusy,
-            _ when reason != null => reason,
-            RecitationTrouble.unrecognised => l10n.recitationNotRecognised,
-            null when value.deaf =>
-              onDevice
-                  ? l10n.recitationNotHearingOnDevice
-                  : l10n.recitationNotHearing,
-            null when value.heard.trim().isEmpty => l10n.recitationListening,
-            null => null,
-          };
-          // (Heard, though not taken for the word: the ear is not crossed out.)
-          final quiet =
-              value.deaf ||
-              (value.trouble != null &&
-                  value.trouble != RecitationTrouble.unrecognised);
-          final warning = quiet || value.trouble != null || reason != null;
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Icon(
-                  quiet
-                      ? Icons.hearing_disabled_rounded
-                      : Icons.hearing_rounded,
-                  size: 16,
-                  color: warning ? recitationWrong : mushafAccentColor,
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    message ??
-                        heard.sublist(math.max(0, heard.length - 4)).join(' '),
-                    key: const ValueKey('reader-flow-follow-heard'),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: message == null ? TextDirection.rtl : null,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: warning ? recitationWrong : mushafAccentColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
+        builder: (context, value, _) => builder(
+          context,
+          value,
+          recitationNoteOf(
+            context.l10n,
+            value,
+            onDevice: onDevice,
+            why: why,
+            waited: waited,
+            heardInstead: heardInstead?.call(),
+          ),
+        ),
       );
+}
+
+/// The line under the text while the microphone is on: the ear, crossed
+/// out while nothing is heard, and the last words heard. What there is to
+/// tell the reader is on the card over the text.
+class _FollowHeard extends StatelessWidget {
+  const _FollowHeard({required this.ear, required this.note});
+
+  final RecitationEar ear;
+  final RecitationNote? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final heard = ear.heard.trim().split(RegExp(r'\s+'));
+    final quiet =
+        ear.deaf ||
+        (ear.trouble != null && ear.trouble != RecitationTrouble.unrecognised);
+    final color = quiet || note?.kind == RecitationNoteKind.mistake
+        ? recitationWrong
+        : mushafAccentColor;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            quiet ? Icons.hearing_disabled_rounded : Icons.hearing_rounded,
+            size: 16,
+            color: color,
+          ),
+          if (note == null) ...<Widget>[
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                heard.sublist(math.max(0, heard.length - 4)).join(' '),
+                key: const ValueKey('reader-flow-follow-heard'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.rtl,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: color),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// What the recitation check does with the voice and what it checks,
