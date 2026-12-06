@@ -55,13 +55,13 @@ def test_catalog_lists_kazakhstan_and_russia_with_names_in_four_languages() -> N
         "ar": "الإدارة الدينية لمسلمي كازاخستان",
         "en": "DUMK (Kazakhstan)",
         "ru": "ДУМК (Казахстан)",
-        "tr": "Kazakistan Müslümanları Dinî İdaresi",
+        "tr": "Kazakistan Müslümanları Dinî İdaresi",  # noqa: RUF001
     }
     assert methods["russia"]["name"] == {
         "ar": "الإدارة الدينية لمسلمي روسيا الاتحادية",
         "en": "DUM RF (Russia)",
         "ru": "ДУМ РФ (Россия)",
-        "tr": "Rusya Federasyonu Müslümanları Dinî İdaresi",
+        "tr": "Rusya Federasyonu Müslümanları Dinî İdaresi",  # noqa: RUF001
     }
     for fixture in (DUMK, DUMRF):
         expected = fixture["method"]
