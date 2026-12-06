@@ -87,18 +87,40 @@ void main() {
     expect(timeline.moonOpacity(1112), 1);
     // The day and the deep night are as before, also past midnight and for
     // yesterday's evening in the opening animation.
-    for (final minute in [461.0, 700.0, 1300.0, 120.0, 400.0]) {
+    for (final minute in [1300.0, 120.0, 300.0]) {
       expect(timeline.sunsetProgress(minute), isNull);
       expect(timeline.moonOpacity(minute), 1);
     }
-    // In the afternoon the sun is on its orbit and the moon's tip does not
+    // By day the sun is on its orbit and there is no moon: its tip does not
     // show at the sunrise mark before maghrib.
-    for (final minute in [788.0, 970.0, 997.0]) {
+    for (final minute in [462.0, 700.0, 788.0, 970.0, 997.0]) {
       expect(timeline.sunsetProgress(minute), isNull);
+      expect(timeline.sunriseProgress(minute), isNull);
       expect(timeline.moonOpacity(minute), 0);
     }
     expect(timeline.sunsetProgress(1050 - 1440), 0.5);
     expect(timeline.moonOpacity(1050 - 1440), 0);
+  });
+
+  test('from fajr to sunrise the sun rises and the moon has left', () {
+    final timeline = SkyTimeline.fromSchedule(_moscow)!;
+    // Fajr 352, sunrise 461: the sun comes up at the sunrise mark, no moon.
+    expect(timeline.sunriseProgress(352), 0);
+    expect(timeline.sunriseProgress(406.5), 0.5);
+    expect(timeline.sunriseProgress(461), 1);
+    for (final minute in [352.0, 406.5, 461.0]) {
+      expect(timeline.moonOpacity(minute), 0);
+    }
+    // Before fajr there is no sun yet and the moon leaves over ten minutes.
+    expect(timeline.sunriseProgress(351), isNull);
+    expect(timeline.moonOpacity(342), 1);
+    expect(timeline.moonOpacity(347), 0.5);
+    // After sunrise the sun is on its orbit; at night and in the evening it
+    // does not rise.
+    for (final minute in [462.0, 788.0, 1050.0, 1300.0, 120.0]) {
+      expect(timeline.sunriseProgress(minute), isNull);
+    }
+    expect(timeline.sunriseProgress(406.5 + 1440), 0.5);
   });
 
   test('the opening starts before the last sunrise or maghrib', () {

@@ -91,9 +91,9 @@ export function orbitAngle(timeline: SkyTimeline, minute: number): number {
   return since <= day ? Math.PI * (since / day) : Math.PI + Math.PI * ((since - day) / (1440 - day));
 }
 
-/** How far under the horizon the sun's centre is by isha: its whole disc. */
+/** How far under the horizon the sun's centre is at isha and at fajr: its whole disc. */
 export const SUNSET_DEPTH = 12;
-/** Minutes after isha over which the moon appears. */
+/** Minutes over which the moon appears after isha and leaves before fajr. */
 export const MOON_FADE = 10;
 
 /**
@@ -108,16 +108,26 @@ export function sunsetProgress(timeline: SkyTimeline, minute: number): number | 
 }
 
 /**
- * The moon is not drawn while the sun goes down: from the middle of the day
- * (so that its tip does not show at the sunrise mark before maghrib) until
- * isha. It appears over a few minutes after isha and stays until the next
- * midday; after sunrise the ground hides it.
+ * From fajr to sunrise the sun is rising at the sunrise mark: 0 under the
+ * horizon at fajr, 1 on the horizon at sunrise; null at any other time.
+ */
+export function sunriseProgress(timeline: SkyTimeline, minute: number): number | null {
+  const [fajr, sunrise] = timeline;
+  const since = wrapMinute(minute - fajr);
+  return since <= sunrise - fajr ? since / (sunrise - fajr) : null;
+}
+
+/**
+ * The moon belongs to the night between isha and fajr: it appears over a few
+ * minutes after isha and leaves over a few minutes before fajr. While the
+ * sun rises, by day and while the sun sets it is not drawn.
  */
 export function moonOpacity(timeline: SkyTimeline, minute: number): number {
-  const [, sunrise, , , maghrib, isha] = timeline;
-  const since = wrapMinute(minute - maghrib);
-  if (since >= 1440 - (maghrib - sunrise) / 2) return 0;
-  return Math.min(1, Math.max(0, (since - (isha - maghrib)) / MOON_FADE));
+  const [fajr, , , , , isha] = timeline;
+  const night = wrapMinute(fajr - isha);
+  const since = wrapMinute(minute - isha);
+  if (since >= night) return 0;
+  return Math.min(1, since / MOON_FADE, (night - since) / MOON_FADE);
 }
 
 /** Minutes before the last sunrise or maghrib at which the opening starts. */

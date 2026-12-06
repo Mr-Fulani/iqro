@@ -178,10 +178,11 @@ class SkyTimeline {
         : math.pi + math.pi * (since - day) / (1440 - day);
   }
 
-  /// How far under the horizon the sun's centre is by isha: its whole disc.
+  /// How far under the horizon the sun's centre is at isha and at fajr: its
+  /// whole disc.
   static const sunsetDepth = 12.0;
 
-  /// Minutes after isha over which the moon appears.
+  /// Minutes over which the moon appears after isha and leaves before fajr.
   static const moonFade = 10.0;
 
   /// From maghrib to isha the sun is still setting at the maghrib mark: 0 on
@@ -192,14 +193,21 @@ class SkyTimeline {
     return since <= isha - maghrib ? since / (isha - maghrib) : null;
   }
 
-  /// The moon is not drawn while the sun goes down: from the middle of the
-  /// day (so that its tip does not show at the sunrise mark before maghrib)
-  /// until isha. It appears over a few minutes after isha and stays until the
-  /// next midday; after sunrise the ground hides it.
+  /// From fajr to sunrise the sun is rising at the sunrise mark: 0 under the
+  /// horizon at fajr, 1 on the horizon at sunrise; null at any other time.
+  double? sunriseProgress(double minute) {
+    final since = (minute - fajr) % 1440;
+    return since <= sunrise - fajr ? since / (sunrise - fajr) : null;
+  }
+
+  /// The moon belongs to the night between isha and fajr: it appears over a
+  /// few minutes after isha and leaves over a few minutes before fajr. While
+  /// the sun rises, by day and while the sun sets it is not drawn.
   double moonOpacity(double minute) {
-    final since = (minute - maghrib) % 1440;
-    if (since >= 1440 - (maghrib - sunrise) / 2) return 0;
-    return ((since - (isha - maghrib)) / moonFade).clamp(0.0, 1.0);
+    final night = (fajr - isha) % 1440;
+    final since = (minute - isha) % 1440;
+    if (since >= night) return 0;
+    return math.min(1, math.min(since, night - since) / moonFade);
   }
 
   SkyPalette paletteAt(double at) {
@@ -644,13 +652,23 @@ class SkyPainter extends CustomPainter {
     // The sun and the moon stand opposite each other on one orbit; whichever
     // is under the horizon is hidden by the ground.
     final angle = timeline.orbitAngle(minute);
-    // From maghrib to isha the sun is still setting at the maghrib mark, and
-    // the moon waits for isha.
+    // From maghrib to isha the sun is still setting at the maghrib mark and
+    // from fajr to sunrise it is rising at the sunrise mark; between isha and
+    // fajr there is no sun, and the moon has the night.
     final sunset = timeline.sunsetProgress(minute);
-    final sun = sunset == null
-        ? Offset(cx - rx * math.cos(angle), horizon - ry * math.sin(angle))
-        : Offset(x1, horizon + SkyTimeline.sunsetDepth * sunset);
-    final sunOpacity = sunset == null ? 1.0 : math.min(1.0, (1 - sunset) * 4);
+    final sunrise = timeline.sunriseProgress(minute);
+    final Offset sun;
+    final double sunOpacity;
+    if (sunset != null) {
+      sun = Offset(x1, horizon + SkyTimeline.sunsetDepth * sunset);
+      sunOpacity = math.min(1, (1 - sunset) * 4);
+    } else if (sunrise != null) {
+      sun = Offset(x0, horizon + SkyTimeline.sunsetDepth * (1 - sunrise));
+      sunOpacity = math.min(1, sunrise * 4);
+    } else {
+      sun = Offset(cx - rx * math.cos(angle), horizon - ry * math.sin(angle));
+      sunOpacity = angle <= math.pi ? 1 : 0;
+    }
     final moonOpacity = timeline.moonOpacity(minute);
     final moon = Offset(
       cx + rx * math.cos(angle),
@@ -693,7 +711,7 @@ class SkyPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
     }
-    if (sun.dy < horizon + 12) {
+    if (sun.dy < horizon + 12 && sunOpacity > 0) {
       canvas.saveLayer(
         Rect.fromCircle(center: sun, radius: 30),
         Paint()..color = Colors.white.withValues(alpha: sunOpacity),

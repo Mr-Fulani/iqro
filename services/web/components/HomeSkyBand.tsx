@@ -20,6 +20,7 @@ import {
   skyX,
   spreadLabels,
   SUNSET_DEPTH,
+  sunriseProgress,
   sunsetProgress,
   type SkyTimeline,
 } from "../lib/sky-band";
@@ -141,14 +142,19 @@ export function HomeSkyBand({ prayer }: Props) {
   // The sun and the moon stand opposite each other on one orbit; whichever is
   // under the horizon is hidden by the ground.
   const angle = orbitAngle(drawn, minute);
-  // From maghrib to isha the sun is still setting at the maghrib mark, and
-  // the moon waits for isha.
+  // From maghrib to isha the sun is still setting at the maghrib mark and
+  // from fajr to sunrise it is rising at the sunrise mark; between isha and
+  // fajr there is no sun, and the moon has the night.
   const sunset = sunsetProgress(drawn, minute);
+  const sunrise = sunriseProgress(drawn, minute);
   const sun =
-    sunset === null
-      ? { x: cx - rx * Math.cos(angle), y: horizon - ry * Math.sin(angle) }
-      : { x: x1, y: horizon + SUNSET_DEPTH * sunset };
-  const sunOpacity = sunset === null ? 1 : Math.min(1, (1 - sunset) * 4);
+    sunset !== null
+      ? { x: x1, y: horizon + SUNSET_DEPTH * sunset }
+      : sunrise !== null
+        ? { x: x0, y: horizon + SUNSET_DEPTH * (1 - sunrise) }
+        : { x: cx - rx * Math.cos(angle), y: horizon - ry * Math.sin(angle) };
+  const sunOpacity =
+    sunset !== null ? Math.min(1, (1 - sunset) * 4) : sunrise !== null ? Math.min(1, sunrise * 4) : angle <= Math.PI ? 1 : 0;
   const moonShown = moonOpacity(drawn, minute);
   const moon = { x: cx + rx * Math.cos(angle), y: horizon + ry * Math.sin(angle) };
   const trail =
@@ -255,7 +261,7 @@ export function HomeSkyBand({ prayer }: Props) {
                 </g>
               )}
               {trail && <path d={trail} fill="none" stroke={GOLD} strokeWidth="2.4" strokeLinecap="round" opacity={0.95} />}
-              {sun.y < horizon + 12 && (
+              {sun.y < horizon + 12 && sunOpacity > 0 && (
                 <g opacity={sunOpacity}>
                   <circle cx={sun.x} cy={sun.y} r={30} fill="url(#home-sky-glow)" />
                   <circle cx={sun.x} cy={sun.y} r={10.5} fill="#FFD55E" stroke="#FFF3C4" strokeWidth="2" />

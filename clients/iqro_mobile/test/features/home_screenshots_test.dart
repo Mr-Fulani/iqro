@@ -403,6 +403,47 @@ void main() {
     await _capture(tester, 'home-night-dark-ru');
   }, skip: _directory.isEmpty);
 
+  // Between fajr (05:52) and sunrise (07:41) the sun is rising.
+  for (final (name, hour, minute) in [
+    ('before-fajr', 5, 37),
+    ('dawn', 6, 46),
+    ('after-sunrise', 7, 46),
+  ]) {
+    testWidgets('$name, dark', (tester) async {
+      await _pumpApp(
+        tester,
+        location: '/app?tab=0',
+        active: const [],
+        dark: true,
+        clock: DateTime(2026, 11, 6, hour, minute),
+      );
+      await _capture(tester, 'home-$name-dark-ru');
+    }, skip: _directory.isEmpty);
+  }
+
+  testWidgets('the dawn opening: the moon leaves, the sun rises', (
+    tester,
+  ) async {
+    await _pumpApp(
+      tester,
+      location: '/app?tab=0',
+      active: const [],
+      dark: true,
+      still: false,
+      clock: DateTime(2026, 11, 6, 6, 46),
+    );
+    for (var frame = 0; frame <= 62; frame++) {
+      if (frame % 10 == 0 || frame == 62) {
+        await _capture(
+          tester,
+          'home-dawn-anim-${frame.toString().padLeft(2, '0')}',
+          settle: false,
+        );
+      }
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }, skip: _directory.isEmpty);
+
   testWidgets('dawn, Arabic', (tester) async {
     await _pumpApp(
       tester,
