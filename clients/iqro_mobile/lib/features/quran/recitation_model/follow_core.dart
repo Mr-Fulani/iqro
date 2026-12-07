@@ -1423,6 +1423,11 @@ class RecitationFollowCore {
       return null;
     }
     final at = path.frame[i - path.lo];
+    // Passed over (a sound that need not be heard, asked for because the
+    // word was read on): there is no frame of it to look at. (The frame
+    // before the path's first was looked at, and before the very first
+    // frame there is none: the follower stopped with a range error.)
+    if (at < 0) return null;
     final row = (from + at) * recitationClasses;
     var top = 1;
     for (var c = 2; c < recitationClasses; c++) {

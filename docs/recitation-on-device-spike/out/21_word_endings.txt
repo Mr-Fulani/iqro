@@ -1,0 +1,92 @@
+The ending of a word read on: «al-fityahu» for «al-fityatu» (18:10) was not stopped. A Mac, the app's Dart code
+(tool/recitation_model/harness.dart), recordings of six reciters from everyayah.com. 07.12.2026.
+
+The owner read «ٱلْفِتْيَةُ» on as «al-fityahu», the «h» a ta marbuta has when it is stopped on with the vowel it
+has when it is read on, and the place went on.
+
+# 1. The cause
+   Not that «t» and «h» are one sound to the check: said one sound after another with nothing between them, as the
+   tests write a reading, «al-fityahu» was stopped already ("written ت heard ه").
+   A word may be stopped on, and then its ending is not asked for. A stop was: ten frames (two tenths of a second)
+   on which the model writes nothing, after the last sound heard of the word. Read at a measured pace, that is no
+   stop: the model writes a sound on the frame it begins on and nothing while it is held, and from a long vowel
+   to the letter after it, or from a letter to one the model is slow to hear, there are two tenths of a second
+   and more. The word was taken for stopped on, and done with, before its ending came; the «hu» that came then was
+   speech before the next word, which is let by (up to ten sounds of it).
+   So it is words whose last letter a stop takes away that were not asked for it: the «t» of a ta marbuta (a stop
+   has «h»), the «n» of a tanwin. A last letter that a stop keeps («kitabu», stopped on as «kitab») was asked for
+   as any letter is.
+
+# 2. The same mistake in a reciter's own sound (--mutate=endta)
+   A word that the recording ends with «h» and a short vowel, another word after it («ٱللَّهِ»), is written in the
+   text as a word with a ta marbuta is: «t» and the vowel when read on, «h» when stopped on. The recording is then
+   that word read on with «h» and its vowel. 84 recitations of whole surahs (1, 93-95, 97, 99-103, 112-114, 2:1-5),
+   the first and the second such word of each (--pick=0, 1): 60 places.
+                               red stop on the word    not noticed    word not reached
+      before                   13 of 60                46             1
+      after                    49 of 60                10             1
+   What the card says of the 49: "heard ه for ت" 43, "a word was left out" 5 (the word, unchanged, stands again
+   later in the same surah, and the reading is taken for that one: a thing of this measure, not of a reader),
+   "heard ي for ت" 1.
+
+# 3. What was changed (follow_core.dart, pipeline.dart)
+   For the letter a word ends with only when it is read on, and for it alone:
+   - a stop is silence: ten frames the model writes nothing on and the voice does not sound on (within 20 dB of
+     the reader's voice, as the silence of hushSilence is; known from the first second). Twenty-five frames with
+     nothing written are a stop though the voice sounds: a room as loud as the reader has no silence;
+   - while neither a stop nor the next word has come, the word waits for that letter, up to a second (it was two
+     fifths of a second). The place is shown on the word all the while;
+   - read on with the letter not said, the word is a mistake: the letter left out, or, where the model hears
+     another letter in its place for sure, that letter for it.
+   Nothing else is asked for more than it was. While a word waits for its letter, the model hears its frames
+   again, and now and then otherwise: a word that was taken as read by all else is turned down for its ending
+   only, and its ghunnah and madd are looked at when they were before.
+
+# 4. A right reading is not stopped more: false stops, and words reached, before and after
+                                                              before           after
+   84 surahs, six reciters, 2448 words                        16, 2268         16, 2268
+   36 of them x1.5 (942 words)                                4, 897           4, 897
+   36 of them x0.7                                            16, 837          16, 837
+   48 long ayat the reciters stop in the middle of            12, 830          12, 830
+      (2:7, 2:19, 2:20, 2:25, 2:245, 18:10, 30:54, 67:3; 984 words)
+   The same stops on the same words in every run. ("Before" is the code as it was with the range error of the
+   last section put right: with it, one reciter's long ayat were not read to the end.)
+
+   Tried and not kept, for a right reading was stopped more with it:
+   - a stop told by the voice for the whole ending, its last vowel and the ghunnah of a letter merged into the
+     next word too: 84 surahs 16 as before, but x0.7 22 for 16. What the model writes of a last vowel and of a
+     ghunnah, in a recording drawn out, is wrong often enough, and the false "stops" had hidden it;
+   - any other sound heard for sure after the word taken for the reader going on: 17 for 16 in 84 surahs.
+
+# 5. Other mistakes in a word's ending, before and after
+   the last letter written as another, a letter a stop keeps (--mutate=endletter), 84 surahs:
+      the first such word 68 -> 70 of 84, the fifth 68 -> 72 of 78
+   the last vowel written as another (--mutate=ending), 48 long ayat:         27 -> 27 of 42
+   a vowel inside the word (--mutate=haraka):                                 39 -> 39 of 48
+   a letter inside the word (--mutate=letter):                                38 -> 38 of 48
+
+# What is still let by
+   - 10 of 60 of the mistake itself. In the first second, before the voice is known, a stop is told as before.
+   - A word with a ta marbuta said with «h» and no vowel, the next word after it at once («al-fityah ila»): the
+     model's frames have no stop there, but that is the reading of a short stop, and a reader may stop anywhere.
+   - A wrong last vowel: about two in three are stopped, as before.
+   - A tanwin left out in reading on is the same case as the «t» and goes by the same rule; it was not measured
+     by itself.
+   - A live voice was not measured. Nor a phone: the Redmi was read on by the owner with the build before this.
+
+# Found on the way and put right: the follower stopped with a range error
+   A sound that need not be heard (the hidden nun of «مَّن ذَا», 2:245; a last vowel), passed over, in a word read
+   on: whether another sound was said in its place was looked for on "its frame", and it has none. The frame
+   before the path's first was read instead, which is some other sound's; and on the very first frames after the
+   microphone is turned on there is no frame before the first: RangeError, and the follower's worker ended
+   (al-Qahtaanee's 2:245 on the stand; in the app the place would no longer move). In main since 21.11.2026.
+   Now such a sound has nothing looked for in its place (follow_core.dart, _saidAsAnother).
+
+# Seen on the way, not changed here
+   48 long ayat: three of the twelve false stops, before and after, are "madd" on «أَضَآءَ» (2:20) for three
+   reciters of six: the madd muttasil taken for half its length, the rule of 19.11.2026.
+
+# The stand
+   --mutate=endta and --mutate=endletter with --pick=N (the N-th such word of the recitation), --changed (prints
+   the word changed), --loose-endings (the code as before). The answers kept with --keep are no longer lost to a
+   full disk: a file cut short is not read, and one that cannot be written is done without.

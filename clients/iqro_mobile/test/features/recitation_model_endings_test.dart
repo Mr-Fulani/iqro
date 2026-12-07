@@ -167,6 +167,46 @@ void main() {
     expect(seen.next, _ayah.spans.length);
   });
 
+  test('the first word read on with its hidden nun not heard, on the very '
+      'first frames: there is no frame of that nun to look at, and none '
+      'before the first (the follower stopped with a range error)', () {
+    final table =
+        jsonDecode(
+              File('assets/recitation_model/expected.json').readAsStringSync(),
+            )
+            as Map<String, Object?>;
+    // 2:245, «مَّن ذَا ٱلَّذِى»: the nun of «man» is hidden before the «dh».
+    final ayah = ExpectedAyah.fromJson(
+      ((table['surahs']! as Map)['2']! as List)[244],
+      (table['symbols']! as List).cast<String>(),
+    )!;
+    final (start, end) = ayah.spans[0];
+    expect(<int>[
+      for (var i = start; i < end; i++) ayah.sounds[i],
+    ], contains(39));
+    // Every word with the sounds it always has, and no other.
+    final tops = <int>[
+      for (final (from, to) in ayah.spans.take(6))
+        for (var i = from; i < to; i++)
+          if (!ayah.loose.contains(i)) ...<int>[ayah.sounds[i], 0],
+    ];
+    final lp = Float32List(tops.length * recitationClasses)
+      ..fillRange(0, tops.length * recitationClasses, -20);
+    for (final (t, top) in tops.indexed) {
+      lp[t * recitationClasses + top] = -.01;
+    }
+    final core = RecitationFollowCore(RecitationPassage(<ExpectedAyah>[ayah]));
+    expect(() {
+      for (var to = 4; to <= tops.length; to += 2) {
+        core.step(
+          Float32List.sublistView(lp, 0, to * recitationClasses),
+          to,
+          0,
+        );
+      }
+    }, returnsNormally);
+  });
+
   group('the frames the voice sounds on', () {
     Float32List loudness(List<double> hundredths) =>
         Float32List.fromList(hundredths);
