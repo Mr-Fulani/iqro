@@ -158,6 +158,40 @@ void main() {
     });
   });
 
+  group('the letter of a stop with a vowel after it (the owner\'s own '
+      'reading, 08.12.2026: of «al-fityahu» the model writes the «tu» the '
+      'text has, and then the «hu» that was said)', () {
+    test('«al-fitya-tu-hu-u» is a mistake on the word: heard «h» for «t»', () {
+      final words = _words();
+      words[2] = <int>[...words[2], _ha, _damma, 31, 31];
+      final seen = _follow(words, gap: 2);
+      expect(seen.misses, isNotEmpty);
+      expect(seen.misses.first.word, 2);
+      expect(seen.misses.first.why, FollowWhy.another);
+      expect(seen.misses.first.expected, _ta);
+      expect(seen.misses.first.heard, _ha);
+    });
+
+    test('the same read at a measured pace', () {
+      final words = _words();
+      words[2] = <int>[...words[2], _ha, _damma, 31];
+      final seen = _follow(words, gap: 6);
+      expect(seen.misses, isNotEmpty);
+      expect(seen.misses.first.word, 2);
+      expect(seen.misses.first.heard, _ha);
+    });
+
+    test('«al-fityah», a stop, and the next word with its first letter not '
+        'heard is no mistake: that vowel is the next word\'s', () {
+      final words = _words();
+      words[2] = <int>[...words[2].sublist(0, words[2].length - 2), _ha];
+      // «ila» with its hamza lost: the model loses a throat letter often.
+      words[3] = words[3].sublist(1);
+      final seen = _follow(words, stops: <int>{2});
+      expect(seen.misses.where((miss) => miss.word == 2), isEmpty);
+    });
+  });
+
   test('while the voice is not known, a stop is told as it was: by the '
       'frames the model writes nothing on', () {
     final words = _words();

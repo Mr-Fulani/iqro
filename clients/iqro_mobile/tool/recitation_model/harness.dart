@@ -52,6 +52,7 @@ void main(List<String> args) {
   // any sound is, and a stop is told by the model's frames alone: as it
   // was before 07.12.2026. --blank-stops: the first without the second.
   RecitationFollowCore.strictEndings = !args.contains('--loose-endings');
+  RecitationFollowCore.stopVowel = !args.contains('--no-stop-vowel');
   RecitationPipeline.voiceStops = !args.contains('--blank-stops');
   final shown = args.contains('--changed');
   RecitationFollowCore.checkOmitted = !args.contains('--no-omitted');
@@ -524,6 +525,11 @@ void main(List<String> args) {
     // taken where the phone took each of its own.
     if (meta['from'] case final int word) pipeline.moveTo(word);
     final steps = (meta['steps'] as List?)?.cast<int>() ?? const <int>[];
+    // The words the reader tapped, and when (milliseconds).
+    final moves = <(int, int)>[
+      for (final move in (meta['moves'] as List?) ?? const <Object>[])
+        ((move as List)[0] as int, move[1] as int),
+    ];
     var fed = 0;
     for (var at = 0; at < pcm.length; at += 800) {
       final int to;
@@ -535,6 +541,14 @@ void main(List<String> args) {
       if (fed >= pcm.length) break;
       pipeline.add(Int16List.sublistView(pcm, fed, to));
       fed = to;
+      while (moves.isNotEmpty && moves.first.$1 <= fed ~/ 16) {
+        if (verbose) {
+          print(
+            '  ${(fed / 16000).toStringAsFixed(2)} moved to ${moves.first.$2}',
+          );
+        }
+        pipeline.moveTo(moves.removeAt(0).$2);
+      }
       if (at ~/ 800 >= steps.length && !pipeline.due) continue;
       final now = fed / 16000;
       final before = pipeline.core.debugState;

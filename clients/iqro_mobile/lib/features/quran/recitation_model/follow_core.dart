@@ -398,6 +398,10 @@ class RecitationFollowCore {
   /// mistake by itself (as it was not before 07.12.2026).
   static var strictEndings = true;
 
+  /// For the harness: the letter of a stop with a vowel after it is a
+  /// mistake (as it was not before 08.12.2026).
+  static var stopVowel = true;
+
   /// For the harness: the two rules, each by itself.
   static var checkOmitted = true;
   static var checkAdded = true;
@@ -706,13 +710,18 @@ class RecitationFollowCore {
       // «al-fityatu»). The rest of the ending goes by the model's frames
       // as before: what it hears of a last vowel is less sure.
       var endingLetter = false;
+      // That letter, and the letter the word has in its place when it is
+      // stopped on (the «h» of a ta marbuta).
+      int? letterAt;
+      var stopLetter = 0;
       for (var i = end - 1; i >= start && passage.optional[i]; i--) {
         final sound = passage.sounds[i];
-        if (passage.own[i] &&
-            sound >= 1 &&
-            sound <= 28 &&
-            !_throat.contains(sound)) {
+        if (sound < 1 || sound > 28) continue;
+        if (!passage.own[i]) {
+          stopLetter = sound;
+        } else if (!_throat.contains(sound)) {
           endingLetter = true;
+          letterAt ??= i;
         }
       }
       final byVoice = strictEndings && endingLetter && _voice != null;
@@ -874,6 +883,44 @@ class RecitationFollowCore {
                   _asReadOn(i, start, end, false, letterAsked)),
         );
         if (otherHeard != null) otherAt = i;
+      }
+      // The letter of a stop with a vowel after it: «al-fityahu». A word
+      // is stopped on with that letter and silence, or read on with the
+      // other and its vowel; a vowel right after the letter of the stop
+      // is neither. (The model writes what the text has, the «tu», of a
+      // reader who says «hu», and then his «hu» after it: the word had
+      // all its sounds, and what came after it was speech before the
+      // next word.)
+      if (otherHeard == null &&
+          stopVowel &&
+          strictEndings &&
+          whole &&
+          word == next &&
+          letterAt != null &&
+          stopLetter != 0 &&
+          tail > begin &&
+          path.frame[tail - 1 - path.lo] >= 0) {
+        var stopAt = -1;
+        for (var t = path.frame[tail - 1 - path.lo] + 1; t <= last; t++) {
+          final top = _top(lp, from + t);
+          if (top == 0 ||
+              lp[(from + t) * recitationClasses + top] < _sureSound) {
+            continue;
+          }
+          if (top == stopLetter) {
+            stopAt = t;
+          } else if (stopAt >= 0 && top >= 29 && top <= 34) {
+            // (Not after a stop, however short: that is the next word
+            // begun, with its first letter not heard.)
+            if (t - stopAt < _pauseFrames) {
+              otherAt = letterAt;
+              otherHeard = stopLetter;
+            }
+            break;
+          } else {
+            stopAt = -1;
+          }
+        }
       }
       // A qalqalah that is not there at all: the echo a letter of "qutb
       // jad" has when it stands with no vowel. Not at the end of an ayah,
