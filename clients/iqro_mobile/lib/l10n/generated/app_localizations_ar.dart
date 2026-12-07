@@ -3871,7 +3871,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recitationNoticeLimitsOnDevice =>
-      'يُتحقق من الكلمات والحروف والحركات؛ ومن التجويد: الغنة المتروكة تقريبًا والمد المتصل المقصور إلى نصفه فقط. قد يخطئ البرنامج، وهو لا يغني عن المعلّم.';
+      'يُتحقق من الكلمات والحروف والحركات. ومن التجويد: الأخطاء الواضحة في الغنّة والإخفاء والإقلاب والقلقلة والإظهار والشدّة والمدّ؛ وبقية الأحكام لا تُفحَص بعد. قد يخطئ البرنامج، وهو لا يغني عن المعلّم.';
 
   @override
   String get recitationNoticeStart => 'تشغيل الميكروفون';
@@ -3933,6 +3933,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recitationHintShaddah => 'الشدّة: الحرف غير مشدَّد';
+
+  @override
+  String recitationHintShaddahLetter(String letter) {
+    return 'الحرف «$letter» مشدَّد هنا: شدِّده ولا تخفِّفه';
+  }
+
+  @override
+  String get recitationHintMaddNatural =>
+      'حرف المدّ قُرئ قصيرًا: مُدَّه حركتين';
 
   @override
   String get recitationHintIzhar => 'إظهار: النون تُنطَق قصيرة بلا إطالة';

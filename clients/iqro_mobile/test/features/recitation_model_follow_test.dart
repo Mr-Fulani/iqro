@@ -34,6 +34,7 @@ List<String> _follow(
   RecitationFollowCore core,
   List<int> sounds, [
   List<FollowWhy>? whys,
+  List<FollowHeld>? held,
 ]) {
   final lp = _frames(sounds);
   final total = sounds.length * 5;
@@ -48,6 +49,7 @@ List<String> _follow(
     );
     for (final event in core.step(window, to - from, from)) {
       if (event is FollowMiss) whys?.add(event.why);
+      if (event is FollowHeld) held?.add(event);
       seen.add(switch (event) {
         FollowPlace(:final word) => 'on $word',
         FollowMiss(:final word) => 'miss $word',
@@ -173,6 +175,258 @@ void main() {
     final short = RecitationFollowCore(RecitationPassage(<ExpectedAyah>[ayah]));
     final less = _follow(short, <int>[1, 2, 3, 4, 24, 5, 6, 7, 8, 0, 0, 0]);
     expect(less, contains('held 0 on 1 for 5'));
+  });
+
+  group('a letter with a shaddah and a natural madd', () {
+    // The second word: a letter written twice (2 2), a long vowel of two
+    // counts (29 29), and a long vowel of four, which is another madd.
+    ExpectedAyah ayah({Set<int> loose = const {}}) => ExpectedAyah(
+      Uint8List.fromList(<int>[
+        1,
+        32,
+        3,
+        4,
+        32,
+        2,
+        2,
+        32,
+        29,
+        29,
+        5,
+        33,
+        31,
+        31,
+        31,
+        31,
+        6,
+        7,
+        32,
+        8, //
+      ]),
+      <(int, int)>[(0, 3), (3, 17), (17, 20)],
+      <(int, int, int, int, int)>[],
+      loose,
+    );
+
+    test('are places of the text itself: the letter and the vowel, two '
+        'counts each, on their word', () {
+      final places = RecitationPassage(<ExpectedAyah>[ayah()]).unitsOf[1]!;
+      expect(
+        <(int, int, int)>[for (final p in places) (p.kind, p.sound, p.golden)],
+        <(int, int, int)>[(3, 2, 2), (4, 29, 2)],
+      );
+      expect(places.every((p) => p.word == 1), isTrue);
+    });
+
+    test('are not where a stop changes the sound: it need not be heard', () {
+      final passage = RecitationPassage(<ExpectedAyah>[
+        ayah(loose: <int>{6, 9}),
+      ]);
+      expect(passage.unitsOf[1], isNull);
+    });
+
+    test('are not where the table has a place of its own (a ghunnah)', () {
+      final passage = RecitationPassage(<ExpectedAyah>[
+        ExpectedAyah(
+          Uint8List.fromList(<int>[1, 32, 24, 24, 32, 3]),
+          <(int, int)>[(0, 6)],
+          <(int, int, int, int, int)>[(0, 2, 4, 0, 2)],
+        ),
+      ]);
+      expect(<int>[for (final p in passage.unitsOf[0]!) p.kind], <int>[0]);
+    });
+
+    test('are not a letter the word begins with: the word before doubles '
+        'it, and a word begun after a stop has it once', () {
+      final passage = RecitationPassage(<ExpectedAyah>[
+        ExpectedAyah(
+          Uint8List.fromList(<int>[1, 32, 3, 23, 23, 34, 4, 32, 5]),
+          <(int, int)>[(0, 3), (3, 9)],
+          <(int, int, int, int, int)>[],
+        ),
+      ]);
+      expect(passage.unitsOf, isEmpty);
+    });
+
+    test('are not a long u before a w, nor a long i before a y: one sound '
+        'going on, and where the vowel ends cannot be told', () {
+      final passage = RecitationPassage(<ExpectedAyah>[
+        ExpectedAyah(
+          Uint8List.fromList(<int>[
+            1, 33, 31, 31, 27, 32, 2, 34, 30, 30, 28, 32, 3, 34, 30, 30, 4, //
+          ]),
+          <(int, int)>[(0, 4), (4, 10), (10, 17)],
+          <(int, int, int, int, int)>[],
+        ),
+      ]);
+      expect(passage.unitsOf.keys, <int>[2]);
+      expect(passage.unitsOf[2]!.single.sound, 30);
+    });
+
+    test('a word read has them pointed out to be looked at', () {
+      final core = RecitationFollowCore(
+        RecitationPassage(<ExpectedAyah>[ayah()]),
+      );
+      final seen = _follow(core, <int>[
+        1,
+        32,
+        3,
+        4,
+        32,
+        2,
+        2,
+        32,
+        29,
+        29,
+        5,
+        33,
+        31,
+        31,
+        31,
+        31,
+        6,
+        7,
+        32,
+        8, //
+        0, 0, 0,
+      ]);
+      expect(seen.where((e) => e.startsWith('miss')), isEmpty);
+      expect(seen.where((e) => e.startsWith('held 3 on 1')), hasLength(1));
+      expect(seen.where((e) => e.startsWith('held 4 on 1')), hasLength(1));
+    });
+
+    test('a long vowel the word ends with is looked at when the next word '
+        'begins: the model writes its second count after the word is '
+        'taken as read', () {
+      // «qaluu» and a word after it.
+      final passage = RecitationPassage(<ExpectedAyah>[
+        ExpectedAyah(
+          Uint8List.fromList(<int>[21, 32, 23, 33, 31, 31, 3, 32, 4, 32, 5]),
+          <(int, int)>[(0, 6), (6, 11)],
+          <(int, int, int, int, int)>[],
+        ),
+      ]);
+      final core = RecitationFollowCore(passage);
+      final held = <FollowHeld>[];
+      // Only the first word, then silence: nothing is said of its madd.
+      _follow(core, <int>[21, 32, 23, 33, 31, 31, 0, 0, 0, 0], null, held);
+      expect(core.next, 1);
+      expect(held, isEmpty);
+      final again = RecitationFollowCore(passage);
+      _follow(
+        again,
+        <int>[
+          21, 32, 23, 33, 31, 31, 3, 32, 4, 32, 5, 0, 0, 0, //
+        ],
+        null,
+        held,
+      );
+      final madd = held.single;
+      expect(madd.place.kind, 4);
+      expect(madd.place.word, 0);
+      // From the long vowel to the next word's first sound: two counts;
+      // from the damma before it, three sounds of five frames each.
+      expect(madd.toFrame - madd.fromFrame, 10);
+      expect(madd.toFrame - madd.sinceFrame, 15);
+    });
+
+    test('with no short vowel before it in the word, a doubled letter has '
+        'nothing to be measured from', () {
+      final core = RecitationFollowCore(
+        RecitationPassage(<ExpectedAyah>[
+          ExpectedAyah(
+            Uint8List.fromList(<int>[1, 32, 29, 29, 29, 29, 2, 2, 34, 3]),
+            <(int, int)>[(0, 10)],
+            <(int, int, int, int, int)>[],
+          ),
+        ]),
+      );
+      final held = <FollowHeld>[];
+      _follow(
+        core,
+        <int>[
+          1, 32, 29, 29, 29, 29, 2, 2, 34, 3, 0, 0, 0, //
+        ],
+        null,
+        held,
+      );
+      expect(held.single.place.kind, 3);
+      expect(held.single.sinceFrame, -1);
+    });
+
+    test('the reader\'s pace is the median of his short vowels, and is not '
+        'known before eight of them', () {
+      // Words of a letter and a short vowel, three times each.
+      final sounds = <int>[
+        for (var w = 0; w < 6; w++) ...<int>[1 + w, 32, 7 + w, 33, 13 + w, 34],
+      ];
+      final core = RecitationFollowCore(
+        RecitationPassage(<ExpectedAyah>[
+          ExpectedAyah(Uint8List.fromList(sounds), <(int, int)>[
+            for (var w = 0; w < 6; w++) (w * 6, w * 6 + 6),
+          ], <(int, int, int, int, int)>[]),
+        ]),
+      );
+      expect(core.pace, 0);
+      _follow(core, <int>[...sounds.take(18), 0, 0, 0]);
+      // Two vowels a word have a letter after them: six so far.
+      expect(core.pace, 0);
+      _follow(core, <int>[...sounds, 0, 0, 0]);
+      expect(core.pace, 5);
+    });
+
+    test('held short by the pace: no longer than one and a half short '
+        'vowels; never while the pace or the vowel before is not known', () {
+      expect(RecitationPipeline.heldShortByPace(4, 10, 8), isTrue);
+      expect(RecitationPipeline.heldShortByPace(4, 12, 8), isTrue);
+      expect(RecitationPipeline.heldShortByPace(4, 13, 8), isFalse);
+      expect(RecitationPipeline.heldShortByPace(4, 16, 8), isFalse);
+      expect(RecitationPipeline.heldShortByPace(3, 12, 8), isTrue);
+      expect(RecitationPipeline.heldShortByPace(3, 17, 8), isFalse);
+      // A fast reader's madd is short in frames and long by his pace.
+      expect(RecitationPipeline.heldShortByPace(4, 10, 5), isFalse);
+      expect(RecitationPipeline.heldShortByPace(4, 10, 0), isFalse);
+      expect(RecitationPipeline.heldShortByPace(3, -1, 8), isFalse);
+    });
+
+    test('counts are read as the model writes them: a sound once for each '
+        'time it begins', () {
+      Float32List lp(List<int> tops, {double sure = -.01}) {
+        final out = Float32List(tops.length * recitationClasses)
+          ..fillRange(0, tops.length * recitationClasses, -20);
+        for (final (t, top) in tops.indexed) {
+          out[t * recitationClasses + top] = sure;
+        }
+        return out;
+      }
+
+      int? counts(List<int> tops, {double sure = -.01}) =>
+          RecitationPipeline.countsOf(
+            lp(tops, sure: sure),
+            2,
+            0,
+            tops.length,
+            tops.length,
+          );
+      expect(counts(<int>[1, 2, 0, 2, 0, 3]), 2);
+      expect(counts(<int>[1, 2, 2, 2, 0, 3]), 1);
+      expect(counts(<int>[1, 0, 0, 3]), 0);
+      // Unsure of what it hears, the model is not gone by.
+      expect(counts(<int>[1, 2, 0, 3], sure: -2), isNull);
+    });
+
+    test('a letter with a shaddah said once is a mistake, one not heard is '
+        'not; a natural madd of one count or none is; a clear nun of '
+        'three is', () {
+      expect(RecitationPipeline.wrongCounts(3, 1), isTrue);
+      expect(RecitationPipeline.wrongCounts(3, 0), isFalse);
+      expect(RecitationPipeline.wrongCounts(3, 2), isFalse);
+      expect(RecitationPipeline.wrongCounts(4, 0), isTrue);
+      expect(RecitationPipeline.wrongCounts(4, 1), isTrue);
+      expect(RecitationPipeline.wrongCounts(4, 2), isFalse);
+      expect(RecitationPipeline.wrongCounts(5, 2), isFalse);
+      expect(RecitationPipeline.wrongCounts(5, 3), isTrue);
+    });
   });
 
   test('another letter in a word stops the place on it', () {

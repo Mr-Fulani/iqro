@@ -2,7 +2,7 @@
 // Runs the trial follower on recorded recitations (make_cases.py) on a computer, with the same Dart code the app
 // runs, and reports how late the lens is and what it calls a mistake.
 //
-//   dart run tool/recitation_model/harness.dart <libonnxruntime.dylib> <model-int8.onnx> assets/recitation_model <cases folder> [name filter] [-v]
+//   dart run tool/recitation_model/harness.dart <libonnxruntime.dylib> <model-int8.onnx> assets/recitation_model <cases folder> [name filter] [-v] [--keep=<folder>]
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -51,10 +51,69 @@ void main(List<String> args) {
   RecitationFollowCore.checkOmitted = !args.contains('--no-omitted');
   RecitationFollowCore.checkAdded = !args.contains('--no-added');
   RecitationFollowCore.stopFreesMerged = !args.contains('--no-stop-frees');
+  // --places=3,4,5: the table's own places that stop the place
+  // (pipeline.dart, enabledPlaces); --no-again: by what was heard as the
+  // reader read alone.
+  final places = args
+      .where((a) => a.startsWith('--places='))
+      .map((a) => a.substring(9))
+      .firstOrNull;
+  if (places != null) {
+    enabledPlaces = <int>{
+      for (final kind in places.split(','))
+        if (kind.isNotEmpty) int.parse(kind),
+    };
+  }
+  RecitationPipeline.hearAgain = !args.contains('--no-again');
+  // --short-madd=1.5: see RecitationPipeline.shortMadd.
+  final shortMadd = args
+      .where((a) => a.startsWith('--short-madd='))
+      .map((a) => a.substring(13))
+      .firstOrNull;
+  if (shortMadd != null) RecitationPipeline.shortMadd = double.parse(shortMadd);
+  final shortDoubled = args
+      .where((a) => a.startsWith('--short-doubled='))
+      .map((a) => a.substring(16))
+      .firstOrNull;
+  if (shortDoubled != null) {
+    RecitationPipeline.shortDoubled = double.parse(shortDoubled);
+  }
   final mutate = args
       .where((a) => a.startsWith('--mutate='))
       .map((a) => a.substring(9))
       .firstOrNull;
+  // --keep=<folder>: the model's answers are kept there and read again by
+  // the next run (the model takes a second for a second of sound; the
+  // follower's rules, which are what is measured, take none).
+  final keep = args
+      .where((a) => a.startsWith('--keep='))
+      .map((a) => a.substring(7))
+      .firstOrNull;
+  if (keep != null) {
+    Directory(keep).createSync(recursive: true);
+    RecitationModelSession.kept = (mel, frames, ask) {
+      // FNV-1a over the sound's bytes.
+      var hash = 0xcbf29ce484222325;
+      for (final byte in mel.buffer.asUint8List(
+        mel.offsetInBytes,
+        mel.lengthInBytes,
+      )) {
+        hash = ((hash ^ byte) * 0x100000001b3) & 0x7fffffffffffffff;
+      }
+      final file = File('$keep/${hash.toRadixString(16)}-$frames');
+      if (file.existsSync()) {
+        final bytes = file.readAsBytesSync();
+        return Float32List.fromList(bytes.buffer.asFloat32List());
+      }
+      final answer = ask();
+      if (answer != null) {
+        file.writeAsBytesSync(
+          answer.buffer.asUint8List(answer.offsetInBytes, answer.lengthInBytes),
+        );
+      }
+      return answer;
+    };
+  }
   final session = RecitationModelSession.open(
     File(args[1]).readAsBytesSync(),
     threads: 4,
@@ -95,8 +154,16 @@ void main(List<String> args) {
     // so a right recitation differs from it by that sound, as a reader's
     // slip would.
     int? changedWord;
-    if (mutate != null && ayahs.length == 1 && ayahs.first.spans.length >= 2) {
-      final ayah = ayahs.first;
+    // The rules that go by the reader's pace need words read before the
+    // place: "madd" and "shadda" change an ayah in the middle of a surah
+    // too.
+    final target = (mutate == 'madd' || mutate == 'shadda') && ayahs.length > 1
+        ? ayahs.length ~/ 2
+        : 0;
+    if (mutate != null &&
+        (ayahs.length == 1 || target > 0) &&
+        ayahs[target].spans.length >= 2) {
+      final ayah = ayahs[target];
       final sounds = Uint8List.fromList(ayah.sounds);
       const long = <int, int>{32: 29, 34: 30, 33: 31};
       // A sound that reading on always has (one a stop changes is not
@@ -150,7 +217,7 @@ void main(List<String> args) {
           break search;
         }
       }
-      ayahs[0] = ExpectedAyah(
+      ayahs[target] = ExpectedAyah(
         sounds,
         ayah.spans,
         ayah.units,
@@ -164,7 +231,7 @@ void main(List<String> args) {
         // puts a syllable in, inside a word ("add") or at its end
         // ("addend"). In a word of six sounds or more.
         changedWord = null;
-        ayahs[0] = ayah;
+        ayahs[target] = ayah;
         bool letter(int c) => c >= 1 && c <= 28;
         bool short(int c) => c >= 32 && c <= 34;
         bool free(int from, int to) {
@@ -186,7 +253,7 @@ void main(List<String> args) {
               last -= 1;
             }
             if (last - start < 6 || !free(last - 2, last)) continue;
-            ayahs[0] = _spliced(ayah, last - 2, 2, const <int>[]);
+            ayahs[target] = _spliced(ayah, last - 2, 2, const <int>[]);
             changedWord = w;
             break search;
           }
@@ -198,14 +265,14 @@ void main(List<String> args) {
               if (!short(s[i - 1]) || s[i - 2] == s[i] || !free(i - 1, i + 3)) {
                 continue;
               }
-              ayahs[0] = _spliced(ayah, i, 2, const <int>[]);
+              ayahs[target] = _spliced(ayah, i, 2, const <int>[]);
             } else {
               if (!(short(s[i]) && letter(s[i + 1]) && free(i - 1, i + 2))) {
                 continue;
               }
               var c = (s[i + 1] + 9) % 28 + 1;
               if (c == s[i - 1] || c == 24 || c == 25) c = c % 28 + 1;
-              ayahs[0] = _spliced(
+              ayahs[target] = _spliced(
                 ayah,
                 i + 1,
                 0,
@@ -221,7 +288,7 @@ void main(List<String> args) {
         // A letter said once, as the recording has it, is written as one
         // with a shaddah: a reader who does not double a letter.
         changedWord = null;
-        ayahs[0] = ayah;
+        ayahs[target] = ayah;
         search:
         for (var w = ayah.spans.length ~/ 2; w < ayah.spans.length; w++) {
           final (start, end) = ayah.spans[w];
@@ -230,7 +297,7 @@ void main(List<String> args) {
             if (c < 1 || c > 28 || c == 24 || c == 25) continue;
             if (ayah.sounds[i - 1] == c || ayah.sounds[i + 1] == c) continue;
             if (ayah.loose.contains(i)) continue;
-            ayahs[0] = ExpectedAyah(
+            ayahs[target] = ExpectedAyah(
               ayah.sounds,
               ayah.spans,
               <(int, int, int, int, int)>[...ayah.units, (3, i, i + 1, w, 2)],
@@ -242,13 +309,34 @@ void main(List<String> args) {
           }
         }
       }
+      if (mutate == 'madd') {
+        // A short vowel, as the recording has it, is written as a long
+        // one of two counts: a reader who does not hold a natural madd.
+        changedWord = null;
+        ayahs[target] = ayah;
+        const long = <int, int>{32: 29, 34: 30, 33: 31};
+        search:
+        for (var w = ayah.spans.length ~/ 2; w < ayah.spans.length; w++) {
+          final (start, end) = ayah.spans[w];
+          for (var i = start + 1; i + 2 < end; i++) {
+            final c = ayah.sounds[i];
+            final next = ayah.sounds[i + 1];
+            if (c < 32 || c > 34 || next < 1 || next > 28) continue;
+            if (ayah.sounds[i - 1] < 1 || ayah.sounds[i - 1] > 28) continue;
+            if (ayah.loose.contains(i) || ayah.loose.contains(i + 1)) continue;
+            ayahs[target] = _spliced(ayah, i + 1, 0, <int>[long[c]!, long[c]!]);
+            changedWord = w;
+            break search;
+          }
+        }
+      }
       if (mutate == 'qalqala') {
         // A qalqalah is written where the recording has none: after a
         // letter with no vowel that is not one of "qutb jad", inside a
         // word. A reader who leaves a qalqalah out.
         const bounce = <int>{21, 16, 2, 5, 8};
         changedWord = null;
-        ayahs[0] = ayah;
+        ayahs[target] = ayah;
         search:
         for (var w = ayah.spans.length ~/ 2; w < ayah.spans.length; w++) {
           final (start, end) = ayah.spans[w];
@@ -259,7 +347,7 @@ void main(List<String> args) {
             if (bounce.contains(c) || ayah.sounds[i - 1] == c) continue;
             if (ayah.loose.contains(i) || ayah.loose.contains(i + 1)) continue;
             int moved(int at) => at > i ? at + 1 : at;
-            ayahs[0] = ExpectedAyah(
+            ayahs[target] = ExpectedAyah(
               Uint8List.fromList(<int>[
                 ...ayah.sounds.sublist(0, i + 1),
                 38,
@@ -280,12 +368,25 @@ void main(List<String> args) {
           }
         }
       }
+      if (changedWord != null) {
+        for (var a = 0; a < target; a++) {
+          changedWord = changedWord! + ayahs[a].spans.length;
+        }
+      }
     }
     final pipeline = RecitationPipeline(
       session: session,
       melFilters: filters,
       ayahs: ayahs,
     );
+    // --held: where each place of the tajweed rules is in the recording
+    // (make_place_cuts.py cuts a recording short there).
+    if (args.contains('--held')) {
+      pipeline.onHeld = (place, from, to) => print(
+        'HELD ${name.split('/').last} ${place.kind} ${place.word} '
+        '${(from * .02).toStringAsFixed(2)} ${(to * .02).toStringAsFixed(2)}',
+      );
+    }
     final starts = (meta['starts'] as List).cast<num>();
     if (args.contains('-vv')) {
       pipeline.core.trace = (line) => print('    $line');

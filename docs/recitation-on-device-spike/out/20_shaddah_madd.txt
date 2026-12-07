@@ -1,0 +1,103 @@
+A letter with a shaddah said once and a natural madd read short, turned on in the recitation check. A Mac, the
+app's Dart code (tool/recitation_model/harness.dart), recordings from everyayah.com. 07.12.2026. A rule is on only
+if a right reading is not stopped more often with it.
+
+The stand of 21.11.2026 was gone and was built again from nothing: the same six reciters (Abdullah Basfar,
+Alafasy, Ayman Sowaid, Husary, Khaalid al-Qahtaanee, Minshawy), wav 16 kHz. Before any change it gave the numbers
+of out/16_tajweed_rules.txt again: 174 single ayat, 657 words, false stops 2, words reached 644.
+
+Sets, all of right recitations (every stop of the place is a false one):
+  A, single ayat   174 ayat of up to 12 s of surahs 1, 103, 108, 112-114 and 2:1-5, 657 words
+  A, surahs        36 recitations of surahs 1, 103, 112-114 and 2:1-5 read through, 822 words
+  A at a pace      the same sound, ffmpeg atempo 1.25, 1.5 and 0.7 (a recording drawn out is not a live slow voice)
+  B, surahs        48 recitations of surahs 93, 94, 95, 97, 99-102, 1626 words. Not looked at while the rules were
+                   written: downloaded and run only after the rules and the 1.5 were set (one change came after
+                   it, see 4)
+
+# 1. Why a natural madd stopped a right reading (12 new false stops in 174 ayat, 21.11.2026)
+   the rule as it was written then (counts of the long vowel in the frames of its word):
+      174 single ayat: false stops 13 (11 of them "madd"), words reached 623       without the rule: 2, 644
+      the same with the stretch heard again before it is called a mistake: 12 (10 "madd"), reached 624
+   most of them are a long vowel that its word ends with («قَالُوا», «مَا», «لَا»): the word is final a fifth of a
+   second after its last sound begins, the counts were read in that fifth, and the model writes the second count
+   of a long vowel later. Now such a place is looked at when the next word begins (follow_core.dart, _open):
+      174 single ayat: false stops 4 (2 "madd"), words reached 641
+   the two left are the fastest reciter (al-Qahtaanee): one count written, or none, of a vowel that by the clock
+   is long.
+
+# 2. The second measure: how long the sound is by the reader's own pace
+   pace = the median, in frames, of the reader's last forty short vowels, each from where it begins to the letter
+   after it; not known before eight of them. A madd is that short vowel held: its length is counted from where the
+   short vowel begins to the sound after the long one. A letter with a shaddah is held after the vowel before it:
+   from where that vowel begins to the sound after the letter.
+   36 surahs of set A, places where the pace is known, length / pace:
+                                                 n    min    5 %   25 %   median  75 %   max
+      natural madd, the model writes 2 counts   220   1.56   1.88   2.10   2.29   2.55   3.41
+      natural madd, the model writes 1 or none    2   1.89                 2.31
+      a short vowel written as a madd (--mutate=madd), median 1.06, three in four under 1.18, nine in ten under 1.30
+      a letter with a shaddah, 2 counts          82   1.67   1.80   2.12   2.36   2.53   4.30
+      a letter with a shaddah, 1 count            1   3.88   («ٱلضَّآلِّينَ», Minshawy: the ض held long and written once)
+      a letter said once written as one with a shaddah (--mutate=shadda), median 1.38, one in four under 1.20
+   A mistake is both at once: the model writes one count (for a madd, one or none) and the length is no more than
+   1.5 of the reader's short vowels: one count and a half, half way between one count and two. With no short vowel
+   before the place in its word (a word that begins with the doubled letter, a letter doubled after a long vowel)
+   or with the pace not known, nothing is said.
+
+# 3. False stops with both rules on (pipeline.dart, enabledPlaces = {3, 4, 5}); "before" is {5}, the code as it was
+                                    before                         after
+   A, 174 single ayat               false 2, reached 644 of 657    false 2, reached 644
+   A, 174 single ayat x1.5          false 2, reached 628           false 2, reached 628
+   A, 36 surahs                     false 2, reached 777 of 822    false 2, reached 777
+   A, 36 surahs x1.25               false 1, reached 774           false 1, reached 774
+   A, 36 surahs x1.5                false 5, reached 689           false 5, reached 689
+   A, 36 surahs x0.7                false 10, reached 683          false 10, reached 683
+   B, 48 surahs                     false 14, reached 1491 of 1626 false 14, reached 1491
+   B, 48 surahs x1.5                false 10, reached 1538         false 10, reached 1538
+   B, 24 surahs x0.7 (3 reciters)   false 18, reached 575 of 813   false 18, reached 575
+   (21.11.2026, the letter with a shaddah by its counts alone: 13 false stops for 3 in 36 surahs x1.5.)
+   No stop of any of these runs is called "shaddah" or "madd".
+
+# 4. One change after set B was run: a long u before a w, a long i before a y
+   36 surahs x0.7 of set A: false 13 for 10, the three new ones "madd", all on «ءَامَنُوا۟ وَعَمِلُوا۟» (103:3). Set B
+   at its own pace: false 17 for 14, the three new ones "madd". The long «u» goes on into the «w» of the next word,
+   the two are one sound, and the model puts the «w» in the middle of the vowel: where the vowel ends cannot be
+   told. Such a place (ۥ before و, ۦ before ي) is no place of the rule now; with that, both runs are as the table
+   above has them.
+
+# 5. What is caught. Before: the same code with enabledPlaces = {5}
+   the text changed, the recording right (as a reader's slip would differ from the text), one place a recitation,
+   in the middle ayah of the surah:
+      a short vowel written as a natural madd (--mutate=madd)
+         A, 36 surahs: red stop on the word 0 -> 29, not noticed 35 -> 6, word not reached 1
+         B, 48 surahs: red stop on the word 1 -> 46, not noticed 45 -> 0, word not reached 2
+      a letter said once written as one with a shaddah (--mutate=shadda)
+         A, 36 surahs: red stop on the word 0 -> 12, not noticed 35 -> 23, word not reached 1
+         B, 48 surahs: red stop on the word 0 -> 15, not noticed 46 -> 31, word not reached 2
+   the sound itself cut short in a right recording (make_place_cuts.py; one place a recitation of the 36 surahs of
+   set A, in its second half):
+      a letter with a shaddah cut to a quarter of its length: 28 recordings, red stop on the word 0 -> 19,
+         red stops elsewhere 0
+      the long vowel of a natural madd cut to a tenth of its length (the short vowel it goes on from is left):
+         34 recordings, red stop on the word 4 -> 34 (30 of them "madd"; the 4 before are the cut itself heard as
+         another sound), red stops elsewhere 1 -> 1
+   The shaddah is caught less than the madd: a single letter between two vowels is nearer in length to a doubled
+   one (1.38 against 2.36) than a short vowel is to a long one (1.06 against 2.29), and a doubled letter with no
+   short vowel before it is not looked at.
+
+# 6. Hearing the stretch again (as a ghunnah is heard again) before a place is called a mistake
+   With the rule as it was written on 21.11.2026 it took one false stop of thirteen away. With the two measures it
+   changes nothing in any run above (--no-again: the same false stops and words reached in A single ayat, A surahs,
+   x1.5, x0.7 and B). It is left on: it costs one more run of the model, and only where both measures already call
+   a mistake.
+
+# Not measured
+   A live voice; a learner, whose pace is uneven. A phone: the Redmi was not connected when the build was to be
+   put on it. An iPhone (the same Dart code and model run there). Women's and children's voices. A long vowel in
+   the last word of an ayah and before a stop is not looked at (it is held longer there, or not at all).
+
+# The stand
+   harness.dart --keep=<folder> keeps the model's answers (26 KB a step; 16 minutes of sound are 250 MB) and a run
+   of the same recordings with other rules takes minutes, not an hour. --places=3,4,5 chooses the rules, --held
+   prints where each place is in the recording, --mutate=madd is new, and --mutate=madd|shadda change an ayah in
+   the middle of a surah too (the pace is not known in the first words). make_place_cuts.py cuts a place short in
+   the sound.

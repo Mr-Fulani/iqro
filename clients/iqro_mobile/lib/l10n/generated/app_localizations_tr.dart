@@ -3853,7 +3853,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get recitationNoticeLimitsOnDevice =>
-      'Kelimeler, harfler ve harekeler kontrol edilir; tecvidden yalnızca neredeyse hiç yapılmayan gunne ve yarıya kısaltılan medd-i muttasıl. Program yanılabilir ve bir hocanın yerini tutmaz.';
+      'Kelimeler, harfler ve harekeler kontrol edilir. Tecvidden: gunne, ihfa ve iklab, kalkale, izhar, şedde ve medde yapılan açık hatalar; diğer kurallar henüz kontrol edilmez. Program yanılabilir ve bir hocanın yerini tutmaz.';
 
   @override
   String get recitationNoticeStart => 'Mikrofonu aç';
@@ -3917,6 +3917,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get recitationHintShaddah => 'Şedde: harf çift okunmadı';
+
+  @override
+  String recitationHintShaddahLetter(String letter) {
+    return '«$letter» harfi burada şeddeli: harfi çift okuyun';
+  }
+
+  @override
+  String get recitationHintMaddNatural =>
+      'Uzatılacak harf kısa okundu: bir elif miktarı uzatın';
 
   @override
   String get recitationHintIzhar => 'İzhar: «n» uzatılmadan kısa okunur';

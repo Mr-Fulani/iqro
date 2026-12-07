@@ -3902,7 +3902,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recitationNoticeLimitsOnDevice =>
-      'The check covers the words, letters and short vowels; of tajweed, only a ghunnah all but left out and a madd muttasil cut to half. The program can be wrong and does not replace a teacher.';
+      'The check covers the words, letters and short vowels. Of tajweed, plain mistakes in ghunnah, ikhfa and iqlab, qalqalah, izhar, shaddah and madd; other rules are not checked yet. The program can be wrong and does not replace a teacher.';
 
   @override
   String get recitationNoticeStart => 'Turn the microphone on';
@@ -3970,6 +3970,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recitationHintShaddah => 'Shaddah: the letter is not doubled';
+
+  @override
+  String recitationHintShaddahLetter(String letter) {
+    return 'The letter “$letter” is doubled here (shaddah): hold it';
+  }
+
+  @override
+  String get recitationHintMaddNatural =>
+      'A long vowel was read short: hold it for two counts';
 
   @override
   String get recitationHintIzhar => 'Izhar: the “n” is said short, not held';
