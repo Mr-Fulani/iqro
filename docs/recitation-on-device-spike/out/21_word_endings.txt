@@ -65,6 +65,32 @@ has when it is read on, and the place went on.
    a vowel inside the word (--mutate=haraka):                                 39 -> 39 of 48
    a letter inside the word (--mutate=letter):                                38 -> 38 of 48
 
+# 6. The owner's own voice (08.12.2026): the fix above was not it
+   Read on the Redmi with the fix of sections 1-4, «al-fityahu» was stopped about one time in two. A fault-finding
+   build kept one turn of the microphone, six readings in it, with the phone's own steps and the follower's notes
+   (README, "Сборка для поиска ошибки"); the stand, given the sound at the phone's steps and the reader's taps
+   (make_kept_case.py), did what the phone did: 3 of 6 stopped, for the same reasons.
+   What the model writes of his «fitya-hu»: ي َ ت ُ ه ُ ۥ ۥ. The «tu» the text has, which he does not say (by the
+   loudness of the recording there is one consonant between the «ya» and the long «u», 0.1 s of it), and then the
+   «hu» he says. The model leans to the text. The word had all its sounds, and the «hu» after it was speech before
+   the next word. It was stopped only when the model did not write its «tu», or wrote another vowel.
+   The rule: the letter a word has only when it is stopped on (the «h» of a ta marbuta), heard for sure after the
+   word's last sound that is always said, and a vowel heard for sure within two tenths of a second after it. A
+   word is stopped on with that letter and silence, or read on with the other letter; a vowel right after the
+   letter of the stop is neither. It must still be there two fifths of a second on: of a reciter who did stop on
+   «قُوَّةً» (30:54) the model wrote a vowel after the «h» for a fifth of a second and took it back.
+      the owner's recording, readings stopped on the word:   3 of 6 -> 6 of 6 (8 of 8 with two more he read after)
+      the same mistake in the reciters' sound (section 2):    49 of 60 -> 52 of 60
+      a right reading, false stops and words reached, before -> after:
+         84 surahs 16, 2268 -> 16, 2268      x1.5: 4, 897 -> 4, 897      x0.7: 16, 837 -> 16, 837
+         48 long ayat with stops 12, 830 -> 12, 830
+   Not known: a right «al-fityatu» in the owner's own voice (none was in the recording).
+
+   Seen in the same recording and not put right: after «…ila l-kahfi» the reader was silent for three seconds
+   (a breath, a rustle, 10 to 20 dB under the voice, in bursts of a tenth of a second), the model wrote letters
+   there, for sure, and the place went red on the next word, "a word was left out". He read the ayah again from
+   its beginning, twice; a word waited on in red waits for itself (PR #393), and nothing moved.
+
 # What is still let by
    - 10 of 60 of the mistake itself. In the first second, before the voice is known, a stop is told as before.
    - A word with a ta marbuta said with «h» and no vowel, the next word after it at once («al-fityah ila»): the

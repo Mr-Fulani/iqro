@@ -891,6 +891,7 @@ class RecitationFollowCore {
       // reader who says «hu», and then his «hu» after it: the word had
       // all its sounds, and what came after it was speech before the
       // next word.)
+      var stopVowelNew = false;
       if (otherHeard == null &&
           stopVowel &&
           strictEndings &&
@@ -913,8 +914,15 @@ class RecitationFollowCore {
             // (Not after a stop, however short: that is the next word
             // begun, with its first letter not heard.)
             if (t - stopAt < _pauseFrames) {
-              otherAt = letterAt;
-              otherHeard = stopLetter;
+              // Not while it is new: of a reader who did stop the model
+              // writes a vowel after that letter for a moment and takes
+              // it back («قُوَّةً», 30:54). The word waits till it is known.
+              if (t <= last - 2 * _settle) {
+                otherAt = letterAt;
+                otherHeard = stopLetter;
+              } else {
+                stopVowelNew = true;
+              }
             }
             break;
           } else {
@@ -1048,7 +1056,11 @@ class RecitationFollowCore {
           events,
         );
       }
-      if (word != next || lastFrame > last - _settle || waiting || letterWait) {
+      if (word != next ||
+          lastFrame > last - _settle ||
+          waiting ||
+          letterWait ||
+          stopVowelNew) {
         // Not final yet; the words after it are looked at all the same.
         word += 1;
         continue;
