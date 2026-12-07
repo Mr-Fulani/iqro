@@ -61,6 +61,7 @@ class AppPreferences {
     this.hijriAdjustment = 0,
     this.preferredTranslationSourceId,
     this.preferredTafsirSourceId,
+    this.readerShowTafsir = true,
     this.preferredRecitationId,
     this.listeningRecitationId,
     this.mushafRecitationId,
@@ -97,6 +98,7 @@ class AppPreferences {
       hijriAdjustment = 0,
       preferredTranslationSourceId = null,
       preferredTafsirSourceId = null,
+      readerShowTafsir = true,
       preferredRecitationId = null,
       listeningRecitationId = null,
       mushafRecitationId = null,
@@ -133,6 +135,10 @@ class AppPreferences {
   final int hijriAdjustment;
   final int? preferredTranslationSourceId;
   final int? preferredTafsirSourceId;
+
+  /// The reader shows the tafsir under the ayahs until the reader says not
+  /// to, where a tafsir in the app's language exists.
+  final bool readerShowTafsir;
 
   /// Legacy alias kept for old callers and persisted clients.
   ///
@@ -187,6 +193,7 @@ class AppPreferences {
     int? hijriAdjustment,
     int? preferredTranslationSourceId,
     int? preferredTafsirSourceId,
+    bool? readerShowTafsir,
     String? preferredRecitationId,
     String? listeningRecitationId,
     String? mushafRecitationId,
@@ -229,6 +236,7 @@ class AppPreferences {
           preferredTranslationSourceId ?? this.preferredTranslationSourceId,
       preferredTafsirSourceId:
           preferredTafsirSourceId ?? this.preferredTafsirSourceId,
+      readerShowTafsir: readerShowTafsir ?? this.readerShowTafsir,
       preferredRecitationId: preferredRecitationId ?? nextListening,
       listeningRecitationId: nextListening,
       mushafRecitationId: mushafRecitationId ?? this.mushafRecitationId,
@@ -366,6 +374,7 @@ class PreferencesStore {
         'reader_translation_source_id',
       ),
       preferredTafsirSourceId: _preferences.getInt('reader_tafsir_source_id'),
+      readerShowTafsir: _preferences.getBool('reader_show_tafsir') ?? true,
       // Migrate the old single choice to each role exactly once by using it
       // as the fallback. Subsequent writes persist independent values.
       preferredRecitationId: listeningRecitationId,
@@ -432,6 +441,7 @@ class PreferencesStore {
       _preferences.setBool('reader_focus_mode', value.readerFocusMode),
       _preferences.setDouble('reader_flow_font_size', value.readerFlowFontSize),
       _preferences.setBool('reader_haptics', value.readerHaptics),
+      _preferences.setBool('reader_show_tafsir', value.readerShowTafsir),
       _preferences.setBool(
         'recitation_notice_seen',
         value.recitationNoticeSeen,

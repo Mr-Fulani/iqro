@@ -20,6 +20,7 @@ import {
   loadPrayerLocationPreference,
   savePrayerLocationPreference,
 } from "../lib/prayer-location";
+import { missingDefaultReminders, reminderDefaultsKey } from "../lib/reminder-defaults";
 import { isOccasionEnabled, occasionChanges } from "../lib/reminder-occasions";
 
 const WEEKDAYS = [
@@ -70,6 +71,28 @@ const WEB_PUSH_STATUS_EVENT = "iqro-web-push-status-changed";
 
 function announceWebPushStatus(status: WebPushStatus) {
   window.dispatchEvent(new CustomEvent<WebPushStatus>(WEB_PUSH_STATUS_EVENT, { detail: status }));
+}
+
+// The rules changed outside this ReminderManager's own switches: every one reads them again.
+const REMINDERS_CHANGED_EVENT = "iqro-reminders-changed";
+
+/**
+ * Every notification is on until the reader switches it off: once the browser
+ * has agreed to notifications, the account gets the rules it has none for.
+ */
+async function createDefaultReminders(userId: string | undefined): Promise<void> {
+  if (!userId) return;
+  const key = reminderDefaultsKey(userId);
+  try {
+    if (window.localStorage.getItem(key) !== null) return;
+  } catch {
+    // Without browser storage nothing says they were made: do not make them twice.
+    return;
+  }
+  const missing = missingDefaultReminders((await api.getReminders()).reminders);
+  for (const reminder of missing) await api.createReminder(reminder);
+  window.localStorage.setItem(key, "1");
+  if (missing.length) window.dispatchEvent(new Event(REMINDERS_CHANGED_EVENT));
 }
 
 const PRAYER_EVENTS = Object.entries(PRAYER_LABELS) as Array<[PrayerEvent, MessageKey]>;
@@ -194,6 +217,15 @@ export function ReminderManager({
     return () => {
       active = false;
     };
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    const reload = () => {
+      api.getReminders().then((snapshot) => setReminders(snapshot.reminders)).catch(() => {});
+    };
+    window.addEventListener(REMINDERS_CHANGED_EVENT, reload);
+    return () => window.removeEventListener(REMINDERS_CHANGED_EVENT, reload);
   }, [isLoggedIn]);
 
   useEffect(() => {
@@ -656,6 +688,8 @@ export function ReminderManager({
       setWebPushConnected(true);
       announceWebPushStatus(status);
       setWebPushNotice({ kind: "success", message: t("reminder.webPushEnabled") });
+      // The notice above stands whether or not the default rules could be made now.
+      await createDefaultReminders(session?.user.id).catch(() => {});
     } catch (reason) {
       if (createdSubscription) await createdSubscription.unsubscribe().catch(() => false);
       setWebPushNotice({

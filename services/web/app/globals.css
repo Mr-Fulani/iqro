@@ -2867,6 +2867,15 @@ input:focus, select:focus, textarea:focus {
   white-space: pre-line;
 }
 
+/* The tafsir under an ayah opens with its first lines; the button shows the rest. */
+.ayah-tafsir-content.is-collapsed p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+}
+
 .translation-footnotes {
   margin-top: 10px;
   padding: 10px 12px;

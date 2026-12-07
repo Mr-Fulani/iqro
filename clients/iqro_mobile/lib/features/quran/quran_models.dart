@@ -546,6 +546,28 @@ class QuranAyahTafsir {
   }
 }
 
+/// The tafsir a reader who has not chosen one sees first, as on the site:
+/// the short one where a language has several. A language not listed here
+/// takes the first of its list.
+const defaultTafsirSourceByLocale = <String, int>{
+  'ar': 16,
+  'en': 169,
+  'ru': 170,
+};
+
+/// The tafsir to open with: the reader's own, else the language's default,
+/// else the first; null when the language has none.
+int? initialTafsirSource(
+  List<QuranTafsirEdition> editions, {
+  required String locale,
+  required int? preferred,
+}) {
+  for (final wanted in <int?>[preferred, defaultTafsirSourceByLocale[locale]]) {
+    if (editions.any((item) => item.sourceId == wanted)) return wanted;
+  }
+  return editions.firstOrNull?.sourceId;
+}
+
 /// A tafsir source writes one explanation for a group of ayahs (75:16-19) and
 /// the API repeats it under every ayah of the group. The explanation is shown
 /// once, under the group's first ayah; the other ayahs of the group point there.

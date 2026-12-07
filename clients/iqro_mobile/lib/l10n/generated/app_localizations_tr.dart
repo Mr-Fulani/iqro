@@ -529,7 +529,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get alFatiha => 'Fâtiha';
 
   @override
-  String get textMode => 'Metin';
+  String get textMode => 'Tefsir';
 
   @override
   String get mushafMode => 'Mushaf';
@@ -708,6 +708,12 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get tafsirUnavailable =>
       'Tefsir, onaylı bir kaynak seçildikten sonra kullanılabilir.';
+
+  @override
+  String get tafsirShowAll => 'Tamamını oku';
+
+  @override
+  String get tafsirCollapse => 'Daralt';
 
   @override
   String tafsirRangeTitle(int from, int to) {
