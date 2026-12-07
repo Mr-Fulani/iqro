@@ -166,10 +166,9 @@ class SkyTimeline {
     return maghrib - orbitLead - (now < sunrise ? 1440 : 0);
   }
 
-  /// The sun's angle on the orbit it shares with the moon: 0 on the left
-  /// horizon at sunrise, π/2 overhead, π on the right horizon at maghrib, and
-  /// the night half under the ground until the next sunrise. The moon stands
-  /// opposite, at angle + π, so it rises at maghrib and sets at sunrise.
+  /// The sun's angle on its orbit: 0 on the left horizon at sunrise, π/2
+  /// overhead, π on the right horizon at maghrib, and the night half under
+  /// the ground until the next sunrise.
   double orbitAngle(double minute) {
     final day = maghrib - sunrise;
     final since = (minute - sunrise) % 1440;
@@ -210,6 +209,16 @@ class SkyTimeline {
     return math.min(1, math.min(since, night - since) / moonFade);
   }
 
+  /// The dashed way of the sun is a scale of the day: it leaves as the moon
+  /// appears and returns as the moon leaves, so nothing in the night sky
+  /// reads as a mark of the present time.
+  double arcOpacity(double minute) => 1 - moonOpacity(minute);
+
+  /// The moon does not travel: it stands in one quiet place past the day's
+  /// last stop, on a band of [width] drawn left to right. The night's only
+  /// pointers of time are the gold next prayer and the countdown.
+  static Offset moonPlace(double width) => Offset(width - 40, 30);
+
   SkyPalette paletteAt(double at) {
     final minute = at % 1440;
     // The same moments as the site (sky-band.ts), around the real sunrise
@@ -240,9 +249,10 @@ class SkyTimeline {
   }
 }
 
-/// Home's prayer card: the sky of the day with the sun and the moon on one
-/// orbit, and the day's prayers on the ground. On every opening the orbit
-/// turns from the last sunrise or maghrib to the present time.
+/// Home's prayer card: the sky of the day with the sun on its dashed way by
+/// day and a still moon by night, and the day's prayers on the ground. On
+/// every opening the sky turns from the last sunrise or maghrib to the
+/// present time.
 ///
 /// The prayer times screen shows the same card as its banner: there it is not
 /// a button ([onTap] is null) and has no compass until a place is known
@@ -614,10 +624,15 @@ class SkyPainter extends CustomPainter {
       canvas.translate(width, 0);
       canvas.scale(-1, 1);
     }
-    // Stars.
+    final moonOpacity = timeline.moonOpacity(minute);
+    final moon = SkyTimeline.moonPlace(width);
+    // Stars; none under the moon.
     if (palette.stars > .01) {
       for (final (x, y, r) in _stars) {
         if (y > horizon - 6) continue;
+        if (moonOpacity > 0 && (Offset(x * scaleX, y) - moon).distance < 16) {
+          continue;
+        }
         canvas.drawCircle(
           Offset(x * scaleX, y),
           r,
@@ -638,19 +653,20 @@ class SkyPainter extends CustomPainter {
       width: rx * 2,
       height: ry * 2,
     );
-    // Dashed path of the sun.
-    final arc = Path()..addArc(oval, math.pi, math.pi);
-    final dash = Paint()
-      ..color = ink.withValues(alpha: .38)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
-    for (final metric in arc.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 8) {
-        canvas.drawPath(metric.extractPath(d, d + 3), dash);
+    // Dashed path of the sun, by day only.
+    final arcOpacity = timeline.arcOpacity(minute);
+    if (arcOpacity > 0) {
+      final arc = Path()..addArc(oval, math.pi, math.pi);
+      final dash = Paint()
+        ..color = ink.withValues(alpha: .38 * arcOpacity)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4;
+      for (final metric in arc.computeMetrics()) {
+        for (var d = 0.0; d < metric.length; d += 8) {
+          canvas.drawPath(metric.extractPath(d, d + 3), dash);
+        }
       }
     }
-    // The sun and the moon stand opposite each other on one orbit; whichever
-    // is under the horizon is hidden by the ground.
     final angle = timeline.orbitAngle(minute);
     // From maghrib to isha the sun is still setting at the maghrib mark and
     // from fajr to sunrise it is rising at the sunrise mark; between isha and
@@ -669,14 +685,9 @@ class SkyPainter extends CustomPainter {
       sun = Offset(cx - rx * math.cos(angle), horizon - ry * math.sin(angle));
       sunOpacity = angle <= math.pi ? 1 : 0;
     }
-    final moonOpacity = timeline.moonOpacity(minute);
-    final moon = Offset(
-      cx + rx * math.cos(angle),
-      horizon + ry * math.sin(angle),
-    );
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, 0, width, horizon));
-    if (moon.dy < horizon + 12 && moonOpacity > 0) {
+    if (moonOpacity > 0) {
       canvas.saveLayer(
         Rect.fromCircle(center: moon, radius: 24),
         Paint()..color = Colors.white.withValues(alpha: moonOpacity),

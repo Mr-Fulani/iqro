@@ -58,13 +58,13 @@ void main() {
     expect(timeline.paletteAt(1300).stars, 1);
   });
 
-  test('the sun and the moon share one orbit through the day and night', () {
+  test('the sun keeps one orbit through the day and the night', () {
     final timeline = SkyTimeline.fromSchedule(_moscow)!;
     expect(timeline.orbitAngle(461), 0);
     expect(timeline.orbitAngle((461 + 998) / 2), closeTo(math.pi / 2, 1e-9));
     expect(timeline.orbitAngle(998), closeTo(math.pi, 1e-9));
     // The middle of the night, between maghrib and the next sunrise, is the
-    // moon's top.
+    // sun's lowest point under the ground.
     const midnight = 998 + (1440 - (998 - 461)) / 2;
     expect(timeline.orbitAngle(midnight), closeTo(1.5 * math.pi, 1e-9));
     expect(timeline.orbitAngle(midnight - 1440), closeTo(1.5 * math.pi, 1e-9));
@@ -121,6 +121,28 @@ void main() {
       expect(timeline.sunriseProgress(minute), isNull);
     }
     expect(timeline.sunriseProgress(406.5 + 1440), 0.5);
+  });
+
+  test('by night the moon stands still and the sun\'s way is not drawn', () {
+    final timeline = SkyTimeline.fromSchedule(_moscow)!;
+    // Fajr 352, sunrise 461, maghrib 998, isha 1102. The moon's place depends
+    // on the width of the band only, never on the minute: it stands past the
+    // day's last stop and does not travel over the prayers of the day.
+    expect(SkyTimeline.moonPlace(361), const Offset(321, 30));
+    expect(SkyTimeline.moonPlace(288), const Offset(248, 30));
+    // After isha, at midnight and shortly before fajr: the moon, no arc.
+    for (final minute in [1112.0, 1300.0, 1409.0, 0.0, 120.0, 342.0]) {
+      expect(timeline.moonOpacity(minute), 1, reason: '$minute');
+      expect(timeline.arcOpacity(minute), 0, reason: '$minute');
+    }
+    // After fajr, by day and after maghrib: the arc, no moon.
+    for (final minute in [352.0, 406.5, 461.0, 788.0, 998.0, 1050.0, 1102.0]) {
+      expect(timeline.moonOpacity(minute), 0, reason: '$minute');
+      expect(timeline.arcOpacity(minute), 1, reason: '$minute');
+    }
+    // The two change over the same ten minutes, without a jump.
+    expect(timeline.arcOpacity(1107), 0.5);
+    expect(timeline.arcOpacity(347), 0.5);
   });
 
   test('the opening starts before the last sunrise or maghrib', () {

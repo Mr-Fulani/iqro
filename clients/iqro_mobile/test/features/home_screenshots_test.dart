@@ -403,6 +403,38 @@ void main() {
     await _capture(tester, 'home-night-dark-ru');
   }, skip: _directory.isEmpty);
 
+  // By night the moon stands still past isha and the sun's way is not drawn
+  // (docs/guides/home-sky): light theme, midnight, Arabic, a 320 dp phone
+  // and large text.
+  for (final (name, dark, locale, clock, size, textScale) in [
+    ('light-ru', false, 'ru', DateTime(2026, 11, 6, 21, 40), _size, 1.0),
+    ('midnight-dark-ru', true, 'ru', DateTime(2026, 11, 6, 0, 30), _size, 1.0),
+    ('dark-ar', true, 'ar', DateTime(2026, 11, 6, 21, 40), _size, 1.0),
+    (
+      'narrow-dark-ru',
+      true,
+      'ru',
+      DateTime(2026, 11, 6, 21, 40),
+      const Size(880, 1900),
+      1.0,
+    ),
+    ('large-dark-ru', true, 'ru', DateTime(2026, 11, 6, 21, 40), _size, 1.3),
+  ]) {
+    testWidgets('night, $name', (tester) async {
+      await _pumpApp(
+        tester,
+        location: '/app?tab=0',
+        active: const [],
+        dark: dark,
+        locale: Locale(locale),
+        clock: clock,
+        size: size,
+        textScale: textScale,
+      );
+      await _capture(tester, 'home-night-$name');
+    }, skip: _directory.isEmpty);
+  }
+
   // Between fajr (05:52) and sunrise (07:41) the sun is rising.
   for (final (name, hour, minute) in [
     ('before-fajr', 5, 37),
@@ -482,7 +514,7 @@ void main() {
     }
   }, skip: _directory.isEmpty);
 
-  testWidgets('the night opening: the sun sets, the moon rises', (
+  testWidgets('the night opening: the sun sets, the moon appears', (
     tester,
   ) async {
     await _pumpApp(

@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  arcOpacity,
   countdown,
   minutesInZone,
   moonOpacity,
+  moonPlace,
   nextStop,
   orbitAngle,
   orbitStart,
@@ -51,12 +53,12 @@ test("the sky is night, dawn, day and sunset at the right moments", () => {
   assert.equal(skyPalette(timeline, 1300).stars, 1);
 });
 
-test("the sun and the moon share one orbit through the day and the night", () => {
+test("the sun keeps one orbit through the day and the night", () => {
   const timeline = skyTimeline(times)!;
   assert.equal(orbitAngle(timeline, 461), 0);
   assert.equal(orbitAngle(timeline, (461 + 998) / 2), Math.PI / 2);
   assert.equal(orbitAngle(timeline, 998), Math.PI);
-  // The middle of the night, between maghrib and the next sunrise, is the moon's top.
+  // The middle of the night, between maghrib and the next sunrise, is the sun's lowest point under the ground.
   const midnight = 998 + (1440 - (998 - 461)) / 2;
   assert.ok(Math.abs(orbitAngle(timeline, midnight) - 1.5 * Math.PI) < 1e-9);
   assert.ok(Math.abs(orbitAngle(timeline, midnight - 1440) - 1.5 * Math.PI) < 1e-9);
@@ -105,6 +107,28 @@ test("from fajr to sunrise the sun rises and the moon has left before fajr", () 
   // After sunrise the sun is on its orbit; at night and in the evening it does not rise.
   for (const minute of [462, 788, 1050, 1300, 120]) assert.equal(sunriseProgress(timeline, minute), null);
   assert.equal(sunriseProgress(timeline, 406.5 + 1440), 0.5);
+});
+
+test("by night the moon stands still and the sun's way is not drawn", () => {
+  const timeline = skyTimeline(times)!;
+  // Fajr 352, sunrise 461, maghrib 998, isha 1102. The moon's place depends
+  // on the width of the band only, never on the minute: it stands past the
+  // day's last stop and does not travel over the prayers of the day.
+  assert.deepEqual(moonPlace(361), { x: 321, y: 30 });
+  assert.deepEqual(moonPlace(288), { x: 248, y: 30 });
+  // After isha, at midnight and shortly before fajr: the moon, no arc.
+  for (const minute of [1112, 1300, 1409, 0, 120, 342]) {
+    assert.equal(moonOpacity(timeline, minute), 1, String(minute));
+    assert.equal(arcOpacity(timeline, minute), 0, String(minute));
+  }
+  // After fajr, by day and after maghrib: the arc, no moon.
+  for (const minute of [352, 406.5, 461, 788, 998, 1050, 1102]) {
+    assert.equal(moonOpacity(timeline, minute), 0, String(minute));
+    assert.equal(arcOpacity(timeline, minute), 1, String(minute));
+  }
+  // The two change over the same ten minutes, without a jump.
+  assert.equal(arcOpacity(timeline, 1107), 0.5);
+  assert.equal(arcOpacity(timeline, 347), 0.5);
 });
 
 test("the opening starts before the last sunrise or maghrib", () => {
