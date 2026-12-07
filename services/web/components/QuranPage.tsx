@@ -2770,7 +2770,7 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
                         </div>
                       </div>
                     )}
-                    {tafsirEnabled && tafsirStartAyah === null && (tafsirLoading || ayahTafsir) && (
+                    {tafsirEnabled && tafsirStartAyah === null && ayahTafsir && (
                       <div className="ayah-tafsir notranslate" translate="no">
                         <div className="ayah-tafsir-toolbar">
                           <div>

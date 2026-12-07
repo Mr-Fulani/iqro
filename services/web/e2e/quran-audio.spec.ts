@@ -1838,7 +1838,7 @@ test("word selection plays the selected words of the Mushaf and of the text", as
   await expect(bar.getByTestId("word-range-play")).toBeDisabled();
   await page.keyboard.press("Escape");
 
-  await page.getByRole("button", { name: /Текст/ }).first().click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).first().click();
   const text = page.locator(".quran-content-surface");
   await text.locator('.quran-word[data-word-key="6:2:1"]').dblclick();
   await text.locator('.quran-word[data-word-key="6:2:3"]').click({ modifiers: ["Shift"] });
@@ -2065,7 +2065,7 @@ test.describe("word selection on a phone", () => {
     await bar.getByTestId("word-range-clear").click();
 
     await page.getByRole("toolbar").getByRole("button", { name: "Настройки чтения", exact: true }).click();
-    await page.getByRole("button", { name: /Текст/ }).click();
+    await page.getByRole("button", { name: "Тафсир", exact: true }).click();
     const word = page.locator('.quran-content-surface .quran-word[data-word-key="6:2:3"]');
     // The word sits at the bottom of the screen, where the bar will be.
     await word.evaluate((element) => element.scrollIntoView({ block: "end" }));
@@ -2241,7 +2241,7 @@ test.describe("word selection on a phone", () => {
     await bar.getByRole("button", { name: "Снять выделение" }).click();
 
     await page.getByRole("toolbar").getByRole("button", { name: "Настройки чтения", exact: true }).click();
-    await page.getByRole("button", { name: /Текст/ }).click();
+    await page.getByRole("button", { name: "Тафсир", exact: true }).click();
     const text = page.locator(".quran-content-surface");
     await expect(text.locator('.quran-word[data-word-key="6:2:1"]')).toBeVisible();
     await text.locator('.quran-word[data-word-key="6:1:1"]').evaluate((word) => word.scrollIntoView({ block: "center" }));
@@ -3769,7 +3769,7 @@ test("Mushaf opens by default as a full-width mobile reader with RTL swipe navig
   await expect(image).toHaveAttribute("data-page-number", "128");
   await expect(reader.locator(".mushaf-page-turn")).toHaveAttribute("data-page-turn", "previous");
   await page.getByRole("toolbar").getByRole("button", { name: "Настройки чтения", exact: true }).click();
-  await page.getByRole("button", { name: /Текст/ }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await expect(page.locator(".mobile-navigation")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     await page.evaluate(() => document.documentElement.clientWidth),
@@ -3938,7 +3938,7 @@ test("quran navigation exposes juz, hizb, rub and exact ayah jumps", async ({ pa
 
   await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await page.getByLabel("Выбор суры (1–114)").selectOption("7");
-  await expect(page.getByRole("button", { name: /Текст/ })).toHaveClass(/btn-primary/);
+  await expect(page.getByRole("button", { name: "Тафсир", exact: true })).toHaveClass(/btn-primary/);
   await expect(page.locator(".qf-mushaf-view")).toHaveCount(0);
   await expect(page.locator("#quran-ayah-7-1")).toHaveClass(/is-navigation-target/);
   await expect(page.locator("#quran-ayah-7-1 .quran-arabic-text")).toContainText("المص");
@@ -3946,7 +3946,7 @@ test("quran navigation exposes juz, hizb, rub and exact ayah jumps", async ({ pa
   await page.getByLabel("Выбор суры (1–114)").selectOption("6");
   await expect(page.getByLabel(/Аят суры/).locator("option")).toHaveCount(3);
   await page.getByLabel(/Аят суры/).selectOption("2");
-  await expect(page.getByRole("button", { name: /Текст/ })).toHaveClass(/btn-primary/);
+  await expect(page.getByRole("button", { name: "Тафсир", exact: true })).toHaveClass(/btn-primary/);
   await expect(page.locator(".qf-mushaf-view")).toHaveCount(0);
   await expect(page.locator("#quran-ayah-6-2")).toHaveClass(/is-navigation-target/);
   await expect(page.locator("#quran-ayah-6-2 .quran-arabic-text")).toContainText(
