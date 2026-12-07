@@ -48,9 +48,9 @@ double pct(List<double> v, double q) {
 void main(List<String> args) {
   final verbose = args.contains('-v');
   RecitationFollowCore.strictLetters = args.contains('--strict-letters');
-  // --blank-stops --loose-endings: a stop told by the model's frames
-  // alone, and the last letter of a word read on asked for as any sound
-  // is: as it was before 07.12.2026.
+  // --loose-endings: the last letter of a word read on is asked for as
+  // any sound is, and a stop is told by the model's frames alone: as it
+  // was before 07.12.2026. --blank-stops: the first without the second.
   RecitationFollowCore.strictEndings = !args.contains('--loose-endings');
   RecitationPipeline.voiceStops = !args.contains('--blank-stops');
   final shown = args.contains('--changed');

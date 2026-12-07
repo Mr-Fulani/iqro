@@ -325,8 +325,7 @@ class RecitationPipeline {
       frames > 0 &&
       frames <= (kind == 3 ? shortDoubled : shortMadd) * pace;
 
-  /// For the harness: a stop is told by the model's frames alone, as it
-  /// was before 07.12.2026.
+  /// For the harness: the follower is not told where the voice sounds.
   static var voiceStops = true;
 
   /// For the harness: a place of the table's own kinds is a mistake by

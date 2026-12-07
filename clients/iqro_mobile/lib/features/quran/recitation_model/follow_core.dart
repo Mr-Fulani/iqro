@@ -429,6 +429,11 @@ class RecitationFollowCore {
   /// See [step].
   Uint8List? _voice;
 
+  /// The word expected, taken as read but for the letter it ends with
+  /// when read on, which is still waited for; and [_frame] as it was
+  /// then: a word begun anew is not that word.
+  (int, int)? _taken;
+
   /// A place of the word read last whose sound is that word's last (the
   /// long vowel of «قَالُوا»), and the frame it began on: how long it was
   /// held is known only when the next word begins. The model writes the
@@ -526,11 +531,10 @@ class RecitationFollowCore {
   /// [first] since the microphone was turned on.
   ///
   /// [voice], when it is known: per frame, whether the reader's voice
-  /// sounds on it. A stop is silence, and the model writes nothing on a
-  /// frame of a vowel that is held either: read at a measured pace, a long
-  /// vowel is two tenths of a second with no letter written, and a word
-  /// taken for stopped on there is not asked for its ending («al-fityahu»
-  /// passed for «al-fityatu»).
+  /// sounds on it. The model writes nothing on a frame of a vowel that is
+  /// held, as it writes nothing on one of silence; whether a word was
+  /// stopped on, for the letter it ends with only when read on, is told
+  /// by the voice (see `endingLetter` below).
   List<FollowEvent> step(
     Float32List lp,
     int frames,
@@ -680,36 +684,68 @@ class RecitationFollowCore {
           !_silent(lp, from, word == next ? -1 : previousFrame, firstFrame);
       // Null while it cannot be told yet: the word's last sound is still
       // held, or the silence after it is short so far.
+      // The next word begun; more of this word itself is not it.
+      final nextSounds = heard == null
+          ? const <int>{}
+          : (<int>{
+              for (var i = end; i < end + 3 && i < passage.sounds.length; i++)
+                passage.sounds[i],
+            }..removeAll(<int>[
+              for (var i = heard; i < end; i++) passage.sounds[i],
+            ]));
       final stopped = whole && lastFrame >= 0 && heard != null
-          ? _stoppedAfter(
-              lp,
-              from,
-              lastFrame,
-              last,
-              <int>{
-                // The next word begun; more of this word itself is not it.
-                for (var i = end; i < end + 3 && i < passage.sounds.length; i++)
-                  passage.sounds[i],
-              }..removeAll(<int>[
-                for (var i = heard; i < end; i++) passage.sounds[i],
-              ]),
-            )
+          ? _stoppedAfter(lp, from, lastFrame, last, nextSounds)
           : null;
       final joinedAfter = stopped == false;
+      // The letter the word ends with when it is read on and does not
+      // have when it is stopped on (the «t» of a ta marbuta, the «n» of a
+      // tanwin). For it alone a stop is told by the voice, where the
+      // voice is known: read at a measured pace, the model writes nothing
+      // for two tenths of a second between two sounds, and a word taken
+      // for stopped on there was not asked for it («al-fityahu» passed for
+      // «al-fityatu»). The rest of the ending goes by the model's frames
+      // as before: what it hears of a last vowel is less sure.
+      var endingLetter = false;
+      for (var i = end - 1; i >= start && passage.optional[i]; i--) {
+        final sound = passage.sounds[i];
+        if (passage.own[i] &&
+            sound >= 1 &&
+            sound <= 28 &&
+            !_throat.contains(sound)) {
+          endingLetter = true;
+        }
+      }
+      final byVoice = strictEndings && endingLetter && _voice != null;
+      final silent = !byVoice
+          ? stopped
+          : whole && lastFrame >= 0 && heard != null
+          ? _stoppedAfter(lp, from, lastFrame, last, nextSounds, byVoice: true)
+          : null;
+      final letterAsked = byVoice && silent == false;
       // Final only once it is known, where it matters: the word has an
       // ending that a stop changes. Not for long: other speech after the
-      // word is neither a stop nor the next word.
+      // word is neither a stop nor the next word. (Up to a second for the
+      // letter above: a stop is told at once by its silence, and what is
+      // waited for is the next sound of a reader who goes on slowly.)
       var waiting = false;
-      // (Longer where the voice is known: a stop is told at once there,
-      // by its silence, and what is waited for is only the next sound of
-      // a reader who goes on slowly.)
-      if (stopped == null &&
-          lastFrame > last - (_voice != null ? _overFrames : 2 * _settle)) {
+      if (stopped == null && lastFrame > last - 2 * _settle) {
         for (var i = end - 1; i >= start && !waiting; i--) {
           if (!passage.optional[i]) break;
           waiting = passage.own[i];
         }
       }
+      // Waited on for that letter alone: but for it, the word is final.
+      final letterWait =
+          !waiting &&
+          byVoice &&
+          silent == null &&
+          lastFrame > last - _overFrames;
+      // Where the sounds begin that a stop on the word leaves unsaid.
+      var tail = end;
+      while (tail > start && passage.optional[tail - 1]) {
+        tail -= 1;
+      }
+      var tailBad = 0;
       // A letter of the word that is not heard at all: a letter or a
       // syllable left out ("tijarahum" for "tijaratuhum"), which no word
       // may have, however long. A throat letter only with the sound next
@@ -717,9 +753,11 @@ class RecitationFollowCore {
       int? omitted;
       var unfitBefore = false;
       for (var i = begin; i < begin + said; i++) {
-        final strict = _asReadOn(i, start, end, joinedBefore, joinedAfter);
         final sound = passage.sounds[i];
         final letter = sound >= 1 && sound <= 28;
+        final strict =
+            _asReadOn(i, start, end, joinedBefore, joinedAfter) ||
+            (letter && _asReadOn(i, start, end, false, letterAsked));
         var unfit = false;
         if (path.frame[i - path.lo] < 0) {
           // Passed over: unsaid, where reading on has it.
@@ -742,6 +780,7 @@ class RecitationFollowCore {
         }
         if (unfit) {
           bad += 1;
+          if (i >= tail) tailBad += 1;
           if (unfitBefore && i > begin) {
             // The letter of the two is not heard at all: a letter heard
             // faintly is the model's doing in a fast or a drawn reading.
@@ -823,7 +862,10 @@ class RecitationFollowCore {
           i,
           lp,
           from,
-          strict: _asReadOn(i, start, end, joinedBefore, joinedAfter),
+          strict:
+              _asReadOn(i, start, end, joinedBefore, joinedAfter) ||
+              (passage.sounds[i] <= 28 &&
+                  _asReadOn(i, start, end, false, letterAsked)),
         );
         if (otherHeard != null) otherAt = i;
       }
@@ -845,13 +887,27 @@ class RecitationFollowCore {
           }
         }
       }
+      // A word taken as read but for its last letter: while it waits for
+      // that letter, the model hears the frames of the word again, and
+      // now and then otherwise. What it was taken with stands; only its
+      // ending is still looked at.
+      final taken = _taken == (word, _frame);
+      if (taken) {
+        if (omitted != null && omitted < tail) omitted = null;
+        if (otherAt != null && otherAt < tail) {
+          otherAt = null;
+          otherHeard = null;
+        }
+        extra = null;
+        bad = tailBad;
+      }
       final other = otherHeard != null;
       final asAnother =
           other ||
           omitted != null ||
           extra != null ||
           bad > _allowedBad(end - start);
-      if (asAnother || bad > allowed) {
+      if (asAnother || (!taken && bad > allowed)) {
         // Sounds that do not fit are no mistake while the word may still
         // be going on: read slowly, the model hears the middle of a word
         // wrongly for a while and puts it right as more of it comes.
@@ -916,26 +972,51 @@ class RecitationFollowCore {
         break;
       }
       _place(word, events, whole: true);
-      if (word != next || lastFrame > last - _settle || waiting) {
+      // Taken as read but for its last letter: how it was read is looked
+      // at now, as it is heard now, and not again when the letter comes.
+      final takenBefore = _taken == (word, _frame);
+      if (word == next &&
+          lastFrame <= last - _settle &&
+          letterWait &&
+          !takenBefore) {
+        _taken = (word, _frame);
+        _notePace(path, begin, end);
+        _judge(
+          word,
+          begin,
+          path,
+          lp,
+          first + from,
+          from,
+          last,
+          firstFrame,
+          lastFrame,
+          frameBefore,
+          events,
+        );
+      }
+      if (word != next || lastFrame > last - _settle || waiting || letterWait) {
         // Not final yet; the words after it are looked at all the same.
         word += 1;
         continue;
       }
       // Final: the place moves past it.
-      _notePace(path, begin, end);
-      _judge(
-        word,
-        begin,
-        path,
-        lp,
-        first + from,
-        from,
-        last,
-        firstFrame,
-        lastFrame,
-        frameBefore,
-        events,
-      );
+      if (!takenBefore) {
+        _notePace(path, begin, end);
+        _judge(
+          word,
+          begin,
+          path,
+          lp,
+          first + from,
+          from,
+          last,
+          firstFrame,
+          lastFrame,
+          frameBefore,
+          events,
+        );
+      }
       next = word + 1;
       _sound = end;
       _heard = heard;
@@ -1164,16 +1245,9 @@ class RecitationFollowCore {
   /// and [before] of the path: a stop.
   bool _silent(Float32List lp, int from, int after, int before) {
     var run = 0;
-    var quiet = 0;
     for (var t = after + 1; t < before; t++) {
-      if (_top(lp, from + t) == 0) {
-        run += 1;
-        quiet = _voiced(from + t) ? 0 : quiet + 1;
-      } else {
-        run = 0;
-        quiet = 0;
-      }
-      if (quiet >= _pauseFrames || run >= _blankFrames) return true;
+      run = _top(lp, from + t) == 0 ? run + 1 : 0;
+      if (run >= _pauseFrames) return true;
     }
     return false;
   }
@@ -1189,21 +1263,24 @@ class RecitationFollowCore {
   /// Whether the reader stopped after a word whose last sound heard was
   /// first on frame [after]: silence for a moment. False when one of
   /// [next], the sounds the next word begins with, comes before any such
-  /// silence; null when neither has come by the frame [last].
+  /// silence; null when neither has come by the frame [last]. Silence is
+  /// frames the model writes nothing on; with [byVoice], only those the
+  /// voice does not sound on either, or more of them ([_blankFrames]).
   bool? _stoppedAfter(
     Float32List lp,
     int from,
     int after,
     int last,
-    Set<int> next,
-  ) {
+    Set<int> next, {
+    bool byVoice = false,
+  }) {
     var run = 0;
     var quiet = 0;
     for (var t = after + 1; t <= last; t++) {
       final top = _top(lp, from + t);
       if (top == 0) {
         run += 1;
-        quiet = _voiced(from + t) ? 0 : quiet + 1;
+        quiet = byVoice && _voiced(from + t) ? 0 : quiet + 1;
         if (quiet >= _pauseFrames || run >= _blankFrames) return true;
       } else if (next.contains(top)) {
         return false;
@@ -1225,6 +1302,25 @@ class RecitationFollowCore {
     return top;
   }
 
+  /// The place the word before ended with was held until this word began,
+  /// on [firstFrame] of the frames from [first].
+  void _closeOpen(int first, int firstFrame, List<FollowEvent> events) {
+    if (_open case (final place, final began, final since)?) {
+      _open = null;
+      if (firstFrame >= 0 && first + firstFrame > began) {
+        events.add(
+          FollowHeld(
+            place,
+            began,
+            first + firstFrame,
+            sinceFrame: since,
+            pace: pace,
+          ),
+        );
+      }
+    }
+  }
+
   /// What may be said of how a word just taken as read was read: where
   /// its ghunnah or madd was held, a sound that was not the text's.
   /// [frameBefore]: the frame of the last sound heard of the word before,
@@ -1243,21 +1339,7 @@ class RecitationFollowCore {
     List<FollowEvent> events,
   ) {
     final end = passage.wordEnd[word];
-    // The place the word before ended with was held until this word began.
-    if (_open case (final place, final began, final since)?) {
-      _open = null;
-      if (firstFrame >= 0 && first + firstFrame > began) {
-        events.add(
-          FollowHeld(
-            place,
-            began,
-            first + firstFrame,
-            sinceFrame: since,
-            pace: pace,
-          ),
-        );
-      }
-    }
+    _closeOpen(first, firstFrame, events);
     for (final unit in passage.unitsOf[word] ?? const <TajweedPlace>[]) {
       // From where its sound begins (the frames before this step's path
       // are those of the word before) to the next sound.
