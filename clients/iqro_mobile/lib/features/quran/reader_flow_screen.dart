@@ -1592,7 +1592,13 @@ String recitationWhyText(AppLocalizations l10n, RecitationWhy why) {
   return switch (why.why) {
     FollowWhy.skipped => l10n.recitationHintSkipped,
     FollowWhy.ghunnah => l10n.recitationHintGhunnah,
+    // A long vowel of two counts read short (the model's own marks for
+    // the long vowels are not shown); a madd held half as long.
+    FollowWhy.madd when 'اۦۥ'.contains(why.expected) && why.expected != '' =>
+      l10n.recitationHintMaddNatural,
     FollowWhy.madd => l10n.recitationHintMadd,
+    FollowWhy.shaddah when why.expected.isNotEmpty =>
+      l10n.recitationHintShaddahLetter(why.expected),
     FollowWhy.shaddah => l10n.recitationHintShaddah,
     FollowWhy.izhar => l10n.recitationHintIzhar,
     FollowWhy.omitted => l10n.recitationHintOmitted,

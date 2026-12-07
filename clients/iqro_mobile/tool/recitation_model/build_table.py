@@ -122,10 +122,8 @@ for s, n in enumerate(counts, 1):
                 w = next(k for k, (s, e) in enumerate(ref.spans) if s <= i < e)
                 if ref.spans[w][1] >= j and all(x in place for x in range(i, j)):
                     kind = None
-                    # (4, a natural madd, is not written: the model, listening as the reader reads, writes one
-                    # count of the two in one place of twenty of a right reading; out/16_tajweed_rules.txt.)
-                    # (Nor 3, a letter with a shaddah, a run of two: read half as fast again, it is written once
-                    # in a right reading, and the false stops of whole surahs went from 3 to 13.)
+                    # (3, a letter with a shaddah, and 4, a natural madd, are not written here: the follower
+                    # reads them off the sounds itself, RecitationPassage in follow_core.dart.)
                     if n == 1 and c == 'ن' and j < len(ph) and ph[j] in 'ءهعحغخ': kind = 5
                     if kind: units += [kind, place[i], place[j - 1] + 1, w, n]
                 i = j

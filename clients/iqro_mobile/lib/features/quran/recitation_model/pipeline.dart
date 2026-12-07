@@ -153,7 +153,28 @@ class RecitationPipeline {
               heard: heard,
             ),
           );
-        case FollowHeld(:final place, :final fromFrame, :final toFrame):
+        case FollowHeld(
+          :final place,
+          :final fromFrame,
+          :final toFrame,
+          :final sinceFrame,
+          :final pace,
+        ):
+          onHeld?.call(place, fromFrame, toFrame);
+          // A letter with a shaddah said once and a natural madd read
+          // short are told by two things at once: the counts the model
+          // writes, and how long the sound was held by the reader's own
+          // pace. Of a right one read fast the model writes one count now
+          // and then, and it is as long as it is to be all the same.
+          // While the pace is not known, nothing is said of it.
+          if ((place.kind == 3 || place.kind == 4) &&
+              !heldShortByPace(
+                place.kind,
+                sinceFrame < 0 ? -1 : toFrame - sinceFrame,
+                pace,
+              )) {
+            continue;
+          }
           if (_heldShort(place, fromFrame, toFrame)) {
             // Held far too short: the word is to be read again, and what
             // this step heard after it does not count.
@@ -168,6 +189,8 @@ class RecitationPipeline {
                   5 => FollowWhy.izhar,
                   _ => FollowWhy.ghunnah,
                 },
+                // Which letter was not doubled, which long vowel not held.
+                expected: place.kind == 3 || place.kind == 4 ? place.sound : 0,
               ),
             );
             lastTiming = (
@@ -194,34 +217,24 @@ class RecitationPipeline {
   /// False when the model is unsure of a count it hears.
   bool _heldShort(TajweedPlace place, int fromFrame, int toFrame) {
     // The table's own places are many (every long vowel): their counts
-    // are read from what the model has heard already, not heard again.
+    // are read from what the model has heard already.
     if (place.kind >= 3) {
       if (!enabledPlaces.contains(place.kind)) return false;
-      var counts = 0;
-      var previous = 0;
-      for (var t = fromFrame - 3; t < toFrame + 1; t++) {
-        if (t < _historyFirst || t >= _historyEnd) continue;
-        final row = (t - _historyFirst) * recitationClasses;
-        var top = 0;
-        for (var c = 1; c < recitationClasses; c++) {
-          if (_history[row + c] > _history[row + top]) top = c;
-        }
-        if (top == place.sound && previous != top) {
-          counts += 1;
-          if (_history[row + top] < -1.2) return false; // less than .3 sure
-        }
-        previous = top;
-      }
-      lastHeld = (place: place, counts: counts);
-      return switch (place.kind) {
-        // A letter with a shaddah said once (none heard is not that: the
-        // letter was not heard here at all).
-        3 => counts == 1,
-        // A natural madd of one count, or none.
-        4 => counts <= 1,
-        // A clear nun held as a ghunnah is.
-        _ => counts >= 3,
-      };
+      final counts = countsOf(
+        _history,
+        place.sound,
+        fromFrame - 3 - _historyFirst,
+        toFrame + 1 - _historyFirst,
+        _historyEnd - _historyFirst,
+      );
+      lastHeld = (place: place, counts: counts ?? -1);
+      if (counts == null || !wrongCounts(place.kind, counts)) return false;
+      // A clear nun is held or it is not. A letter with a shaddah and a
+      // natural madd, listened to as the reader reads, are written one
+      // count short now and then in a right reading, a fast one most of
+      // all: the stretch is heard again by itself, as a ghunnah is, and
+      // is a mistake only if it is one count short then too.
+      if (place.kind == 5 || !hearAgain) return true;
     }
     const before = 50;
     const after = 25;
@@ -234,27 +247,84 @@ class RecitationPipeline {
     );
     if (lp == null) return false;
     final shift = tailFrames ~/ 2 - from ~/ 2;
-    var counts = 0;
-    var previous = 0;
-    for (var t = fromFrame - 3 + shift; t < toFrame + 1 + shift; t++) {
-      if (t < 0) continue;
-      final row = t * recitationClasses;
-      if (row + recitationClasses > lp.length) break;
-      var top = 0;
-      for (var c = 1; c < recitationClasses; c++) {
-        if (lp[row + c] > lp[row + top]) top = c;
-      }
-      if (top == place.sound && previous != top) {
-        counts += 1;
-        if (lp[row + top] < -1.2) return false; // less than .3 sure
-      }
-      previous = top;
-    }
+    final counts = countsOf(
+      lp,
+      place.sound,
+      fromFrame - 3 + shift,
+      toFrame + 1 + shift,
+      lp.length ~/ recitationClasses,
+    );
+    if (counts == null) return false;
     lastHeld = (place: place, counts: counts);
+    if (place.kind >= 3) return wrongCounts(place.kind, counts);
     // A madd muttasil of half its counts; a ghunnah all but left out (of a
     // right one the model now and then hears two counts of four).
     return counts <= place.golden - (place.kind == 2 ? 2 : 3);
   }
+
+  /// How many times the model writes [sound] in the frames [from]..[to]
+  /// of [lp], which has [frames] of them; null when it is unsure of one
+  /// (less than .3).
+  static int? countsOf(
+    Float32List lp,
+    int sound,
+    int from,
+    int to,
+    int frames,
+  ) {
+    var counts = 0;
+    var previous = 0;
+    for (var t = math.max(0, from); t < to && t < frames; t++) {
+      final row = t * recitationClasses;
+      var top = 0;
+      for (var c = 1; c < recitationClasses; c++) {
+        if (lp[row + c] > lp[row + top]) top = c;
+      }
+      if (top == sound && previous != top) {
+        counts += 1;
+        if (lp[row + top] < -1.2) return null;
+      }
+      previous = top;
+    }
+    return counts;
+  }
+
+  static bool wrongCounts(int kind, int counts) => switch (kind) {
+    // A letter with a shaddah said once (none heard is not that: the
+    // letter was not heard here at all).
+    3 => counts == 1,
+    // A natural madd of one count, or none.
+    4 => counts <= 1,
+    // A clear nun held as a ghunnah is.
+    _ => counts >= 3,
+  };
+
+  /// A long vowel of two counts is as long as two short ones; a short
+  /// vowel is one. Held for no more than this many of the reader's short
+  /// vowels, it was read short. (Of 222 natural madds of six reciters, in
+  /// whole surahs, the shortest was 1.56; docs/recitation-on-device-spike,
+  /// out/20_shaddah_madd.txt.)
+  static var shortMadd = 1.5;
+
+  /// A letter with a shaddah is held for a count after the vowel before
+  /// it; said once, it is not. From where that vowel began to the sound
+  /// after the letter, no more than this many of the reader's short
+  /// vowels: the letter was not doubled.
+  static var shortDoubled = 1.5;
+
+  /// Whether a letter with a shaddah (kind 3) or a natural madd (4) was
+  /// held too short by the reader's own [pace]: [frames] from where the
+  /// short vowel before it began to the sound after it. Not when the pace
+  /// is not known yet, or there is no such vowel ([frames] is then less
+  /// than nothing).
+  static bool heldShortByPace(int kind, int frames, double pace) =>
+      pace > 0 &&
+      frames > 0 &&
+      frames <= (kind == 3 ? shortDoubled : shortMadd) * pace;
+
+  /// For the harness: a place of the table's own kinds is a mistake by
+  /// what was heard as the reader read, without hearing it again.
+  static var hearAgain = true;
 
   /// The model's frames heard so far.
   int get frames => _historyEnd;
@@ -268,14 +338,18 @@ class RecitationPipeline {
     math.min(recitationEarFrames, math.max(0, _historyEnd - since)),
   );
 
-  /// For the harness: the last place looked at and the counts heard.
+  /// For the harness: the last place looked at and the counts heard; and
+  /// every place of a word taken as read, with the frames its sound is on.
   ({TajweedPlace place, int counts})? lastHeld;
+  void Function(TajweedPlace place, int fromFrame, int toFrame)? onHeld;
 }
 
-/// The places of the table's own kinds (3 shaddah, 4 natural madd, 5 clear
-/// nun) that stop the place: each is on only if a right reading is not
-/// stopped by it more often than before (docs/recitation-on-device-spike).
-Set<int> enabledPlaces = <int>{5};
+/// The places of kinds 3 (a letter with a shaddah), 4 (a natural madd)
+/// and 5 (a clear nun) that stop the place: each is on only if a right
+/// reading is not stopped by it more often than without it
+/// (docs/recitation-on-device-spike, out/16_tajweed_rules.txt and
+/// out/20_shaddah_madd.txt).
+Set<int> enabledPlaces = <int>{3, 4, 5};
 
 /// The frames the line under the text goes by: eight seconds.
 const recitationEarFrames = 8 * recitationFrameRate;

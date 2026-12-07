@@ -99,7 +99,8 @@ class RecitationPassage {
         wordEnd.add(sounds.length);
         ayahOf.add(number);
       }
-      for (final (kind, start, end, word, golden) in ayah.units) {
+      for (final (kind, start, end, word, golden)
+          in <(int, int, int, int, int)>[...ayah.units, ..._ownPlaces(ayah)]) {
         if (end <= start || end > at.length) continue;
         final unit = (
           kind: kind,
@@ -113,6 +114,57 @@ class RecitationPassage {
       }
     }
     this.sounds = Uint8List.fromList(sounds);
+  }
+
+  /// The places read off the sounds themselves, as [ExpectedAyah.units]
+  /// has the table's: a letter written twice (3, a shaddah) and a long
+  /// vowel of two counts (4, a natural madd). Only inside a word, and
+  /// where every sound is always said: a stop changes the others. Not a
+  /// letter the word begins with: it is doubled by the word before
+  /// («هُدًى لِّلْمُتَّقِينَ»), and said once when the word is begun after a
+  /// stop. Nor a long «u» before a «w» or a long «i» before a «y»
+  /// («ءَامَنُوا۟ وَعَمِلُوا۟»): the two are one sound going on, and where
+  /// the vowel ends cannot be told.
+  static Iterable<(int, int, int, int, int)> _ownPlaces(
+    ExpectedAyah ayah,
+  ) sync* {
+    final sounds = ayah.sounds;
+    for (final (word, (start, end)) in ayah.spans.indexed) {
+      var i = start;
+      while (i < end) {
+        var j = i + 1;
+        while (j < end && sounds[j] == sounds[i]) {
+          j += 1;
+        }
+        final sound = sounds[i];
+        final kind = sound >= 1 && sound <= 28
+            ? 3
+            : sound >= 29 && sound <= 31
+            ? 4
+            : 0;
+        // The sound after it: the next one, or the next that is always
+        // said.
+        var after = j;
+        while (after < sounds.length && ayah.loose.contains(after)) {
+          after += 1;
+        }
+        final glide = const <int, int>{31: 27, 30: 28}[sound];
+        final goesOn =
+            glide != null &&
+            ((j < sounds.length && sounds[j] == glide) ||
+                (after < sounds.length && sounds[after] == glide));
+        if (kind != 0 &&
+            j - i == 2 &&
+            i > start &&
+            !goesOn &&
+            !ayah.loose.contains(i) &&
+            !ayah.loose.contains(i + 1) &&
+            !ayah.units.any((unit) => unit.$2 < j && unit.$3 > i)) {
+          yield (kind, i, j, word, 2);
+        }
+        i = j;
+      }
+    }
   }
 
   late final Uint8List sounds;
@@ -210,10 +262,27 @@ enum FollowWhy {
 /// A word taken as read has a place whose tajweed may be looked at: its
 /// held sound lies between these frames.
 class FollowHeld extends FollowEvent {
-  FollowHeld(this.place, this.fromFrame, this.toFrame);
+  FollowHeld(
+    this.place,
+    this.fromFrame,
+    this.toFrame, {
+    int? sinceFrame,
+    this.pace = 0,
+  }) : sinceFrame = sinceFrame ?? fromFrame;
   final TajweedPlace place;
   final int fromFrame;
   final int toFrame;
+
+  /// For a letter with a shaddah or a natural madd: where the short vowel
+  /// before it began. A madd is that vowel held, a doubled letter is held
+  /// after it, and how long is counted from there, by [pace]. -1 when
+  /// there is no such vowel in the word (the word begins with the letter,
+  /// or a long vowel is before it). [fromFrame] for any other place.
+  final int sinceFrame;
+
+  /// The reader's own pace: how many frames a short vowel of his takes
+  /// (the median of the last ones read); 0 while too few were heard.
+  final double pace;
 }
 
 // The long vowel each short one is written as when it is held: َ ا, ُ ۥ, ِ ۦ.
@@ -350,6 +419,42 @@ class RecitationFollowCore {
   /// Sounds of the word being read that did not fit, among the final ones.
   var _bad = 0;
 
+  /// A place of the word read last whose sound is that word's last (the
+  /// long vowel of «قَالُوا»), and the frame it began on: how long it was
+  /// held is known only when the next word begins. The model writes the
+  /// second count of a long vowel some frames after the first, and a word
+  /// is final before that.
+  (TajweedPlace, int, int)? _open;
+
+  /// How many frames each of the last short vowels read took, from where
+  /// it began to the letter after it: the reader's pace is their median.
+  final _vowelFrames = <int>[];
+  static const _paceVowels = 40;
+  static const _paceKnown = 8;
+
+  /// See [FollowHeld.pace].
+  double get pace {
+    if (_vowelFrames.length < _paceKnown) return 0;
+    final sorted = <int>[..._vowelFrames]..sort();
+    final middle = sorted.length ~/ 2;
+    return sorted.length.isOdd
+        ? sorted[middle].toDouble()
+        : (sorted[middle - 1] + sorted[middle]) / 2;
+  }
+
+  void _notePace(_Path path, int start, int end) {
+    for (var i = start; i + 1 < end; i++) {
+      final sound = passage.sounds[i];
+      final after = passage.sounds[i + 1];
+      if (sound < 32 || sound > 34 || after < 1 || after > 28) continue;
+      final from = path.frame[i - path.lo];
+      final to = path.frame[i + 1 - path.lo];
+      if (from < 0 || to <= from || to - from > 50) continue;
+      _vowelFrames.add(to - from);
+      if (_vowelFrames.length > _paceVowels) _vowelFrames.removeAt(0);
+    }
+  }
+
   /// Nothing read rightly since the start or [moveTo]: what is said
   /// before the first word (isti'adha, basmala) is no mistake.
   var fresh = true;
@@ -377,6 +482,7 @@ class RecitationFollowCore {
         : passage.sounds.length;
     _frame = _now;
     _heard = null;
+    _open = null;
     _bad = 0;
     fresh = true;
     wrong = false;
@@ -393,6 +499,7 @@ class RecitationFollowCore {
     _sound = passage.wordStart[word];
     _frame = _now;
     _heard = null;
+    _open = null;
     _bad = 0;
     fresh = false;
     wrong = true;
@@ -780,6 +887,7 @@ class RecitationFollowCore {
         continue;
       }
       // Final: the place moves past it.
+      _notePace(path, begin, end);
       _judge(
         word,
         begin,
@@ -788,6 +896,7 @@ class RecitationFollowCore {
         first + from,
         from,
         last,
+        firstFrame,
         lastFrame,
         frameBefore,
         events,
@@ -1075,11 +1184,27 @@ class RecitationFollowCore {
     int first,
     int from,
     int last,
+    int firstFrame,
     int lastFrame,
     int frameBefore,
     List<FollowEvent> events,
   ) {
     final end = passage.wordEnd[word];
+    // The place the word before ended with was held until this word began.
+    if (_open case (final place, final began, final since)?) {
+      _open = null;
+      if (firstFrame >= 0 && first + firstFrame > began) {
+        events.add(
+          FollowHeld(
+            place,
+            began,
+            first + firstFrame,
+            sinceFrame: since,
+            pace: pace,
+          ),
+        );
+      }
+    }
     for (final unit in passage.unitsOf[word] ?? const <TajweedPlace>[]) {
       // From where its sound begins (the frames before this step's path
       // are those of the word before) to the next sound.
@@ -1100,8 +1225,40 @@ class RecitationFollowCore {
           (fresh || _silent(lp, from, frameBefore, stop))) {
         continue;
       }
+      // The short vowel before a doubled letter or a long vowel, where it
+      // was heard.
+      int? since;
+      if (unit.kind == 3 || unit.kind == 4) {
+        final before = unit.first - 1;
+        final vowel = before >= path.lo && before >= passage.wordStart[word]
+            ? passage.sounds[before]
+            : 0;
+        since =
+            vowel >= 32 &&
+                vowel <= 34 &&
+                (unit.kind == 3 || _heldAs[vowel] == unit.sound) &&
+                path.frame[before - path.lo] >= 0 &&
+                path.frame[before - path.lo] <= start
+            ? first + path.frame[before - path.lo]
+            : -1;
+      }
+      // A letter doubled or a long vowel that the word ends with: not yet.
+      if (since != null && unit.last + 1 == end) {
+        if (unit.first >= path.lo && path.frame[unit.first - path.lo] >= 0) {
+          _open = (unit, first + start, since);
+        }
+        continue;
+      }
       if (stop > start) {
-        events.add(FollowHeld(unit, first + start, first + stop));
+        events.add(
+          FollowHeld(
+            unit,
+            first + start,
+            first + stop,
+            sinceFrame: since,
+            pace: pace,
+          ),
+        );
       }
     }
   }
@@ -1189,6 +1346,7 @@ class RecitationFollowCore {
   }) {
     if (wrong || (fresh && !first)) return;
     wrong = true;
+    _open = null;
     _shown = null;
     events.add(FollowMiss(next, why: why, expected: expected, heard: heard));
   }
@@ -1381,6 +1539,7 @@ class RecitationFollowCore {
       next = lastRead + 1;
       _sound = passage.wordEnd[lastRead];
       _heard = null;
+      _open = null;
       _bad = 0;
       _passSilent();
       _frame = first + from + begin + since + frame + 1;

@@ -201,7 +201,10 @@ void main() {
       );
     }
     expect(events.whereType<FollowMiss>(), isEmpty);
-    expect(events.whereType<FollowHeld>(), isEmpty);
+    expect(
+      events.whereType<FollowHeld>().where((held) => held.place.kind <= 1),
+      isEmpty,
+    );
     expect(core.next, greaterThanOrEqualTo(6));
   });
 

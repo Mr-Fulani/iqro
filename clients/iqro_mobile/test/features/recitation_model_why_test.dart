@@ -175,6 +175,18 @@ void main() {
         recitationWhyText(l10n, why(FollowWhy.izhar)),
         startsWith('Изхар'),
       );
+      // A letter not doubled is named; a long vowel read short is told
+      // apart from a madd held half as long.
+      expect(
+        recitationWhyText(l10n, why(FollowWhy.shaddah, 'ب')),
+        'Буква «ب» здесь двойная (шадда): задержитесь на ней',
+      );
+      for (final long in <String>['ا', 'ۦ', 'ۥ']) {
+        expect(
+          recitationWhyText(l10n, why(FollowWhy.madd, long)),
+          'Долгая гласная прочитана коротко: тяните её на два счёта',
+        );
+      }
       expect(
         recitationWhyText(l10n, why(FollowWhy.omitted, 'ت')),
         'Пропущен звук или слог слова',
@@ -221,6 +233,8 @@ void main() {
           why(FollowWhy.ghunnah),
           why(FollowWhy.madd),
           why(FollowWhy.shaddah),
+          why(FollowWhy.shaddah, 'ب'),
+          why(FollowWhy.madd, 'ا'),
           why(FollowWhy.izhar),
           why(FollowWhy.omitted, 'ت'),
           why(FollowWhy.added, '', 'ن'),
@@ -232,6 +246,16 @@ void main() {
           expect(text, isNot(l10n.recitationNotHearingOnDevice));
           expect(text, isNot(l10n.recitationNotHearing));
         }
+        // The letter to be doubled is shown; the model's marks for the
+        // long vowels are not.
+        expect(
+          recitationWhyText(l10n, why(FollowWhy.shaddah, 'ب')),
+          allOf(contains('ب'), isNot(l10n.recitationHintShaddah)),
+        );
+        expect(
+          recitationWhyText(l10n, why(FollowWhy.madd, 'ۦ')),
+          allOf(isNot(contains('ۦ')), isNot(l10n.recitationHintMadd)),
+        );
         // A letter is shown as written; a vowel is called by its name.
         expect(
           recitationWhyText(l10n, why(FollowWhy.another, 'م', 'ر')),

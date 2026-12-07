@@ -3910,7 +3910,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recitationNoticeLimitsOnDevice =>
-      'Проверяются слова, буквы и огласовки; из таджвида — только почти пропущенная гунна и вдвое укороченный мадд муттасыль. Программа может ошибаться и не заменяет учителя.';
+      'Проверяются слова, буквы и огласовки. Из таджвида — явные ошибки в гунне, ихфа и иклябе, калькале, изхаре, шадде и мадде; остальные правила пока не проверяются. Программа может ошибаться и не заменяет учителя.';
 
   @override
   String get recitationNoticeStart => 'Включить микрофон';
@@ -3977,6 +3977,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recitationHintShaddah => 'Шадда: буква не удвоена';
+
+  @override
+  String recitationHintShaddahLetter(String letter) {
+    return 'Буква «$letter» здесь двойная (шадда): задержитесь на ней';
+  }
+
+  @override
+  String get recitationHintMaddNatural =>
+      'Долгая гласная прочитана коротко: тяните её на два счёта';
 
   @override
   String get recitationHintIzhar => 'Изхар: «н» читается коротко, без протяжки';

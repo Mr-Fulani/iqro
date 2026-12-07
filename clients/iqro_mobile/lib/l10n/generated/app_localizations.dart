@@ -6777,7 +6777,7 @@ abstract class AppLocalizations {
   /// No description provided for @recitationNoticeLimitsOnDevice.
   ///
   /// In en, this message translates to:
-  /// **'The check covers the words, letters and short vowels; of tajweed, only a ghunnah all but left out and a madd muttasil cut to half. The program can be wrong and does not replace a teacher.'**
+  /// **'The check covers the words, letters and short vowels. Of tajweed, plain mistakes in ghunnah, ikhfa and iqlab, qalqalah, izhar, shaddah and madd; other rules are not checked yet. The program can be wrong and does not replace a teacher.'**
   String get recitationNoticeLimitsOnDevice;
 
   /// No description provided for @recitationNoticeStart.
@@ -6887,6 +6887,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shaddah: the letter is not doubled'**
   String get recitationHintShaddah;
+
+  /// No description provided for @recitationHintShaddahLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'The letter “{letter}” is doubled here (shaddah): hold it'**
+  String recitationHintShaddahLetter(String letter);
+
+  /// No description provided for @recitationHintMaddNatural.
+  ///
+  /// In en, this message translates to:
+  /// **'A long vowel was read short: hold it for two counts'**
+  String get recitationHintMaddNatural;
 
   /// No description provided for @recitationHintIzhar.
   ///

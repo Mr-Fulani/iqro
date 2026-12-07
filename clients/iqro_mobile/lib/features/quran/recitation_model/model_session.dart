@@ -235,6 +235,22 @@ class RecitationModelSession {
   /// [mel]: 80 rows of [frames] values. Log-probabilities of frames / 2
   /// frames; null when the model fails.
   Float32List? run(Float32List mel, int frames) {
+    final kept = RecitationModelSession.kept;
+    return kept == null
+        ? _ask(mel, frames)
+        : kept(mel, frames, () => _ask(mel, frames));
+  }
+
+  /// For the harness: answers kept from an earlier run are given again,
+  /// the model is asked only for what is not kept.
+  static Float32List? Function(
+    Float32List mel,
+    int frames,
+    Float32List? Function() ask,
+  )?
+  kept;
+
+  Float32List? _ask(Float32List mel, int frames) {
     if (_session == nullptr) return null;
     if (frames > _capacity) {
       if (_capacity > 0) malloc.free(_input);
