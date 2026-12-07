@@ -58,6 +58,40 @@ class ReminderRepository {
     }
   }
 
+  /// Device state: this account's default notifications were made here.
+  static const _defaultsKey = 'reminder_defaults_v1';
+
+  /// Every notification is on until the reader switches it off: makes, once
+  /// for an account on this phone, the rule of each prayer and each occasion
+  /// that the account has none for. Call it only after [refresh] has heard
+  /// from the server, or rules made on another phone would be made twice.
+  /// Returns whether any rule was made.
+  Future<bool> ensureDefaults({AccountScopeSnapshot? accountScope}) async {
+    final scope = accountScope ?? await _database.captureAccount();
+    if (await _database.readState(_defaultsKey, accountScope: scope) != null) {
+      return false;
+    }
+    final missing = missingDefaultReminders(
+      await _database.readReminders(accountScope: scope),
+    );
+    for (final schedule in missing) {
+      await create(
+        type: schedule.occasion == null
+            ? ReminderType.prayer
+            : ReminderType.occasion,
+        schedule: schedule,
+        weekdaysMask: 127,
+        signal: ReminderSignal.sound,
+        timezoneMode: ReminderTimezoneMode.deviceLocal,
+        accountScope: scope,
+      );
+    }
+    await _database.writeState(_defaultsKey, <String, Object?>{
+      'made': missing.length,
+    }, accountScope: scope);
+    return missing.isNotEmpty;
+  }
+
   Future<ReminderRule> create({
     required ReminderType type,
     required ReminderSchedule schedule,

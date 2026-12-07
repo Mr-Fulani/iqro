@@ -410,6 +410,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
           ),
         );
       }
+    } else {
+      // Every reminder is on unless the reader says no: this is the no.
+      try {
+        await services.disablePrayerReminders();
+      } on Object catch (error, stackTrace) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stackTrace,
+            library: 'IQRO onboarding',
+          ),
+        );
+      }
     }
     final needsExact =
         _remindersOn && await services.needsExactReminderAccess();

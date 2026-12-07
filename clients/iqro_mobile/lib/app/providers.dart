@@ -317,6 +317,9 @@ class AppPreferencesController extends StateNotifier<AppPreferences> {
   Future<void> setPreferredTafsirSource(int sourceId) =>
       _set(state.copyWith(preferredTafsirSourceId: sourceId));
 
+  Future<void> setReaderShowTafsir(bool show) =>
+      _set(state.copyWith(readerShowTafsir: show));
+
   Future<void> setListeningRecitation(String recitationId) =>
       _setRecitation(RecitationPreferenceRole.listening, recitationId);
 
@@ -1654,6 +1657,13 @@ final reminderProvider =
         afterPrayerPages: (scope) async => afterPrayerPagesFor(
           await ref.read(planRepositoryProvider).cached(accountScope: scope),
         ),
+        afterPrayerDefault: (scope) async {
+          final made = await ref
+              .read(planRepositoryProvider)
+              .enablePrayerPlanNotificationsByDefault(accountScope: scope);
+          // The switch on the notifications screen reads the plan.
+          if (made) unawaited(ref.read(planProvider.notifier).reload());
+        },
       );
     });
 

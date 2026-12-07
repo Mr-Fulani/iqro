@@ -66,6 +66,7 @@ class FakeOnboardingServices implements OnboardingServices {
 
   var notificationRequests = 0;
   var remindersEnabled = 0;
+  var remindersDisabled = 0;
   var exactRequests = 0;
   var soundSettingsOpened = 0;
   final savedProfiles = <(String, String)>[];
@@ -156,6 +157,9 @@ class FakeOnboardingServices implements OnboardingServices {
     await remindersGate;
     remindersEnabled++;
   }
+
+  @override
+  Future<void> disablePrayerReminders() async => remindersDisabled += 1;
 
   @override
   Future<bool> needsExactReminderAccess() async => needsExact;

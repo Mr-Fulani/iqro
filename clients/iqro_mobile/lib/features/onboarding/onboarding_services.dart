@@ -71,6 +71,9 @@ abstract interface class OnboardingServices {
 
   Future<void> enablePrayerReminders();
 
+  /// The reader switched the five prayers off on the reminders step.
+  Future<void> disablePrayerReminders();
+
   Future<bool> needsExactReminderAccess();
 
   Future<bool> requestExactReminders();
@@ -251,6 +254,13 @@ class AppOnboardingServices implements OnboardingServices {
     // Existing rules first: toggling before they load would duplicate them.
     await reminders.reload();
     await reminders.enablePrayers(onboardingPrayerEvents);
+  }
+
+  @override
+  Future<void> disablePrayerReminders() async {
+    final reminders = await _accountReminders();
+    await reminders.reload();
+    await reminders.disablePrayers(onboardingPrayerEvents);
   }
 
   /// Reminder rules are account data, and a fresh install has no guest
