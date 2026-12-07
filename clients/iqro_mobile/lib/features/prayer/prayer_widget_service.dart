@@ -38,6 +38,7 @@ class PrayerWidgetTimelineEntry {
     required this.dateLocation,
     required this.nextLabel,
     required this.nextPrayer,
+    this.status = '',
     this.nextName = '',
     this.nextHour = '—',
     this.nextMinute = '—',
@@ -52,12 +53,27 @@ class PrayerWidgetTimelineEntry {
   });
 
   final String dateLocation;
+
+  /// What the countdown runs to: "until Sunrise".
   final String nextLabel;
   final String nextPrayer;
+
+  /// "now" during a prayer's time, "passed" between sunrise and Dhuhr.
+  final String status;
+
+  // The three fields below describe the event on the clock tile: the prayer
+  // whose time it is now (or the sunrise that has passed). They keep the keys
+  // of the earlier design, which showed the next prayer there, so a widget
+  // updated before the app is opened still reads its stored data sensibly.
   final String nextName;
   final String nextHour;
   final String nextMinute;
+
+  /// The moment the countdown ends: the next prayer or the sunrise.
   final String nextEpoch;
+
+  /// The event on the tile: fajr, sunrise, dhuhr, asr, maghrib or isha. It
+  /// picks the tile's sky and the highlighted row.
   final String period;
   final String sunriseTime;
   final String fajrTime;
@@ -99,6 +115,7 @@ class HomePrayerWidgetGateway implements PrayerWidgetGateway {
             dateLocation: item.value.dateLocation,
             nextLabel: item.value.nextLabel,
             nextPrayer: item.value.nextPrayer,
+            status: item.value.status,
             nextName: item.value.nextName,
             nextHour: item.value.nextHour,
             nextMinute: item.value.nextMinute,
@@ -154,8 +171,10 @@ class PrayerWidgetService {
   }) async {
     final scope = accountScope ?? await _database.captureAccount();
     final values = await (
+      // From yesterday: until Fajr the tile shows last night's Isha.
       _prayer.calculateHorizon(
-        days: prayerWidgetVisibleDays + 1,
+        days: prayerWidgetVisibleDays + 2,
+        firstOffset: -1,
         accountScope: scope,
       ),
       _prayer.storedLocation(accountScope: scope),
@@ -165,12 +184,13 @@ class PrayerWidgetService {
     final locationName =
         values.$2?.placeName(copy.locale) ?? copy.currentLocation;
     final timeline = buildPrayerWidgetTimeline(
-      schedules: values.$1,
+      schedules: values.$1.skip(1).toList(),
+      yesterday: values.$1.firstOrNull,
       locationName: locationName,
       copy: copy,
       now: _clock(),
     );
-    final hasSchedule = values.$1.length > 1;
+    final hasSchedule = values.$1.length > 2;
     await _enqueueWrite(scope, labels: copy.staticData, timeline: timeline);
     return PrayerWidgetUpdateResult(
       hasSchedule: hasSchedule,
@@ -203,7 +223,9 @@ class PrayerWidgetService {
 class PrayerWidgetCopy {
   const PrayerWidgetCopy({
     required this.locale,
-    required this.nextPrayer,
+    required this.now,
+    required this.passed,
+    required this.until,
     required this.currentLocation,
     required this.locationRequired,
     required this.staticData,
@@ -222,7 +244,16 @@ class PrayerWidgetCopy {
     return switch (normalized) {
       'ru' => const PrayerWidgetCopy(
         locale: 'ru',
-        nextPrayer: 'через',
+        now: 'сейчас',
+        passed: 'прошёл',
+        until: {
+          'fajr': 'до Фаджра',
+          'sunrise': 'до Восхода',
+          'dhuhr': 'до Зухра',
+          'asr': 'до Асра',
+          'maghrib': 'до Магриба',
+          'isha': 'до Иша',
+        },
         currentLocation: 'Текущее местоположение',
         locationRequired: 'Откройте IQRO и выберите местоположение',
         staticData: PrayerWidgetStaticData(
@@ -238,7 +269,16 @@ class PrayerWidgetCopy {
       ),
       'ar' => const PrayerWidgetCopy(
         locale: 'ar',
-        nextPrayer: 'بعد',
+        now: 'الآن',
+        passed: 'انقضى',
+        until: {
+          'fajr': 'حتى الفجر',
+          'sunrise': 'حتى الشروق',
+          'dhuhr': 'حتى الظهر',
+          'asr': 'حتى العصر',
+          'maghrib': 'حتى المغرب',
+          'isha': 'حتى العشاء',
+        },
         currentLocation: 'الموقع الحالي',
         locationRequired: 'افتح IQRO واختر موقعك',
         staticData: PrayerWidgetStaticData(
@@ -254,7 +294,16 @@ class PrayerWidgetCopy {
       ),
       'tr' => const PrayerWidgetCopy(
         locale: 'tr',
-        nextPrayer: 'Kalan süre',
+        now: 'şimdi',
+        passed: 'geçti',
+        until: {
+          'fajr': 'İmsaka kadar',
+          'sunrise': 'Güneşe kadar',
+          'dhuhr': 'Öğleye kadar',
+          'asr': 'İkindiye kadar',
+          'maghrib': 'Akşama kadar',
+          'isha': 'Yatsıya kadar',
+        },
         currentLocation: 'Mevcut konum',
         locationRequired: 'IQRO\'yu açın ve konumunuzu seçin',
         staticData: PrayerWidgetStaticData(
@@ -270,7 +319,16 @@ class PrayerWidgetCopy {
       ),
       _ => const PrayerWidgetCopy(
         locale: 'en',
-        nextPrayer: 'in',
+        now: 'now',
+        passed: 'passed',
+        until: {
+          'fajr': 'until Fajr',
+          'sunrise': 'until Sunrise',
+          'dhuhr': 'until Dhuhr',
+          'asr': 'until Asr',
+          'maghrib': 'until Maghrib',
+          'isha': 'until Isha',
+        },
         currentLocation: 'Current location',
         locationRequired: 'Open IQRO and choose your location',
         staticData: PrayerWidgetStaticData(
@@ -288,13 +346,22 @@ class PrayerWidgetCopy {
   }
 
   final String locale;
-  final String nextPrayer;
+
+  /// The mark beside a prayer whose time it is.
+  final String now;
+
+  /// The mark beside the sunrise once it is over: no prayer is current then.
+  final String passed;
+
+  /// "until Sunrise" and the like by event code, in the case the language needs.
+  final Map<String, String> until;
   final String currentLocation;
   final String locationRequired;
   final PrayerWidgetStaticData staticData;
 
   String prayerName(String code) => switch (code) {
     'fajr' => staticData.fajrLabel,
+    'sunrise' => staticData.sunriseLabel,
     'dhuhr' => staticData.dhuhrLabel,
     'asr' => staticData.asrLabel,
     'maghrib' => staticData.maghribLabel,
@@ -302,11 +369,27 @@ class PrayerWidgetCopy {
   };
 }
 
+/// The day's events in order: the five prayers and the sunrise, which ends
+/// Fajr's time and is counted down to like a prayer.
+const prayerWidgetEventCodes = <String>[
+  'fajr',
+  'sunrise',
+  'dhuhr',
+  'asr',
+  'maghrib',
+  'isha',
+];
+
+/// One entry per moment the widget changes: every event of [schedules] (the
+/// tile shows it, the countdown runs to the one after it) and every midnight
+/// (the timetable turns to the new day; the tile keeps last night's Isha,
+/// taken from [yesterday] for the first day).
 Map<DateTime, PrayerWidgetTimelineEntry> buildPrayerWidgetTimeline({
   required List<PrayerSchedule> schedules,
   required String locationName,
   required PrayerWidgetCopy copy,
   required DateTime now,
+  PrayerSchedule? yesterday,
 }) {
   if (schedules.length < 2) {
     return <DateTime, PrayerWidgetTimelineEntry>{
@@ -337,23 +420,33 @@ Map<DateTime, PrayerWidgetTimelineEntry> buildPrayerWidgetTimeline({
       schedule.date.month,
       schedule.date.day,
     );
-    final nextCodes = <String>['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    final codes = [
+      for (final code in prayerWidgetEventCodes)
+        if (_prayerInstant(schedule, code, zone) != null) code,
+    ];
+    if (codes.isEmpty) continue;
     timeline[dayStart] = _timelineEntry(
       schedule: schedule,
-      nextCode: 'fajr',
+      currentCode: 'isha',
+      // Without yesterday's schedule today's Isha stands in for it.
+      currentSchedule: index > 0 ? schedules[index - 1] : yesterday ?? schedule,
+      nextCode: codes.first,
       nextSchedule: schedule,
       locationName: locationName,
       copy: copy,
     );
-    for (var prayerIndex = 0; prayerIndex < nextCodes.length; prayerIndex++) {
-      final code = nextCodes[prayerIndex];
-      final transition = _prayerInstant(schedule, code, zone);
-      if (transition == null) continue;
-      final hasPrayerToday = prayerIndex + 1 < nextCodes.length;
-      timeline[transition] = _timelineEntry(
+    for (var position = 0; position < codes.length; position++) {
+      final hasEventToday = position + 1 < codes.length;
+      timeline[_prayerInstant(
+        schedule,
+        codes[position],
+        zone,
+      )!] = _timelineEntry(
         schedule: schedule,
-        nextCode: hasPrayerToday ? nextCodes[prayerIndex + 1] : 'fajr',
-        nextSchedule: hasPrayerToday ? schedule : nextDay,
+        currentCode: codes[position],
+        currentSchedule: schedule,
+        nextCode: hasEventToday ? codes[position + 1] : 'fajr',
+        nextSchedule: hasEventToday ? schedule : nextDay,
         locationName: locationName,
         copy: copy,
       );
@@ -364,6 +457,8 @@ Map<DateTime, PrayerWidgetTimelineEntry> buildPrayerWidgetTimeline({
 
 PrayerWidgetTimelineEntry _timelineEntry({
   required PrayerSchedule schedule,
+  required String currentCode,
+  required PrayerSchedule currentSchedule,
   required String nextCode,
   required PrayerSchedule nextSchedule,
   required String locationName,
@@ -376,16 +471,21 @@ PrayerWidgetTimelineEntry _timelineEntry({
     nextCode,
     tz.getLocation(nextSchedule.timezone),
   );
-  final nextParts = nextTime.split(':');
+  final currentParts = _formatPrayerTime(
+    currentSchedule,
+    currentCode,
+    copy.locale,
+  ).split(':');
   return PrayerWidgetTimelineEntry(
     dateLocation: '$date · $locationName',
-    nextLabel: copy.nextPrayer,
+    nextLabel: copy.until[nextCode] ?? '',
     nextPrayer: '${copy.prayerName(nextCode)} $nextTime',
-    nextName: copy.prayerName(nextCode),
-    nextHour: nextParts.first,
-    nextMinute: nextParts.length == 2 ? nextParts.last : '—',
+    status: currentCode == 'sunrise' ? copy.passed : copy.now,
+    nextName: copy.prayerName(currentCode),
+    nextHour: currentParts.first,
+    nextMinute: currentParts.length == 2 ? currentParts.last : '—',
     nextEpoch: nextInstant?.millisecondsSinceEpoch.toString() ?? '',
-    period: nextCode == 'isha' ? 'night' : 'day',
+    period: currentCode,
     sunriseTime: _formatPrayerTime(schedule, 'sunrise', copy.locale),
     fajrTime: _formatPrayerTime(schedule, 'fajr', copy.locale),
     dhuhrTime: _formatPrayerTime(schedule, 'dhuhr', copy.locale),

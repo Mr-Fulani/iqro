@@ -14,10 +14,11 @@ class PrayerTimesWidgetScheduleTest {
     private fun at(day: Int, hour: Int, minute: Int): Long =
         LocalDateTime.of(2026, 10, day, hour, minute).atZone(zone).toInstant().toEpochMilli()
 
+    /** Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha. */
     private fun prayers(day: Int) = listOf(
-        at(day, 5, 40), at(day, 12, 50), at(day, 15, 55), at(day, 18, 24), at(day, 19, 54))
+        at(day, 5, 40), at(day, 7, 5), at(day, 12, 50), at(day, 15, 55), at(day, 18, 24), at(day, 19, 54))
 
-    /** Mirrors buildPrayerWidgetTimeline: midnight, then one entry per prayer. */
+    /** Mirrors buildPrayerWidgetTimeline: midnight, then one entry per prayer and the sunrise. */
     private fun day(day: Int): List<Entry> {
         val today = prayers(day)
         val next = today.drop(1) + prayers(day + 1).first()
@@ -35,6 +36,31 @@ class PrayerTimesWidgetScheduleTest {
     @Test
     fun picksMaghribAfterDhuhrHasPassed() {
         assertEquals(at(14, 18, 24), nextPrayerAt(at(14, 18, 13)))
+    }
+
+    @Test
+    fun countsDownToTheSunriseAfterFajrAndToDhuhrAfterIt() {
+        assertEquals(at(14, 7, 5), nextPrayerAt(at(14, 5, 40)))
+        assertEquals(at(14, 7, 5), nextPrayerAt(at(14, 7, 4)))
+        assertEquals(at(14, 12, 50), nextPrayerAt(at(14, 7, 5)))
+        assertEquals(at(14, 7, 5), PrayerTimesWidgetSchedule.activeEntryStart(timeline, at(14, 9, 0)))
+    }
+
+    @Test
+    fun theTileSkyFollowsTheEventAndOldDataKeepsItsTwoPictures() {
+        val sky = PrayerTimesWidgetViews::sky
+        assertEquals(R.drawable.prayer_sky_fajr, sky("fajr").drawable)
+        assertEquals(R.drawable.prayer_sky_sunrise, sky("sunrise").drawable)
+        assertEquals(R.drawable.prayer_sky_dhuhr, sky("dhuhr").drawable)
+        assertEquals(R.drawable.prayer_sky_asr, sky("asr").drawable)
+        assertEquals(R.drawable.prayer_sky_maghrib, sky("maghrib").drawable)
+        assertEquals(R.drawable.prayer_sky_isha, sky("isha").drawable)
+        assertEquals(sky("isha"), sky("night"))
+        assertEquals(sky("dhuhr"), sky("day"))
+        assertEquals(sky("dhuhr"), sky(null))
+        // Dark digits on the day sky, white ones at dawn, sunset and night.
+        assertTrue(sky("dhuhr").ink != sky("isha").ink)
+        assertEquals(sky("fajr").ink, sky("maghrib").ink)
     }
 
     @Test

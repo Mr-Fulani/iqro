@@ -252,6 +252,7 @@ class PrayerTimesTimedData {
   final String? dateLocation;
   final String? nextLabel;
   final String? nextPrayer;
+  final String? status;
   final String? nextName;
   final String? nextHour;
   final String? nextMinute;
@@ -268,6 +269,7 @@ class PrayerTimesTimedData {
     this.dateLocation,
     this.nextLabel,
     this.nextPrayer,
+    this.status,
     this.nextName,
     this.nextHour,
     this.nextMinute,
@@ -287,6 +289,7 @@ class PrayerTimesTimedData {
       dateLocation: _readString(json['dateLocation']) ?? '',
       nextLabel: _readString(json['nextLabel']) ?? '',
       nextPrayer: _readString(json['nextPrayer']) ?? '',
+      status: _readString(json['status']) ?? '',
       nextName: _readString(json['nextName']) ?? '',
       nextHour: _readString(json['nextHour']) ?? '—',
       nextMinute: _readString(json['nextMinute']) ?? '—',
@@ -306,6 +309,7 @@ class PrayerTimesTimedData {
       if (dateLocation != null) 'dateLocation': dateLocation,
       if (nextLabel != null) 'nextLabel': nextLabel,
       if (nextPrayer != null) 'nextPrayer': nextPrayer,
+      if (status != null) 'status': status,
       if (nextName != null) 'nextName': nextName,
       if (nextHour != null) 'nextHour': nextHour,
       if (nextMinute != null) 'nextMinute': nextMinute,

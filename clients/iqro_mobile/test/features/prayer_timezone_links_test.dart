@@ -129,7 +129,7 @@ void main() {
 
     expect(result.hasSchedule, isTrue);
     final timeline = gateway.timeline!;
-    expect(timeline, hasLength(prayerWidgetVisibleDays * 6));
+    expect(timeline, hasLength(prayerWidgetVisibleDays * 7));
     final today = DateTime.now();
     final midnight = DateTime.utc(
       today.year,

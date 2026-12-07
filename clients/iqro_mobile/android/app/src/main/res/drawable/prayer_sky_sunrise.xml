@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- After sunrise until Dhuhr: the morning sun low over the ground. Colours: the sky of Home (lib/features/home/home_sky_card.dart). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="90dp" android:height="140dp" android:viewportWidth="90" android:viewportHeight="140">
+    <group>
+        <clip-path android:pathData="M23,0 H67 Q90,0 90,23 V117 Q90,140 67,140 H23 Q0,140 0,117 V23 Q0,0 23,0 Z" />
+        <path android:pathData="M0,0 H90 V140 H0 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="140">
+                    <item android:offset="0" android:color="#3C8DCB" />
+                    <item android:offset="0.6" android:color="#A9D3EC" />
+                    <item android:offset="1" android:color="#F8DDB0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#FFF3C4" android:fillAlpha="0.28" android:pathData="M30,59.35 A24.65,24.65 0,1 0,30 108.65 A24.65,24.65 0,1 0,30 59.35" />
+        <path android:fillColor="#FFD45A" android:pathData="M30,67 A17,17 0,1 0,30 101 A17,17 0,1 0,30 67" />
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.45" android:pathData="M-10,112 Q14,126 42,104 Q69,82 103,88 L103,145 L-10,145 Z" />
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.7" android:pathData="M-10,100 Q21,88 53,116 Q71,132 103,112 L103,145 L-10,145 Z" />
+    </group>
+</vector>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The prayer times widget in the app's own colours (lib/core/theme/iqro_theme.dart):
+     surface, onSurface, outline, primaryContainer with its text, and secondary. -->
+<resources>
+    <color name="prayer_widget_surface">#10221D</color>
+    <color name="prayer_widget_line">#30443D</color>
+    <color name="prayer_widget_text">#F2F2EA</color>
+    <color name="prayer_widget_muted">#A3B1AB</color>
+    <color name="prayer_widget_accent">#0C5847</color>
+    <color name="prayer_widget_on_accent">#C4F4E4</color>
+    <color name="prayer_widget_timer">#E7C27D</color>
+</resources>

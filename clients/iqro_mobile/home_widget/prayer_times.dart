@@ -4,7 +4,7 @@ import 'package:home_widget_generator/home_widget_generator.dart';
 // the bridge and install the native views with live system countdowns.
 @HomeWidget(
   name: 'Время намаза',
-  description: 'Ближайшая молитва и время пяти намазов',
+  description: 'Текущий намаз, время до следующего и расписание дня',
   dartOutput: 'lib/core/widgets/prayer_times.home_widget.dart',
   widgetUrl: 'iqro://open/prayer',
   localization: HomeWidgetLocalization(
@@ -12,9 +12,9 @@ import 'package:home_widget_generator/home_widget_generator.dart';
     supportedLocales: ['ru', 'en', 'ar', 'tr'],
     name: {'en': 'Prayer times', 'ar': 'أوقات الصلاة', 'tr': 'Namaz vakitleri'},
     description: {
-      'en': 'Next prayer and all five daily prayer times',
-      'ar': 'الصلاة القادمة ومواقيت الصلوات الخمس',
-      'tr': 'Sıradaki namaz ve beş vakit namaz saatleri',
+      'en': 'Current prayer, time left until the next and the day\'s timetable',
+      'ar': 'الصلاة الحالية والوقت المتبقي حتى التالية ومواقيت اليوم',
+      'tr': 'Şimdiki vakit, sonrakine kalan süre ve günün vakitleri',
     },
   ),
   android: HomeWidgetAndroidConfiguration(
@@ -50,6 +50,7 @@ import 'package:home_widget_generator/home_widget_generator.dart';
     HWTimedData(HWString('dateLocation', defaultValue: '')),
     HWTimedData(HWString('nextLabel', defaultValue: '')),
     HWTimedData(HWString('nextPrayer', defaultValue: '')),
+    HWTimedData(HWString('status', defaultValue: '')),
     HWTimedData(HWString('nextName', defaultValue: '')),
     HWTimedData(HWString('nextHour', defaultValue: '—')),
     HWTimedData(HWString('nextMinute', defaultValue: '—')),

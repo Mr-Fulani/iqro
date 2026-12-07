@@ -1018,8 +1018,10 @@ class PrayerRepository {
     return schedule;
   }
 
+  /// [days] schedules starting [firstOffset] days from today (−1: yesterday).
   Future<List<PrayerSchedule>> calculateHorizon({
     int days = 8,
+    int firstOffset = 0,
     AccountScopeSnapshot? accountScope,
   }) async {
     final scope = accountScope ?? await _database.captureAccount();
@@ -1033,7 +1035,7 @@ class PrayerRepository {
     final today = DateTime.now();
     final preferences = await _storedPreferencesFor(method, scope);
     final schedules = <PrayerSchedule>[];
-    for (var offset = 0; offset < days; offset++) {
+    for (var offset = firstOffset; offset < firstOffset + days; offset++) {
       final date = DateTime(today.year, today.month, today.day + offset);
       schedules.add(
         await _calculateLocallyForDate(
