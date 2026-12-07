@@ -1023,7 +1023,7 @@ abstract class AppLocalizations {
   /// No description provided for @textMode.
   ///
   /// In en, this message translates to:
-  /// **'Text'**
+  /// **'Tafsir'**
   String get textMode;
 
   /// No description provided for @mushafMode.
@@ -1355,6 +1355,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tafsir is available only after an approved edition is selected.'**
   String get tafsirUnavailable;
+
+  /// No description provided for @tafsirShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Read in full'**
+  String get tafsirShowAll;
+
+  /// No description provided for @tafsirCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get tafsirCollapse;
 
   /// No description provided for @tafsirRangeTitle.
   ///

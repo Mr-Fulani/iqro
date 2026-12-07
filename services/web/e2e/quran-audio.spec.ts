@@ -546,7 +546,7 @@ test("empty source catalog explains missing data and keeps canonical text access
   await page.goto("/ru/quran?surah=6");
   await expect(page.getByRole("status").filter({hasText: "Мусхафы ещё не загружены"})).toBeVisible();
   await expect(page.locator(".qf-mushaf-view, .mushaf-image")).toHaveCount(0);
-  await page.getByRole("button", {name: "Текст", exact: true}).click();
+  await page.getByRole("button", {name: "Тафсир", exact: true}).click();
   await expect(page.locator(".ayah-card")).toHaveCount(2);
 });
 
@@ -566,7 +566,7 @@ test("canonical text stays accessible while the source page is still loading", a
     // Assert the requested loading state rather than their shared styling class.
     await expect(loadingMessage).toHaveCount(1);
     await expect(loadingMessage).toBeVisible();
-    const textMode = page.getByRole("button", { name: "Текст", exact: true });
+    const textMode = page.getByRole("button", { name: "Тафсир", exact: true });
     await expect(textMode).toBeEnabled();
     await textMode.click();
     await expect(page.locator(".ayah-card")).toHaveCount(2);
@@ -609,13 +609,13 @@ test("reading position survives text and Mushaf switches without a selected ayah
   const layout = page.locator(".quran-page-layout").filter({ visible: true });
   await expect(layout.locator(".qf-mushaf-view")).toHaveAttribute("data-page-number", "129");
   await expect(layout.locator("#surah-navigation")).toHaveValue("6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await expect(page.locator("#quran-ayah-6-2")).toBeInViewport();
   await expect(layout.locator("#ayah-navigation")).toHaveValue("2");
   await page.getByRole("button", { name: /^Мусхаф/ }).click();
   await expect(layout.locator(".qf-mushaf-view")).toHaveAttribute("data-page-number", "129");
   await expect(layout.locator('[data-ayah-key="6:2"]').last()).toHaveClass(/is-selected/);
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await layout.locator("#ayah-navigation").selectOption("1");
   await page.getByRole("button", { name: /^Мусхаф/ }).click();
   await expect(layout.locator(".qf-mushaf-view")).toHaveAttribute("data-page-number", "128");
@@ -714,7 +714,7 @@ test.describe("rotation recovery and native media", () => {
 
 test("reader shows a saved semantic translation in text and Mushaf modes", async ({ page }) => {
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
 
   const translationToggle = page.locator("#translation-enabled").filter({ visible: true });
   await expect(translationToggle).toBeChecked();
@@ -744,6 +744,51 @@ test("reader shows a saved semantic translation in text and Mushaf modes", async
   );
 });
 
+test("the tafsir is shown without switching it on, and the reader's own off is kept", async ({ page }) => {
+  const rows = [1, 2].map((number) => ({
+    verse_key: `6:${number}`,
+    surah_number: 6,
+    ayah_number: number,
+    start_verse_key: `6:${number}`,
+    end_verse_key: `6:${number}`,
+    start_surah_number: 6,
+    start_ayah_number: number,
+    end_surah_number: 6,
+    end_ayah_number: number,
+    group_verses_count: 1,
+    text: `Объяснение аята ${number}`,
+  }));
+  await page.route("**/api/v1/quran/tafsirs/170/surahs/6", (route) => route.fulfill({ json: rows }));
+  // A browser that kept "off" from the time when nobody had the tafsir on.
+  await page.goto("/ru");
+  await page.evaluate(() => window.localStorage.setItem(
+    "iqro_quran_reader_preference_v1:ru",
+    JSON.stringify({ translationEnabled: true, translationSourceId: 45, tafsirEnabled: false, tafsirSourceId: 170 }),
+  ));
+  await page.goto("/ru/quran?surah=6");
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
+
+  const toggle = page.locator("#tafsir-enabled").filter({ visible: true });
+  await expect(toggle).toBeChecked();
+  const first = page.locator("#quran-ayah-6-1");
+  await expect(first.getByText("Объяснение аята 1", { exact: true })).toBeVisible();
+  await expect(first.getByText("Хвала Аллаху", { exact: true })).toBeVisible();
+
+  // The Mushaf stays as it was: its tafsir panel is for a reader who switched the tafsir on.
+  await page.getByRole("button", { name: /Мусхаф/ }).click();
+  await expect(page.locator(".mushaf-translation-panel").first()).toBeVisible();
+  await expect(page.locator(".mushaf-tafsir-panel")).toHaveCount(0);
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
+
+  await toggle.uncheck();
+  await expect(page.getByText("Объяснение аята 1", { exact: true })).toHaveCount(0);
+  await page.goto("/ru/quran?surah=6");
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
+  await expect(page.locator("#quran-ayah-6-1").getByText("Хвала Аллаху", { exact: true })).toBeVisible();
+  await expect(toggle).not.toBeChecked();
+  await expect(page.getByText("Объяснение аята 1", { exact: true })).toHaveCount(0);
+});
+
 test("a tafsir written for a group of ayahs is shown once, under its first ayah", async ({ page }) => {
   const group = [1, 2].map((number) => ({
     verse_key: `6:${number}`,
@@ -760,7 +805,7 @@ test("a tafsir written for a group of ayahs is shown once, under its first ayah"
   }));
   await page.route("**/api/v1/quran/tafsirs/170/surahs/6", (route) => route.fulfill({ json: group }));
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await page.locator("#tafsir-enabled").filter({ visible: true }).check();
 
   const first = page.locator("#quran-ayah-6-1");
@@ -777,7 +822,7 @@ test("a tafsir written for a group of ayahs is shown once, under its first ayah"
 
 test("English reader keeps English translations and footnotes isolated", async ({ page }) => {
   await page.goto("/en/quran?surah=6");
-  await page.getByRole("button", { name: "Text", exact: true }).click();
+  await page.getByRole("button", { name: "Tafsir", exact: true }).click();
 
   const translationSelect = page.getByLabel("Translation and author");
   await expect(translationSelect).toHaveValue("20");
@@ -1793,7 +1838,7 @@ test("word selection plays the selected words of the Mushaf and of the text", as
   await expect(bar.getByTestId("word-range-play")).toBeDisabled();
   await page.keyboard.press("Escape");
 
-  await page.getByRole("button", { name: /Текст/ }).first().click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).first().click();
   const text = page.locator(".quran-content-surface");
   await text.locator('.quran-word[data-word-key="6:2:1"]').dblclick();
   await text.locator('.quran-word[data-word-key="6:2:3"]').click({ modifiers: ["Shift"] });
@@ -2020,7 +2065,7 @@ test.describe("word selection on a phone", () => {
     await bar.getByTestId("word-range-clear").click();
 
     await page.getByRole("toolbar").getByRole("button", { name: "Настройки чтения", exact: true }).click();
-    await page.getByRole("button", { name: /Текст/ }).click();
+    await page.getByRole("button", { name: "Тафсир", exact: true }).click();
     const word = page.locator('.quran-content-surface .quran-word[data-word-key="6:2:3"]');
     // The word sits at the bottom of the screen, where the bar will be.
     await word.evaluate((element) => element.scrollIntoView({ block: "end" }));
@@ -2077,7 +2122,7 @@ test.describe("word selection on a phone", () => {
     await expect(top.getByTestId("reader-bookmark")).toHaveAttribute("aria-pressed", "false");
     await expect(top.getByRole("button", { name: "Настройки чтения" })).toBeVisible();
     const row = page.locator(".reader-actions .reader-action-buttons");
-    await expect(row.getByTestId("reader-open-text")).toHaveText("Текст");
+    await expect(row.getByTestId("reader-open-text")).toHaveText("Тафсир");
     // The page scrubber: the page, seven marks around it, right to left like the book.
     const scrubber = row.getByTestId("reader-scrubber");
     await expect(scrubber).toContainText("Страница 128");
@@ -2196,7 +2241,7 @@ test.describe("word selection on a phone", () => {
     await bar.getByRole("button", { name: "Снять выделение" }).click();
 
     await page.getByRole("toolbar").getByRole("button", { name: "Настройки чтения", exact: true }).click();
-    await page.getByRole("button", { name: /Текст/ }).click();
+    await page.getByRole("button", { name: "Тафсир", exact: true }).click();
     const text = page.locator(".quran-content-surface");
     await expect(text.locator('.quran-word[data-word-key="6:2:1"]')).toBeVisible();
     await text.locator('.quran-word[data-word-key="6:1:1"]').evaluate((word) => word.scrollIntoView({ block: "center" }));
@@ -2780,7 +2825,7 @@ test("Quran favorite uses an animated bookmark and toggles the saved ayah", asyn
 
   await page.goto("/quran?surah=6");
   const addFavorite = page.getByRole("button", { name: "Добавить в закладки" }).first();
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await expect(addFavorite.locator(".favorite-bookmark-icon")).toBeVisible();
   await expect(addFavorite).toHaveAttribute("aria-pressed", "false");
 
@@ -2921,7 +2966,7 @@ test("ayah notes and highlights sync with the app in Mushaf, text and notes view
     },
   });
 
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await expect(page.locator("#quran-ayah-6-2")).toHaveAttribute("data-highlight", "pink");
   await page.getByRole("button", { name: "Заметка и выделение: Аят 6:2" }).click();
   const appDialog = page.getByRole("dialog", { name: "Аят 6:2" });
@@ -3008,7 +3053,7 @@ test("a note from the app that arrives while the dialog is open is kept, not ove
   });
 
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   const opener = page.getByRole("button", { name: /^Заметка и выделение: Аят 6:1/ });
   await opener.click();
   const dialog = page.getByRole("dialog", { name: "Аят 6:1" });
@@ -3047,7 +3092,7 @@ test("a server error after the note is queued reports it as saved for a later sy
   });
 
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await page.getByRole("button", { name: /^Заметка и выделение: Аят 6:1/ }).click();
   const dialog = page.getByRole("dialog", { name: "Аят 6:1" });
   await dialog.getByLabel("Ваша заметка").fill("Сохранить позже");
@@ -3063,7 +3108,7 @@ test("an ayah note saved offline stays highlighted and waits in the outbox", asy
   await page.route("**/api/v1/sync/**", (route) => route.abort("internetdisconnected"));
 
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await page.getByRole("button", { name: "Заметка и выделение: Аят 6:1" }).click();
   const dialog = page.getByRole("dialog", { name: "Аят 6:1" });
   await dialog.getByLabel("Ваша заметка").fill("Без сети");
@@ -3105,7 +3150,7 @@ test("text mode ends ayahs with the app's marker and shares an ayah picture thro
     });
   });
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await expect(page.locator("#quran-ayah-6-2 .ayah-end-marker")).toHaveText("﴿٢﴾");
   await expect(page.locator("#quran-ayah-6-2 .quran-arabic-text"))
     .toHaveJSProperty("textContent", `${ayahs[1].text_uthmani}\u00A0\uFD3F\u0662\uFD3E`);
@@ -3189,7 +3234,7 @@ test("sharing while another translation loads uses that translation, without the
     await route.fulfill({ json: translatedAyahs.map((verse) => ({ ...verse, text: `${verse.text} (Абу Адель)` })) });
   });
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await expect(page.getByText("Хвала Аллаху", { exact: true })).toBeVisible();
   await page.getByLabel("Перевод и автор").selectOption("79");
   await page.getByRole("button", { name: "Поделиться аятом: Аят 6:1" }).click();
@@ -3259,7 +3304,7 @@ test("an ayah picture has the glyphs of the selected Mushaf from every page it s
     });
   }
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await page.getByRole("button", { name: "Поделиться аятом: Аят 6:2" }).click();
   await expect(page.getByRole("dialog", { name: "Поделиться аятом" })
     .getByRole("img", { name: "Картинка аята 6:2" })).toBeVisible();
@@ -3276,7 +3321,7 @@ test("an ayah picture has the glyphs of the selected Mushaf from every page it s
 test("an ayah picture is drawn in the plain script, unchanged, when the Mushaf's pages are late", async ({ page }) => {
   const cardText = await recordCardText(page);
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await page.route("**/api/v1/quran/foundation/mushafs/5/pages/*", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 6000));
     await route.fallback();
@@ -3294,7 +3339,7 @@ test("selected words are shared as a part of the ayah: its words alone, no meani
   const cardText = await recordCardText(page);
   const shared = await captureWebShare(page);
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   const text = page.locator(".quran-content-surface");
   // The first word of 6:2, then with Shift the second: two of its three words.
   await text.locator('.quran-word[data-word-key="6:2:1"]').dblclick();
@@ -3324,7 +3369,7 @@ test("without the share dialog's code an ayah still goes as text, and the next p
   page.on("pageerror", (error) => pageErrors.push(error.message));
   const shared = await captureWebShare(page);
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await expect(page.getByText("Хвала Аллаху", { exact: true })).toBeVisible();
 
   await page.route("**/_next/static/chunks/**", (route) => route.abort());
@@ -3355,7 +3400,7 @@ test("an ayah picture that cannot be drawn is reported and the link still copies
     });
   });
   await page.goto("/ru/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await page.getByRole("button", { name: "Поделиться аятом: Аят 6:2" }).click();
   const dialog = page.getByRole("dialog", { name: "Поделиться аятом" });
   await expect(dialog.getByRole("alert")).toHaveText("Не удалось подготовить картинку. Ссылкой поделиться можно.");
@@ -3454,7 +3499,7 @@ test("reading place is remembered automatically and retries a revision conflict"
 
 test("text Quran exposes the shared reciter controls and plays each ayah", async ({ page }) => {
   await page.goto("/quran?surah=6");
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
 
   const recitationSelect = page.getByLabel("Чтец Quran.Foundation");
   await expect(recitationSelect).toBeVisible();
@@ -3724,7 +3769,7 @@ test("Mushaf opens by default as a full-width mobile reader with RTL swipe navig
   await expect(image).toHaveAttribute("data-page-number", "128");
   await expect(reader.locator(".mushaf-page-turn")).toHaveAttribute("data-page-turn", "previous");
   await page.getByRole("toolbar").getByRole("button", { name: "Настройки чтения", exact: true }).click();
-  await page.getByRole("button", { name: /Текст/ }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await expect(page.locator(".mobile-navigation")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     await page.evaluate(() => document.documentElement.clientWidth),
@@ -3891,9 +3936,9 @@ test("quran navigation exposes juz, hizb, rub and exact ayah jumps", async ({ pa
   await expect(page.getByLabel("Руб аль-хизб (1-240)").locator("option")).toHaveCount(241);
   await expect(page.getByLabel(/Аят суры/).locator("option")).toHaveCount(3);
 
-  await page.getByRole("button", { name: "Текст", exact: true }).click();
+  await page.getByRole("button", { name: "Тафсир", exact: true }).click();
   await page.getByLabel("Выбор суры (1–114)").selectOption("7");
-  await expect(page.getByRole("button", { name: /Текст/ })).toHaveClass(/btn-primary/);
+  await expect(page.getByRole("button", { name: "Тафсир", exact: true })).toHaveClass(/btn-primary/);
   await expect(page.locator(".qf-mushaf-view")).toHaveCount(0);
   await expect(page.locator("#quran-ayah-7-1")).toHaveClass(/is-navigation-target/);
   await expect(page.locator("#quran-ayah-7-1 .quran-arabic-text")).toContainText("المص");
@@ -3901,7 +3946,7 @@ test("quran navigation exposes juz, hizb, rub and exact ayah jumps", async ({ pa
   await page.getByLabel("Выбор суры (1–114)").selectOption("6");
   await expect(page.getByLabel(/Аят суры/).locator("option")).toHaveCount(3);
   await page.getByLabel(/Аят суры/).selectOption("2");
-  await expect(page.getByRole("button", { name: /Текст/ })).toHaveClass(/btn-primary/);
+  await expect(page.getByRole("button", { name: "Тафсир", exact: true })).toHaveClass(/btn-primary/);
   await expect(page.locator(".qf-mushaf-view")).toHaveCount(0);
   await expect(page.locator("#quran-ayah-6-2")).toHaveClass(/is-navigation-target/);
   await expect(page.locator("#quran-ayah-6-2 .quran-arabic-text")).toContainText(

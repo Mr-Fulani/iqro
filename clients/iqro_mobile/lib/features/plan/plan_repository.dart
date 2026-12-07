@@ -812,6 +812,9 @@ class PlanRepository {
   static const _cacheKey = 'reading:plan-dashboard';
   static const _pendingSessionsKey = 'reading:pending-automatic-sessions';
   static const _pendingGoalKey = 'reading:pending-goal';
+
+  /// Device state: this account's after-prayer reading was turned on here.
+  static const _prayerPlanDefaultKey = 'prayer_plan_default_v1';
   final LocalDatabase _database;
   final PlanRemoteGateway? _remote;
   final Future<String> Function() _timezoneLoader;
@@ -1126,6 +1129,28 @@ class PlanRepository {
     );
     _database.ensureCurrent(scope);
     return _loadRemote(scope);
+  }
+
+  /// The prayer reminders name the reading after the prayer until the reader
+  /// says not to: an account that has no after-prayer plan yet gets it, with
+  /// the reminders on, once on this phone. A plan that exists is the
+  /// reader's own and is left as it is. Returns whether the plan was made.
+  Future<bool> enablePrayerPlanNotificationsByDefault({
+    AccountScopeSnapshot? accountScope,
+  }) async {
+    final scope = accountScope ?? await _database.captureAccount();
+    if (_remote == null ||
+        await _database.readState(_prayerPlanDefaultKey, accountScope: scope) !=
+            null) {
+      return false;
+    }
+    final current = await _loadRemote(scope);
+    final missing = current.prayerPlanRevision == null;
+    if (missing) await setPrayerPlanNotifications(true, accountScope: scope);
+    await _database.writeState(_prayerPlanDefaultKey, <String, Object?>{
+      'made': missing,
+    }, accountScope: scope);
+    return missing;
   }
 
   /// Whether the prayer reminders name the reading after the prayer. The

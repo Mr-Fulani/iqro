@@ -19,6 +19,7 @@ void main() {
     ThemeData? theme,
     MushafAyahScript? script,
     QuranAyahTafsir? tafsir,
+    bool? showTafsir,
     int? tafsirGroupStart,
     ValueChanged<int>? onOpenTafsirGroup,
   }) async {
@@ -48,7 +49,7 @@ void main() {
               audioLoading: false,
               bookmarked: false,
               showTranslation: true,
-              showTafsir: tafsir != null,
+              showTafsir: showTafsir ?? tafsir != null,
               translation: const QuranAyahTranslation(
                 verseKey: '2:1',
                 surah: 2,
@@ -106,6 +107,51 @@ void main() {
     expect(find.text(tafsir.text), findsNothing);
     await tester.tap(find.text('Тафсир аятов 16–19 — см. аят 16'));
     expect(opened, 16);
+  });
+
+  testWidgets('with no tafsir for the ayah (none in the language, or none '
+      'without the network) the card keeps its text and translation and has '
+      'no empty block', (tester) async {
+    await pump(tester, surah: 2, text: 'الٓمٓ', showTafsir: true);
+
+    expect(find.byKey(const ValueKey('reader-ayah-1')), findsOneWidget);
+    expect(find.text('Алиф. Лям. Мим.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('reader-tafsir-1')), findsNothing);
+    expect(find.text('Тафсир'), findsNothing);
+    expect(
+      find.text('Тафсир появится после выбора одобренной редакции.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a short tafsir is shown whole; a long one opens with its '
+      'first lines and a button for the rest', (tester) async {
+    QuranAyahTafsir tafsir(String text) =>
+        QuranAyahTafsir.fromJson(<String, Object?>{
+          'verse_key': '2:1',
+          'start_verse_key': '2:1',
+          'end_verse_key': '2:1',
+          'text': text,
+        });
+    Text body(String text) => tester.widget<Text>(find.text(text));
+
+    const short = 'Отдельные буквы в начале суры.';
+    await pump(tester, surah: 2, text: 'الٓمٓ', tafsir: tafsir(short));
+    expect(body(short).maxLines, isNull);
+    expect(find.text('Читать полностью'), findsNothing);
+
+    final long = List<String>.filled(
+      60,
+      'Это длинное объяснение аята.',
+    ).join(' ');
+    await pump(tester, surah: 2, text: 'الٓمٓ', tafsir: tafsir(long));
+    expect(body(long).maxLines, 6);
+
+    await tester.ensureVisible(find.text('Читать полностью'));
+    await tester.tap(find.text('Читать полностью'));
+    await tester.pump();
+    expect(body(long).maxLines, isNull);
+    expect(find.text('Свернуть'), findsOneWidget);
   });
 
   testWidgets('a tajweed Mushaf font lies on paper in the dark theme, the '

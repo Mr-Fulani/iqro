@@ -592,14 +592,11 @@ class _AyahActionSheetState extends ConsumerState<AyahActionSheet> {
               .firstOrNull
               ?.sourceId ??
           translationEditions.firstOrNull?.sourceId;
-      _tafsirSourceId ??=
-          tafsirEditions
-              .where(
-                (item) => item.sourceId == preferences.preferredTafsirSourceId,
-              )
-              .firstOrNull
-              ?.sourceId ??
-          tafsirEditions.firstOrNull?.sourceId;
+      _tafsirSourceId ??= initialTafsirSource(
+        tafsirEditions,
+        locale: locale,
+        preferred: preferences.preferredTafsirSourceId,
+      );
       _recitationId ??=
           recitations
               .where((item) => item.id == preferences.mushafRecitationId)
