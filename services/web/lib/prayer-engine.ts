@@ -26,6 +26,8 @@ export type LocalPrayerMethod = {
   fajrAngle: number;
   ishaAngle: number | null;
   ishaIntervalMinutes: number | null;
+  /** Under the twilight-angle rule: Isha no later than this part of the night, not ishaAngle / 60. */
+  ishaTwilightPortion?: number | null;
   adjustments: Partial<Record<PrayerCode, number>>;
 };
 
@@ -61,7 +63,11 @@ type MethodsCatalogLike = {
     available: boolean;
     parameters?: {
       fajr_angle?: string | number;
-      isha?: { angle?: string | number | null; interval_minutes?: number | null };
+      isha?: {
+        angle?: string | number | null;
+        interval_minutes?: number | null;
+        twilight_portion?: string | number | null;
+      };
       method_adjustments?: Partial<Record<PrayerCode, number>>;
     };
   }>;
@@ -92,7 +98,14 @@ export function localPrayerMethod(
     const value = parameters?.method_adjustments?.[code];
     adjustments[code] = typeof value === "number" ? Math.trunc(value) : 0;
   }
-  return { code: method.code, fajrAngle, ishaAngle, ishaIntervalMinutes, adjustments };
+  return {
+    code: method.code,
+    fajrAngle,
+    ishaAngle,
+    ishaIntervalMinutes,
+    ishaTwilightPortion: parseNumber(parameters?.isha?.twilight_portion),
+    adjustments,
+  };
 }
 
 function parseNumber(value: unknown): number | null {
@@ -264,7 +277,13 @@ function calculateTimes(input: LocalPrayerInput, resolved: ResolvedSolarTime): P
       moonsighting && input.latitude >= 55 ? sunset + seconds(nightSeconds / 7) : candidate;
     const safeIsha = moonsighting
       ? seasonAdjustedEvening(input.latitude, date, sunset)
-      : sunset + seconds(nightSeconds * nightPortion(input.highLatitudeRule, method.ishaAngle as number));
+      : sunset +
+        seconds(
+          nightSeconds *
+            (input.highLatitudeRule === "twilight_angle" && method.ishaTwilightPortion
+              ? method.ishaTwilightPortion
+              : nightPortion(input.highLatitudeRule, method.ishaAngle as number)),
+        );
     isha = moonCandidate === null || safeIsha < moonCandidate ? safeIsha : moonCandidate;
   }
 

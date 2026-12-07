@@ -173,9 +173,15 @@ class AppOnboardingServices implements OnboardingServices {
       accountScope: scope,
     );
     final choice = await _prayer.methodChoice(accountScope: scope);
+    final previous = await _prayer.selectedMethod(accountScope: scope);
     await _prayer.saveProfile(
       method: method,
-      preferences: current.copyWith(asrMethod: asrMethod),
+      // Settings stored for another method move to this one's own rules.
+      preferences:
+          (previous == null || previous.code == method.code
+                  ? current
+                  : current.movedTo(method, from: previous))
+              .copyWith(asrMethod: asrMethod),
       // An earlier choice by hand stays one; a first method follows the place.
       followsPlace: methodChosen
           ? false

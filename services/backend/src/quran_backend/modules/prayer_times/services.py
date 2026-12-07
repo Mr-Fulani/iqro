@@ -40,7 +40,10 @@ from quran_backend.modules.prayer_times.models import (
     high_latitude_support_items,
     polar_support_items,
 )
-from quran_backend.modules.prayer_times.regional_defaults import regional_defaults_snapshot
+from quran_backend.modules.prayer_times.regional_defaults import (
+    METHOD_ISHA_TWILIGHT_PORTIONS,
+    regional_defaults_snapshot,
+)
 from quran_backend.modules.prayer_times.selectors import (
     calculation_method_configuration,
     default_public_release,
@@ -217,6 +220,7 @@ def _method_snapshot(configuration: PrayerMethodConfig) -> dict[str, Any]:
                 "angle": _decimal_text(configuration.isha_angle),
                 "interval_minutes": configuration.isha_interval_minutes,
                 "ramadan_interval_minutes": configuration.ramadan_isha_interval_minutes,
+                "twilight_portion": _decimal_text(METHOD_ISHA_TWILIGHT_PORTIONS.get(method.code)),
             },
             "method_adjustments": _configuration_adjustments(configuration).as_dict(),
         },
@@ -254,6 +258,11 @@ def _engine_method_configuration(configuration: PrayerMethodConfig) -> EngineMet
             float(configuration.isha_angle) if configuration.isha_angle is not None else None
         ),
         isha_interval_minutes=configuration.isha_interval_minutes,
+        isha_twilight_portion=(
+            float(portion)
+            if (portion := METHOD_ISHA_TWILIGHT_PORTIONS.get(configuration.method.code))
+            else None
+        ),
         method_adjustments=_configuration_adjustments(configuration),
     )
 

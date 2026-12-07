@@ -280,7 +280,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       if (mounted) {
         setState(() {
           _location = location;
-          if (usual != null) _methodCode = usual;
+          if (usual != null) _moveToMethod(usual);
         });
       }
     } on Object catch (error) {
@@ -288,6 +288,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
     } finally {
       if (mounted) setState(() => _locating = false);
     }
+  }
+
+  /// A method brings the Asr rule of its authority along, unless the user
+  /// has picked another one on this step. Call inside setState.
+  void _moveToMethod(String? code) {
+    final methods = _prayer?.methods ?? const <PrayerMethod>[];
+    PrayerMethod? named(String? value) =>
+        methods.where((item) => item.code == value).firstOrNull;
+    final next = named(code);
+    if (next != null &&
+        _asrMethod == (named(_methodCode)?.asrMethod ?? 'standard')) {
+      _asrMethod = next.asrMethod;
+    }
+    _methodCode = code;
   }
 
   /// The usual method of the new place, while the user has not picked one.
@@ -331,7 +345,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       if (mounted) {
         setState(() {
           _location = location;
-          if (usual != null) _methodCode = usual;
+          if (usual != null) _moveToMethod(usual);
         });
       }
     } on Object catch (error) {
@@ -549,7 +563,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       onUseLocation: _useDeviceLocation,
       onChooseCity: _chooseCity,
       onMethod: (value) => setState(() {
-        _methodCode = value;
+        _moveToMethod(value);
         _methodChosen = true;
       }),
       onAsr: (value) => setState(() => _asrMethod = value),

@@ -4,7 +4,9 @@ import { expect, Page, test } from "@playwright/test";
 //   PRAYER_METHOD_SHOTS=/tmp/shots npx playwright test e2e/prayer-method-default.spec.ts
 const shots = process.env.PRAYER_METHOD_SHOTS;
 
-function method(index: number, code: string, ru: string) {
+const ALL_RULES = ["middle_of_night", "seventh_of_night", "twilight_angle"];
+
+function method(index: number, code: string, ru: string, highLatitudeRule = "middle_of_night") {
   return {
     id: `01992d87-6c00-7000-8000-00000000070${index}`,
     code,
@@ -16,7 +18,7 @@ function method(index: number, code: string, ru: string) {
       isha: { type: "angle", angle: "17.00", interval_minutes: null, ramadan_interval_minutes: null },
       method_adjustments: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
     },
-    high_latitude_rules: { supported: ["middle_of_night"], default: "middle_of_night" },
+    high_latitude_rules: { supported: ALL_RULES, default: highLatitudeRule },
     polar_resolutions: { supported: ["unresolved"], default: "unresolved" },
     checksum_sha256: String(index).repeat(64),
   };
@@ -25,7 +27,9 @@ function method(index: number, code: string, ru: string) {
 const diyanet = method(1, "diyanet", "Диянет (Турция)");
 const league = method(2, "muslim-world-league", "Всемирная исламская лига");
 const ummAlQura = method(3, "umm-al-qura", "Университет Умм аль-Кура, Мекка");
-const methods = [diyanet, league, ummAlQura];
+const dumk = method(4, "kazakhstan", "ДУМК (Казахстан)", "twilight_angle");
+const dumrf = method(5, "russia", "ДУМ РФ (Россия)", "twilight_angle");
+const methods = [diyanet, league, ummAlQura, dumk, dumrf];
 
 async function mockPrayerApi(page: Page) {
   const calculations: Array<Record<string, unknown>> = [];
@@ -44,8 +48,14 @@ async function mockPrayerApi(page: Page) {
           methods,
           regional_defaults: {
             fallback: "muslim-world-league",
-            countries: { TR: "diyanet", SA: "umm-al-qura" },
-            timezones: { "Europe/Istanbul": "TR", "Asia/Riyadh": "SA" },
+            countries: { TR: "diyanet", SA: "umm-al-qura", KZ: "kazakhstan", RU: "russia" },
+            asr_methods: { kazakhstan: "hanafi" },
+            timezones: {
+              "Europe/Istanbul": "TR",
+              "Asia/Riyadh": "SA",
+              "Asia/Almaty": "KZ",
+              "Europe/Moscow": "RU",
+            },
           },
         },
       });
@@ -88,8 +98,17 @@ test("a new visitor gets the usual method of the place, until one is chosen by h
   if (shots) await page.screenshot({ path: `${shots}/site-1-auto.png` });
 
   // A country outside the table: the Muslim World League.
-  await page.getByLabel("Быстрый выбор города").selectOption({ label: "Москва (Россия)" });
+  await page.getByLabel("Быстрый выбор города").selectOption({ label: "Ташкент (Узбекистан)" });
   await expect(select).toHaveValue(league.id);
+
+  // Russia: the method of DUM RF, with its own high-latitude rule.
+  await page.getByLabel("Быстрый выбор города").selectOption({ label: "Москва (Россия)" });
+  await expect(select).toHaveValue(dumrf.id);
+  await expect(page.locator("#high-latitude-rule")).toHaveValue("twilight_angle");
+  await expect(page.locator("#prayer-asr-school")).toHaveValue("standard");
+  // Leaving it gives the earlier rule back.
+  await page.getByLabel("Быстрый выбор города").selectOption({ label: "Стамбул (Турция)" });
+  await expect(page.locator("#high-latitude-rule")).toHaveValue("middle_of_night");
 
   // Chosen by hand: the method stays wherever the place moves.
   await select.selectOption(ummAlQura.id);
@@ -172,3 +191,74 @@ test("accepting the suggestion switches to the usual method", async ({ page }) =
   await page.getByLabel("Быстрый выбор города").selectOption({ label: "Мекка (Саудовская Аравия)" });
   await expect(select).toHaveValue(ummAlQura.id);
 });
+
+// Places whose usual method is new: whoever held the old starting method is asked once.
+for (const place of [
+  {
+    name: "Kazakhstan",
+    stored: { latitude: "43.2383", longitude: "76.9455", timezone: "Asia/Almaty" },
+    usual: dumk,
+    asr: "hanafi",
+    shot: "site-kz-suggestion",
+  },
+  {
+    name: "Russia",
+    stored: { latitude: "55.7558", longitude: "37.6173", timezone: "Europe/Moscow" },
+    usual: dumrf,
+    asr: "standard",
+    shot: "site-ru-suggestion",
+  },
+]) {
+  test(`in ${place.name} the suggestion switches to the muftiate's method with its own rules`, async ({ page }) => {
+    const calculations = await mockPrayerApi(page);
+    await page.addInitScript(
+      ([key, value]) => {
+        if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, value);
+      },
+      [
+        "quran_prayer_location_v1:anonymous",
+        JSON.stringify({
+          ...place.stored,
+          method_config_id: league.id,
+          asr_method: "standard",
+          updated_at: "2026-11-01T00:00:00.000Z",
+        }),
+      ],
+    );
+    await page.goto("/ru/prayer");
+    const select = page.getByLabel("Метод расчёта");
+    const suggestion = page.getByTestId("prayer-method-suggestion");
+
+    await expect(select).toHaveValue(league.id);
+    await expect(suggestion).toContainText(
+      `Для этого места обычно используют метод «${place.usual.name.ru}». Сейчас выбран «Всемирная исламская лига».`,
+    );
+    // Nothing moved on its own.
+    await expect(page.locator("#prayer-asr-school")).toHaveValue("standard");
+    await expect(page.locator("#high-latitude-rule")).toHaveValue("middle_of_night");
+    if (shots) await page.screenshot({ path: `${shots}/${place.shot}.png` });
+
+    await page.getByTestId("prayer-method-suggestion-accept").click();
+
+    await expect(select).toHaveValue(place.usual.id);
+    await expect(suggestion).toHaveCount(0);
+    await expect(page.locator("#prayer-asr-school")).toHaveValue(place.asr);
+    await expect(page.locator("#high-latitude-rule")).toHaveValue("twilight_angle");
+    await expect
+      .poll(() => {
+        const last = calculations.at(-1);
+        return [last?.method_config_id, last?.asr_method, last?.high_latitude_rule];
+      })
+      .toEqual([place.usual.id, place.asr, "twilight_angle"]);
+    // The Asr rule is remembered with the method.
+    const saved = await page.evaluate(() =>
+      JSON.parse(window.localStorage.getItem("quran_prayer_location_v1:anonymous") || "{}"),
+    );
+    expect([saved.method_config_id, saved.asr_method, saved.method_auto]).toEqual([
+      place.usual.id,
+      place.asr,
+      true,
+    ]);
+    if (shots) await page.screenshot({ path: `${shots}/${place.shot.replace("suggestion", "switched")}.png` });
+  });
+}

@@ -10,15 +10,15 @@ on:
     paths:
       - "services/web/**"
       - ".github/workflows/web.yml"
-      # The Diyanet times the site must reproduce (lib/prayer-engine.test.ts).
-      - "services/backend/tests/fixtures/prayer_times/diyanet_2026.json"
+      # The published timetables the site must reproduce (lib/prayer-engine.test.ts).
+      - "services/backend/tests/fixtures/prayer_times/*_2026.json"
   push:
     branches: [master, main]
     paths:
       - "services/web/**"
       - ".github/workflows/web.yml"
-      # The Diyanet times the site must reproduce (lib/prayer-engine.test.ts).
-      - "services/backend/tests/fixtures/prayer_times/diyanet_2026.json"
+      # The published timetables the site must reproduce (lib/prayer-engine.test.ts).
+      - "services/backend/tests/fixtures/prayer_times/*_2026.json"
 
 permissions:
   contents: read

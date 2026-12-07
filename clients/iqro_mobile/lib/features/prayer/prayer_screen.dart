@@ -343,9 +343,11 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
                             .firstOrNull;
                         if (method == null) return;
                         final preferences =
-                            (_preferences ??
-                                    PrayerPreferences.defaultsFor(method))
-                                .forMethod(method);
+                            _preferences?.movedTo(
+                              method,
+                              from: selectedMethod,
+                            ) ??
+                            PrayerPreferences.defaultsFor(method);
                         // A method chosen by hand stays, wherever the place
                         // moves, and the usual one is not offered again.
                         setState(() {
@@ -763,8 +765,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         );
     await _readMethodChoice(methods, scope);
     if (next == null || !mounted || _ownerId != scope.userId) return false;
-    final preferences = (_preferences ?? PrayerPreferences.defaultsFor(next))
-        .forMethod(next);
+    final preferences =
+        _preferences?.movedTo(next, from: _currentMethod(methods)) ??
+        PrayerPreferences.defaultsFor(next);
     setState(() {
       _selectedMethodCode = next.code;
       _preferences = preferences;
@@ -773,11 +776,18 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
     return true;
   }
 
+  PrayerMethod? _currentMethod(List<PrayerMethod>? methods) =>
+      methods?.where((item) => item.code == _selectedMethodCode).firstOrNull;
+
   Future<void> _acceptUsualMethod(PrayerMethod usual) async {
     final scope = ref.read(localDatabaseProvider).accountScope.current;
     if (scope == null || scope.userId != _ownerId) return;
-    final preferences = (_preferences ?? PrayerPreferences.defaultsFor(usual))
-        .forMethod(usual);
+    final preferences =
+        _preferences?.movedTo(
+          usual,
+          from: _currentMethod(ref.read(prayerMethodsProvider).valueOrNull),
+        ) ??
+        PrayerPreferences.defaultsFor(usual);
     setState(() {
       _selectedMethodCode = usual.code;
       _preferences = preferences;

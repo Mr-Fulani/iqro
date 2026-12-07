@@ -138,7 +138,12 @@ export default function HomePage({
         },
         method_config_id: method.id,
         method_checksum_sha256: method.checksum_sha256,
-        asr_method: preference?.asr_method || profile?.asr_method || "standard",
+        asr_method:
+          preference?.asr_method ||
+          profile?.asr_method ||
+          (manifest.regional_defaults?.asr_methods?.[method.code] === "hanafi"
+            ? "hanafi"
+            : "standard"),
         high_latitude_rule: profile?.high_latitude_rule,
         polar_resolution: profile?.polar_resolution,
         adjustments: profile?.adjustments,

@@ -771,9 +771,15 @@ export type PrayerMethod = {
   checksum_sha256: string;
   parameters?: {
     fajr_angle: string | number;
-    isha: { type?: string; angle: string | number | null; interval_minutes: number | null };
+    isha: {
+      type?: string;
+      angle: string | number | null;
+      interval_minutes: number | null;
+      twilight_portion?: string | number | null;
+    };
     method_adjustments?: Partial<PrayerAdjustments>;
   };
+  high_latitude_rules?: { default?: string; supported?: string[] };
 };
 
 export type PrayerMethodsResponse = {

@@ -120,6 +120,7 @@ class PrayerIshaRuleSerializer(serializers.Serializer[Any]):
     )
     interval_minutes = serializers.IntegerField(allow_null=True)
     ramadan_interval_minutes = serializers.IntegerField(allow_null=True)
+    twilight_portion = serializers.DecimalField(max_digits=3, decimal_places=2, allow_null=True)
 
 
 class PrayerMethodParametersSerializer(serializers.Serializer[Any]):
@@ -156,6 +157,9 @@ class PrayerAlgorithmSerializer(serializers.Serializer[Any]):
 class PrayerRegionalDefaultsSerializer(serializers.Serializer[Any]):
     fallback = serializers.CharField()
     countries = serializers.DictField(child=serializers.CharField())
+    asr_methods = serializers.DictField(
+        child=serializers.ChoiceField(choices=PrayerAsrMethod.choices)
+    )
     timezones = serializers.DictField(child=serializers.CharField())
 
 

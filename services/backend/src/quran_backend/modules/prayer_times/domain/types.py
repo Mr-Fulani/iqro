@@ -75,6 +75,9 @@ class EngineMethodConfig:
     maghrib_angle: float | None = None
     rounding: RoundingRule = RoundingRule.NEAREST
     shafaq: Shafaq = Shafaq.GENERAL
+    # Under the twilight-angle rule: Isha no later than this part of the night
+    # after sunset, instead of isha_angle / 60.
+    isha_twilight_portion: float | None = None
 
 
 @dataclass(frozen=True, slots=True)

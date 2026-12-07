@@ -98,6 +98,8 @@ class PrayerMethod {
     required this.algorithmVersion,
     required this.timezoneDatabaseVersion,
     required this.available,
+    this.asrMethod = 'standard',
+    this.ishaTwilightPortion,
   });
 
   factory PrayerMethod.fromJson(
@@ -105,6 +107,7 @@ class PrayerMethod {
     String algorithmId = '',
     String algorithmVersion = '',
     String timezoneDatabaseVersion = '',
+    String? asrMethod,
   }) {
     final names = json['name'] is Map
         ? Map<String, Object?>.from(json['name']! as Map)
@@ -154,6 +157,10 @@ class PrayerMethod {
       algorithmVersion: algorithmVersion,
       timezoneDatabaseVersion: timezoneDatabaseVersion,
       available: json['available'] != false,
+      asrMethod: asrMethod == 'hanafi' ? 'hanafi' : 'standard',
+      ishaTwilightPortion: double.tryParse(
+        isha['twilight_portion']?.toString() ?? '',
+      ),
     );
   }
 
@@ -174,6 +181,13 @@ class PrayerMethod {
   final String timezoneDatabaseVersion;
   final bool available;
 
+  /// The Asr rule of the method's authority (the catalog's `asr_methods`):
+  /// a starting value, like [highLatitudeRule].
+  final String asrMethod;
+
+  /// The method's own part of the night for the summer Isha, if it has one.
+  final double? ishaTwilightPortion;
+
   String nameFor(String locale) => names[locale] ?? names['en'] ?? code;
 
   bool get supportsLocalCalculation =>
@@ -189,6 +203,7 @@ class PrayerMethod {
     ishaAngle: ishaAngle,
     ishaIntervalMinutes: ishaIntervalMinutes,
     adjustments: adjustments,
+    ishaTwilightPortion: ishaTwilightPortion,
   );
 }
 
@@ -293,7 +308,7 @@ class PrayerPreferences {
 
   factory PrayerPreferences.defaultsFor(PrayerMethod method) =>
       PrayerPreferences(
-        asrMethod: 'standard',
+        asrMethod: method.asrMethod,
         highLatitudeRule: method.highLatitudeRule,
         polarResolution: method.polarResolution,
         adjustments: const <String, int>{
@@ -387,6 +402,20 @@ class PrayerPreferences {
         ? polarResolution
         : method.polarResolution,
   );
+
+  /// The settings after the method changed from [from] to [to]. A method
+  /// brings its own Asr and high-latitude rule along: a setting still at the
+  /// starting value of the method being left moves to the starting value of
+  /// the new one, and a setting changed by hand stays. The site does the same.
+  PrayerPreferences movedTo(PrayerMethod to, {PrayerMethod? from}) => copyWith(
+    asrMethod: asrMethod == (from?.asrMethod ?? 'standard')
+        ? to.asrMethod
+        : asrMethod,
+    highLatitudeRule:
+        highLatitudeRule == (from?.highLatitudeRule ?? 'middle_of_night')
+        ? to.highLatitudeRule
+        : highLatitudeRule,
+  ).forMethod(to);
 
   Map<String, Object?> toJson() => <String, Object?>{
     'asr_method': asrMethod,
@@ -518,11 +547,17 @@ class PrayerRepository {
   Future<Object?> _catalog() async {
     const key = 'prayer:methods';
     final cached = await _database.readCache(key);
-    // A catalog cached by a version before the country table lacks it: it is
-    // read again, and still serves when the network is away.
+    // A catalog cached by a version before the country table, or before the
+    // methods' own Asr rules, lacks them: it is read again, and still serves
+    // when the network is away.
+    final defaults = cached == null
+        ? null
+        : jsonMap(cached.value)['regional_defaults'];
     final fresh =
-        cached?.isFresh == true &&
-        jsonMap(cached!.value)['regional_defaults'] is Map;
+        cached != null &&
+        cached.isFresh &&
+        defaults is Map &&
+        defaults['asr_methods'] is Map;
     try {
       if (fresh) return cached.value;
       final payload = await _api.get('/prayer/methods', public: true);
@@ -1214,6 +1249,10 @@ const _prayerCodes = <String>[
 List<PrayerMethod> _parseMethods(Object? payload) {
   final catalog = jsonMap(payload);
   final algorithm = jsonMap(catalog['algorithm']);
+  final defaults = catalog['regional_defaults'];
+  final asrMethods = defaults is Map && defaults['asr_methods'] is Map
+      ? defaults['asr_methods'] as Map
+      : const <Object?, Object?>{};
   final methods =
       (catalog['methods'] as List?)
           ?.whereType<Map>()
@@ -1224,6 +1263,7 @@ List<PrayerMethod> _parseMethods(Object? payload) {
               algorithmVersion: algorithm['version']?.toString() ?? '',
               timezoneDatabaseVersion:
                   catalog['timezone_database_version']?.toString() ?? '',
+              asrMethod: asrMethods[item['code']]?.toString(),
             ),
           )
           .where(

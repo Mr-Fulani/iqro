@@ -30,6 +30,7 @@ class LocalPrayerMethod {
     required this.ishaAngle,
     required this.ishaIntervalMinutes,
     required this.adjustments,
+    this.ishaTwilightPortion,
   });
 
   final String code;
@@ -37,6 +38,10 @@ class LocalPrayerMethod {
   final double? ishaAngle;
   final int? ishaIntervalMinutes;
   final Map<String, int> adjustments;
+
+  /// Under the twilight-angle rule: Isha no later than this part of the night
+  /// after sunset, instead of [ishaAngle] / 60.
+  final double? ishaTwilightPortion;
 }
 
 class LocalPrayerInput {
@@ -353,10 +358,16 @@ class LocalPrayerEngine {
     if (_isMoonsighting(input.method.code)) {
       return _seasonAdjustedEvening(input.latitude, input.date, sunset);
     }
+    final own = input.method.ishaTwilightPortion;
     return sunset.add(
       _seconds(
         nightSeconds *
-            _nightPortion(input.highLatitudeRule, input.method.ishaAngle!),
+            (input.highLatitudeRule == 'twilight_angle' && own != null
+                ? own
+                : _nightPortion(
+                    input.highLatitudeRule,
+                    input.method.ishaAngle!,
+                  )),
       ),
     );
   }
