@@ -143,7 +143,13 @@ class ModelRecitationListener implements RecitationListener {
         case int sounds:
           _sounds = sounds;
         case String note:
-          _log(note);
+          // A fault-finding build's steps and the follower's own notes
+          // go to the file only.
+          if (note.startsWith('step ') || note.startsWith('trace ')) {
+            _keptNotes?.writeln(note);
+          } else {
+            _log(note);
+          }
         case null:
           if (!_closed.isCompleted) _closed.complete();
       }
@@ -356,10 +362,15 @@ void _work(
   var scheduled = false;
   var steps = 0;
   var placed = 0;
+  if (_keepSound) {
+    pipeline.core.trace = (line) => out.send('trace $line');
+  }
   void step() {
     scheduled = false;
     if (!pipeline.due) return;
-    for (final event in pipeline.step()) {
+    final events = pipeline.step();
+    if (_keepSound) out.send('step ${pipeline.stepped}');
+    for (final event in events) {
       String symbol(int sound) => sound > 0 ? symbols[sound - 1] : '';
       out.send((
         event.word,

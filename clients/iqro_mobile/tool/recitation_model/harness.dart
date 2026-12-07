@@ -519,16 +519,24 @@ void main(List<String> args) {
     }
     final reached = <int, double>{};
     final misses = <(int, double)>[];
+    // A recording kept by a fault-finding build of the app
+    // (make_kept_case.py): the word the reader began from, and a step
+    // taken where the phone took each of its own.
+    if (meta['from'] case final int word) pipeline.moveTo(word);
+    final steps = (meta['steps'] as List?)?.cast<int>() ?? const <int>[];
+    var fed = 0;
     for (var at = 0; at < pcm.length; at += 800) {
-      pipeline.add(
-        Int16List.sublistView(
-          pcm,
-          at,
-          at + 800 > pcm.length ? pcm.length : at + 800,
-        ),
-      );
-      if (!pipeline.due) continue;
-      final now = (at + 800) / 16000;
+      final int to;
+      if (at ~/ 800 < steps.length) {
+        to = steps[at ~/ 800].clamp(fed, pcm.length);
+      } else {
+        to = fed + 800 > pcm.length ? pcm.length : fed + 800;
+      }
+      if (fed >= pcm.length) break;
+      pipeline.add(Int16List.sublistView(pcm, fed, to));
+      fed = to;
+      if (at ~/ 800 >= steps.length && !pipeline.due) continue;
+      final now = fed / 16000;
       final before = pipeline.core.debugState;
       final events = pipeline.step();
       if (pipeline.lastHeld case final held?) {

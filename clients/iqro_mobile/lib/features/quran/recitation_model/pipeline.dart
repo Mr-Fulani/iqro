@@ -90,6 +90,11 @@ class RecitationPipeline {
 
   bool get due => _mel.samples - _stepped >= minStepSamples;
 
+  /// How many samples had been heard when the last step was taken: a
+  /// build for finding a fault writes it down, and the harness takes its
+  /// steps at the same places.
+  int get stepped => _stepped;
+
   void moveTo(int word) => core.moveTo(word);
 
   List<ModelPlace> step() {

@@ -722,6 +722,12 @@ class RecitationFollowCore {
           ? _stoppedAfter(lp, from, lastFrame, last, nextSounds, byVoice: true)
           : null;
       final letterAsked = byVoice && silent == false;
+      trace?.call(
+        'word=$word whole=$whole heard=$heard first=$firstFrame '
+        'last=$lastFrame of $last stopped=$stopped ending=$endingLetter '
+        'byVoice=$byVoice silent=$silent sounds=${<String>[for (var i = start; i < end; i++) '${passage.sounds[i]}${passage.optional[i] ? 'o' : ''}${passage.own[i] ? '' : 'a'}@${i - path.lo < path.frame.length ? path.frame[i - path.lo] : -9}:${i - path.lo < path.best.length && path.best[i - path.lo] > -99 ? path.best[i - path.lo].toStringAsFixed(1) : '-'}']} '
+        'tops=${<String>[for (var t = lastFrame < 0 ? last + 1 : lastFrame; t <= last; t++) '${_top(lp, from + t)}${_voiced(from + t) ? 'v' : ''}'].join(' ')}',
+      );
       // Final only once it is known, where it matters: the word has an
       // ending that a stop changes. Not for long: other speech after the
       // word is neither a stop nor the next word. (Up to a second for the
