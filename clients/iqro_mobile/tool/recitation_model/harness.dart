@@ -48,6 +48,12 @@ double pct(List<double> v, double q) {
 void main(List<String> args) {
   final verbose = args.contains('-v');
   RecitationFollowCore.strictLetters = args.contains('--strict-letters');
+  // --blank-stops --loose-endings: a stop told by the model's frames
+  // alone, and the last letter of a word read on asked for as any sound
+  // is: as it was before 07.12.2026.
+  RecitationFollowCore.strictEndings = !args.contains('--loose-endings');
+  RecitationPipeline.voiceStops = !args.contains('--blank-stops');
+  final shown = args.contains('--changed');
   RecitationFollowCore.checkOmitted = !args.contains('--no-omitted');
   RecitationFollowCore.checkAdded = !args.contains('--no-added');
   RecitationFollowCore.stopFreesMerged = !args.contains('--no-stop-frees');
@@ -101,15 +107,24 @@ void main(List<String> args) {
         hash = ((hash ^ byte) * 0x100000001b3) & 0x7fffffffffffffff;
       }
       final file = File('$keep/${hash.toRadixString(16)}-$frames');
-      if (file.existsSync()) {
+      // (A file cut short by a full disk is not an answer.)
+      final size = frames ~/ 2 * recitationClasses * 4;
+      if (file.existsSync() && file.lengthSync() == size) {
         final bytes = file.readAsBytesSync();
         return Float32List.fromList(bytes.buffer.asFloat32List());
       }
       final answer = ask();
       if (answer != null) {
-        file.writeAsBytesSync(
-          answer.buffer.asUint8List(answer.offsetInBytes, answer.lengthInBytes),
-        );
+        try {
+          file.writeAsBytesSync(
+            answer.buffer.asUint8List(
+              answer.offsetInBytes,
+              answer.lengthInBytes,
+            ),
+          );
+        } on FileSystemException {
+          // The disk is full: the answer is not kept, and that is all.
+        }
       }
       return answer;
     };
@@ -153,6 +168,7 @@ void main(List<String> args) {
     // --mutate=haraka|letter|ending: one sound of the text is changed to another,
     // so a right recitation differs from it by that sound, as a reader's
     // slip would.
+    final asRecited = <ExpectedAyah>[...ayahs];
     int? changedWord;
     // The rules that go by the reader's pace need words read before the
     // place: "madd" and "shadda" change an ayah in the middle of a surah
@@ -374,6 +390,116 @@ void main(List<String> args) {
         }
       }
     }
+    if (mutate == 'endletter' || mutate == 'endha') {
+      // The last letter of a word that another word follows is written as
+      // another one: a reader who reads the word on with a wrong ending
+      // («al-fityahu» for «al-fityatu»). "endha": only where the recording
+      // has a «h» there, written as a «t»: the letter the model hears
+      // least. --pick=N: the N-th such word of the recitation.
+      changedWord = null;
+      ayahs.setAll(0, asRecited);
+      final pick = int.parse(
+        args
+                .where((a) => a.startsWith('--pick='))
+                .map((a) => a.substring(7))
+                .firstOrNull ??
+            '0',
+      );
+      final places = <(int, int, int, int)>[];
+      var words = 0;
+      for (final (a, ayah) in ayahs.indexed) {
+        for (var w = 0; w + 1 < ayah.spans.length; w++) {
+          if (words + w == 0) continue;
+          final (start, end) = ayah.spans[w];
+          var k = end - 1;
+          while (k > start && ayah.added.contains(k)) {
+            k -= 1;
+          }
+          if (ayah.sounds[k] >= 32 && ayah.sounds[k] <= 34) k -= 1;
+          if (k <= start || ayah.added.contains(k)) continue;
+          final c = ayah.sounds[k];
+          if (c < 1 || c > 28 || ayah.sounds[k - 1] == c) continue;
+          if (ayah.units.any((unit) => unit.$2 <= k && unit.$3 > k)) continue;
+          var to = mutate == 'endha' ? (c == 26 ? 3 : 0) : (c + 9) % 28 + 1;
+          if (to == 0) continue;
+          if (to == ayah.sounds[k - 1]) to = to % 28 + 1;
+          places.add((a, words + w, k, to));
+        }
+        words += ayah.spans.length;
+      }
+      if (pick < places.length) {
+        final (a, word, k, to) = places[pick];
+        final ayah = ayahs[a];
+        ayahs[a] = ExpectedAyah(
+          Uint8List.fromList(ayah.sounds)..[k] = to,
+          ayah.spans,
+          ayah.units,
+          ayah.loose,
+          ayah.added,
+        );
+        changedWord = word;
+      }
+    }
+    if (mutate == 'endta') {
+      // A word that the recording ends with «h» and a short vowel, another
+      // word after it («ٱللَّهِ»), is written as a word with a ta marbuta is:
+      // a «t» and the vowel when read on, a «h» when stopped on. A reader
+      // who reads a ta marbuta on as «h» with its vowel («al-fityahu» for
+      // «al-fityatu»), in a reciter's own sound. --pick=N as above.
+      changedWord = null;
+      ayahs.setAll(0, asRecited);
+      final pick = int.parse(
+        args
+                .where((a) => a.startsWith('--pick='))
+                .map((a) => a.substring(7))
+                .firstOrNull ??
+            '0',
+      );
+      final places = <(int, int, int)>[];
+      var words = 0;
+      for (final (a, ayah) in ayahs.indexed) {
+        for (var w = 0; w + 1 < ayah.spans.length; w++) {
+          if (words + w == 0) continue;
+          final (start, end) = ayah.spans[w];
+          var v = end - 1;
+          while (v > start && ayah.added.contains(v)) {
+            v -= 1;
+          }
+          final k = v - 1;
+          if (k <= start + 1) continue;
+          if (ayah.sounds[v] < 32 || ayah.sounds[v] > 34) continue;
+          if (ayah.sounds[k] != 26 || ayah.sounds[k - 1] == 26) continue;
+          if (ayah.added.contains(k) || v + 1 != end) continue;
+          places.add((a, words + w, k));
+        }
+        words += ayah.spans.length;
+      }
+      if (pick < places.length) {
+        final (a, word, k) = places[pick];
+        final ayah = ayahs[a];
+        // The «h» of the stop is put in after the vowel, as the word's
+        // last sound.
+        int moved(int i) => i >= k + 2 ? i + 1 : i;
+        ayahs[a] = ExpectedAyah(
+          Uint8List.fromList(<int>[
+            ...ayah.sounds.sublist(0, k),
+            3,
+            ayah.sounds[k + 1],
+            26,
+            ...ayah.sounds.sublist(k + 2),
+          ]),
+          <(int, int)>[for (final (s, e) in ayah.spans) (moved(s), moved(e))],
+          <(int, int, int, int, int)>[
+            for (final (kind, s, e, word, golden) in ayah.units)
+              (kind, moved(s), moved(e), word, golden),
+          ],
+          <int>{...ayah.loose.map(moved), k, k + 1, k + 2},
+          <int>{...ayah.added.map(moved), k + 2},
+        );
+        changedWord = word;
+      }
+    }
+    if (shown && changedWord != null) print('CHANGED word $changedWord');
     final pipeline = RecitationPipeline(
       session: session,
       melFilters: filters,

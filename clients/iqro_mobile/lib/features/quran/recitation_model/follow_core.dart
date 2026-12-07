@@ -317,6 +317,9 @@ const _furtherBack = -.5;
 // a word out costs.
 const _clearlyBetter = 15.0;
 const _pauseFrames = 10; // frames of silence that are a stop
+// Frames with nothing written by the model that are a stop though the
+// voice sounds on them: a room as loud as the reader has no silence.
+const _blankFrames = 25;
 const _qalqalah = 38; // ڇ
 const _nun = 25;
 const _ikhfa = 39; // ں
@@ -391,6 +394,10 @@ class RecitationFollowCore {
   /// more with it).
   static var strictLetters = false;
 
+  /// For the harness: the last letter of a word read on, not said, is a
+  /// mistake by itself (as it was not before 07.12.2026).
+  static var strictEndings = true;
+
   /// For the harness: the two rules, each by itself.
   static var checkOmitted = true;
   static var checkAdded = true;
@@ -418,6 +425,9 @@ class RecitationFollowCore {
 
   /// Sounds of the word being read that did not fit, among the final ones.
   var _bad = 0;
+
+  /// See [step].
+  Uint8List? _voice;
 
   /// A place of the word read last whose sound is that word's last (the
   /// long vowel of «قَالُوا»), and the frame it began on: how long it was
@@ -514,7 +524,20 @@ class RecitationFollowCore {
 
   /// [lp]: log-probabilities of [frames] frames, the first being frame
   /// [first] since the microphone was turned on.
-  List<FollowEvent> step(Float32List lp, int frames, int first) {
+  ///
+  /// [voice], when it is known: per frame, whether the reader's voice
+  /// sounds on it. A stop is silence, and the model writes nothing on a
+  /// frame of a vowel that is held either: read at a measured pace, a long
+  /// vowel is two tenths of a second with no letter written, and a word
+  /// taken for stopped on there is not asked for its ending («al-fityahu»
+  /// passed for «al-fityatu»).
+  List<FollowEvent> step(
+    Float32List lp,
+    int frames,
+    int first, {
+    Uint8List? voice,
+  }) {
+    _voice = voice;
     final events = <FollowEvent>[];
     _now = first + frames;
     if (next >= passage.words) return events;
@@ -677,7 +700,11 @@ class RecitationFollowCore {
       // ending that a stop changes. Not for long: other speech after the
       // word is neither a stop nor the next word.
       var waiting = false;
-      if (stopped == null && lastFrame > last - 2 * _settle) {
+      // (Longer where the voice is known: a stop is told at once there,
+      // by its silence, and what is waited for is only the next sound of
+      // a reader who goes on slowly.)
+      if (stopped == null &&
+          lastFrame > last - (_voice != null ? _overFrames : 2 * _settle)) {
         for (var i = end - 1; i >= start && !waiting; i--) {
           if (!passage.optional[i]) break;
           waiting = passage.own[i];
@@ -697,6 +724,14 @@ class RecitationFollowCore {
         if (path.frame[i - path.lo] < 0) {
           // Passed over: unsaid, where reading on has it.
           unfit = strict && !_lastVowel(i);
+          // A letter the word ends with when it is read on («al-fityatu»),
+          // not said, and the reader did not stop: left out, or said as
+          // the letter of the stop with the vowel of reading on
+          // («al-fityahu»). One such sound was let by as any sound of a
+          // word is that the model does not hear.
+          if (unfit && strictEndings && letter && !_throat.contains(sound)) {
+            omitted ??= i;
+          }
         } else if (_unfit(path, i, strict: strict)) {
           unfit = true;
           if (letter &&
@@ -1129,11 +1164,26 @@ class RecitationFollowCore {
   /// and [before] of the path: a stop.
   bool _silent(Float32List lp, int from, int after, int before) {
     var run = 0;
+    var quiet = 0;
     for (var t = after + 1; t < before; t++) {
-      run = _top(lp, from + t) == 0 ? run + 1 : 0;
-      if (run >= _pauseFrames) return true;
+      if (_top(lp, from + t) == 0) {
+        run += 1;
+        quiet = _voiced(from + t) ? 0 : quiet + 1;
+      } else {
+        run = 0;
+        quiet = 0;
+      }
+      if (quiet >= _pauseFrames || run >= _blankFrames) return true;
     }
     return false;
+  }
+
+  /// The reader's voice sounds on the frame [t] of this step's frames,
+  /// though the model writes nothing on it: a vowel held, a letter drawn
+  /// out. False where it does not, and where it is not known.
+  bool _voiced(int t) {
+    final voiced = _voice;
+    return voiced != null && t < voiced.length && voiced[t] != 0;
   }
 
   /// Whether the reader stopped after a word whose last sound heard was
@@ -1148,15 +1198,18 @@ class RecitationFollowCore {
     Set<int> next,
   ) {
     var run = 0;
+    var quiet = 0;
     for (var t = after + 1; t <= last; t++) {
       final top = _top(lp, from + t);
       if (top == 0) {
         run += 1;
-        if (run >= _pauseFrames) return true;
+        quiet = _voiced(from + t) ? 0 : quiet + 1;
+        if (quiet >= _pauseFrames || run >= _blankFrames) return true;
       } else if (next.contains(top)) {
         return false;
       } else {
         run = 0;
+        quiet = 0;
       }
     }
     return null;
