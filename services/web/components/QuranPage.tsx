@@ -2143,13 +2143,6 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
           </div>
 
           <div className="quran-mode-switch">
-            <IntentPrefetchLink
-              className="btn btn-secondary"
-              href={localizedPath(locale, "/quran/search")}
-              data-testid="quran-search-link"
-            >
-              {t("quranSearch.title")}
-            </IntentPrefetchLink>
             <button
               className={`btn ${viewMode === "text" ? "btn-primary" : "btn-secondary"}`}
               disabled={!localPositionReady}
@@ -2164,6 +2157,14 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
               {t("quran.mushafView", { page: currentPage })}
             </button>
           </div>
+          {/* Beside the switch, not in it: the switch is two segments on a phone. */}
+          <IntentPrefetchLink
+            className="btn btn-secondary"
+            href={localizedPath(locale, "/quran/search")}
+            data-testid="quran-search-link"
+          >
+            {t("quranSearch.title")}
+          </IntentPrefetchLink>
         </div>
 
         {feedbackMessage && (

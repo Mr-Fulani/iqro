@@ -2566,12 +2566,17 @@ button.more-row + .more-row,
 /* The Quran's search (components/QuranSearchPage.tsx), like the app's: a
    field, then cards of found ayahs with the found words marked. */
 .surahs-search {
+  /* A long hint must not widen the page: Safari sizes the pill by its text. */
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 16px;
 }
 
 .surahs-search span {
+  flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

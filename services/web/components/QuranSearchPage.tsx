@@ -9,6 +9,7 @@ import {
   quranSearchParts,
   quranSearchReference,
   quranSearchSurahs,
+  type QuranSearchResponse,
   type QuranSearchResult,
 } from "../lib/quran-search";
 import { localizedPath } from "../lib/routing";
@@ -31,6 +32,25 @@ function chosenTranslation(locale: string): number | null {
     // The language's usual translation then.
   }
   return DEFAULT_TRANSLATION_BY_LOCALE[locale] ?? null;
+}
+
+/**
+ * Ayahs that hold the words: Arabic letters search the text, anything else
+ * the translation. Kept here and not in the shared API client, whose script
+ * every page loads.
+ */
+function searchQuran(edition: string, params: {
+  q: string;
+  language: string;
+  translation: number | null;
+  page?: number;
+}): Promise<QuranSearchResponse> {
+  const query = new URLSearchParams({ q: params.q, language: params.language });
+  if (params.translation) query.set("translation", String(params.translation));
+  if (params.page && params.page > 1) query.set("page", String(params.page));
+  return api.request<QuranSearchResponse>(
+    `/api/v1/quran/editions/${encodeURIComponent(edition)}/search?${query}`,
+  );
 }
 
 function Marked({ text, ranges }: { text: string; ranges: [number, number][] }) {
@@ -91,7 +111,7 @@ export default function QuranSearchPage({ edition, initialSurahs }: { edition: s
       return;
     }
     setSearch({ status: "loading" });
-    api.searchQuran(edition, { q: submitted, language: locale, translation: chosenTranslation(locale) })
+    searchQuran(edition, { q: submitted, language: locale, translation: chosenTranslation(locale) })
       .then((found) => {
         if (current !== request.current) return;
         setSearch({ status: "done", count: found.count, page: 1, hasNext: found.has_next, results: found.results });
@@ -113,7 +133,7 @@ export default function QuranSearchPage({ edition, initialSurahs }: { edition: s
     if (search.status !== "done" || loadingMore) return;
     const current = request.current;
     setLoadingMore(true);
-    api.searchQuran(edition, {
+    searchQuran(edition, {
       q: submitted,
       language: locale,
       translation: chosenTranslation(locale),

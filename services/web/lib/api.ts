@@ -3,7 +3,6 @@
  * Compatible with Django backend specification and DRF serializers.
  */
 
-import type { QuranSearchResponse } from "./quran-search";
 import {
   applyRemoteAyahAnnotations,
   discardEntityOperation,
@@ -1931,21 +1930,6 @@ export class ApiClient {
     if (params.cursor) query.set("cursor", params.cursor);
     if (params.page_size) query.set("page_size", String(params.page_size));
     return this.request<PaginatedResponse<DuaEntry>>(`/api/v1/dua/entries?${query}`);
-  }
-
-  /** Ayahs that hold the words: Arabic letters search the text, anything else the translation. */
-  public async searchQuran(edition: string, params: {
-    q: string;
-    language: SupportedLocale;
-    translation?: number | null;
-    page?: number;
-  }): Promise<QuranSearchResponse> {
-    const query = new URLSearchParams({ q: params.q, language: params.language });
-    if (params.translation) query.set("translation", String(params.translation));
-    if (params.page && params.page > 1) query.set("page", String(params.page));
-    return this.request<QuranSearchResponse>(
-      `/api/v1/quran/editions/${encodeURIComponent(edition)}/search?${query}`,
-    );
   }
 
   public async getDuaEntry(id: string, language: SupportedLocale): Promise<DuaEntry> {
