@@ -1783,6 +1783,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noOfflinePackages => 'Офлайн-пакеты ещё не скачаны.';
 
   @override
+  String get noOfflinePackagesHint =>
+      'Скачайте чтеца на вкладке «Аудио» или страницы Мусхафа на вкладке «Коран» — они будут работать без интернета. Картинки курса намаза скачиваются в самом курсе. Всё скачанное появится здесь.';
+
+  @override
+  String get offlineStorageGetAudio => 'Скачать аудио';
+
+  @override
+  String get offlineStorageGetMushaf => 'Скачать Мусхаф';
+
+  @override
   String get storageReadFailed => 'Не удалось прочитать офлайн-хранилище';
 
   @override

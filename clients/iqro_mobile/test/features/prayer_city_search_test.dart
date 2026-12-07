@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iqro_mobile/core/network/api_client.dart';
 import 'package:iqro_mobile/core/storage/local_database.dart';
+import 'package:iqro_mobile/features/prayer/prayer_country_names.dart';
 import 'package:iqro_mobile/features/prayer/prayer_places.dart';
 import 'package:iqro_mobile/features/prayer/prayer_repository.dart';
 import 'package:iqro_mobile/features/prayer/prayer_screen.dart';
@@ -128,6 +129,46 @@ void main() {
       expect(find.text('Наманган'), findsOneWidget);
       expect(find.text('Asia/Tashkent'), findsOneWidget);
       expect(find.text('Казань'), findsNothing);
+    });
+
+    testWidgets('names the country under a city, not its timezone', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        (query) async => <PrayerCity>[
+          PrayerCity.found(
+            geonameId: 1513157,
+            name: 'Наманган',
+            latitude: 40.9983,
+            longitude: 71.67257,
+            timezone: 'Asia/Tashkent',
+            countryCode: 'UZ',
+          ),
+        ],
+      );
+      // Every curated city has a country.
+      expect(find.text('Саудовская Аравия'), findsNWidgets(2));
+      expect(find.textContaining('/'), findsNothing);
+
+      await type(tester, 'каз');
+      expect(find.text('Казань'), findsOneWidget);
+      expect(find.text('Россия'), findsOneWidget);
+
+      await type(tester, 'Наманг');
+      expect(find.text('Узбекистан'), findsOneWidget);
+      expect(find.text('Asia/Tashkent'), findsNothing);
+    });
+
+    test('country names follow the language of the screen', () {
+      expect(prayerCountryName('SA', 'ar'), 'المملكة العربية السعودية');
+      expect(prayerCountryName('sa', 'en'), 'Saudi Arabia');
+      expect(prayerCountryName('TR', 'tr'), 'Türkiye');
+      expect(prayerCountryName('KZ', 'ru'), 'Казахстан');
+      // Another language reads English; an unknown code has no name.
+      expect(prayerCountryName('KZ', 'de'), 'Kazakhstan');
+      expect(prayerCountryName('ZZ', 'ru'), isNull);
+      expect(prayerCountryName(null, 'ru'), isNull);
     });
 
     testWidgets('does not repeat a curated city the server also knows', (

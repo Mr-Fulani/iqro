@@ -3288,6 +3288,24 @@ abstract class AppLocalizations {
   /// **'No offline packages have been downloaded yet.'**
   String get noOfflinePackages;
 
+  /// No description provided for @noOfflinePackagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Download a reciter on the Audio tab or the Mushaf pages on the Quran tab to use them without internet. The prayer course pictures are downloaded inside the course. Everything you download appears here.'**
+  String get noOfflinePackagesHint;
+
+  /// No description provided for @offlineStorageGetAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Download audio'**
+  String get offlineStorageGetAudio;
+
+  /// No description provided for @offlineStorageGetMushaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Mushaf'**
+  String get offlineStorageGetMushaf;
+
   /// No description provided for @storageReadFailed.
   ///
   /// In en, this message translates to:
