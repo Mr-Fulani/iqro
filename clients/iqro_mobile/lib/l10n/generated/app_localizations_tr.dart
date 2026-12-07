@@ -1782,6 +1782,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noOfflinePackages => 'Henüz çevrimdışı paket indirilmedi.';
 
   @override
+  String get noOfflinePackagesHint =>
+      'Çevrimdışı kullanmak için «Ses» sekmesinden bir kâri veya «Kur\'an» sekmesinden Mushaf sayfalarını indirin. Namaz öğrenimi görselleri kursun içinden indirilir. İndirdikleriniz burada görünür.';
+
+  @override
+  String get offlineStorageGetAudio => 'Ses indir';
+
+  @override
+  String get offlineStorageGetMushaf => 'Mushaf indir';
+
+  @override
   String get storageReadFailed => 'Çevrimdışı depolama okunamadı';
 
   @override

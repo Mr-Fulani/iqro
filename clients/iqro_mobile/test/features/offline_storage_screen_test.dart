@@ -16,6 +16,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:iqro_mobile/app/providers.dart';
 import 'package:iqro_mobile/core/config/app_config.dart';
 import 'package:iqro_mobile/core/design_system/iqro_icon.dart';
@@ -306,6 +307,94 @@ void main() {
     );
     expect(find.byIcon(Icons.headphones_outlined), findsNothing);
   });
+
+  for (final locale in ['ru', 'en', 'ar', 'tr']) {
+    testWidgets('$locale: an empty storage says where to download', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        initialLocation: '/storage',
+        routes: [
+          GoRoute(
+            path: '/storage',
+            builder: (_, _) => const OfflineStorageScreen(),
+          ),
+          GoRoute(
+            path: '/app',
+            builder: (_, state) =>
+                Scaffold(body: Text('tab=${state.uri.queryParameters['tab']}')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appConfigProvider.overrideWithValue(
+              const AppConfig(
+                apiBaseUrl: 'https://iqro.forum',
+                fallbackDownloadUrl: 'https://iqro.forum',
+                environment: 'production',
+              ),
+            ),
+            recitersProvider.overrideWith((ref) async => []),
+            offlinePackagesProvider.overrideWith((ref) async => []),
+            availableMushafRenditionsProvider.overrideWithValue([]),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            theme: IqroTheme.light(),
+            locale: Locale(locale),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(OfflineStorageScreen)),
+      );
+      expect(find.text(l10n.noOfflinePackages), findsOneWidget);
+      expect(find.text(l10n.noOfflinePackagesHint), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.ensureVisible(find.text(l10n.offlineStorageGetAudio));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.offlineStorageGetAudio));
+      await tester.pumpAndSettle();
+      expect(find.text('tab=3'), findsOneWidget);
+
+      router.go('/storage');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(l10n.offlineStorageGetMushaf));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.offlineStorageGetMushaf));
+      await tester.pumpAndSettle();
+      expect(find.text('tab=1'), findsOneWidget);
+    });
+  }
+
+  testWidgets('screenshot of an empty storage', (tester) async {
+    tester.view.physicalSize = _size;
+    tester.view.devicePixelRatio = _pixelRatio;
+    tester.view.padding = const FakeViewPadding(top: 66);
+    addTearDown(tester.view.reset);
+    await _pump(tester, [], stored: []);
+    final boundary =
+        _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final bytes = await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: _pixelRatio);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      return data!.buffer.asUint8List();
+    });
+    File('$_directory/app-offline-storage-empty-ru.png')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(bytes!);
+    expect(tester.takeException(), isNull);
+  }, skip: _directory.isEmpty);
 
   testWidgets('screenshot', (tester) async {
     tester.view.physicalSize = _size;

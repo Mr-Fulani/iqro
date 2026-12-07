@@ -28,8 +28,7 @@ class PrayerCity {
   final double longitude;
   final String timezone;
 
-  /// The country of a found place (ISO code); the curated cities leave it to
-  /// their timezone.
+  /// The country of the place (ISO code).
   final String? countryCode;
 
   String nameFor(String locale) => names[locale] ?? names['en'] ?? id;
@@ -53,6 +52,7 @@ const prayerCities = <PrayerCity>[
     latitude: 21.4225,
     longitude: 39.8262,
     timezone: 'Asia/Riyadh',
+    countryCode: 'SA',
   ),
   PrayerCity(
     id: 'madinah',
@@ -65,6 +65,7 @@ const prayerCities = <PrayerCity>[
     latitude: 24.4672,
     longitude: 39.6111,
     timezone: 'Asia/Riyadh',
+    countryCode: 'SA',
   ),
   PrayerCity(
     id: 'istanbul',
@@ -77,6 +78,7 @@ const prayerCities = <PrayerCity>[
     latitude: 41.0082,
     longitude: 28.9784,
     timezone: 'Europe/Istanbul',
+    countryCode: 'TR',
   ),
   PrayerCity(
     id: 'moscow',
@@ -89,6 +91,7 @@ const prayerCities = <PrayerCity>[
     latitude: 55.7558,
     longitude: 37.6173,
     timezone: 'Europe/Moscow',
+    countryCode: 'RU',
   ),
   PrayerCity(
     id: 'kazan',
@@ -101,6 +104,7 @@ const prayerCities = <PrayerCity>[
     latitude: 55.7887,
     longitude: 49.1221,
     timezone: 'Europe/Moscow',
+    countryCode: 'RU',
   ),
   PrayerCity(
     id: 'tashkent',
@@ -113,6 +117,7 @@ const prayerCities = <PrayerCity>[
     latitude: 41.2995,
     longitude: 69.2401,
     timezone: 'Asia/Tashkent',
+    countryCode: 'UZ',
   ),
   PrayerCity(
     id: 'london',
@@ -125,6 +130,7 @@ const prayerCities = <PrayerCity>[
     latitude: 51.5074,
     longitude: -0.1278,
     timezone: 'Europe/London',
+    countryCode: 'GB',
   ),
   PrayerCity(
     id: 'cairo',
@@ -137,6 +143,7 @@ const prayerCities = <PrayerCity>[
     latitude: 30.0444,
     longitude: 31.2357,
     timezone: 'Africa/Cairo',
+    countryCode: 'EG',
   ),
   PrayerCity(
     id: 'dubai',
@@ -149,6 +156,7 @@ const prayerCities = <PrayerCity>[
     latitude: 25.2048,
     longitude: 55.2708,
     timezone: 'Asia/Dubai',
+    countryCode: 'AE',
   ),
   PrayerCity(
     id: 'jakarta',
@@ -161,6 +169,7 @@ const prayerCities = <PrayerCity>[
     latitude: -6.2088,
     longitude: 106.8456,
     timezone: 'Asia/Jakarta',
+    countryCode: 'ID',
   ),
   PrayerCity(
     id: 'new-york',
@@ -173,6 +182,7 @@ const prayerCities = <PrayerCity>[
     latitude: 40.7128,
     longitude: -74.006,
     timezone: 'America/New_York',
+    countryCode: 'US',
   ),
 ];
 

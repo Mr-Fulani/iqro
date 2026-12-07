@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/design_system/iqro_icon.dart';
 import '../../app/providers.dart';
@@ -90,11 +91,44 @@ class _OfflineStorageScreenState extends ConsumerState<OfflineStorageScreen> {
           const SizedBox(height: 10),
           if (packages.isEmpty)
             IqroCard(
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const Icon(Icons.cloud_download_outlined),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(context.l10n.noOfflinePackages)),
+                  Row(
+                    children: <Widget>[
+                      const Icon(Icons.cloud_download_outlined),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          context.l10n.noOfflinePackages,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(context.l10n.noOfflinePackagesHint),
+                  const SizedBox(height: 12),
+                  // The downloads live on the tabs: the reciter's card on
+                  // Audio, the Mushaf's card on Quran.
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      FilledButton.icon(
+                        key: const ValueKey('offline-storage-get-audio'),
+                        onPressed: () => context.go('/app?tab=3'),
+                        icon: const Icon(Icons.headphones_outlined),
+                        label: Text(context.l10n.offlineStorageGetAudio),
+                      ),
+                      OutlinedButton.icon(
+                        key: const ValueKey('offline-storage-get-mushaf'),
+                        onPressed: () => context.go('/app?tab=1'),
+                        icon: const IqroIcon(Icons.menu_book_outlined),
+                        label: Text(context.l10n.offlineStorageGetMushaf),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             )

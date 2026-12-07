@@ -642,7 +642,8 @@ class DuaRepository {
   static const _categoryCacheVersion = 'v3';
   // v5: texts without brackets, with the note under the translation.
   // v6: no next chapter's heading glued to the end of a translation.
-  static const _entryCacheVersion = 'v6';
+  // v7: the Russian Ayat al-Kursi and three surahs carry their translation.
+  static const _entryCacheVersion = 'v7';
 
   final DuaRemoteGateway _remote;
   final LocalDatabase _database;

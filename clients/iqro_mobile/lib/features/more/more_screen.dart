@@ -273,7 +273,7 @@ class MoreToolsGrid extends StatelessWidget {
         art: 'prayer',
         title: context.l10n.prayer,
         color: context.iqroColors.sand,
-        onTap: () => context.push('/prayer'),
+        onTap: () => context.push('/prayer?tab=4'),
       ),
       _ToolCard(
         key: const ValueKey('more-courses'),

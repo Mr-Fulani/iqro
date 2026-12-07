@@ -1765,6 +1765,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noOfflinePackages => 'لم يتم تنزيل حزم للعمل دون إنترنت بعد.';
 
   @override
+  String get noOfflinePackagesHint =>
+      'نزّل تلاوة قارئ من تبويب «الصوت» أو صفحات المصحف من تبويب «القرآن» لاستخدامها دون إنترنت. صور دورة تعلّم الصلاة تُنزَّل من داخل الدورة. كل ما تنزّله يظهر هنا.';
+
+  @override
+  String get offlineStorageGetAudio => 'تنزيل الصوت';
+
+  @override
+  String get offlineStorageGetMushaf => 'تنزيل المصحف';
+
+  @override
   String get storageReadFailed => 'تعذرت قراءة التخزين دون إنترنت';
 
   @override

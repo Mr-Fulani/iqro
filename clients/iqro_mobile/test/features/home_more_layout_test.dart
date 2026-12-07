@@ -171,6 +171,14 @@ void main() {
                   builder: (_, _) => const Scaffold(body: Text('notes-opened')),
                 ),
                 GoRoute(
+                  path: '/prayer',
+                  builder: (_, state) => Scaffold(
+                    body: Text(
+                      'prayer-opened tab=${state.uri.queryParameters['tab']}',
+                    ),
+                  ),
+                ),
+                GoRoute(
                   path: '/names',
                   builder: (_, _) => const Scaffold(body: Text('names-opened')),
                 ),
@@ -209,6 +217,15 @@ void main() {
             await tester.tap(names);
             await tester.pumpAndSettle();
             expect(find.text('names-opened'), findsOneWidget);
+            router.go('/');
+            await tester.pumpAndSettle();
+            // Prayer times keep the More tab lit: the screen has the tab bar.
+            final prayer = find.text(l10n.prayer);
+            await tester.ensureVisible(prayer);
+            await tester.pumpAndSettle();
+            await tester.tap(prayer);
+            await tester.pumpAndSettle();
+            expect(find.text('prayer-opened tab=4'), findsOneWidget);
             router.go('/');
             await tester.pumpAndSettle();
             final notes = find.text(l10n.notes);
