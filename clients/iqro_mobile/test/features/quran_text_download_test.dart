@@ -65,11 +65,14 @@ void main() {
   });
 
   test('a finished download asks the server nothing more that day', () async {
-    await download().run(locale: 'ru');
+    var textReady = 0;
+    await download().run(locale: 'ru', onTextReady: () => textReady += 1);
+    expect(textReady, 1);
     server.requests.clear();
 
     // A new start of the app: nothing is remembered but what is stored.
-    await download().run(locale: 'ru');
+    await download().run(locale: 'ru', onTextReady: () => textReady += 1);
+    expect(textReady, 1);
     now = now.add(const Duration(hours: 23));
     await download().run(locale: 'ru');
 

@@ -60,14 +60,23 @@ class QuranTextDownload {
 
   /// Downloads what is missing or has changed on the server. With everything
   /// in place it asks the server nothing for [checkInterval]. Throws when
-  /// the network fails; what was fetched until then is kept.
-  Future<void> run({required String locale, int? preferredTranslation}) =>
-      _running ??= _run(
-        locale,
-        preferredTranslation,
-      ).whenComplete(() => _running = null);
+  /// the network fails; what was fetched until then is kept. [onTextReady]
+  /// is told when the Arabic text has just come down, before the translation.
+  Future<void> run({
+    required String locale,
+    int? preferredTranslation,
+    void Function()? onTextReady,
+  }) => _running ??= _run(
+    locale,
+    preferredTranslation,
+    onTextReady,
+  ).whenComplete(() => _running = null);
 
-  Future<void> _run(String locale, int? preferredTranslation) async {
+  Future<void> _run(
+    String locale,
+    int? preferredTranslation,
+    void Function()? onTextReady,
+  ) async {
     final stored =
         await _database.readDeviceState(stateKey) ?? const <String, Object?>{};
     final wanted = '$locale:${preferredTranslation ?? ''}';
@@ -119,6 +128,7 @@ class QuranTextDownload {
           return save();
         },
       );
+      onTextReady?.call();
     }
 
     // The translation the reader would show: the one chosen, else the first

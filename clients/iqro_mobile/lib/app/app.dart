@@ -109,12 +109,15 @@ class _IqroAppState extends ConsumerState<IqroApp> with WidgetsBindingObserver {
             .run(
               locale: preferences.locale,
               preferredTranslation: preferences.preferredTranslationSourceId,
+              // A surah list that failed for want of a network draws itself
+              // as soon as the text is there.
+              onTextReady: () {
+                if (mounted && ref.read(quranCatalogProvider).hasError) {
+                  ref.invalidate(quranCatalogProvider);
+                }
+              },
             );
         _quranTextRetry = const Duration(minutes: 1);
-        // A surah list that failed for want of a network draws itself now.
-        if (mounted && ref.read(quranCatalogProvider).hasError) {
-          ref.invalidate(quranCatalogProvider);
-        }
       } on Object {
         if (!mounted) return;
         _scheduleQuranText(_quranTextRetry);
