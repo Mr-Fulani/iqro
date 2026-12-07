@@ -10,6 +10,7 @@ import '../../app/providers.dart';
 import '../../core/audio/audio_controller.dart';
 import '../../core/auth/account_scope.dart';
 import '../../core/design_system/iqro_widgets.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/storage/preferences_store.dart';
 import '../../core/theme/iqro_theme.dart';
 import '../audio/audio_models.dart';
@@ -19,6 +20,7 @@ import '../plan/plan_repository.dart';
 import 'ayah_annotations.dart';
 import 'ayah_action_sheet.dart';
 import 'quran_models.dart';
+import 'quran_text_download.dart';
 import '../../core/audio/playback_speed.dart';
 import 'ayah_share.dart';
 import 'mushaf_paper.dart';
@@ -532,8 +534,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
           : null,
       body: ayahs.when(
         loading: () => const IqroLoading(),
-        error: (error, stack) => IqroAsyncError(
-          title: context.l10n.noQuranData,
+        error: (error, stack) => quranTextError(
+          context,
+          error,
           onRetry: () => ref.invalidate(ayahsProvider(widget.surah)),
         ),
         data: (items) => Column(
@@ -1259,8 +1262,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
             .read(appPreferencesProvider.notifier)
             .setPreferredTafsirSource(sourceId),
       );
-    } on Object {
-      if (mounted) _showOptionalContentError();
+    } on Object catch (error) {
+      // A tafsir is not kept for offline: without a network the surah is
+      // read without it, and that is no error to report.
+      if (mounted && !(error is ApiException && error.isOffline)) {
+        _showOptionalContentError();
+      }
     }
   }
 

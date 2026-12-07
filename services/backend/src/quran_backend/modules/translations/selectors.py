@@ -22,6 +22,22 @@ def published_translation_editions(
     return editions
 
 
+def published_translation(environment: str, *, source_id: int) -> QuerySet[AyahTranslation]:
+    """The whole translation, in reading order: the app keeps it for offline."""
+
+    return (
+        AyahTranslation.objects.filter(
+            edition_version__edition__environment=environment,
+            edition_version__edition__source_id=source_id,
+            edition_version__edition__is_available=True,
+            edition_version__edition__active_version=models.F("edition_version"),
+            edition_version__status="published",
+        )
+        .defer("source_text")
+        .order_by("surah_number", "ayah_number")
+    )  # provider HTML, never serialized
+
+
 def published_surah_translation(
     environment: str,
     *,

@@ -198,6 +198,8 @@
   "meccan": "Mekkî",
   "medinan": "Medenî",
   "noQuranData": "Kur'an kataloğu kullanılamıyor",
+  "quranTextNotDownloaded": "Kur'an metni henüz indirilmedi",
+  "quranTextDownloadsItself": "İnternete bağlanın: metin kendiliğinden iner, sonra her sure çevrimdışı açılır.",
   "offlineUsingCache": "Çevrimdışı — kayıtlı içerik gösteriliyor",
   "readerSettings": "Okuma ayarları",
   "textAppearance": "Metin görünümü",

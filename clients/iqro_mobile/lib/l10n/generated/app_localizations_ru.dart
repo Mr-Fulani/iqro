@@ -675,6 +675,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noQuranData => 'Каталог Корана недоступен';
 
   @override
+  String get quranTextNotDownloaded => 'Текст Корана ещё не скачан';
+
+  @override
+  String get quranTextDownloadsItself =>
+      'Подключитесь к интернету — текст скачается сам, и любая сура будет открываться без сети.';
+
+  @override
   String get offlineUsingCache => 'Нет сети — показываем сохранённые данные';
 
   @override

@@ -177,6 +177,14 @@ class QuranRepository {
        _uuid = uuid ?? const Uuid();
 
   static const edition = 'madani-hafs';
+
+  /// Where a surah's ayahs and translation are kept: the offline download
+  /// writes the same copies.
+  static const ayahsMaxAge = Duration(days: 7);
+  static const translationsMaxAge = Duration(days: 30);
+  static String ayahsCacheKey(int surah) => 'quran:$edition:surah:$surah:ayahs';
+  static String translationsCacheKey(int sourceId, int surah) =>
+      'quran:translations:$sourceId:surah:$surah';
   final MushafIdentity mushaf;
   final String foundationVersion;
 
@@ -323,7 +331,7 @@ class QuranRepository {
   }
 
   Future<List<QuranAyah>> ayahs(int surah, {bool forceRefresh = false}) async {
-    final key = 'quran:$edition:surah:$surah:ayahs';
+    final key = ayahsCacheKey(surah);
     final cached = await _database.readCache(key);
     if (!forceRefresh && cached?.isFresh == true) {
       return _parseAyahs(cached!.value);
@@ -333,7 +341,7 @@ class QuranRepository {
         '/quran/editions/$edition/surahs/$surah/ayahs',
         public: true,
       );
-      await _database.writeCache(key, payload, maxAge: const Duration(days: 7));
+      await _database.writeCache(key, payload, maxAge: ayahsMaxAge);
       return _parseAyahs(payload);
     } on Object {
       if (cached != null) return _parseAyahs(cached.value);
@@ -407,7 +415,7 @@ class QuranRepository {
     required int surah,
     bool forceRefresh = false,
   }) async {
-    final key = 'quran:translations:$sourceId:surah:$surah';
+    final key = translationsCacheKey(sourceId, surah);
     if (!forceRefresh) {
       final memory = _translationMemory.remove(key);
       if (memory != null) {
@@ -424,11 +432,7 @@ class QuranRepository {
         '/quran/translations/$sourceId/surahs/$surah',
         public: true,
       );
-      await _database.writeCache(
-        key,
-        payload,
-        maxAge: const Duration(days: 30),
-      );
+      await _database.writeCache(key, payload, maxAge: translationsMaxAge);
       return _rememberTranslations(key, _parseTranslations(payload));
     } on Object {
       if (cached != null) {

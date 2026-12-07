@@ -666,6 +666,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noQuranData => 'Kur\'an kataloğu kullanılamıyor';
 
   @override
+  String get quranTextNotDownloaded => 'Kur\'an metni henüz indirilmedi';
+
+  @override
+  String get quranTextDownloadsItself =>
+      'İnternete bağlanın: metin kendiliğinden iner, sonra her sure çevrimdışı açılır.';
+
+  @override
   String get offlineUsingCache => 'Çevrimdışı — kayıtlı içerik gösteriliyor';
 
   @override

@@ -5,6 +5,7 @@ from django.urls import path
 from quran_backend.modules.quran.api import (
     AyahDetailView,
     AyahListView,
+    EditionAyahListView,
     HizbListView,
     JuzListView,
     QuranEditionDetailView,
@@ -50,6 +51,11 @@ urlpatterns = [
         "editions/<slug:edition>/surahs/<int:surah>/ayahs",
         AyahListView.as_view(),
         name="ayah-list",
+    ),
+    path(
+        "editions/<slug:edition>/ayahs",
+        EditionAyahListView.as_view(),
+        name="edition-ayah-list",
     ),
     path(
         "editions/<slug:edition>/ayahs/<int:surah>/<int:ayah>",

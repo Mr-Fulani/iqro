@@ -341,6 +341,25 @@ def test_public_translation_catalog_and_surah_api(api_client: APIClient) -> None
     assert not any("source_text" in query["sql"] for query in queries.captured_queries)
 
 
+@pytest.mark.django_db
+@override_settings(QURAN_QF_ENV="production")
+def test_public_translation_whole_text_api(api_client: APIClient) -> None:
+    sync_quran_foundation_translations(
+        resource_ids=(45,),
+        client=FakeTranslationClient(),
+        expected_verse_keys={"1:1", "1:2"},
+    )
+
+    with CaptureQueriesContext(connection) as queries:
+        whole = api_client.get("/api/v1/quran/translations/45/ayahs")
+
+    assert whole.status_code == 200
+    assert whole.json() == api_client.get("/api/v1/quran/translations/45/surahs/1").json()
+    assert whole["Cache-Control"].startswith("public")
+    assert not any("source_text" in query["sql"] for query in queries.captured_queries)
+    assert api_client.get("/api/v1/quran/translations/999/ayahs").json() == []
+
+
 def test_translation_plain_text_removes_untrusted_markup() -> None:
     assert (
         translation_plain_text(

@@ -662,6 +662,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noQuranData => 'فهرس القرآن غير متاح';
 
   @override
+  String get quranTextNotDownloaded => 'لم يُنزَّل نص القرآن بعد';
+
+  @override
+  String get quranTextDownloadsItself =>
+      'اتصل بالإنترنت وسيُنزَّل النص تلقائيًا، ثم تُفتح كل سورة دون اتصال.';
+
+  @override
   String get offlineUsingCache => 'غير متصل — نعرض المحتوى المحفوظ';
 
   @override

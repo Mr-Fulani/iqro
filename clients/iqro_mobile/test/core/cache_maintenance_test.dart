@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:iqro_mobile/core/storage/cache_maintenance.dart';
 import 'package:iqro_mobile/core/storage/local_database.dart';
 import 'package:iqro_mobile/features/quran/quran_models.dart';
+import 'package:iqro_mobile/features/quran/quran_text_download.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -76,6 +77,34 @@ void main() {
     expect(await h.keys(), {
       'salah:hanbali-umdah:ru:1',
       'salah:hanbali-umdah:ru:current',
+    });
+  });
+
+  test('keeps the Quran text downloaded for reading offline', () async {
+    final h = await _Harness.create();
+    await h.database.writeDeviceState(
+      QuranTextDownload.stateKey,
+      <String, Object?>{'translation_id': 45},
+    );
+    final expired = _now.subtract(const Duration(days: 400));
+    await h.entry('quran:madani-hafs:surahs', expires: expired);
+    await h.entry('quran:madani-hafs:surah:57:ayahs', expires: expired);
+    await h.entry('quran:madani-hafs:rub-el-hizb', expires: expired);
+    await h.entry('quran:translations:catalog:ru', expires: expired);
+    await h.entry('quran:tafsirs:catalog:ru', expires: expired);
+    await h.entry('quran:translations:45:surah:57', expires: expired);
+    await h.entry('quran:translations:79:surah:57', expires: expired);
+    await h.entry('quran:tafsirs:170:surah:57', expires: expired);
+
+    await h.maintenance().run();
+
+    expect(await h.keys(), {
+      'quran:madani-hafs:surahs',
+      'quran:madani-hafs:surah:57:ayahs',
+      'quran:madani-hafs:rub-el-hizb',
+      'quran:translations:catalog:ru',
+      'quran:tafsirs:catalog:ru',
+      'quran:translations:45:surah:57',
     });
   });
 

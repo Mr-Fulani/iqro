@@ -1260,6 +1260,18 @@ abstract class AppLocalizations {
   /// **'Quran catalog is unavailable'**
   String get noQuranData;
 
+  /// No description provided for @quranTextNotDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The Quran text is not downloaded yet'**
+  String get quranTextNotDownloaded;
+
+  /// No description provided for @quranTextDownloadsItself.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet: the text downloads by itself, and every surah then opens offline.'**
+  String get quranTextDownloadsItself;
+
   /// No description provided for @offlineUsingCache.
   ///
   /// In en, this message translates to:

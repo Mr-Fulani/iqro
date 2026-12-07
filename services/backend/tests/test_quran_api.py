@@ -15,6 +15,7 @@ from quran_backend.modules.quran.models import (
     AyahPageRegion,
     MushafPage,
     QuranEdition,
+    Surah,
 )
 
 
@@ -159,6 +160,77 @@ def test_ayah_list_page_numbers_do_not_query_per_ayah(
     assert pages[2] == [1]
     assert pages[7] == [2]
     assert len(expanded) == len(baseline)
+
+
+@pytest.mark.django_db
+def test_edition_ayah_list_is_the_whole_text_in_reading_order(
+    api_client: APIClient,
+    quran_dataset: dict[str, Any],
+) -> None:
+    first_surah = quran_dataset["first_ayah"].surah
+    second_surah = Surah.objects.create(
+        edition_version=first_surah.edition_version,
+        number=2,
+        name_ar="البقرة",
+        name_en="Al-Baqarah",
+        name_ru="Аль-Бакара",
+        revelation_type=first_surah.revelation_type,
+        ayah_count=1,
+    )
+    Ayah.objects.create(
+        surah=second_surah,
+        number=1,
+        text_uthmani="الٓمٓ",
+        text_search="الم",
+        juz_number=1,
+        hizb_number=1,
+        rub_el_hizb_number=1,
+    )
+    url = reverse("quran:edition-ayah-list", kwargs={"edition": "madani-hafs"})
+    with CaptureQueriesContext(connection) as baseline:
+        response = api_client.get(url)
+
+    assert response.status_code == 200
+    rows = response.json()
+    assert [(row["surah_number"], row["number"]) for row in rows] == [(1, 1), (1, 2), (2, 1)]
+    # Each surah's rows are what its own address answers: the app stores them as such.
+    for surah in (1, 2):
+        per_surah = api_client.get(
+            reverse("quran:ayah-list", kwargs={"edition": "madani-hafs", "surah": surah})
+        ).json()
+        assert [row for row in rows if row["surah_number"] == surah] == per_surah
+    assert response["ETag"]
+
+    Ayah.objects.create(
+        surah=second_surah,
+        number=2,
+        text_uthmani="ذَٰلِكَ",
+        text_search="ذلك",
+        juz_number=1,
+        hizb_number=1,
+        rub_el_hizb_number=1,
+    )
+    with CaptureQueriesContext(connection) as expanded:
+        assert len(api_client.get(url).json()) == 4
+    assert len(expanded) == len(baseline)
+
+
+@pytest.mark.django_db
+def test_edition_ayah_list_never_exposes_a_draft(api_client: APIClient) -> None:
+    QuranEdition.objects.create(
+        code="draft",
+        name_ar="مسودة",
+        name_en="Draft",
+        name_ru="Черновик",
+        riwayah="Hafs 'an Asim",
+        source_name="Test",
+        license_name="Test",
+    )
+
+    response = api_client.get(reverse("quran:edition-ayah-list", kwargs={"edition": "draft"}))
+
+    assert response.status_code == 200
+    assert response.json() == []
 
 
 @pytest.mark.django_db

@@ -55,6 +55,7 @@ import '../features/quran/mushaf_edition.dart';
 import '../features/quran/mushaf_offline_repository.dart';
 import '../features/quran/mushaf_thumbnail_cache.dart';
 import '../features/quran/quran_repository.dart';
+import '../features/quran/quran_text_download.dart';
 import '../features/reminders/reminder_controller.dart';
 import '../features/reminders/reminder_models.dart';
 import '../features/reminders/reminder_repository.dart';
@@ -701,6 +702,15 @@ final readingPositionProvider = FutureProvider.autoDispose
       }
       return ref.watch(quranRepositoryProvider).position(accountScope: scope);
     });
+
+/// Keeps the whole Quran text on the phone for reading without a network.
+final quranTextDownloadProvider = Provider<QuranTextDownload>(
+  (ref) => QuranTextDownload(
+    api: ref.watch(apiClientProvider),
+    database: ref.watch(localDatabaseProvider),
+    repository: ref.watch(quranRepositoryProvider),
+  ),
+);
 final ayahsProvider = FutureProvider.family<List<QuranAyah>, int>((ref, surah) {
   return ref.watch(quranRepositoryProvider).ayahs(surah);
 });

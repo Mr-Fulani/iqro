@@ -672,6 +672,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noQuranData => 'Quran catalog is unavailable';
 
   @override
+  String get quranTextNotDownloaded => 'The Quran text is not downloaded yet';
+
+  @override
+  String get quranTextDownloadsItself =>
+      'Connect to the internet: the text downloads by itself, and every surah then opens offline.';
+
+  @override
   String get offlineUsingCache => 'Offline — showing saved content';
 
   @override
