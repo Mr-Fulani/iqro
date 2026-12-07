@@ -12,6 +12,7 @@ default only: the user's own choice always wins.
 from __future__ import annotations
 
 import importlib.resources
+from decimal import Decimal
 from functools import lru_cache
 from typing import Any, Final
 
@@ -39,6 +40,14 @@ COUNTRY_METHOD_CODES: Final[dict[str, str]] = {
 # standard one. It is a starting value like the method itself: a client applies
 # it when the method changes and the user has not set Asr by hand.
 METHOD_ASR_METHODS: Final[dict[str, str]] = {"kazakhstan": "hanafi"}
+
+
+# Under the twilight-angle rule Isha is no later than isha_angle / 60 of the night
+# after sunset. Where an authority sets the summer Isha apart from its angle, the
+# method carries that part of the night here, and the catalog publishes it as
+# parameters.isha.twilight_portion. DUM RF: 15° and, in summer, between 0.25 and
+# 0.30 of the night month by month; 0.30 is never earlier than its tables.
+METHOD_ISHA_TWILIGHT_PORTIONS: Final[dict[str, Decimal]] = {"russia": Decimal("0.30")}
 
 
 def _tzdata_lines(name: str) -> list[str]:

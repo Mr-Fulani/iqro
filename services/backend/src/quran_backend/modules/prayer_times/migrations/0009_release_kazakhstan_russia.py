@@ -16,9 +16,11 @@ day of 2026 and 2027 in six cities stays within 2 minutes. DUMK counts Asr the
 Hanafi way: the catalog says so beside the method (regional_defaults.asr_methods).
 
 Russia: Fajr 18°, Isha 15°, sunrise -5, Dhuhr and Maghrib +5 minutes, and the
-twilight-angle rule. Against the monthly tables DUM RF publishes for Moscow it
-stays within 2 minutes, except Isha from May to July, which the tables set later
-than a quarter of the night by a rule of their own (up to 21 minutes in June).
+twilight-angle rule with Isha no later than 0.30 of the night
+(regional_defaults.METHOD_ISHA_TWILIGHT_PORTIONS). Against the monthly tables DUM
+RF publishes for Moscow it stays within 2 minutes, except Isha in May and July:
+the tables move it between 0.25 and 0.30 of the night month by month, and 0.30 is
+the value that is never earlier than the table (exact in June).
 """
 
 from __future__ import annotations

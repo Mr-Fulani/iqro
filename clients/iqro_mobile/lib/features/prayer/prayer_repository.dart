@@ -99,6 +99,7 @@ class PrayerMethod {
     required this.timezoneDatabaseVersion,
     required this.available,
     this.asrMethod = 'standard',
+    this.ishaTwilightPortion,
   });
 
   factory PrayerMethod.fromJson(
@@ -157,6 +158,9 @@ class PrayerMethod {
       timezoneDatabaseVersion: timezoneDatabaseVersion,
       available: json['available'] != false,
       asrMethod: asrMethod == 'hanafi' ? 'hanafi' : 'standard',
+      ishaTwilightPortion: double.tryParse(
+        isha['twilight_portion']?.toString() ?? '',
+      ),
     );
   }
 
@@ -181,6 +185,9 @@ class PrayerMethod {
   /// a starting value, like [highLatitudeRule].
   final String asrMethod;
 
+  /// The method's own part of the night for the summer Isha, if it has one.
+  final double? ishaTwilightPortion;
+
   String nameFor(String locale) => names[locale] ?? names['en'] ?? code;
 
   bool get supportsLocalCalculation =>
@@ -196,6 +203,7 @@ class PrayerMethod {
     ishaAngle: ishaAngle,
     ishaIntervalMinutes: ishaIntervalMinutes,
     adjustments: adjustments,
+    ishaTwilightPortion: ishaTwilightPortion,
   );
 }
 

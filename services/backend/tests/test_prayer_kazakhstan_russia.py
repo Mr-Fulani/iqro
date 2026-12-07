@@ -75,6 +75,11 @@ def test_catalog_lists_kazakhstan_and_russia_with_names_in_four_languages() -> N
                 "angle": f"{expected['isha_angle']:.2f}",
                 "interval_minutes": None,
                 "ramadan_interval_minutes": None,
+                "twilight_portion": (
+                    f"{expected['isha_twilight_portion']:.2f}"
+                    if "isha_twilight_portion" in expected
+                    else None
+                ),
             },
             "method_adjustments": {
                 prayer: expected["adjustments"].get(prayer, 0) for prayer in PRAYERS
@@ -124,10 +129,18 @@ def test_method_matches_the_other_engines_and_the_published_timetable(
             assert abs(_minutes(ours) - _minutes(published)) <= tolerance, (day["date"], prayer)
 
 
-def test_only_the_summer_isha_of_moscow_leaves_the_tolerance() -> None:
-    loose = [day["date"] for day in DUMRF["cities"][0]["days"] if "isha_tolerance_minutes" in day]
+def test_only_the_summer_isha_of_moscow_leaves_the_tolerance_and_is_never_early() -> None:
+    days = DUMRF["cities"][0]["days"]
+    loose = [day["date"] for day in days if "isha_tolerance_minutes" in day]
     assert loose
-    assert all("2026-04-30" <= date <= "2026-07-31" for date in loose)
+    assert all("2026-04-30" <= date <= "2026-08-01" for date in loose)
+    # 0.30 of the night: exact in June, later than the table at the edges of the
+    # season, and never earlier than it by more than the usual tolerance.
+    for day in days:
+        late = _minutes(day["calculated"][5]) - _minutes(day["published"][5])
+        assert late >= -DUMRF["tolerance_minutes"], day["date"]
+        if "2026-06-01" <= day["date"] <= "2026-06-30":
+            assert abs(late) <= 1, day["date"]
     assert not any("isha_tolerance_minutes" in day for c in DUMK["cities"] for day in c["days"])
 
 

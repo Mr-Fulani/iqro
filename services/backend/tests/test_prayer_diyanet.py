@@ -66,6 +66,7 @@ def test_catalog_lists_diyanet_with_names_in_four_languages(diyanet: PrayerMetho
             "angle": "17.00",
             "interval_minutes": None,
             "ramadan_interval_minutes": None,
+            "twilight_portion": None,
         },
         "method_adjustments": {
             "fajr": 0,

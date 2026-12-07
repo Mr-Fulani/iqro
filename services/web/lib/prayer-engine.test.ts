@@ -229,6 +229,7 @@ test("reads only methods the pinned engine can reproduce", () => {
     fajrAngle: 18,
     ishaAngle: 17,
     ishaIntervalMinutes: null,
+    ishaTwilightPortion: null,
     adjustments: { fajr: 0, sunrise: 0, dhuhr: 1, asr: 0, maghrib: 0, isha: 0 },
   });
   assert.equal(localPrayerMethod(catalog, "bare"), null);
@@ -457,7 +458,13 @@ type TimetableFixture = {
   tolerance_minutes: number;
   asr_method?: "standard" | "hanafi";
   high_latitude_rule?: string;
-  method: { code: string; fajr_angle: number; isha_angle: number; adjustments: Record<string, number> };
+  method: {
+    code: string;
+    fajr_angle: number;
+    isha_angle: number;
+    isha_twilight_portion?: number;
+    adjustments: Record<string, number>;
+  };
   cities: Array<{
     id: string;
     latitude: number;
@@ -499,6 +506,7 @@ for (const name of ["diyanet_2026", "dumk_2026", "dumrf_2026"]) {
               fajrAngle: fixture.method.fajr_angle,
               ishaAngle: fixture.method.isha_angle,
               ishaIntervalMinutes: null,
+              ishaTwilightPortion: fixture.method.isha_twilight_portion,
               adjustments: fixture.method.adjustments,
             },
             highLatitudeRule: fixture.high_latitude_rule ?? "middle_of_night",

@@ -318,6 +318,11 @@ class AdhanCompatibilityEngine:
             value.high_latitude_rule,
             value.method.isha_angle,
         )
+        if (
+            value.high_latitude_rule == HighLatitudeRule.TWILIGHT_ANGLE
+            and value.method.isha_twilight_portion is not None
+        ):
+            portion = value.method.isha_twilight_portion
         return sunset + timedelta(seconds=night_seconds * portion)
 
 

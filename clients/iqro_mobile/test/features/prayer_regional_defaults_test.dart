@@ -61,6 +61,8 @@ void main() {
                   fajrAngle: (method['fajr_angle']! as num).toDouble(),
                   ishaAngle: (method['isha_angle']! as num).toDouble(),
                   ishaIntervalMinutes: null,
+                  ishaTwilightPortion: (method['isha_twilight_portion'] as num?)
+                      ?.toDouble(),
                   adjustments: (method['adjustments']! as Map)
                       .cast<String, int>(),
                 ),
