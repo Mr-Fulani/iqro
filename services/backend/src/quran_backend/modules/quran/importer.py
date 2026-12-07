@@ -28,6 +28,7 @@ from quran_backend.modules.quran.region_audit import (
     QuranRegionAuditReport,
     audit_quran_regions,
 )
+from quran_backend.modules.quran.search_text import arabic_search_text, ayah_own_text
 
 DATASET_SCHEMA_FILES = {
     1: ("surahs.json", "ayahs.jsonl", "pages.jsonl", "juz.json"),
@@ -231,7 +232,9 @@ def _create_ayahs(
             surah=surah_by_number[row["surah"]],
             number=row["number"],
             text_uthmani=row["text_uthmani"],
-            text_search=row.get("text_search", ""),
+            text_search=arabic_search_text(
+                ayah_own_text(row["surah"], row["number"], row["text_uthmani"])
+            ),
             juz_number=row["juz"],
             hizb_number=row.get("hizb"),
             rub_el_hizb_number=row.get("rub_el_hizb"),

@@ -4154,4 +4154,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get rateAppHintIos => 'Отзыв в App Store';
+
+  @override
+  String get quranSearchTitle => 'Поиск по Корану';
+
+  @override
+  String get quranSearchHint => 'Слово из аята или перевода';
+
+  @override
+  String get quranSearchIntro =>
+      'Напишите слово по-арабски или на языке перевода — покажем аяты, где оно есть. Номер «2:255» или название суры сразу откроют нужное место.';
+
+  @override
+  String get quranSearchEmpty =>
+      'Ничего не найдено. Проверьте написание или попробуйте другое слово.';
+
+  @override
+  String quranSearchCount(int count) {
+    return 'Найдено аятов: $count';
+  }
+
+  @override
+  String get quranSearchMore => 'Показать ещё';
+
+  @override
+  String get quranSearchOffline =>
+      'Поиск работает через интернет. Проверьте соединение и повторите.';
 }

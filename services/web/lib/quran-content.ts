@@ -24,3 +24,11 @@ export function quranEditionPath(edition: string): string {
 export function quranAyahPath(edition: string, surah: number, ayah: number): string {
   return `${quranSurahPath(edition, surah)}/ayah/${ayah}`;
 }
+
+/** The translation a language reads and searches until the reader chooses another. */
+export const DEFAULT_TRANSLATION_BY_LOCALE: Record<string, number | null> = {
+  ar: null,
+  en: 20,
+  ru: 45,
+  tr: 77,
+};

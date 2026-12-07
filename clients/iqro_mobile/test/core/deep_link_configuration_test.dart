@@ -222,6 +222,9 @@ void main() {
       'quran?surah=36&ayah=12': '/reader/36?ayah=12',
       'quran?surah=36': '/reader/36',
       'quran': '/app?tab=1',
+      'quran/search': '/quran-search',
+      'quran/search?q=%D0%BC%D0%B8%D0%BB%D0%BE%D1%81%D1%82%D1%8C+%D0%B8':
+          '/quran-search?q=%D0%BC%D0%B8%D0%BB%D0%BE%D1%81%D1%82%D1%8C+%D0%B8',
       'quran/madani-hafs': '/app?tab=1',
       'quran/madani-hafs/surah/115': '/app?tab=1',
       'quran/madani-hafs/surah/2/ayah/999': '/reader/2',
@@ -247,6 +250,7 @@ void main() {
       '/reader/2?ayah=5',
       '/app?tab=1',
       '/mushaf?page=3',
+      '/quran-search?q=x',
       '/ru/dua/waking-up',
       '/fr/quran/madani-hafs/surah/1',
     ]) {

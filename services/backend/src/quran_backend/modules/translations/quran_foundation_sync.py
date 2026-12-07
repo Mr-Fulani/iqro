@@ -17,6 +17,7 @@ from quran_backend.modules.audio.quran_foundation import (
 )
 from quran_backend.modules.core.provider_text import provider_plain_text
 from quran_backend.modules.quran.models import Ayah, PublicationStatus
+from quran_backend.modules.quran.search_text import translation_search_text
 from quran_backend.modules.translations.models import (
     AyahTranslation,
     QuranFoundationTranslationSyncState,
@@ -351,7 +352,14 @@ def _replace_snapshot(
             published_at=current,
         )
         AyahTranslation.objects.bulk_create(
-            [AyahTranslation(edition_version=version, **row) for row in normalized],
+            [
+                AyahTranslation(
+                    edition_version=version,
+                    text_search=translation_search_text(row["text"]),
+                    **row,
+                )
+                for row in normalized
+            ],
             batch_size=500,
         )
     elif version.checksum_sha256 != checksum:

@@ -118,6 +118,7 @@ class AyahTranslation(BaseModel):
     surah_number = models.PositiveSmallIntegerField()
     ayah_number = models.PositiveSmallIntegerField()
     text = models.TextField()
+    text_search = models.TextField(blank=True, editable=False)
     source_text = models.TextField()
     foot_notes = models.JSONField(default=list)
 

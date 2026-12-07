@@ -80,13 +80,7 @@ import { useAuth } from "../lib/auth-context";
 import { contentShareText, shareTextOnly } from "../lib/content-share";
 import { useI18n } from "../lib/i18n-context";
 import type { PublishedQuranReaderPreview } from "../lib/public-content";
-import {
-  editionName as localizedEditionName,
-  quranAyahPath,
-  quranEditionPath,
-  quranSurahPath,
-  surahName as localizedSurahName,
-} from "../lib/quran-content";
+import { DEFAULT_TRANSLATION_BY_LOCALE, editionName as localizedEditionName, quranAyahPath, quranEditionPath, quranSurahPath, surahName as localizedSurahName } from "../lib/quran-content";
 import { localizedPath } from "../lib/routing";
 import { trackEvent } from "../lib/analytics";
 import { isTajweedMushaf, tajweedWordIndex, type TajweedSelection } from "../lib/tajweed";
@@ -156,12 +150,6 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-
 
 const TRANSLATION_PREFERENCE_KEY_PREFIX = "iqro_quran_translation_v2";
 const READER_PREFERENCE_KEY_PREFIX = "iqro_quran_reader_preference_v1";
-const DEFAULT_TRANSLATION_BY_LOCALE: Record<string, number | null> = {
-  ar: null,
-  en: 20,
-  ru: 45,
-  tr: 77,
-};
 const DEFAULT_TAFSIR_BY_LOCALE: Record<string, number | null> = {
   ar: 16,
   en: 169,
@@ -2169,6 +2157,14 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
               {t("quran.mushafView", { page: currentPage })}
             </button>
           </div>
+          {/* Beside the switch, not in it: the switch is two segments on a phone. */}
+          <IntentPrefetchLink
+            className="btn btn-secondary"
+            href={localizedPath(locale, "/quran/search")}
+            data-testid="quran-search-link"
+          >
+            {t("quranSearch.title")}
+          </IntentPrefetchLink>
         </div>
 
         {feedbackMessage && (

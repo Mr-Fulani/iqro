@@ -9,6 +9,7 @@ import { surahName } from "../lib/quran-content";
 import { readLocalReadingPosition } from "../lib/reading-position-storage";
 import { localizedPath } from "../lib/routing";
 import { useHydrated } from "../lib/use-hydrated";
+import { DuaSearchIcon } from "./DuaIcons";
 import { IntentPrefetchLink } from "./IntentPrefetchLink";
 import { SurahNameArt } from "./SurahNameArt";
 
@@ -99,6 +100,15 @@ export default function QuranTabPage({ edition, initialSurahs }: { edition: stri
         <h1>{t("nav.quran")}</h1>
         <p>{t("surahs.subtitle")}</p>
       </header>
+
+      <IntentPrefetchLink
+        href={localizedPath(locale, "/quran/search")}
+        className="dua-search surahs-search"
+        data-testid="surahs-search"
+      >
+        <DuaSearchIcon />
+        <span>{t("quranSearch.hint")}</span>
+      </IntentPrefetchLink>
 
       <div className="surahs-view" role="group" aria-label={`${t("surahs.textMode")} / ${t("surahs.mushafMode")}`}>
         {(["text", "mushaf"] as const).map((item) => (

@@ -1237,5 +1237,13 @@
   "socialUnavailable": "تعذّر تحميل القائمة. تحقق من الإنترنت.",
   "rateApp": "قيّم IQRO",
   "rateAppHintAndroid": "مراجعة على Google Play",
-  "rateAppHintIos": "مراجعة على App Store"
+  "rateAppHintIos": "مراجعة على App Store",
+  "quranSearchTitle": "البحث في القرآن",
+  "quranSearchHint": "كلمة من آية أو من ترجمتها",
+  "quranSearchIntro": "اكتب كلمة بالعربية لتظهر الآيات التي وردت فيها. رقم مثل «2:255» أو اسم السورة يفتح الموضع مباشرة.",
+  "quranSearchEmpty": "لا توجد نتائج. تحقق من الكتابة أو جرّب كلمة أخرى.",
+  "quranSearchCount": "عدد الآيات: {count}",
+  "quranSearchMore": "عرض المزيد",
+  "quranSearchOffline": "البحث يحتاج إلى الإنترنت. تحقق من الاتصال وأعد المحاولة.",
+  "@quranSearchCount": {"placeholders": {"count": {"type": "int"}}}
 }

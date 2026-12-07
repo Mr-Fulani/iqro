@@ -106,6 +106,9 @@ ignore = [
 "**/migrations/*.py" = ["E501", "I001", "RUF012"]
 "**/models.py" = ["RUF012"]
 "**/modules/*/api.py" = ["RUF012"]
+# The look-alike letters are what these files are about.
+"**/quran/search_text.py" = ["RUF001"]
+"tests/test_quran_search.py" = ["RUF001"]
 "**/settings/test.py" = ["S105"]
 "tests/**/*.py" = ["ARG001", "PLR2004", "S105", "S106"]
 

@@ -4130,4 +4130,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rateAppHintIos => 'A review on the App Store';
+
+  @override
+  String get quranSearchTitle => 'Search the Quran';
+
+  @override
+  String get quranSearchHint => 'A word from an ayah or its translation';
+
+  @override
+  String get quranSearchIntro =>
+      'Type a word in Arabic or in the language of your translation to see the ayahs that have it. A number like “2:255” or the name of a surah opens the place at once.';
+
+  @override
+  String get quranSearchEmpty =>
+      'Nothing found. Check the spelling or try another word.';
+
+  @override
+  String quranSearchCount(int count) {
+    return 'Ayahs found: $count';
+  }
+
+  @override
+  String get quranSearchMore => 'Show more';
+
+  @override
+  String get quranSearchOffline =>
+      'Search needs the internet. Check the connection and try again.';
 }

@@ -58,6 +58,7 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {  # noqa: F405
     "referral_redirect": "10000/minute",
     "prayer_calculate": "10000/minute",
     "dua_search": "10000/minute",
+    "quran_search": "10000/minute",
     "prayer_city_search": "10000/minute",
     "prayer_profile_mutation": "10000/minute",
     "reading_mutation": "10000/minute",

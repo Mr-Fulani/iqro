@@ -64,7 +64,7 @@ Aggregate checksum — SHA-256 строки `filename:file_sha256\n`, сформ
 Каждая строка `ayahs.jsonl`:
 
 ```json
-{"surah": 1, "number": 1, "text_uthmani": "...", "text_search": "...", "juz": 1, "hizb": 1, "rub_el_hizb": 1}
+{"surah": 1, "number": 1, "text_uthmani": "...", "juz": 1, "hizb": 1, "rub_el_hizb": 1}
 ```
 
 Каждая строка `pages.jsonl`:

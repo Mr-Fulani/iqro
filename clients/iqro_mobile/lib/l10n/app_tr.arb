@@ -1237,5 +1237,13 @@
   "socialUnavailable": "Liste yüklenemedi. İnterneti kontrol edin.",
   "rateApp": "IQRO'yu değerlendir",
   "rateAppHintAndroid": "Google Play'de yorum",
-  "rateAppHintIos": "App Store'da yorum"
+  "rateAppHintIos": "App Store'da yorum",
+  "quranSearchTitle": "Kur’an’da ara",
+  "quranSearchHint": "Ayetten veya mealden bir kelime",
+  "quranSearchIntro": "Arapça veya meal dilinde bir kelime yazın; geçtiği ayetleri gösterelim. “2:255” gibi bir numara veya sure adı doğrudan o yeri açar.",
+  "quranSearchEmpty": "Sonuç bulunamadı. Yazımı kontrol edin veya başka bir kelime deneyin.",
+  "quranSearchCount": "Bulunan ayet: {count}",
+  "quranSearchMore": "Daha fazla göster",
+  "quranSearchOffline": "Arama internet gerektirir. Bağlantıyı kontrol edip yeniden deneyin.",
+  "@quranSearchCount": {"placeholders": {"count": {"type": "int"}}}
 }

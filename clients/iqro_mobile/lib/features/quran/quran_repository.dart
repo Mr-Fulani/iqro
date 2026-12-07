@@ -18,6 +18,7 @@ import '../../core/storage/local_database.dart';
 import '../../core/storage/offline_package_paths.dart';
 import '../../core/utils/json_helpers.dart';
 import 'quran_models.dart';
+import 'quran_search.dart';
 import 'mushaf_edition.dart';
 
 typedef MushafDigestReader = Future<String> Function(File file);
@@ -408,6 +409,29 @@ class QuranRepository {
       if (cached != null) return _parseTranslationEditions(cached.value);
       rethrow;
     }
+  }
+
+  /// Ayahs that hold the words of [query]: Arabic letters search the Quran's
+  /// text, anything else the translation. Asked of the server each time.
+  Future<QuranSearchPage> search(
+    String query, {
+    required String language,
+    int? translationSourceId,
+    int page = 1,
+  }) async {
+    final payload = await _api.get(
+      '/quran/editions/$edition/search',
+      query: <String, Object?>{
+        'q': query,
+        'language': language,
+        'translation': ?translationSourceId,
+        'page': page,
+      },
+      public: true,
+    );
+    return QuranSearchPage.fromJson(
+      Map<String, Object?>.from(payload as Map? ?? const <String, Object?>{}),
+    );
   }
 
   Future<List<QuranAyahTranslation>> translations({

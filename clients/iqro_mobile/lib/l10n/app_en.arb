@@ -1410,5 +1410,13 @@
   "socialUnavailable": "The list could not be loaded. Check the internet.",
   "rateApp": "Rate IQRO",
   "rateAppHintAndroid": "A review on Google Play",
-  "rateAppHintIos": "A review on the App Store"
+  "rateAppHintIos": "A review on the App Store",
+  "quranSearchTitle": "Search the Quran",
+  "quranSearchHint": "A word from an ayah or its translation",
+  "quranSearchIntro": "Type a word in Arabic or in the language of your translation to see the ayahs that have it. A number like “2:255” or the name of a surah opens the place at once.",
+  "quranSearchEmpty": "Nothing found. Check the spelling or try another word.",
+  "quranSearchCount": "Ayahs found: {count}",
+  "quranSearchMore": "Show more",
+  "quranSearchOffline": "Search needs the internet. Check the connection and try again.",
+  "@quranSearchCount": {"placeholders": {"count": {"type": "int"}}}
 }
