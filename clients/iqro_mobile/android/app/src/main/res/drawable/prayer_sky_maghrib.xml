@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Maghrib until Isha: the sunset. Colours: the sky of Home (lib/features/home/home_sky_card.dart). -->
+<!-- The sky from Maghrib until Isha: sunset. The tile stretches this layer to its
+     height; the sun or the moon (prayer_sun_*.xml) and the ground (prayer_hills_*.xml)
+     lie over it. Colours: the sky of Home (lib/features/home/home_sky_card.dart). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="90dp" android:height="140dp" android:viewportWidth="90" android:viewportHeight="140">
     <group>
         <clip-path android:pathData="M23,0 H67 Q90,0 90,23 V117 Q90,140 67,140 H23 Q0,140 0,117 V23 Q0,0 23,0 Z" />
@@ -19,9 +21,5 @@
         <path android:fillColor="#FFFFFF" android:fillAlpha="0.15" android:pathData="M12,51.1 A0.9,0.9 0,1 0,12 52.9 A0.9,0.9 0,1 0,12 51.1" />
         <path android:fillColor="#FFFFFF" android:fillAlpha="0.15" android:pathData="M52,27.2 A0.8,0.8 0,1 0,52 28.8 A0.8,0.8 0,1 0,52 27.2" />
         <path android:fillColor="#FFFFFF" android:fillAlpha="0.15" android:pathData="M26,35.2 A0.8,0.8 0,1 0,26 36.8 A0.8,0.8 0,1 0,26 35.2" />
-        <path android:fillColor="#FFD9A0" android:fillAlpha="0.28" android:pathData="M45,77.0 A29.0,29.0 0,1 0,45 135.0 A29.0,29.0 0,1 0,45 77.0" />
-        <path android:fillColor="#F58A4B" android:pathData="M45,86 A20,20 0,1 0,45 126 A20,20 0,1 0,45 86" />
-        <path android:fillColor="#301022" android:fillAlpha="0.45" android:pathData="M-10,112 Q14,126 42,104 Q69,82 103,88 L103,145 L-10,145 Z" />
-        <path android:fillColor="#301022" android:fillAlpha="0.8" android:pathData="M-10,100 Q21,88 53,116 Q71,132 103,112 L103,145 L-10,145 Z" />
     </group>
 </vector>

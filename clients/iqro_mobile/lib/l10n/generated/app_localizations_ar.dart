@@ -1106,7 +1106,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerWidgetHint =>
-      'الصلاة القادمة والأوقات الخمسة على الشاشة الرئيسية، حتى بدون إنترنت';
+      'الصلاة الحالية والوقت المتبقي حتى التالية ومواقيت اليوم على الشاشة الرئيسية، حتى بدون إنترنت';
 
   @override
   String get homeWidgets => 'أدوات الشاشة الرئيسية';

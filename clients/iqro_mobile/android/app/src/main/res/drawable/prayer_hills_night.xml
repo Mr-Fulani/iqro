@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ground of the prayer widget's tile, over the sun: it rises and sets behind these hills. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="90dp" android:height="140dp" android:viewportWidth="90" android:viewportHeight="140">
+    <group>
+        <clip-path android:pathData="M23,0 H67 Q90,0 90,23 V117 Q90,140 67,140 H23 Q0,140 0,117 V23 Q0,0 23,0 Z" />
+        <path android:fillColor="#000000" android:fillAlpha="0.3" android:pathData="M-10,112 Q14,126 42,104 Q69,82 103,88 L103,145 L-10,145 Z" />
+        <path android:fillColor="#000000" android:fillAlpha="0.5" android:pathData="M-10,100 Q21,88 53,116 Q71,132 103,112 L103,145 L-10,145 Z" />
+    </group>
+</vector>

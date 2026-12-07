@@ -629,6 +629,8 @@ location/метода/поправок/языка и при запуске ил�
 Dart/Swift/Kotlin и устанавливает нативные представления из `home_widget/native/`.
 Прямой запуск генератора пакета перезапишет эти представления. Android-разметка и фоны
 находятся в `android/app/src/main/res/layout/prayer_times_widget.xml` и `res/drawable/prayer_*.xml`.
+Плитка Android собрана из слоёв: небо (`prayer_sky_*`, тянется по высоте), солнце или луна
+(`prayer_sun_*`, квадрат по ширине плитки — круг остаётся кругом) и земля (`prayer_hills_*`).
 Swift-шаблон находится в `home_widget/native/prayer_times_view.swift`.
 
 Виджет «План чтения» — тёмная карточка: дневная цель, оставшееся количество

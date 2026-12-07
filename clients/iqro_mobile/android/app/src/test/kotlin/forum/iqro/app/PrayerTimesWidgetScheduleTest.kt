@@ -55,6 +55,11 @@ class PrayerTimesWidgetScheduleTest {
         assertEquals(R.drawable.prayer_sky_asr, sky("asr").drawable)
         assertEquals(R.drawable.prayer_sky_maghrib, sky("maghrib").drawable)
         assertEquals(R.drawable.prayer_sky_isha, sky("isha").drawable)
+        // The sun rises and sets at the bottom of the tile, stands at the top
+        // at Dhuhr; the moon takes the top at night.
+        assertEquals(listOf(2, 2, 0, 1, 2, 0),
+            listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha").map { sky(it).sunSlot })
+        assertEquals(R.drawable.prayer_sun_isha, sky("isha").sun)
         assertEquals(sky("isha"), sky("night"))
         assertEquals(sky("dhuhr"), sky("day"))
         assertEquals(sky("dhuhr"), sky(null))

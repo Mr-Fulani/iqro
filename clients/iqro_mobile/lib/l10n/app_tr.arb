@@ -343,7 +343,7 @@
   "previousMonth": "Önceki ay",
   "nextMonth": "Sonraki ay",
   "prayerWidget": "Namaz vakitleri widget'ı",
-  "prayerWidgetHint": "Sıradaki namaz ve beş vakit ana ekranınızda, internet olmadan da görünür",
+  "prayerWidgetHint": "Şimdiki vakit, sonrakine kalan süre ve günün vakitleri ana ekranınızda, internet olmadan da görünür",
   "homeWidgets": "Ana ekran widget'ları",
   "planWidget": "Okuma planı widget'ı",
   "planWidgetHint": "Günlük hedef, hurma ağacı ve namaz sonrası okuma",

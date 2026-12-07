@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dhuhr: the sun overhead, at the top of the tile. A square the tile fits to its width, so the disc stays round. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="90dp" android:height="90dp" android:viewportWidth="90" android:viewportHeight="90">
+    <path android:fillColor="#FFF3C4" android:fillAlpha="0.28" android:pathData="M45,5.399999999999999 A24.6,24.6 0,1 0,45 54.6 A24.6,24.6 0,1 0,45 5.399999999999999" />
+    <path android:fillColor="#FFD45A" android:pathData="M45,13 A17,17 0,1 0,45 47 A17,17 0,1 0,45 13" />
+</vector>

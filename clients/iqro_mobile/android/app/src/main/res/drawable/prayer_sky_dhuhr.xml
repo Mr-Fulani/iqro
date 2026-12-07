@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dhuhr: the day sky, the sun overhead. Colours: the sky of Home (lib/features/home/home_sky_card.dart). -->
+<!-- The sky of Dhuhr: day. The tile stretches this layer to its
+     height; the sun or the moon (prayer_sun_*.xml) and the ground (prayer_hills_*.xml)
+     lie over it. Colours: the sky of Home (lib/features/home/home_sky_card.dart). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="90dp" android:height="140dp" android:viewportWidth="90" android:viewportHeight="140">
     <group>
         <clip-path android:pathData="M23,0 H67 Q90,0 90,23 V117 Q90,140 67,140 H23 Q0,140 0,117 V23 Q0,0 23,0 Z" />
@@ -12,9 +14,5 @@
                 </gradient>
             </aapt:attr>
         </path>
-        <path android:fillColor="#FFF3C4" android:fillAlpha="0.28" android:pathData="M45,9.350000000000001 A24.65,24.65 0,1 0,45 58.65 A24.65,24.65 0,1 0,45 9.350000000000001" />
-        <path android:fillColor="#FFD45A" android:pathData="M45,17 A17,17 0,1 0,45 51 A17,17 0,1 0,45 17" />
-        <path android:fillColor="#FFFFFF" android:fillAlpha="0.45" android:pathData="M-10,112 Q14,126 42,104 Q69,82 103,88 L103,145 L-10,145 Z" />
-        <path android:fillColor="#FFFFFF" android:fillAlpha="0.7" android:pathData="M-10,100 Q21,88 53,116 Q71,132 103,112 L103,145 L-10,145 Z" />
     </group>
 </vector>

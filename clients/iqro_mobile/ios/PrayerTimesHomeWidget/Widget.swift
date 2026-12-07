@@ -70,7 +70,8 @@ struct PrayerTimesHomeWidgetEntryView: View {
     GeometryReader { geometry in
       let gap: CGFloat = geometry.size.width < 310 ? 7 : 9
       let clockWidth = geometry.size.width * 0.255
-      let scheduleWidth = geometry.size.width * 0.41
+      // A narrow widget (iPhone SE) gives the timetable a little more of its width.
+      let scheduleWidth = geometry.size.width * (geometry.size.width < 310 ? 0.435 : 0.41)
       if target == nil {
         VStack(alignment: .leading, spacing: 10) {
           Image(systemName: "sun.max.fill").font(.system(size: 25))
@@ -184,7 +185,7 @@ struct PrayerTimesHomeWidgetEntryView: View {
         .environment(\.layoutDirection, .leftToRight)
     }
     .foregroundColor(sunrise && !current ? palette.muted : palette.text)
-    .padding(.horizontal, 7)
+    .padding(.horizontal, 6)
     .frame(maxHeight: .infinity)
     .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
       .fill(current ? palette.accent : Color.clear))

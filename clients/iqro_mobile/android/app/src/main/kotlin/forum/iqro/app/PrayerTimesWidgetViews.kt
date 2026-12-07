@@ -12,8 +12,13 @@ import androidx.compose.ui.unit.DpSize
 
 /** Uses the host's Chronometer so countdown ticks don't wake the Flutter app. */
 internal object PrayerTimesWidgetViews {
-    /** The tile's sky and the colour of the digits on it. */
-    internal data class Sky(val drawable: Int, val ink: Int)
+    /**
+     * The tile's picture: the sky, the sun or the moon in one of three places
+     * ([sunSlot]: 0 top, 1 middle, 2 bottom), the ground, and the colour of
+     * the digits over it.
+     */
+    internal data class Sky(
+        val drawable: Int, val sun: Int, val sunSlot: Int, val hills: Int, val ink: Int)
 
     private const val INK_ON_DARK_SKY = 0xFFFFFFFF.toInt()
     private const val INK_ON_DAY_SKY = 0xFF08293A.toInt()
@@ -23,12 +28,18 @@ internal object PrayerTimesWidgetViews {
      * stored by the earlier design, which had those two pictures only.
      */
     internal fun sky(period: String?): Sky = when (period) {
-        "fajr" -> Sky(R.drawable.prayer_sky_fajr, INK_ON_DARK_SKY)
-        "sunrise" -> Sky(R.drawable.prayer_sky_sunrise, INK_ON_DAY_SKY)
-        "asr" -> Sky(R.drawable.prayer_sky_asr, INK_ON_DAY_SKY)
-        "maghrib" -> Sky(R.drawable.prayer_sky_maghrib, INK_ON_DARK_SKY)
-        "isha", "night" -> Sky(R.drawable.prayer_sky_isha, INK_ON_DARK_SKY)
-        else -> Sky(R.drawable.prayer_sky_dhuhr, INK_ON_DAY_SKY)
+        "fajr" -> Sky(R.drawable.prayer_sky_fajr, R.drawable.prayer_sun_fajr, 2,
+            R.drawable.prayer_hills_dawn, INK_ON_DARK_SKY)
+        "sunrise" -> Sky(R.drawable.prayer_sky_sunrise, R.drawable.prayer_sun_sunrise, 2,
+            R.drawable.prayer_hills_day, INK_ON_DAY_SKY)
+        "asr" -> Sky(R.drawable.prayer_sky_asr, R.drawable.prayer_sun_asr, 1,
+            R.drawable.prayer_hills_day, INK_ON_DAY_SKY)
+        "maghrib" -> Sky(R.drawable.prayer_sky_maghrib, R.drawable.prayer_sun_maghrib, 2,
+            R.drawable.prayer_hills_sunset, INK_ON_DARK_SKY)
+        "isha", "night" -> Sky(R.drawable.prayer_sky_isha, R.drawable.prayer_sun_isha, 0,
+            R.drawable.prayer_hills_night, INK_ON_DARK_SKY)
+        else -> Sky(R.drawable.prayer_sky_dhuhr, R.drawable.prayer_sun_dhuhr, 0,
+            R.drawable.prayer_hills_day, INK_ON_DAY_SKY)
     }
 
     private val codes = listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")
@@ -60,6 +71,12 @@ internal object PrayerTimesWidgetViews {
         }
         val sky = sky(data.period)
         views.setInt(R.id.prayer_clock, "setBackgroundResource", sky.drawable)
+        listOf(R.id.prayer_sun_top, R.id.prayer_sun_middle, R.id.prayer_sun_bottom)
+            .forEachIndexed { slot, id ->
+                views.setViewVisibility(id, if (slot == sky.sunSlot) View.VISIBLE else View.GONE)
+                if (slot == sky.sunSlot) views.setImageViewResource(id, sky.sun)
+            }
+        views.setImageViewResource(R.id.prayer_hills, sky.hills)
         views.setTextViewText(R.id.next_hour, data.nextHour ?: "—")
         views.setTextViewText(R.id.next_minute, data.nextMinute ?: "—")
         views.setTextColor(R.id.next_hour, sky.ink)
