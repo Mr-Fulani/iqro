@@ -993,6 +993,44 @@ const server = createServer(async (request, response) => {
   if (path === "/api/v1/site/social-profiles") return sendJson(response, 200, socialProfiles);
   if (path === "/api/v1/player-backgrounds") return sendJson(response, 200, playerBackgrounds);
   if (path === "/api/v1/quran/editions/madani-hafs") return sendJson(response, 200, edition);
+  if (path === "/api/v1/quran/editions/madani-hafs/search") {
+    // e2e/quran-search.spec.ts: «الله» and «милость» find two ayahs on two pages.
+    const query = url.searchParams.get("q") ?? "";
+    const arabic = query.includes("الله");
+    if (query === "сбой") return sendJson(response, 503, { detail: "Unavailable" });
+    const found = arabic || query.toLowerCase().startsWith("милос");
+    const second = url.searchParams.get("page") === "2";
+    const result = second
+      ? {
+          verse_key: "1:3",
+          surah_number: 1,
+          ayah_number: 3,
+          page: 1,
+          text_uthmani: "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+          arabic_highlights: [],
+          translation: "Милостивому, Милосердному,",
+          translation_highlights: arabic ? [] : [[0, 11], [13, 25]],
+        }
+      : {
+          verse_key: "1:1",
+          surah_number: 1,
+          ayah_number: 1,
+          page: 1,
+          text_uthmani: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+          arabic_highlights: arabic ? [[7, 14]] : [],
+          translation: language === "ar" ? null : "Во имя Аллаха, Милостивого, Милосердного!",
+          translation_highlights: arabic ? [] : [[15, 26], [28, 40]],
+        };
+    return sendJson(response, 200, {
+      mode: arabic ? "arabic" : "translation",
+      count: found ? 2 : 0,
+      page: second ? 2 : 1,
+      page_size: 1,
+      has_next: found && !second,
+      translation: language === "ar" ? null : { source_id: 45, name: "Elmir Kuliev", language_code: "ru" },
+      results: found ? [result] : [],
+    });
+  }
   if (path === "/api/v1/quran/editions/madani-hafs/surahs") return sendJson(response, 200, [surah]);
   if (path === "/api/v1/quran/editions/madani-hafs/surahs/1") return sendJson(response, 200, surah);
   if (path === "/api/v1/quran/editions/madani-hafs/surahs/1/ayahs") return sendJson(response, 200, ayahs);

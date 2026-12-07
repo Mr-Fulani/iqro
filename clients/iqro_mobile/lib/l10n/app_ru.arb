@@ -158,7 +158,7 @@
   "guestSyncHint": "Войдите, чтобы продолжить на другом устройстве",
   "quranSubtitle": "Мадинский Мусхаф · Хафс",
   "alFatiha": "Аль-Фатиха",
-  "textMode": "Тафсир",
+  "textMode": "Текст",
   "mushafMode": "Мусхаф",
   "mushafNightOn": "Ночной режим",
   "mushafNightOff": "Светлая страница",
@@ -214,8 +214,6 @@
   "loadOnDemand": "Загружать по запросу",
   "translationUnavailable": "Для этого языка пока не подключён одобренный перевод.",
   "tafsirUnavailable": "Тафсир появится после выбора одобренной редакции.",
-  "tafsirShowAll": "Читать полностью",
-  "tafsirCollapse": "Свернуть",
   "tafsirRangeTitle": "Тафсир аятов {from}–{to}",
   "tafsirSharedNote": "Тафсир аятов {from}–{to} — см. аят {ayah}",
   "bookmarkAdded": "Добавлено в избранное",
@@ -1241,5 +1239,13 @@
   "socialUnavailable": "Не удалось загрузить список. Проверьте интернет.",
   "rateApp": "Оценить IQRO",
   "rateAppHintAndroid": "Отзыв в Google Play",
-  "rateAppHintIos": "Отзыв в App Store"
+  "rateAppHintIos": "Отзыв в App Store",
+  "quranSearchTitle": "Поиск по Корану",
+  "quranSearchHint": "Слово из аята или перевода",
+  "quranSearchIntro": "Напишите слово по-арабски или на языке перевода — покажем аяты, где оно есть. Номер «2:255» или название суры сразу откроют нужное место.",
+  "quranSearchEmpty": "Ничего не найдено. Проверьте написание или попробуйте другое слово.",
+  "quranSearchCount": "Найдено аятов: {count}",
+  "quranSearchMore": "Показать ещё",
+  "quranSearchOffline": "Поиск работает через интернет. Проверьте соединение и повторите.",
+  "@quranSearchCount": {"placeholders": {"count": {"type": "int"}}}
 }

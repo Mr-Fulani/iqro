@@ -140,7 +140,7 @@ class _MushafAyahExcerptState extends ConsumerState<MushafAyahExcerpt> {
       MushafAyahText(text: widget.ayah.displayText),
       const SizedBox(height: 4),
       Text(
-        context.l10n.readerPlainText,
+        context.l10n.textMode,
         style: Theme.of(context).textTheme.labelSmall,
       ),
     ],

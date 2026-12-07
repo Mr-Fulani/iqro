@@ -26,6 +26,7 @@ import '../features/prayer/prayer_screen.dart';
 import '../features/prayer/prayer_calendar_screen.dart';
 import '../features/quran/mushaf_screen.dart';
 import '../features/quran/next_surah.dart';
+import '../features/quran/quran_search_screen.dart';
 import '../features/quran/reader_page_turn.dart';
 import '../features/quran/reader_screen.dart';
 import '../features/reminders/reminders_screen.dart';
@@ -89,8 +90,9 @@ String? normalizeLocalizedCoursesDeepLink(Uri uri) {
 
 /// Web Quran addresses open the reader: `/{locale}/quran/{mushaf}/surah/{n}`
 /// (and its `/ayah/{k}`) or the site reader's `/{locale}/quran?surah=n&ayah=k`
-/// open surah n at ayah k; the other Quran pages open the Quran tab. The
-/// locale may be left out, as in the site's own redirects.
+/// open surah n at ayah k; `/{locale}/quran/search?q=…` opens the search with
+/// that query; the other Quran pages open the Quran tab. The locale may be
+/// left out, as in the site's own redirects.
 String? normalizeLocalizedQuranDeepLink(Uri uri) {
   var segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
   if (segments.isNotEmpty &&
@@ -106,6 +108,12 @@ String? normalizeLocalizedQuranDeepLink(Uri uri) {
   String reader(int surah, int? ayah) => ayah == null || ayah <= 1
       ? '/reader/$surah'
       : '/reader/$surah?ayah=$ayah';
+  if (segments.length == 2 && segments[1] == 'search') {
+    final query = uri.queryParameters['q']?.trim() ?? '';
+    return query.isEmpty
+        ? '/quran-search'
+        : '/quran-search?q=${Uri.encodeQueryComponent(query)}';
+  }
   if (segments.length >= 4 && segments[2] == 'surah') {
     final surah = number(segments[3], 114);
     if (surah == null) return '/app?tab=1';
@@ -190,6 +198,17 @@ GoRouter createRouter({required bool onboardingComplete}) {
             child: child,
           );
         },
+      ),
+      GoRoute(
+        path: '/quran-search',
+        builder: (context, state) => AudioNavigationBoundary(
+          section: AudioNavigationSection.quran,
+          child: QuranSearchScreen(
+            // Another link is another search, not the one already typed.
+            key: ValueKey<String>(state.uri.queryParameters['q'] ?? ''),
+            initialQuery: state.uri.queryParameters['q'] ?? '',
+          ),
+        ),
       ),
       GoRoute(
         path: '/mushaf',

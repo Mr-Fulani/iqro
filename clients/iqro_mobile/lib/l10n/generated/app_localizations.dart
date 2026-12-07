@@ -1023,7 +1023,7 @@ abstract class AppLocalizations {
   /// No description provided for @textMode.
   ///
   /// In en, this message translates to:
-  /// **'Tafsir'**
+  /// **'Text'**
   String get textMode;
 
   /// No description provided for @mushafMode.
@@ -1355,18 +1355,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tafsir is available only after an approved edition is selected.'**
   String get tafsirUnavailable;
-
-  /// No description provided for @tafsirShowAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Read in full'**
-  String get tafsirShowAll;
-
-  /// No description provided for @tafsirCollapse.
-  ///
-  /// In en, this message translates to:
-  /// **'Collapse'**
-  String get tafsirCollapse;
 
   /// No description provided for @tafsirRangeTitle.
   ///
@@ -7199,6 +7187,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A review on the App Store'**
   String get rateAppHintIos;
+
+  /// No description provided for @quranSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the Quran'**
+  String get quranSearchTitle;
+
+  /// No description provided for @quranSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A word from an ayah or its translation'**
+  String get quranSearchHint;
+
+  /// No description provided for @quranSearchIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a word in Arabic or in the language of your translation to see the ayahs that have it. A number like “2:255” or the name of a surah opens the place at once.'**
+  String get quranSearchIntro;
+
+  /// No description provided for @quranSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found. Check the spelling or try another word.'**
+  String get quranSearchEmpty;
+
+  /// No description provided for @quranSearchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs found: {count}'**
+  String quranSearchCount(int count);
+
+  /// No description provided for @quranSearchMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get quranSearchMore;
+
+  /// No description provided for @quranSearchOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Search needs the internet. Check the connection and try again.'**
+  String get quranSearchOffline;
 }
 
 class _AppLocalizationsDelegate

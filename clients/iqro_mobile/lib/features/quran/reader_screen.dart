@@ -78,7 +78,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   late final _nextPull = NextSurahPull(onNext: _openNextSurah);
   var _leaving = false;
   var _showTranslation = true;
-  var _showTafsir = true;
+  var _showTafsir = false;
   var _selectedAyah = 1;
   var _contentInitialized = false;
   var _contentLoading = false;
@@ -115,7 +115,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     _words = WordRangeController(ref)..addListener(_onWords);
     wordRangePulling.addListener(_onWords);
     _selectedAyah = widget.initialAyah;
-    _showTafsir = ref.read(appPreferencesProvider).readerShowTafsir;
     _rubMark.addListener(_onRubMark);
     _initialAccountScope = ref.read(localDatabaseProvider).accountScope.current;
     _accountKey = _initialAccountScope == null
@@ -1200,11 +1199,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               .firstOrNull
               ?.sourceId ??
           translations.firstOrNull?.sourceId;
-      _tafsirSourceId ??= initialTafsirSource(
-        tafsirs,
-        locale: locale,
-        preferred: preferences.preferredTafsirSourceId,
-      );
+      _tafsirSourceId ??=
+          tafsirs
+              .where(
+                (item) => item.sourceId == preferences.preferredTafsirSourceId,
+              )
+              .firstOrNull
+              ?.sourceId ??
+          tafsirs.firstOrNull?.sourceId;
       if (!mounted) return;
       setState(() {
         _translationEditions = translations;
@@ -1467,17 +1469,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                             ?.name ??
                         context.l10n.tafsirUnavailable,
                   ),
-                  value: _showTafsir && _tafsirEditions.isNotEmpty,
+                  value: _showTafsir,
                   onChanged: _tafsirEditions.isEmpty
                       ? null
                       : (value) {
                           setState(() => _showTafsir = value);
                           setSheetState(() {});
-                          unawaited(
-                            ref
-                                .read(appPreferencesProvider.notifier)
-                                .setReaderShowTafsir(value),
-                          );
                         },
                 ),
                 if (_tafsirEditions.length > 1 && _showTafsir)
@@ -1851,16 +1848,14 @@ class ReaderAyahCard extends StatelessWidget {
                     ? null
                     : () => onOpenTafsirGroup!(tafsirGroupStart!),
               ),
-            ] else if (showTafsir &&
-                tafsir?.text.trim().isNotEmpty == true) ...<Widget>[
-              // No tafsir in the app's language, or none without the
-              // network: the card stays as it is without one.
+            ] else if (showTafsir) ...<Widget>[
               const SizedBox(height: 14),
               _ReaderContentBlock(
-                key: ValueKey('reader-tafsir-${ayah.number}'),
                 icon: Icons.auto_stories_outlined,
                 title: _tafsirTitle(context),
-                text: tafsir!.text.trim(),
+                text: tafsir?.text,
+                loading: contentLoading,
+                unavailable: context.l10n.tafsirUnavailable,
               ),
             ],
             const SizedBox(height: 16),
@@ -2027,89 +2022,54 @@ class _TafsirGroupNote extends StatelessWidget {
   }
 }
 
-/// The tafsir under an ayah. A long one opens with its first lines, so the
-/// next ayah stays near; the button below opens the rest.
-class _ReaderContentBlock extends StatefulWidget {
+class _ReaderContentBlock extends StatelessWidget {
   const _ReaderContentBlock({
     required this.icon,
     required this.title,
     required this.text,
-    super.key,
+    required this.loading,
+    required this.unavailable,
   });
 
   final IconData icon;
   final String title;
-  final String text;
-
-  @override
-  State<_ReaderContentBlock> createState() => _ReaderContentBlockState();
-}
-
-class _ReaderContentBlockState extends State<_ReaderContentBlock> {
-  /// Lines of a long tafsir shown before the reader asks for all of it.
-  static const _collapsedLines = 6;
-
-  var _expanded = false;
+  final String? text;
+  final bool loading;
+  final String unavailable;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodyMedium?.copyWith(height: 1.5);
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final painter = TextPainter(
-            text: TextSpan(text: widget.text, style: style),
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-            maxLines: _collapsedLines,
-          )..layout(maxWidth: constraints.maxWidth);
-          final long = painter.didExceedMaxLines;
-          painter.dispose();
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  IqroIcon(widget.icon, size: 18),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 9),
-              Text(
-                widget.text,
-                style: style,
-                maxLines: long && !_expanded ? _collapsedLines : null,
-                overflow: long && !_expanded ? TextOverflow.ellipsis : null,
-              ),
-              if (long)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    onPressed: () => setState(() => _expanded = !_expanded),
-                    child: Text(
-                      _expanded
-                          ? context.l10n.tafsirCollapse
-                          : context.l10n.tafsirShowAll,
-                    ),
-                  ),
-                )
-              else
-                const SizedBox(height: 8),
+              IqroIcon(icon, size: 18),
+              const SizedBox(width: 8),
+              Text(title, style: Theme.of(context).textTheme.titleSmall),
+              if (loading) ...<Widget>[
+                const Spacer(),
+                const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ],
             ],
-          );
-        },
+          ),
+          const SizedBox(height: 9),
+          Text(
+            text?.isNotEmpty == true ? text! : unavailable,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(height: 1.5),
+          ),
+        ],
       ),
     );
   }

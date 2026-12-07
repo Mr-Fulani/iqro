@@ -66,7 +66,7 @@ void main() {
     await _tapAyah(tester, .35);
     expect(find.byIcon(Icons.more_horiz), findsNothing);
     expect(find.byKey(const ValueKey('mushaf-open-text')), findsOneWidget);
-    expect(find.byTooltip('Тафсир'), findsOneWidget);
+    expect(find.byTooltip('Текст'), findsOneWidget);
     await _openAyahMenu(tester);
     for (final key in <String>[
       'mushaf-zoom',

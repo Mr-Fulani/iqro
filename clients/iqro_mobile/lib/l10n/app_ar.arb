@@ -158,7 +158,7 @@
   "guestSyncHint": "سجّل الدخول للمتابعة على جهاز آخر",
   "quranSubtitle": "مصحف المدينة · حفص",
   "alFatiha": "الفاتحة",
-  "textMode": "التفسير",
+  "textMode": "النص",
   "mushafMode": "المصحف",
   "mushafNightOn": "الوضع الليلي",
   "mushafNightOff": "الصفحة الفاتحة",
@@ -214,8 +214,6 @@
   "loadOnDemand": "التحميل عند الطلب",
   "translationUnavailable": "لا توجد ترجمة معتمدة متصلة لهذه اللغة بعد.",
   "tafsirUnavailable": "يتاح التفسير بعد اختيار نسخة معتمدة.",
-  "tafsirShowAll": "قراءة الكل",
-  "tafsirCollapse": "طيّ",
   "tafsirRangeTitle": "تفسير الآيات {from}–{to}",
   "tafsirSharedNote": "تفسير الآيات {from}–{to} — انظر الآية {ayah}",
   "bookmarkAdded": "أُضيف إلى المفضلة",
@@ -1237,5 +1235,13 @@
   "socialUnavailable": "تعذّر تحميل القائمة. تحقق من الإنترنت.",
   "rateApp": "قيّم IQRO",
   "rateAppHintAndroid": "مراجعة على Google Play",
-  "rateAppHintIos": "مراجعة على App Store"
+  "rateAppHintIos": "مراجعة على App Store",
+  "quranSearchTitle": "البحث في القرآن",
+  "quranSearchHint": "كلمة من آية أو من ترجمتها",
+  "quranSearchIntro": "اكتب كلمة بالعربية لتظهر الآيات التي وردت فيها. رقم مثل «2:255» أو اسم السورة يفتح الموضع مباشرة.",
+  "quranSearchEmpty": "لا توجد نتائج. تحقق من الكتابة أو جرّب كلمة أخرى.",
+  "quranSearchCount": "عدد الآيات: {count}",
+  "quranSearchMore": "عرض المزيد",
+  "quranSearchOffline": "البحث يحتاج إلى الإنترنت. تحقق من الاتصال وأعد المحاولة.",
+  "@quranSearchCount": {"placeholders": {"count": {"type": "int"}}}
 }

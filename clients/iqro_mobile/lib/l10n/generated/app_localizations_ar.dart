@@ -527,7 +527,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alFatiha => 'الفاتحة';
 
   @override
-  String get textMode => 'التفسير';
+  String get textMode => 'النص';
 
   @override
   String get mushafMode => 'المصحف';
@@ -710,12 +710,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tafsirUnavailable => 'يتاح التفسير بعد اختيار نسخة معتمدة.';
-
-  @override
-  String get tafsirShowAll => 'قراءة الكل';
-
-  @override
-  String get tafsirCollapse => 'طيّ';
 
   @override
   String tafsirRangeTitle(int from, int to) {
@@ -4089,4 +4083,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rateAppHintIos => 'مراجعة على App Store';
+
+  @override
+  String get quranSearchTitle => 'البحث في القرآن';
+
+  @override
+  String get quranSearchHint => 'كلمة من آية أو من ترجمتها';
+
+  @override
+  String get quranSearchIntro =>
+      'اكتب كلمة بالعربية لتظهر الآيات التي وردت فيها. رقم مثل «2:255» أو اسم السورة يفتح الموضع مباشرة.';
+
+  @override
+  String get quranSearchEmpty =>
+      'لا توجد نتائج. تحقق من الكتابة أو جرّب كلمة أخرى.';
+
+  @override
+  String quranSearchCount(int count) {
+    return 'عدد الآيات: $count';
+  }
+
+  @override
+  String get quranSearchMore => 'عرض المزيد';
+
+  @override
+  String get quranSearchOffline =>
+      'البحث يحتاج إلى الإنترنت. تحقق من الاتصال وأعد المحاولة.';
 }

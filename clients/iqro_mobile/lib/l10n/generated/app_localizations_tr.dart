@@ -529,7 +529,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get alFatiha => 'Fâtiha';
 
   @override
-  String get textMode => 'Tefsir';
+  String get textMode => 'Metin';
 
   @override
   String get mushafMode => 'Mushaf';
@@ -715,12 +715,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get tafsirUnavailable =>
       'Tefsir, onaylı bir kaynak seçildikten sonra kullanılabilir.';
-
-  @override
-  String get tafsirShowAll => 'Tamamını oku';
-
-  @override
-  String get tafsirCollapse => 'Daralt';
 
   @override
   String tafsirRangeTitle(int from, int to) {
@@ -4077,4 +4071,30 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get rateAppHintIos => 'App Store\'da yorum';
+
+  @override
+  String get quranSearchTitle => 'Kur’an’da ara';
+
+  @override
+  String get quranSearchHint => 'Ayetten veya mealden bir kelime';
+
+  @override
+  String get quranSearchIntro =>
+      'Arapça veya meal dilinde bir kelime yazın; geçtiği ayetleri gösterelim. “2:255” gibi bir numara veya sure adı doğrudan o yeri açar.';
+
+  @override
+  String get quranSearchEmpty =>
+      'Sonuç bulunamadı. Yazımı kontrol edin veya başka bir kelime deneyin.';
+
+  @override
+  String quranSearchCount(int count) {
+    return 'Bulunan ayet: $count';
+  }
+
+  @override
+  String get quranSearchMore => 'Daha fazla göster';
+
+  @override
+  String get quranSearchOffline =>
+      'Arama internet gerektirir. Bağlantıyı kontrol edip yeniden deneyin.';
 }

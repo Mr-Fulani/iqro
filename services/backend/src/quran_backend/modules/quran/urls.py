@@ -24,6 +24,7 @@ from quran_backend.modules.quran.rendition_api import (
     MushafRenditionOfflineView,
     MushafRenditionPageView,
 )
+from quran_backend.modules.quran.search_api import QuranSearchView
 
 app_name = "quran"
 
@@ -92,6 +93,7 @@ urlpatterns = [
         QuranFoundationMushafOfflineManifestView.as_view(),
         name="quran-foundation-mushaf-offline-manifest",
     ),
+    path("editions/<slug:edition>/search", QuranSearchView.as_view(), name="search"),
     path("editions/<slug:edition>/juz", JuzListView.as_view(), name="juz-list"),
     path("editions/<slug:edition>/hizb", HizbListView.as_view(), name="hizb-list"),
     path(

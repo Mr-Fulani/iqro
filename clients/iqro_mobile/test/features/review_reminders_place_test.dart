@@ -393,11 +393,6 @@ class _Reminders implements ReminderRepository {
     AccountScopeSnapshot? accountScope,
   }) async => (rules: _rules, offline: false);
 
-  // The defaults have been made on this phone before.
-  @override
-  Future<bool> ensureDefaults({AccountScopeSnapshot? accountScope}) async =>
-      false;
-
   @override
   dynamic noSuchMethod(Invocation invocation) {
     writes++;

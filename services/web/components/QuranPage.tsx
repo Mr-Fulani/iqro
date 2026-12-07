@@ -38,7 +38,6 @@ import { FavoriteBookmarkIcon } from "./FavoriteBookmarkIcon";
 import { ShareIcon } from "./ShareIcon";
 import type { AyahShareTarget } from "./AyahShareDialog";
 import { wordRangeShare } from "../lib/word-range-share";
-import { MUSHAF_TAFSIR_KEY, resolveTafsirEnabled, tafsirDefaultKey } from "../lib/tafsir-default";
 import { tafsirGroupStart } from "../lib/tafsir-groups";
 import { ShareDialogBoundary } from "./ShareDialogBoundary";
 import { MushafReaderLayout, MushafReaderPanel, MushafReaderSettings } from "./MushafReaderLayout";
@@ -80,13 +79,7 @@ import { useAuth } from "../lib/auth-context";
 import { contentShareText, shareTextOnly } from "../lib/content-share";
 import { useI18n } from "../lib/i18n-context";
 import type { PublishedQuranReaderPreview } from "../lib/public-content";
-import {
-  editionName as localizedEditionName,
-  quranAyahPath,
-  quranEditionPath,
-  quranSurahPath,
-  surahName as localizedSurahName,
-} from "../lib/quran-content";
+import { DEFAULT_TRANSLATION_BY_LOCALE, editionName as localizedEditionName, quranAyahPath, quranEditionPath, quranSurahPath, surahName as localizedSurahName } from "../lib/quran-content";
 import { localizedPath } from "../lib/routing";
 import { trackEvent } from "../lib/analytics";
 import { isTajweedMushaf, tajweedWordIndex, type TajweedSelection } from "../lib/tajweed";
@@ -156,12 +149,6 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-
 
 const TRANSLATION_PREFERENCE_KEY_PREFIX = "iqro_quran_translation_v2";
 const READER_PREFERENCE_KEY_PREFIX = "iqro_quran_reader_preference_v1";
-const DEFAULT_TRANSLATION_BY_LOCALE: Record<string, number | null> = {
-  ar: null,
-  en: 20,
-  ru: 45,
-  tr: 77,
-};
 const DEFAULT_TAFSIR_BY_LOCALE: Record<string, number | null> = {
   ar: 16,
   en: 169,
@@ -342,6 +329,7 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
   // A query of its own (a bookmark, a notification) wins over the address.
   const pathLink = link && !searchParams.get("surah") && !searchParams.get("page") ? link : null;
   const rawSurahParam = pathLink?.surah ?? positiveInteger(searchParams.get("surah"));
+  const fromSharedLink = pathLink !== null;
   const deepLinkSurah = rawSurahParam || 1;
   const deepLinkAyah = pathLink?.ayah ?? positiveInteger(searchParams.get("ayah"));
   const deepLinkKey = deepLinkAyah === null ? null : `${deepLinkSurah}:${deepLinkAyah}`;
@@ -436,8 +424,6 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
   const [tafsirEditions, setTafsirEditions] = useState<QuranTafsirEdition[]>([]);
   const [selectedTafsirId, setSelectedTafsirId] = useState<number | null>(null);
   const [tafsirEnabled, setTafsirEnabled] = useState(false);
-  // The Mushaf shows its tafsir panel only to a reader who switched the tafsir on.
-  const [mushafTafsir, setMushafTafsir] = useState(false);
   const [tafsirRecords, setTafsirRecords] = useState<AyahTafsir[]>([]);
   const [tafsirLoading, setTafsirLoading] = useState(false);
   const [tafsirError, setTafsirError] = useState(false);
@@ -842,21 +828,6 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
         const tafsirId = tafsirCatalog.find(
           (edition) => edition.source_id === requestedTafsirId,
         )?.source_id ?? null;
-        const keptTafsir = hasServerPreference
-          ? serverPreference?.tafsir_enabled
-          : localPreference?.tafsirEnabled;
-        let tafsirDefaultApplied = false;
-        let tafsirInMushaf = false;
-        try {
-          tafsirDefaultApplied = window.localStorage.getItem(tafsirDefaultKey(locale)) !== null;
-          // "On" kept from before the tafsir became the default was the reader's own.
-          tafsirInMushaf = window.localStorage.getItem(MUSHAF_TAFSIR_KEY) === "1"
-            || (!tafsirDefaultApplied && keptTafsir === true);
-          if (tafsirInMushaf) window.localStorage.setItem(MUSHAF_TAFSIR_KEY, "1");
-        } catch {
-          // Browser storage is blocked: see below.
-        }
-        setMushafTafsir(tafsirInMushaf);
         const resolved: ReaderPreference = {
           translationEnabled: Boolean(
             translationId
@@ -867,20 +838,15 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
                 ?? locale !== "ar"),
           ),
           translationSourceId: translationId,
-          tafsirEnabled: resolveTafsirEnabled({
-            available: tafsirId !== null,
-            defaultApplied: tafsirDefaultApplied,
-            kept: keptTafsir,
-          }),
+          tafsirEnabled: Boolean(
+            tafsirId
+            && (hasServerPreference
+              ? serverPreference?.tafsir_enabled
+              // A shared ayah shows its tafsir to a reader without settings of their own.
+              : localPreference?.tafsirEnabled ?? fromSharedLink),
+          ),
           tafsirSourceId: tafsirId,
         };
-        if (tafsirId !== null && !tafsirDefaultApplied) {
-          try {
-            window.localStorage.setItem(tafsirDefaultKey(locale), "1");
-          } catch {
-            // Without browser storage the tafsir opens shown on every visit.
-          }
-        }
         setSelectedTranslationId(resolved.translationSourceId);
         setTranslationEnabled(resolved.translationEnabled);
         setSelectedTafsirId(resolved.tafsirSourceId);
@@ -911,7 +877,7 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, locale, session]);
+  }, [authLoading, fromSharedLink, locale, session]);
 
   useEffect(() => {
     if (!translationPreferenceReady || readerPreferenceLocale.current !== locale) return;
@@ -2091,7 +2057,7 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
       page={currentPage}
       count={mushafPageCount}
       pageRatio={900 / 1481.4}
-      hasNotes={translationEnabled || (tafsirEnabled && mushafTafsir)}
+      hasNotes={translationEnabled || tafsirEnabled}
       hasSession={prayerReadingConfig !== null}
       onImmersiveChange={setIsImmersiveReader}
       onOpenText={localPositionReady ? openText : undefined}
@@ -2155,6 +2121,13 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
           </div>
 
           <div className="quran-mode-switch">
+            <IntentPrefetchLink
+              className="btn btn-secondary"
+              href={localizedPath(locale, "/quran/search")}
+              data-testid="quran-search-link"
+            >
+              {t("quranSearch.title")}
+            </IntentPrefetchLink>
             <button
               className={`btn ${viewMode === "text" ? "btn-primary" : "btn-secondary"}`}
               disabled={!localPositionReady}
@@ -2347,16 +2320,7 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
                 id="tafsir-enabled"
                 type="checkbox"
                 checked={tafsirEnabled}
-                onChange={(event) => {
-                  setTafsirEnabled(event.target.checked);
-                  setMushafTafsir(event.target.checked);
-                  try {
-                    if (event.target.checked) window.localStorage.setItem(MUSHAF_TAFSIR_KEY, "1");
-                    else window.localStorage.removeItem(MUSHAF_TAFSIR_KEY);
-                  } catch {
-                    // The choice then lasts for this visit only.
-                  }
-                }}
+                onChange={(event) => setTafsirEnabled(event.target.checked)}
                 disabled={tafsirEditions.length === 0 || selectedTafsirId === null}
               />
               <span>
@@ -2770,7 +2734,7 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
                         </div>
                       </div>
                     )}
-                    {tafsirEnabled && tafsirStartAyah === null && ayahTafsir && (
+                    {tafsirEnabled && tafsirStartAyah === null && (
                       <div className="ayah-tafsir notranslate" translate="no">
                         <div className="ayah-tafsir-toolbar">
                           <div>
@@ -2793,11 +2757,8 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
                                 : t("quran.tafsirOpen")}
                           </button>
                         </div>
-                        {ayahTafsir && (
-                          <div
-                            className={`ayah-tafsir-content ${isTafsirExpanded ? "" : "is-collapsed"}`}
-                            data-testid="ayah-tafsir-text"
-                          >
+                        {isTafsirExpanded && ayahTafsir && (
+                          <div className="ayah-tafsir-content">
                             <span>
                               {ayahTafsir.group_verses_count > 1
                                 ? t("quran.tafsirRange", {
@@ -3136,7 +3097,7 @@ function QuranContent({ link }: { link?: QuranReaderLink }) {
                 )}
               </aside>
             )}
-            {tafsirEnabled && mushafTafsir && (
+            {tafsirEnabled && (
               <aside
                 className="mushaf-translation-panel mushaf-tafsir-panel notranslate"
                 translate="no"

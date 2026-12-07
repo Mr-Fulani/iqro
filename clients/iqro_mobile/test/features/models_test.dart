@@ -711,47 +711,4 @@ void main() {
     expect(september, hasLength(30));
     expect(september.last, DateTime(2026, 9, 30));
   });
-
-  test('the tafsir a reader opens with: their own, else the language\'s '
-      'default, else the first, and none where the language has none', () {
-    QuranTafsirEdition edition(int id, String language) => QuranTafsirEdition(
-      sourceId: id,
-      languageCode: language,
-      name: '$id',
-      authorName: '',
-    );
-    final arabic = <QuranTafsirEdition>[
-      for (final id in <int>[90, 93, 16, 15]) edition(id, 'ar'),
-    ];
-    // The server lists al-Qurtubi first; the short Muyassar is the default.
-    expect(initialTafsirSource(arabic, locale: 'ar', preferred: null), 16);
-    expect(initialTafsirSource(arabic, locale: 'ar', preferred: 93), 93);
-    // A choice the server no longer has falls back to the default.
-    expect(initialTafsirSource(arabic, locale: 'ar', preferred: 170), 16);
-    expect(
-      initialTafsirSource(
-        <QuranTafsirEdition>[edition(170, 'ru')],
-        locale: 'ru',
-        preferred: null,
-      ),
-      170,
-    );
-    expect(
-      initialTafsirSource(
-        <QuranTafsirEdition>[edition(168, 'en'), edition(817, 'en')],
-        locale: 'en',
-        preferred: null,
-      ),
-      168,
-    );
-    // Turkish has no tafsir: the reader shows the translation alone.
-    expect(
-      initialTafsirSource(
-        const <QuranTafsirEdition>[],
-        locale: 'tr',
-        preferred: null,
-      ),
-      isNull,
-    );
-  });
 }

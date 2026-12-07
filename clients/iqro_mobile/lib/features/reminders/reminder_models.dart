@@ -345,41 +345,6 @@ class ReminderState {
   );
 }
 
-/// The prayers a reminder is made for without the reader asking.
-const defaultPrayerReminderEvents = <String>[
-  'fajr',
-  'dhuhr',
-  'asr',
-  'maghrib',
-  'isha',
-];
-
-/// The notifications of [defaultPrayerReminderEvents] and of every
-/// [ReminderOccasion] that [stored] has no rule for. [stored] is the rows as
-/// the phone keeps them, deleted ones too: a rule that exists, switched off
-/// or deleted, is the reader's own choice and is left as it is.
-List<ReminderSchedule> missingDefaultReminders(
-  Iterable<Map<String, Object?>> stored,
-) {
-  final prayers = <String>{};
-  final occasions = <ReminderOccasion>{};
-  for (final row in stored) {
-    final rule = ReminderRule.fromJson(row);
-    if (rule.type == ReminderType.prayer) {
-      prayers.add(rule.schedule.prayerEvent ?? '');
-    } else if (rule.type == ReminderType.occasion &&
-        rule.schedule.occasion != null) {
-      occasions.add(rule.schedule.occasion!);
-    }
-  }
-  return <ReminderSchedule>[
-    for (final event in defaultPrayerReminderEvents)
-      if (!prayers.contains(event)) ReminderSchedule.prayer(prayerEvent: event),
-    for (final occasion in ReminderOccasion.values)
-      if (!occasions.contains(occasion)) ReminderSchedule.occasion(occasion),
-  ];
-}
-
 bool reminderRunsOnWeekday(int mask, int weekday) =>
     mask & (1 << (weekday - 1)) != 0;
 

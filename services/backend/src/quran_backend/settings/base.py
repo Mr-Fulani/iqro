@@ -643,6 +643,7 @@ REST_FRAMEWORK: dict[str, Any] = {
         "referral_redirect": os.getenv("QURAN_REFERRAL_REDIRECT_RATE", "300/hour"),
         "prayer_calculate": os.getenv("QURAN_PRAYER_CALCULATE_RATE", "60/minute"),
         "dua_search": os.getenv("QURAN_DUA_SEARCH_RATE", "60/minute"),
+        "quran_search": os.getenv("QURAN_QURAN_SEARCH_RATE", "60/minute"),
         "prayer_city_search": os.getenv("QURAN_PRAYER_CITY_SEARCH_RATE", "120/minute"),
         "prayer_profile_mutation": os.getenv(
             "QURAN_PRAYER_PROFILE_MUTATION_RATE",

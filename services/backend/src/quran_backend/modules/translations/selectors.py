@@ -33,7 +33,7 @@ def published_translation(environment: str, *, source_id: int) -> QuerySet[AyahT
             edition_version__edition__active_version=models.F("edition_version"),
             edition_version__status="published",
         )
-        .defer("source_text")
+        .defer("source_text", "text_search")
         .order_by("surah_number", "ayah_number")
     )  # provider HTML, never serialized
 
@@ -53,6 +53,6 @@ def published_surah_translation(
             edition_version__status="published",
             surah_number=surah_number,
         )
-        .defer("source_text")
+        .defer("source_text", "text_search")
         .order_by("ayah_number")
     )  # provider HTML, never serialized

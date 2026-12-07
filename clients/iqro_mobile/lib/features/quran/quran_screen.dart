@@ -60,6 +60,30 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
       title: context.l10n.offlineUsingCache,
     );
     final header = <Widget>[
+      // Looks like the field it opens: the search has a screen of its own.
+      Semantics(
+        button: true,
+        child: IqroCard(
+          key: const ValueKey('quran-search-entry'),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          onTap: () => context.push('/quran-search'),
+          child: Row(
+            children: <Widget>[
+              const Icon(Icons.search),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  context.l10n.quranSearchHint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
       IqroCard(
         onTap: () => showMushafPicker(context, ref),
         child: Column(

@@ -22,10 +22,8 @@ class ReminderController extends StateNotifier<ReminderState> {
     required String Function() locale,
     Future<Map<String, int>?> Function(AccountScopeSnapshot scope)?
     afterPrayerPages,
-    Future<void> Function(AccountScopeSnapshot scope)? afterPrayerDefault,
   }) : _repository = repository,
        _afterPrayerPages = afterPrayerPages,
-       _afterPrayerDefault = afterPrayerDefault,
        _notifications = notifications,
        _prayerRepository = prayerRepository,
        _database = database,
@@ -45,12 +43,6 @@ class ReminderController extends StateNotifier<ReminderState> {
   final String Function() _locale;
   final Future<Map<String, int>?> Function(AccountScopeSnapshot scope)?
   _afterPrayerPages;
-
-  /// Turns the reading after the prayer on for an account that never chose.
-  final Future<void> Function(AccountScopeSnapshot scope)? _afterPrayerDefault;
-
-  /// The defaults being made now: two loads at once must not make them twice.
-  Future<bool>? _defaults;
 
   /// Set once the stored rules are in [state]. A plan made before that would
   /// read an empty list and cancel every reminder, so it reads them itself.
@@ -76,15 +68,8 @@ class ReminderController extends StateNotifier<ReminderState> {
       _localRulesLoaded = true;
       final result = await _repository.refresh(accountScope: scope);
       _database.ensureCurrent(scope);
-      var rules = result.rules;
-      // Only with the server's own list in hand: offline, rules it already
-      // has would be made a second time.
-      if (!result.offline && await (_defaults ??= _makeDefaults(scope))) {
-        rules = await _repository.localRules(accountScope: scope);
-      }
-      _database.ensureCurrent(scope);
       state = state.copyWith(
-        rules: rules,
+        rules: result.rules,
         permission: permission,
         loading: false,
         offline: result.offline,
@@ -94,7 +79,8 @@ class ReminderController extends StateNotifier<ReminderState> {
       // answering. A rule switched on elsewhere shows as on from here, so
       // its notifications are planned now and not at the next opening.
       final planned = _plannedRules;
-      final outdated = planned != null && !setEquals(planned, _planKey(rules));
+      final outdated =
+          planned != null && !setEquals(planned, _planKey(result.rules));
       if (renew || outdated) await replan();
     } on AccountScopeChanged {
       // This controller belongs to the disposed account generation.
@@ -102,22 +88,6 @@ class ReminderController extends StateNotifier<ReminderState> {
       if (_database.accountScope.isCurrent(scope)) {
         state = state.copyWith(loading: false, error: error);
       }
-    }
-  }
-
-  /// Every notification is on until the reader switches it off. A failure
-  /// leaves the rest for the next load.
-  Future<bool> _makeDefaults(AccountScopeSnapshot scope) async {
-    try {
-      final made = await _repository.ensureDefaults(accountScope: scope);
-      await _afterPrayerDefault?.call(scope);
-      return made;
-    } on AccountScopeChanged {
-      rethrow;
-    } on Object {
-      return true;
-    } finally {
-      _defaults = null;
     }
   }
 
@@ -286,27 +256,6 @@ class ReminderController extends StateNotifier<ReminderState> {
       return <ReminderRule>[
         for (final rule in current) changed.remove(rule.id) ?? rule,
         ...changed.values,
-      ];
-    });
-  }
-
-  /// Switches the prayer reminders for [events] off: the reader's own "no",
-  /// which the defaults then leave alone.
-  Future<void> disablePrayers(List<String> events) async {
-    await _mutate(planInBackground: true, (scope) async {
-      final changed = <String, ReminderRule>{};
-      for (final rule in state.rules) {
-        if (rule.type == ReminderType.prayer &&
-            rule.isEnabled &&
-            events.contains(rule.schedule.prayerEvent)) {
-          changed[rule.id] = await _repository.update(
-            rule.copyWith(isEnabled: false),
-            accountScope: scope,
-          );
-        }
-      }
-      return <ReminderRule>[
-        for (final rule in state.rules) changed[rule.id] ?? rule,
       ];
     });
   }

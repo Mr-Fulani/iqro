@@ -153,11 +153,6 @@ class _LateServerReminders extends ReminderRepository {
   Future<({bool offline, List<ReminderRule> rules})> refresh({
     AccountScopeSnapshot? accountScope,
   }) async => (rules: await server.future, offline: false);
-
-  // The defaults have been made on this phone before.
-  @override
-  Future<bool> ensureDefaults({AccountScopeSnapshot? accountScope}) async =>
-      false;
 }
 
 /// The stored rules arrive only when [stored] completes.

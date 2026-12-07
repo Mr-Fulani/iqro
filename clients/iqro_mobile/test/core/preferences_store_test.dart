@@ -35,24 +35,6 @@ void main() {
     },
   );
 
-  test('the reader shows the tafsir until the reader switches it off: on a '
-      'new install and after an update alike', () async {
-    // An install made before the choice was kept has no value for it.
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      'onboarding_complete': true,
-      'reader_mode': 'text',
-      'reader_tafsir_source_id': 170,
-    });
-    final store = PreferencesStore(await SharedPreferences.getInstance());
-    expect(store.read().readerShowTafsir, isTrue);
-
-    await store.write(store.read().copyWith(readerShowTafsir: false));
-    expect(store.read().readerShowTafsir, isFalse);
-    // Another setting saved later does not switch it back on.
-    await store.write(store.read().copyWith(readerHaptics: false));
-    expect(store.read().readerShowTafsir, isFalse);
-  });
-
   test('the mini player fold hint keeps its count and last time', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final store = PreferencesStore(await SharedPreferences.getInstance());
