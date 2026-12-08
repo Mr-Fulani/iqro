@@ -1757,11 +1757,20 @@ class RecitationFollowCore {
             _sameSounds(firstRead, next + 2))) {
       return beats != null ? null : false;
     }
-    // And from a word in red it takes two words read again: a reader who
-    // goes on reading, past the word, says a word now and then that stands
-    // before it too (al-Baqarah 2:3 and 2:4), and the place would go back
-    // to that one.
-    if (wrong && firstRead != null && lastRead == firstRead) {
+    // And from a word in red it takes two words read again, or one that
+    // fits what is heard clearly better than the word in red does: a
+    // reader who goes on reading, past the word, says a word now and then
+    // that stands before it too (al-Baqarah 2:3 into 2:4, a fit no better
+    // than the word's), and the place would go back to that one. One who
+    // reads a few words back from it («فَقَالُوا۟ رَبَّنَآ» before «لَّدُنكَ»,
+    // 18:10) says each of them clearly; and the second of them the model
+    // may take for a later word like it («مِن», 18:10 has it twice), so
+    // waiting for two would keep him waiting (the owner, 08.12.2026: the
+    // place stood half a minute while he read).
+    if (wrong &&
+        firstRead != null &&
+        lastRead == firstRead &&
+        (beats == null || all.score <= beats + _clearlyBetter)) {
       return beats != null ? null : false;
     }
     if (firstRead != null && (sure || lastRead == before)) {
