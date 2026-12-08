@@ -96,8 +96,7 @@ export function TajweedChapters({ chapters }: { chapters: TajweedChapter[] }) {
                         <strong>{lesson.title}</strong>
                         <small>
                           <i className="tajweed-dot" style={{ background: lesson.color }} aria-hidden="true" />
-                          {lesson.name}
-                          {" · "}
+                          {lesson.name ? <>{lesson.name}{" · "}</> : null}
                           {t("common.minutes", { count: formatNumber(lesson.minutes) })}
                           {status === "in_progress" && !isCurrent ? ` · ${label}` : ""}
                         </small>

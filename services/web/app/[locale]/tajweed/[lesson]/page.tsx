@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CourseNotes } from "@/components/courses/CourseNotes";
 import { CourseLessonSources } from "@/components/courses/CourseSources";
 import { LessonMedia } from "@/components/courses/LessonMedia";
+import { TajweedBasicsLesson, TajweedBasicsTables } from "@/components/TajweedBasicsLesson";
 import { TajweedLessonPlayer } from "@/components/TajweedLessonPlayer";
 import { isLocale, localeTag, type Locale } from "@/lib/i18n";
 import { getPublishedTajweedCourse, PublicContentNotFoundError } from "@/lib/public-content";
@@ -81,6 +82,30 @@ export default async function TajweedLessonPage({ params }: { params: Promise<Ro
         </p>
       </header>
 
+      {lesson.kind === "basics" ? (
+        <TajweedBasicsLesson
+          courseSlug={document.course.slug}
+          courseVersion={document.course.version}
+          lessonSlug={lesson.slug}
+          title={lesson.title}
+          chapter={chapter ? { title: chapter.title, color: chapter.color!, lessons: chapter.lessons } : null}
+          reviewPending={document.course.review_status === "pending_teacher_review"}
+          nextLesson={next ? { slug: next.slug, title: next.title } : null}
+          explanation={lesson.explanation_blocks ? (
+            <CourseNotes
+              blocks={lesson.explanation_blocks}
+              locale={route.locale}
+              id="tajweed-explanation"
+              plainArabic={route.locale === "ar"}
+            />
+          ) : null}
+          tables={<TajweedBasicsTables tables={lesson.tables} />}
+          how={lesson.how_blocks ? (
+            <CourseNotes blocks={lesson.how_blocks} locale={route.locale} id="tajweed-how" plainArabic={route.locale === "ar"} />
+          ) : null}
+          sources={<CourseLessonSources sources={lesson.sources} locale={route.locale} />}
+        />
+      ) : (
       <TajweedLessonPlayer
         courseSlug={document.course.slug}
         courseVersion={document.course.version}
@@ -116,6 +141,7 @@ export default async function TajweedLessonPage({ params }: { params: Promise<Ro
         ) : null}
         sources={<CourseLessonSources sources={lesson.sources} locale={route.locale} />}
       />
+      )}
     </div>
   );
 }

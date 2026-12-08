@@ -21,7 +21,11 @@ const tajweedFirstExamples = 4;
 const tajweedMoreExamples = 3;
 
 final _lessonSlug = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');
-final _stepSlug = RegExp(r'^(?:intro|how|find|example-[1-9][0-9]?)$');
+final _stepSlug = RegExp(r'^(?:intro|how|find|table|example-[1-9][0-9]?)$');
+
+/// The steps of an «Alphabet and sounds» lesson: the explanation, its
+/// tables, how to practise (docs/tajweed/course.md).
+const tajweedBasicsSteps = <String>['intro', 'table', 'how'];
 final _color = RegExp(r'^#[0-9a-fA-F]{6}$');
 
 Color? _optionalColor(Object? value) =>
@@ -74,7 +78,7 @@ class TajweedCourseDocument {
         TajweedCourseLesson.fromJson(item),
     ];
     for (final lesson in lessons) {
-      if (!targets.containsKey(lesson.target)) {
+      if (!lesson.isBasics && !targets.containsKey(lesson.target)) {
         throw FormatException('Unknown tajweed target ${lesson.target}');
       }
     }
@@ -107,8 +111,16 @@ class TajweedCourseDocument {
   TajweedCourseLesson? lesson(String slug) =>
       lessons.where((lesson) => lesson.slug == slug).firstOrNull;
 
+  /// The rule of a lesson; an «Alphabet and sounds» lesson has none.
   TajweedCourseTarget target(TajweedCourseLesson lesson) =>
       targets[lesson.target]!;
+
+  TajweedCourseTarget? targetOrNull(TajweedCourseLesson lesson) =>
+      targets[lesson.target];
+
+  /// Whether the server sent «Alphabet and sounds» (asked for with
+  /// `basics=1`); a copy saved before it is asked for again.
+  bool get hasBasics => lessons.any((lesson) => lesson.isBasics);
 
   List<TajweedCourseLesson> sectionLessons(TajweedCourseSection section) => [
     for (final slug in section.lessons) ?lesson(slug),
@@ -303,6 +315,8 @@ class TajweedCourseLesson {
     required this.section,
     required this.target,
     required this.title,
+    this.kind = TajweedLessonKind.rule,
+    this.tables = const [],
     this.minutes = 0,
     this.summary = '',
     this.explanation = '',
@@ -322,9 +336,19 @@ class TajweedCourseLesson {
       throw FormatException('Tajweed lesson slug "$slug" is invalid');
     }
     final minutes = json['minutes'];
+    final kind = json['kind'] == 'basics'
+        ? TajweedLessonKind.basics
+        : TajweedLessonKind.rule;
     return TajweedCourseLesson(
       slug: slug,
       section: _text(json, 'section'),
+      kind: kind,
+      tables: kind == TajweedLessonKind.basics
+          ? [
+              for (final item in _list(json['tables'], 'tables'))
+                TajweedBasicsTable.fromJson(item),
+            ]
+          : const [],
       target: _text(json, 'target'),
       minutes: minutes is num ? minutes.toInt() : 0,
       title: _text(json, 'title'),
@@ -349,8 +373,16 @@ class TajweedCourseLesson {
 
   final String slug;
   final String section;
+  final TajweedLessonKind kind;
+
+  /// Empty in an «Alphabet and sounds» lesson.
   final String target;
   final int minutes;
+
+  /// The tables of an «Alphabet and sounds» lesson; empty in the others.
+  final List<TajweedBasicsTable> tables;
+
+  bool get isBasics => kind == TajweedLessonKind.basics;
   final String title;
   final String summary;
 
@@ -373,6 +405,81 @@ class TajweedCourseLesson {
 
   /// The lesson in plain words; null from a server before them.
   final TajweedLessonSimple? simple;
+}
+
+/// A lesson on a rule, with examples from the Quran, or a lesson of
+/// «Alphabet and sounds», with tables and no examples.
+enum TajweedLessonKind { rule, basics }
+
+/// A table of an «Alphabet and sounds» lesson: rows under optional headings,
+/// a cell per column; an [TajweedBasicsColumn.arabic] column is drawn in the
+/// Arabic font, right to left.
+@immutable
+class TajweedBasicsTable {
+  const TajweedBasicsTable({
+    required this.title,
+    required this.columns,
+    required this.groups,
+  });
+
+  factory TajweedBasicsTable.fromJson(Object? value) {
+    final json = _map(value, 'table');
+    final columns = [
+      for (final item in _list(json['columns'], 'columns'))
+        TajweedBasicsColumn(
+          label: _text(_map(item, 'column'), 'label'),
+          arabic: _map(item, 'column')['arabic'] == true,
+        ),
+    ];
+    final groups = <TajweedBasicsGroup>[];
+    for (final item in _list(json['groups'], 'groups')) {
+      final group = _map(item, 'group');
+      final rows = <List<String>>[];
+      for (final row in _list(group['rows'], 'rows')) {
+        if (row is! List || row.length != columns.length) {
+          throw const FormatException('A table row does not fit its columns');
+        }
+        rows.add([
+          for (final cell in row)
+            if (cell is String)
+              cell
+            else
+              throw const FormatException('A table cell is not a string'),
+        ]);
+      }
+      groups.add(
+        TajweedBasicsGroup(
+          title: group['title'] is String ? group['title']! as String : '',
+          rows: rows,
+        ),
+      );
+    }
+    return TajweedBasicsTable(
+      title: json['title'] is String ? json['title']! as String : '',
+      columns: columns,
+      groups: groups,
+    );
+  }
+
+  final String title;
+  final List<TajweedBasicsColumn> columns;
+  final List<TajweedBasicsGroup> groups;
+}
+
+@immutable
+class TajweedBasicsColumn {
+  const TajweedBasicsColumn({required this.label, required this.arabic});
+
+  final String label;
+  final bool arabic;
+}
+
+@immutable
+class TajweedBasicsGroup {
+  const TajweedBasicsGroup({required this.title, required this.rows});
+
+  final String title;
+  final List<List<String>> rows;
 }
 
 /// One entry of `GET /tajweed/courses`.

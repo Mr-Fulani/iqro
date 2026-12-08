@@ -2811,6 +2811,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tajweedCourseRule => 'الحكم';
 
   @override
+  String get tajweedCourseStepExplanation => 'الشرح';
+
+  @override
+  String get tajweedCourseStepTable => 'الجدول';
+
+  @override
+  String get tajweedCourseStepPractise => 'كيف تتدرّب';
+
+  @override
   String get tajweedCourseLetters => 'حروف الحكم';
 
   @override

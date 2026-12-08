@@ -996,3 +996,25 @@ const _examples = r'''
  ]
 }
 ''';
+
+/// [json] (by default [tajweedCourseDocumentJson]) with «Alphabet and
+/// sounds» first, as the server sends it on `basics=1`:
+/// docs/tajweed/course-basics.example.json.
+Map<String, Object?> tajweedCourseDocumentWithBasicsJson([
+  Map<String, Object?>? base,
+]) {
+  final basics =
+      jsonDecode(
+            File(
+              '../../docs/tajweed/course-basics.example.json',
+            ).readAsStringSync(),
+          )
+          as Map<String, Object?>;
+  final json = base ?? tajweedCourseDocumentJson();
+  json['sections'] = [basics['section'], ...json['sections']! as List];
+  json['lessons'] = [
+    ...basics['lessons']! as List,
+    ...json['lessons']! as List,
+  ];
+  return json;
+}

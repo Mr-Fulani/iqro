@@ -2834,6 +2834,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tajweedCourseRule => 'The rule';
 
   @override
+  String get tajweedCourseStepExplanation => 'Explanation';
+
+  @override
+  String get tajweedCourseStepTable => 'Table';
+
+  @override
+  String get tajweedCourseStepPractise => 'How to practise';
+
+  @override
   String get tajweedCourseLetters => 'Letters of the rule';
 
   @override

@@ -587,7 +587,8 @@ export const getPublishedNames = cache(
 export const getPublishedTajweedCourse = cache(
   async (locale: SupportedLocale, slug: string): Promise<TajweedCourseDocument> => {
     const document = await fetchPublishedJson<unknown>(
-      `/api/v1/tajweed/courses/${encodeURIComponent(slug)}?language=${encodeURIComponent(locale)}`,
+      // `basics=1`: the chapter «Alphabet and sounds», which older apps do not get.
+      `/api/v1/tajweed/courses/${encodeURIComponent(slug)}?language=${encodeURIComponent(locale)}&basics=1`,
       [`tajweed:course:${slug}`, `tajweed:locale:${locale}`],
     );
     return parseTajweedCourseDocument(document);
