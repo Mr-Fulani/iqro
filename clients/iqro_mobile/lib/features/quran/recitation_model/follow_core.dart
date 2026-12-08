@@ -620,17 +620,16 @@ class RecitationFollowCore {
         // Unless the words before, read again, are what is heard: a long
         // word said again has sounds of a later word in it, here and
         // there.
-        if (!wrong &&
-            _stall(
-                  lp,
-                  from,
-                  <int>[0, last],
-                  first,
-                  events,
-                  mistake: false,
-                  beats: path.score,
-                ) !=
-                null) {
+        if (_stall(
+              lp,
+              from,
+              <int>[0, last],
+              first,
+              events,
+              mistake: false,
+              beats: path.score,
+            ) !=
+            null) {
           return events;
         }
         _miss(events, why: FollowWhy.skipped);
@@ -986,7 +985,6 @@ class RecitationFollowCore {
           // word read again has sounds of the next one in it, its vowels
           // if no more.
           if (!fresh &&
-              !wrong &&
               _stall(
                     lp,
                     from,
@@ -1098,13 +1096,15 @@ class RecitationFollowCore {
     if (stalled != null && stalled == next) {
       final other = path.other[next] ?? const <int>[];
       final sounds = _soundsIn(lp, from, other);
-      if (sounds >= _backSounds && !fresh && !wrong) {
+      if (sounds >= _backSounds && !fresh) {
         // From ten sounds on it may be a mistake; fewer are enough to be
-        // words read again.
+        // words read again. A word waited on in red is gone back from as
+        // any is (the owner, 08.12.2026: a reader who begins the ayah
+        // again and sees nothing move takes the check for hung); it is
+        // waited on again when the reader comes to it.
         _stall(lp, from, other, first, events, mistake: sounds >= _stallSounds);
       } else if (sounds >= _stallSounds) {
-        // A word waited on in red stays so until it is read: what is said
-        // meanwhile, words from before too, moves nothing.
+        // Before anything was read: what is said moves nothing.
         _dropTo(first + from + other.last - 4);
       }
     } else if (midWord &&
@@ -1611,6 +1611,22 @@ class RecitationFollowCore {
     return true;
   }
 
+  /// The words [a] and [b] have the same sounds that are always said.
+  bool _sameSounds(int a, int b) {
+    if (b >= passage.words) return false;
+    List<int> sounds(int word) => <int>[
+      for (var i = passage.wordStart[word]; i < passage.wordEnd[word]; i++)
+        if (!passage.optional[i]) passage.sounds[i],
+    ];
+    final first = sounds(a);
+    final second = sounds(b);
+    if (first.length != second.length || first.isEmpty) return false;
+    for (var i = 0; i < first.length; i++) {
+      if (first[i] != second[i]) return false;
+    }
+    return true;
+  }
+
   /// Other speech where the next word should be: words read before, said
   /// again (no mistake), or a mistake. A reader who stops begins again a
   /// few words back, and may do so more than once: what he read last tells
@@ -1730,6 +1746,17 @@ class RecitationFollowCore {
         (lastRead! > firstRead ||
             beats == null ||
             all.score > beats + _clearlyBetter);
+    // A word in red said again is that word tried again, and the word
+    // after it is the reader going on, though the same words stand earlier
+    // too («ٱلرَّحْمَٰنِ ٱلرَّحِيمِ» of the third ayah of al-Fatiha and of the
+    // first): no going back begins with a word like them.
+    if (wrong &&
+        firstRead != null &&
+        (_sameSounds(firstRead, next) ||
+            _sameSounds(firstRead, next + 1) ||
+            _sameSounds(firstRead, next + 2))) {
+      return beats != null ? null : false;
+    }
     if (firstRead != null && (sure || lastRead == before)) {
       // On from after the words read again: the frames after them are the
       // next word's.
@@ -1748,6 +1775,12 @@ class RecitationFollowCore {
       _bad = 0;
       _passSilent();
       _frame = first + from + begin + since + frame + 1;
+      // The word that was waited on in red is the next word again when
+      // the reader comes to it, and a mistake again if it is read so.
+      if (wrong) {
+        wrong = false;
+        _shown = null;
+      }
       if (sure || _shown != lastRead) {
         _shown = lastRead;
         events.add(FollowPlace(lastRead));
