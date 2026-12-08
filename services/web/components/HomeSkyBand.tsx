@@ -6,10 +6,12 @@ import { useI18n } from "../lib/i18n-context";
 import { localizedPath } from "../lib/routing";
 import {
   countdown,
+  arcOpacity,
   easeInOutCubic,
   FALLBACK_TIMELINE,
   minutesInZone,
   moonOpacity,
+  moonPlace,
   nextStop,
   SKY_STOPS,
   skyInk,
@@ -43,9 +45,10 @@ const subscribe = () => () => {};
 type Props = { prayer: PrayerCalculationResponse | null };
 
 /**
- * The home page's prayer card: the sky of the day with the sun and the moon
- * on one orbit, and the day's prayers on the ground. On every opening the
- * orbit turns from the last sunrise or maghrib to the present time, as in the app.
+ * The home page's prayer card: the sky of the day with the sun on its dashed
+ * way by day and a still moon by night, and the day's prayers on the ground.
+ * On every opening the sky turns from the last sunrise or maghrib to the
+ * present time, as in the app.
  */
 export function HomeSkyBand({ prayer }: Props) {
   const { t, locale, formatDate } = useI18n();
@@ -66,7 +69,8 @@ export function HomeSkyBand({ prayer }: Props) {
     const observer = new ResizeObserver(([entry]) => setWidth(Math.max(240, Math.round(entry.contentRect.width))));
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+    // The band is only in the page once it is painted in the browser.
+  }, [painted]);
 
   // The clock of the schedule's city, refreshed every half minute.
   useEffect(() => {
@@ -139,8 +143,6 @@ export function HomeSkyBand({ prayer }: Props) {
   const rx = (x1 - x0) / 2;
   const ry = Math.min(60, horizon - 14);
   const scale = width / 361;
-  // The sun and the moon stand opposite each other on one orbit; whichever is
-  // under the horizon is hidden by the ground.
   const angle = orbitAngle(drawn, minute);
   // From maghrib to isha the sun is still setting at the maghrib mark and
   // from fajr to sunrise it is rising at the sunrise mark; between isha and
@@ -156,7 +158,8 @@ export function HomeSkyBand({ prayer }: Props) {
   const sunOpacity =
     sunset !== null ? Math.min(1, (1 - sunset) * 4) : sunrise !== null ? Math.min(1, sunrise * 4) : angle <= Math.PI ? 1 : 0;
   const moonShown = moonOpacity(drawn, minute);
-  const moon = { x: cx + rx * Math.cos(angle), y: horizon + ry * Math.sin(angle) };
+  const moon = moonPlace(width);
+  const arcShown = arcOpacity(drawn, minute);
   const trail =
     timeline && angle > 0 && angle < Math.PI
       ? `M${x0} ${horizon} A${rx} ${ry} 0 0 1 ${sun.x.toFixed(1)} ${sun.y.toFixed(1)}`
@@ -242,20 +245,23 @@ export function HomeSkyBand({ prayer }: Props) {
           </defs>
           <g transform={rtl ? `translate(${width} 0) scale(-1 1)` : undefined}>
             {palette.stars > 0.01 &&
-              STARS.map(([sx, sy, r]) => (
+              STARS.filter(([sx, sy]) => !(moonShown > 0 && Math.hypot(sx * scale - moon.x, sy - moon.y) < 16)).map(([sx, sy, r]) => (
                 <circle key={`${sx}-${sy}`} cx={sx * scale} cy={sy} r={r} fill="#fff" opacity={Math.min(1, palette.stars * (0.45 + r / 3))} />
               ))}
-            <path
-              d={`M${x0} ${horizon} A${rx} ${ry} 0 0 1 ${x1} ${horizon}`}
-              fill="none"
-              stroke={ink}
-              strokeOpacity=".38"
-              strokeWidth="1.4"
-              strokeDasharray="3 5"
-            />
+            {arcShown > 0 && (
+              <path
+                data-testid="home-sky-arc"
+                d={`M${x0} ${horizon} A${rx} ${ry} 0 0 1 ${x1} ${horizon}`}
+                fill="none"
+                stroke={ink}
+                strokeOpacity={0.38 * arcShown}
+                strokeWidth="1.4"
+                strokeDasharray="3 5"
+              />
+            )}
             <g clipPath="url(#home-sky-above)">
-              {moon.y < horizon + 12 && moonShown > 0 && (
-                <g opacity={moonShown}>
+              {moonShown > 0 && (
+                <g data-testid="home-sky-moon" opacity={moonShown}>
                   <circle cx={moon.x} cy={moon.y} r={24} fill="url(#home-sky-moon)" />
                   <circle cx={moon.x} cy={moon.y} r={11} fill="#F3E7C4" mask="url(#home-sky-crescent)" />
                 </g>

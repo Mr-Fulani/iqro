@@ -79,10 +79,9 @@ export function nextStop(timeline: SkyTimeline, now: number): { index: number; t
 export const wrapMinute = (minute: number) => ((minute % 1440) + 1440) % 1440;
 
 /**
- * The sun's angle on the orbit it shares with the moon: 0 on the left
- * horizon at sunrise, π/2 overhead, π on the right horizon at maghrib, and
- * the night half under the ground until the next sunrise. The moon stands
- * opposite, at angle + π, so it rises at maghrib and sets at sunrise.
+ * The sun's angle on its orbit: 0 on the left horizon at sunrise, π/2
+ * overhead, π on the right horizon at maghrib, and the night half under the
+ * ground until the next sunrise.
  */
 export function orbitAngle(timeline: SkyTimeline, minute: number): number {
   const [, sunrise, , , maghrib] = timeline;
@@ -129,6 +128,20 @@ export function moonOpacity(timeline: SkyTimeline, minute: number): number {
   if (since >= night) return 0;
   return Math.min(1, since / MOON_FADE, (night - since) / MOON_FADE);
 }
+
+/**
+ * The dashed way of the sun is a scale of the day: it leaves as the moon
+ * appears and returns as the moon leaves, so nothing in the night sky reads
+ * as a mark of the present time.
+ */
+export const arcOpacity = (timeline: SkyTimeline, minute: number) => 1 - moonOpacity(timeline, minute);
+
+/**
+ * The moon does not travel: it stands in one quiet place past the day's last
+ * stop, on a band of `width` drawn left to right. The night's only pointers
+ * of time are the gold next prayer and the countdown.
+ */
+export const moonPlace = (width: number) => ({ x: width - 40, y: 30 });
 
 /** Minutes before the last sunrise or maghrib at which the opening starts. */
 export const ORBIT_LEAD = 40;
