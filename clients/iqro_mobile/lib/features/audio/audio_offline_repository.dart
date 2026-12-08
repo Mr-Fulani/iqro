@@ -428,21 +428,35 @@ class AudioOfflineRepository {
   final AudioDirectoryProvider _supportDirectory;
 
   Future<AudioDownloadSnapshot> snapshot(String recitationId) async {
-    final rows = await _database.database.query(
-      'offline_packages',
-      columns: offlinePackageSummaryColumns,
-      where: 'content_key = ?',
-      whereArgs: <Object?>[_contentKey(recitationId)],
-      orderBy: 'is_active DESC, updated_at DESC',
-      limit: 1,
-    );
-    if (rows.isEmpty) return AudioDownloadSnapshot.empty(recitationId);
-    final row = rows.single;
-    final summary = await readOfflineAudioSummary(
-      _database.database,
-      row['package_id']! as String,
-    );
-    return _snapshotFromRow(row, recitationId, summary['quality']?.toString());
+    while (true) {
+      final rows = await _database.database.query(
+        'offline_packages',
+        columns: offlinePackageSummaryColumns,
+        where: 'content_key = ?',
+        whereArgs: <Object?>[_contentKey(recitationId)],
+        orderBy: 'is_active DESC, updated_at DESC',
+        limit: 1,
+      );
+      if (rows.isEmpty) return AudioDownloadSnapshot.empty(recitationId);
+      final row = rows.single;
+      final packageId = row['package_id']! as String;
+      // Whether the download runs is read together with the row.
+      final live = liveOfflineDownloads.contains(packageId);
+      final summary = await readOfflineAudioSummary(
+        _database.database,
+        packageId,
+      );
+      // The download ended while the summary was read: this row still says
+      // "downloading", and a card that follows the download would stop on
+      // it. Read the settled row instead.
+      if (live && !liveOfflineDownloads.contains(packageId)) continue;
+      return _snapshotFromRow(
+        row,
+        recitationId,
+        summary['quality']?.toString(),
+        live: live,
+      );
+    }
   }
 
   /// Downloads the surahs the device does not have yet. Updating a ready
@@ -901,12 +915,12 @@ class AudioOfflineRepository {
   AudioDownloadSnapshot _snapshotFromRow(
     Map<String, Object?> row,
     String recitationId,
-    String? quality,
-  ) {
+    String? quality, {
+    required bool live,
+  }) {
     final status = switch (row['status']) {
       'ready' => AudioDownloadStatus.ready,
-      'downloading' when liveOfflineDownloads.contains(row['package_id']) =>
-        AudioDownloadStatus.downloading,
+      'downloading' when live => AudioDownloadStatus.downloading,
       // Cut off when the app was closed: it can be resumed.
       'downloading' => AudioDownloadStatus.failed,
       'failed' => AudioDownloadStatus.failed,

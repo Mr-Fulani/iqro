@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Isha: the moon, at the top of the tile. A square the tile fits to its width, so the disc stays round. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="90dp" android:height="90dp" android:viewportWidth="90" android:viewportHeight="90">
+    <path android:fillColor="#E8EAF0" android:fillAlpha="0.1" android:pathData="M52,10 A24,24 0,1 0,52 58 A24,24 0,1 0,52 10" />
+    <path android:fillColor="#E8EAF0" android:pathData="M58,18 A16,16 0,0 0,58 50 A20,20 0,0 1,58 18 Z" />
+</vector>

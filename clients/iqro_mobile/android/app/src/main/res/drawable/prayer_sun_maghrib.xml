@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Maghrib: the sun setting, at the bottom of the tile. A square the tile fits to its width, so the disc stays round. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="90dp" android:height="90dp" android:viewportWidth="90" android:viewportHeight="90">
+    <path android:fillColor="#FFD9A0" android:fillAlpha="0.28" android:pathData="M45,15.0 A29.0,29.0 0,1 0,45 73.0 A29.0,29.0 0,1 0,45 15.0" />
+    <path android:fillColor="#F58A4B" android:pathData="M45,24 A20,20 0,1 0,45 64 A20,20 0,1 0,45 24" />
+</vector>

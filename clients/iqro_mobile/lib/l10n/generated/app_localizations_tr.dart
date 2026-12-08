@@ -1113,7 +1113,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get prayerWidgetHint =>
-      'Sıradaki namaz ve beş vakit ana ekranınızda, internet olmadan da görünür';
+      'Şimdiki vakit, sonrakine kalan süre ve günün vakitleri ana ekranınızda, internet olmadan da görünür';
 
   @override
   String get homeWidgets => 'Ana ekran widget\'ları';

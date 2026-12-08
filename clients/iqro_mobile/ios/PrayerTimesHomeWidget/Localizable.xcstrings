@@ -7,25 +7,25 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الصلاة القادمة ومواقيت الصلوات الخمس"
+            "value": "الصلاة الحالية والوقت المتبقي حتى التالية ومواقيت اليوم"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next prayer and all five daily prayer times"
+            "value": "Current prayer, time left until the next and the day's timetable"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ближайшая молитва и время пяти намазов"
+            "value": "Текущий намаз, время до следующего и расписание дня"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sıradaki namaz ve beş vakit namaz saatleri"
+            "value": "Şimdiki vakit, sonrakine kalan süre ve günün vakitleri"
           }
         }
       }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Asr: the sun on its way down, in the middle of the tile. A square the tile fits to its width, so the disc stays round. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="90dp" android:height="90dp" android:viewportWidth="90" android:viewportHeight="90">
+    <path android:fillColor="#FFF3C4" android:fillAlpha="0.28" android:pathData="M62,20.4 A24.6,24.6 0,1 0,62 69.6 A24.6,24.6 0,1 0,62 20.4" />
+    <path android:fillColor="#FFD45A" android:pathData="M62,28 A17,17 0,1 0,62 62 A17,17 0,1 0,62 28" />
+</vector>

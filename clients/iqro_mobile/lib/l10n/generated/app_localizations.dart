@@ -2091,7 +2091,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerWidgetHint.
   ///
   /// In en, this message translates to:
-  /// **'The next prayer and all five times on your home screen, even offline'**
+  /// **'The current prayer, the time left until the next one and the day\'s times on your home screen, even offline'**
   String get prayerWidgetHint;
 
   /// No description provided for @homeWidgets.

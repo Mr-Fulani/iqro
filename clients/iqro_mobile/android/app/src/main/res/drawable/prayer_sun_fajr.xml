@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fajr: the sun still under the horizon, at the bottom of the tile. A square the tile fits to its width, so the disc stays round. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="90dp" android:height="90dp" android:viewportWidth="90" android:viewportHeight="90">
+    <path android:fillColor="#FFD9A0" android:fillAlpha="0.35" android:pathData="M45,17.9 A26.1,26.1 0,1 0,45 70.1 A26.1,26.1 0,1 0,45 17.9" />
+    <path android:fillColor="#F7B27A" android:pathData="M45,26 A18,18 0,1 0,45 62 A18,18 0,1 0,45 26" />
+</vector>

@@ -1125,7 +1125,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prayerWidgetHint =>
-      'Ближайшая молитва и пять времён на главном экране, даже без интернета';
+      'Текущий намаз, время до следующего и расписание дня на главном экране, даже без интернета';
 
   @override
   String get homeWidgets => 'Виджеты на рабочем столе';

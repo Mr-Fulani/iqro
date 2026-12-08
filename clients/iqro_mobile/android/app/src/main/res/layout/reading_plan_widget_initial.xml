@@ -3,6 +3,6 @@
      while the system holds back the app), instead of Glance's empty spinner. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/prayer_widget_background" android:padding="14dp">
- <TextView android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/home_widget_reading_plan_open" android:textColor="#FFFFFF" android:textSize="16sp" android:gravity="center_vertical|start" android:maxLines="3" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"/>
+    android:background="@drawable/prayer_widget_background" android:padding="12dp">
+ <TextView android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/home_widget_reading_plan_open" android:textColor="@color/prayer_widget_text" android:textSize="16sp" android:gravity="center_vertical|start" android:maxLines="3" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"/>
 </FrameLayout>

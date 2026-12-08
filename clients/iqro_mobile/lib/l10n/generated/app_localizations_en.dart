@@ -1120,7 +1120,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerWidgetHint =>
-      'The next prayer and all five times on your home screen, even offline';
+      'The current prayer, the time left until the next one and the day\'s times on your home screen, even offline';
 
   @override
   String get homeWidgets => 'Home screen widgets';

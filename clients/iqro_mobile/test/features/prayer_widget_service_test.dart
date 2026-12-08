@@ -25,7 +25,8 @@ void main() {
       now: DateTime.utc(2026, 3, 28, 2),
     );
 
-    expect(timeline, hasLength(prayerWidgetVisibleDays * 6));
+    // Midnight, the five prayers and the sunrise of every day.
+    expect(timeline, hasLength(prayerWidgetVisibleDays * 7));
     final firstMidnight = tz.TZDateTime(zone, 2026, 3, 29);
     final secondMidnight = tz.TZDateTime(zone, 2026, 3, 30);
     expect(
@@ -38,22 +39,24 @@ void main() {
     expect(timeline[firstScheduleMidnight]!.dateLocation, contains('Berlin'));
 
     final afterFajr = _entryAt(timeline, schedules.first.timesUtc['fajr']!);
-    expect(afterFajr.nextPrayer, 'Dhuhr 12:30');
+    expect(afterFajr.nextPrayer, 'Sunrise 06:36');
 
     final afterIsha = _entryAt(timeline, schedules.first.timesUtc['isha']!);
     expect(afterIsha.nextPrayer, 'Fajr 05:00');
     expect(afterIsha.fajrTime, '05:00');
     expect(afterIsha.sunriseTime, '06:36');
-    expect(afterIsha.nextName, 'Fajr');
-    expect(afterIsha.nextHour, '05');
+    expect(afterIsha.nextName, 'Isha');
+    expect(afterIsha.nextHour, '21');
     expect(afterIsha.nextMinute, '00');
+    expect(afterIsha.nextLabel, 'until Fajr');
+    expect(afterIsha.status, 'now');
     expect(
       afterIsha.nextEpoch,
       schedules[1].timesUtc['fajr']!.millisecondsSinceEpoch.toString(),
     );
     expect(
       afterFajr.nextEpoch,
-      schedules.first.timesUtc['dhuhr']!.millisecondsSinceEpoch.toString(),
+      schedules.first.timesUtc['sunrise']!.millisecondsSinceEpoch.toString(),
     );
   });
 
@@ -94,21 +97,108 @@ void main() {
         copy: PrayerWidgetCopy.forLocale('tr'),
         now: DateTime.utc(2026, 9, 13),
       );
-      expect(timeline, hasLength(6));
-      expect(timeline.values.first.nextLabel, 'Kalan süre');
+      expect(timeline, hasLength(7));
+      expect(timeline.values.first.nextLabel, 'İmsaka kadar');
       final beforeIsha = _entryAt(
         timeline,
         schedules.first.timesUtc['maghrib']!,
       );
-      expect(beforeIsha.period, 'night');
-      expect(beforeIsha.nextName, 'Yatsı');
-      // Sunrise belongs in the timetable, but is not a sixth obligatory prayer.
-      expect(
-        timeline.values.any((entry) => entry.nextName == 'Güneş'),
-        isFalse,
-      );
+      expect(beforeIsha.period, 'maghrib');
+      expect(beforeIsha.nextName, 'Akşam');
+      expect(beforeIsha.nextLabel, 'Yatsıya kadar');
     },
   );
+
+  test('counts down to the sunrise after Fajr and to Dhuhr after it', () {
+    final zone = tz.getLocation('Europe/Moscow');
+    final schedules = [
+      _schedule(DateTime(2026, 12, 7), zone),
+      _schedule(DateTime(2026, 12, 8), zone),
+    ];
+    final timeline = buildPrayerWidgetTimeline(
+      schedules: schedules,
+      locationName: 'Москва',
+      copy: PrayerWidgetCopy.forLocale('ru'),
+      now: DateTime.utc(2026, 12, 7),
+    );
+    final today = schedules.first.timesUtc;
+
+    final fajr = _entryAt(timeline, today['fajr']!);
+    expect(
+      (fajr.nextName, fajr.nextHour, fajr.nextMinute),
+      ('Фаджр', '05', '00'),
+    );
+    expect((fajr.status, fajr.nextLabel), ('сейчас', 'до Восхода'));
+    expect(fajr.period, 'fajr');
+    expect(fajr.nextEpoch, today['sunrise']!.millisecondsSinceEpoch.toString());
+
+    // No prayer is current between sunrise and Dhuhr: the tile shows the
+    // sunrise as passed and the countdown runs to Dhuhr.
+    final sunrise = _entryAt(timeline, today['sunrise']!);
+    expect(
+      (sunrise.nextName, sunrise.nextHour, sunrise.nextMinute),
+      ('Восход', '06', '36'),
+    );
+    expect((sunrise.status, sunrise.nextLabel), ('прошёл', 'до Зухра'));
+    expect(sunrise.period, 'sunrise');
+    expect(
+      sunrise.nextEpoch,
+      today['dhuhr']!.millisecondsSinceEpoch.toString(),
+    );
+
+    final dhuhr = _entryAt(timeline, today['dhuhr']!);
+    expect((dhuhr.nextName, dhuhr.status), ('Зухр', 'сейчас'));
+    expect(dhuhr.nextLabel, 'до Асра');
+  });
+
+  test('after midnight the tile keeps last night\'s Isha', () {
+    final zone = tz.getLocation('Europe/Moscow');
+    final yesterday = _schedule(DateTime(2026, 12, 6), zone, isha: (20, 58));
+    final schedules = [
+      _schedule(DateTime(2026, 12, 7), zone),
+      _schedule(DateTime(2026, 12, 8), zone, isha: (21, 2)),
+      _schedule(DateTime(2026, 12, 9), zone),
+      _schedule(DateTime(2026, 12, 10), zone),
+    ];
+    final timeline = buildPrayerWidgetTimeline(
+      schedules: schedules,
+      yesterday: yesterday,
+      locationName: 'Москва',
+      copy: PrayerWidgetCopy.forLocale('ru'),
+      now: DateTime.utc(2026, 12, 7),
+    );
+
+    final firstNight = timeline[tz.TZDateTime(zone, 2026, 12, 7)]!;
+    expect(
+      (firstNight.nextName, firstNight.nextHour, firstNight.nextMinute),
+      ('Иша', '20', '58'),
+    );
+    expect((firstNight.status, firstNight.nextLabel), ('сейчас', 'до Фаджра'));
+    expect(firstNight.period, 'isha');
+    // The timetable is already the new day's.
+    expect(firstNight.ishaTime, '21:00');
+    expect(
+      firstNight.nextEpoch,
+      schedules.first.timesUtc['fajr']!.millisecondsSinceEpoch.toString(),
+    );
+
+    final thirdNight = timeline[tz.TZDateTime(zone, 2026, 12, 9)]!;
+    expect((thirdNight.nextHour, thirdNight.nextMinute), ('21', '02'));
+  });
+
+  test('every language names the status and all six countdown targets', () {
+    for (final locale in ['ru', 'en', 'ar', 'tr']) {
+      final copy = PrayerWidgetCopy.forLocale(locale);
+      expect(copy.now, isNotEmpty);
+      expect(copy.passed, isNotEmpty);
+      expect(copy.until.keys, prayerWidgetEventCodes);
+      for (final code in prayerWidgetEventCodes) {
+        expect(copy.until[code], isNotEmpty);
+        expect(copy.prayerName(code), isNotEmpty);
+      }
+    }
+    expect(PrayerWidgetCopy.forLocale('ar').until['sunrise'], 'حتى الشروق');
+  });
 
   test('returns a privacy-safe placeholder instead of stale account data', () {
     final now = DateTime.utc(2026, 8, 9, 12);
@@ -155,14 +245,18 @@ PrayerWidgetTimelineEntry _entryAt(
     .firstWhere((entry) => entry.key.isAtSameMomentAs(instant))
     .value;
 
-PrayerSchedule _schedule(DateTime date, tz.Location zone) {
-  const wallClock = <String, (int, int)>{
+PrayerSchedule _schedule(
+  DateTime date,
+  tz.Location zone, {
+  (int, int) isha = (21, 0),
+}) {
+  final wallClock = <String, (int, int)>{
     'fajr': (5, 0),
     'sunrise': (6, 36),
     'dhuhr': (12, 30),
     'asr': (16, 15),
     'maghrib': (19, 20),
-    'isha': (21, 0),
+    'isha': isha,
   };
   final times = <String, DateTime>{};
   final timesUtc = <String, DateTime>{};
