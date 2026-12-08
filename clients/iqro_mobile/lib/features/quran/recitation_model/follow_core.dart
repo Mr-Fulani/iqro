@@ -1757,6 +1757,13 @@ class RecitationFollowCore {
             _sameSounds(firstRead, next + 2))) {
       return beats != null ? null : false;
     }
+    // And from a word in red it takes two words read again: a reader who
+    // goes on reading, past the word, says a word now and then that stands
+    // before it too (al-Baqarah 2:3 and 2:4), and the place would go back
+    // to that one.
+    if (wrong && firstRead != null && lastRead == firstRead) {
+      return beats != null ? null : false;
+    }
     if (firstRead != null && (sure || lastRead == before)) {
       // On from after the words read again: the frames after them are the
       // next word's.
