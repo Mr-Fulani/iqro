@@ -107,3 +107,16 @@ def test_the_command_checks_or_creates_and_reports_what_each_language_lacks() ->
     assert Course.objects.filter(slug="primer-kursa").exists()
     with pytest.raises(CommandError, match="уже есть"):
         call_command("import_course", str(COURSE_FILE), stdout=StringIO())
+
+
+@pytest.mark.django_db
+def test_the_uraza_course_and_its_quizzes_import_cleanly_in_russian() -> None:
+    course = _example(DOCS / "uraza" / "course.json")
+    result = import_course_draft(course, dry_run=True)
+    assert (result.chapters, result.lessons) == (11, 34)
+    # Russian is complete and its notes markup and links pass the release check.
+    assert result.readiness["ru"] == []
+    questions = check_quiz_draft(
+        _example(DOCS / "uraza" / "quizzes.json"), course_lessons=result.lesson_slugs
+    )
+    assert questions == 62
