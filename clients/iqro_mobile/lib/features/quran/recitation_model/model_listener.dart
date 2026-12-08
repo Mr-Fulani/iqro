@@ -34,6 +34,9 @@ int get _threads => Platform.isIOS ? 2 : 4;
 /// (recitation.pcm, recitation.txt). No other build writes sound anywhere.
 const _keepSound = bool.fromEnvironment('RECITATION_KEEP_SOUND');
 
+/// How many of the last times the microphone was on such a build keeps.
+const _keptAttempts = 12;
+
 void _log(String message) {
   // No word the reader says is written, only that the listener went on
   // or off and why it could not.
@@ -143,7 +146,13 @@ class ModelRecitationListener implements RecitationListener {
         case int sounds:
           _sounds = sounds;
         case String note:
-          _log(note);
+          // A fault-finding build's steps and the follower's own notes
+          // go to the file only.
+          if (note.startsWith('step ') || note.startsWith('trace ')) {
+            _keptNotes?.writeln(note);
+          } else {
+            _log(note);
+          }
         case null:
           if (!_closed.isCompleted) _closed.complete();
       }
@@ -168,8 +177,34 @@ class ModelRecitationListener implements RecitationListener {
           ? await getExternalStorageDirectory()
           : await getApplicationDocumentsDirectory();
       if (folder != null) {
-        _keptSound = File('${folder.path}/recitation.pcm').openWrite();
-        _keptNotes = File('${folder.path}/recitation.txt').openWrite()
+        // One pair of files each time the microphone is turned on, named
+        // by when; the last [_keptAttempts] are kept, so that a reader who
+        // tries again and again does not write over what is looked for.
+        final kept =
+            folder
+                .listSync()
+                .whereType<File>()
+                .where(
+                  (file) =>
+                      file.uri.pathSegments.last.startsWith('recitation-'),
+                )
+                .map((file) => file.path)
+                .toList()
+              ..sort();
+        for (final path in kept.take(
+          kept.length > 2 * (_keptAttempts - 1)
+              ? kept.length - 2 * (_keptAttempts - 1)
+              : 0,
+        )) {
+          File(path).deleteSync();
+        }
+        final now = DateTime.now();
+        String two(int value) => value.toString().padLeft(2, '0');
+        final name =
+            'recitation-${now.year}${two(now.month)}${two(now.day)}-'
+            '${two(now.hour)}${two(now.minute)}${two(now.second)}';
+        _keptSound = File('${folder.path}/$name.pcm').openWrite();
+        _keptNotes = File('${folder.path}/$name.txt').openWrite()
           ..writeln(
             'surah $surah, ayahs ${ayahs.first.$1}-${ayahs.last.$1}, '
             'from word $from; 16000 Hz, 16 bit, mono',
@@ -356,10 +391,15 @@ void _work(
   var scheduled = false;
   var steps = 0;
   var placed = 0;
+  if (_keepSound) {
+    pipeline.core.trace = (line) => out.send('trace $line');
+  }
   void step() {
     scheduled = false;
     if (!pipeline.due) return;
-    for (final event in pipeline.step()) {
+    final events = pipeline.step();
+    if (_keepSound) out.send('step ${pipeline.stepped}');
+    for (final event in events) {
       String symbol(int sound) => sound > 0 ? symbols[sound - 1] : '';
       out.send((
         event.word,

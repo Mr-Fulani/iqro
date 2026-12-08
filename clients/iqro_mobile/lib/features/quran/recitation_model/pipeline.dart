@@ -90,6 +90,11 @@ class RecitationPipeline {
 
   bool get due => _mel.samples - _stepped >= minStepSamples;
 
+  /// How many samples had been heard when the last step was taken: a
+  /// build for finding a fault writes it down, and the harness takes its
+  /// steps at the same places.
+  int get stepped => _stepped;
+
   void moveTo(int word) => core.moveTo(word);
 
   List<ModelPlace> step() {
@@ -138,6 +143,9 @@ class RecitationPipeline {
       ),
       end - newFirst,
       newFirst,
+      voice: voiceStops
+          ? voicedFrames(newFirst, end, _loudness, _loudnessCount)
+          : null,
     );
     for (final event in found) {
       switch (event) {
@@ -322,6 +330,9 @@ class RecitationPipeline {
       frames > 0 &&
       frames <= (kind == 3 ? shortDoubled : shortMadd) * pace;
 
+  /// For the harness: the follower is not told where the voice sounds.
+  static var voiceStops = true;
+
   /// For the harness: a place of the table's own kinds is a mistake by
   /// what was heard as the reader read, without hearing it again.
   static var hearAgain = true;
@@ -372,6 +383,30 @@ int soundsHeard(Float32List lp, int frames, int last) {
     previous = top;
   }
   return sounds;
+}
+
+/// Per frame of the model from [first] to [end]: whether the reader's
+/// voice sounds on it: one of its two hundredths of a second is within
+/// 20 dB of how loud the voice is (as [hushSilence] has it). Null in the
+/// first second, before the voice is known (sooner than [hushSilence]
+/// has it: a frame taken for voiced by mistake only makes a stop take
+/// longer to be told); a frame [loudness] no longer keeps is not voiced.
+Uint8List? voicedFrames(int first, int end, Float32List loudness, int count) {
+  final kept = math.min(count, loudness.length);
+  if (kept < 100) return null;
+  final all = Float32List.sublistView(loudness, 0, kept).toList()..sort();
+  final quiet = all[kept * 4 ~/ 5] / 100;
+  final voiced = Uint8List(end - first);
+  for (var frame = first; frame < end; frame++) {
+    for (var at = frame * 2; at < frame * 2 + 2; at++) {
+      if (at >= count - kept &&
+          at < count &&
+          loudness[at % loudness.length] >= quiet) {
+        voiced[frame - first] = 1;
+      }
+    }
+  }
+  return voiced;
 }
 
 /// Writes silence over the model's frames [first]..[end] ([lp] begins

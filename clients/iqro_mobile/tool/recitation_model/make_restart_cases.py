@@ -10,6 +10,8 @@ reading and the ones begun again have no mistake, and that the word left out is 
 
 Expected (05.12.2026, voice Majed): no mistake in clean, repeat, repeat-long, back3, back2-twice, back-ayah;
 skip: a mistake on word 6 («رَبِّ»); back-then-skip: a mistake on word 8 («ٱلرَّحْمَٰنِ» of ayah 3).
+red-then-back (08.12.2026): a mistake on word 6, then the place goes back to word 4 and the reading goes on to
+the end with no other mistake (before, the place stayed on word 6 in red).
 """
 import json, os, subprocess, sys, tempfile, wave
 
@@ -29,6 +31,8 @@ cases = {
     'back-ayah': [B, A2, A3, 'مَالِكِ يَوْمِ', A3, A4, A5],
     'skip': [B, 'الْحَمْدُ لِلَّهِ', 'الْعَالَمِينَ', A3, A4],
     'back-then-skip': [B, A2, A3, 'رَبِّ الْعَالَمِينَ', 'الرَّحِيمِ', A4],
+    # A word left out (the place waits on «رَبِّ» in red), then the ayah begun again and read through.
+    'red-then-back': [B, 'الْحَمْدُ لِلَّهِ', 'الْعَالَمِينَ', A2, A3, A4, A5],
 }
 spoken = {}
 

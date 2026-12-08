@@ -664,27 +664,98 @@ void main() {
       expect(follower.next, 2);
     });
 
-    test('a word in red stays red while the reader reads again from '
-        'before it, and is read when he comes to it', () {
+    test('from a word in red the reader may go back as from any: two words '
+        'read again take the place back with him, and the word is read when '
+        'he comes to it', () {
       final follower = core(long);
-      // The third word left out; then from the second word on.
+      // The third word left out; then from the first word on.
+      final seen = _follow(
+        follower,
+        said(long, <int>[0, 1, 3, 4, -4, 0, 1, 2, 3, 4]),
+      );
+      expect(seen.sublist(0, 3), <String>['on 0', 'on 1', 'miss 2']);
+      expect(seen.where((event) => event.startsWith('miss')), <String>[
+        'miss 2',
+      ]);
+      expect(seen.sublist(seen.length - 3), <String>['on 2', 'on 3', 'on 4']);
+      expect(follower.wrong, isFalse);
+    });
+
+    test('one word read again before it is not enough to go back from a '
+        'word in red (a reader going on says a word now and then that stands '
+        'before it too); the word is read when he says it', () {
+      final follower = core(long);
       final seen = _follow(
         follower,
         said(long, <int>[0, 1, 3, 4, -4, 1, 2, 3, 4]),
       );
-      expect(seen, <String>[
-        'on 0', 'on 1', 'miss 2', 'on 2', 'on 3', 'on 4', //
-      ]);
+      expect(seen, <String>['on 0', 'on 1', 'miss 2', 'on 2', 'on 3', 'on 4']);
       expect(follower.wrong, isFalse);
-      // Left out again on the way, it is still waited on.
+    });
+
+    test('left out again on the way, the word is a mistake again: going '
+        'back does not let it by', () {
       final again = core(long);
+      final whys = <FollowWhy>[];
       final seenAgain = _follow(
         again,
-        said(long, <int>[0, 1, 3, 4, -4, 1, 3, 4]),
+        said(long, <int>[0, 1, 3, 4, -4, 0, 1, 3, 4]),
+        whys,
       );
-      expect(seenAgain, <String>['on 0', 'on 1', 'miss 2']);
+      expect(seenAgain.where((event) => event.startsWith('miss')), <String>[
+        'miss 2',
+        'miss 2',
+      ]);
+      expect(whys, <FollowWhy>[FollowWhy.skipped, FollowWhy.skipped]);
       expect(again.wrong, isTrue);
       expect(again.next, 2);
+    });
+
+    test('a word in red tried again, or the word after it read on, is no '
+        'going back though the same words stand earlier', () {
+      // Words 0 and 1 stand again as words 3 and 4.
+      final twice = <List<int>>[long[0], long[1], long[2], long[0], long[1]];
+      final passage = RecitationPassage(<ExpectedAyah>[
+        ExpectedAyah(
+          Uint8List.fromList(<int>[for (final word in twice) ...word]),
+          <(int, int)>[
+            for (
+              var w = 0, at = 0;
+              w < twice.length;
+              at += twice[w].length, w++
+            )
+              (at, at + twice[w].length),
+          ],
+          <(int, int, int, int, int)>[],
+        ),
+      ]);
+      // Word 3 said with another letter (in red), then word 4 read on.
+      final wrongWord = <int>[...long[0]]..[1] = 28;
+      final follower = RecitationFollowCore(passage);
+      final seen = _follow(follower, <int>[
+        ...long[0], ...long[1], ...long[2], ...wrongWord, ...long[1], //
+        0, 0, 0, 0,
+      ]);
+      expect(seen.where((event) => event.startsWith('miss')), <String>[
+        'miss 3',
+      ]);
+      expect(seen.last, 'miss 3');
+      expect(follower.next, 3);
+      expect(follower.wrong, isTrue);
+    });
+
+    test('begun again from the start of the ayah with a word in red far '
+        'on: the place goes back to the start', () {
+      final follower = core(long);
+      final seen = _follow(
+        follower,
+        said(long, <int>[0, 1, 2, 4, 5, -4, 0, 1, 2, 3, 4]),
+      );
+      expect(seen.where((event) => event.startsWith('miss')), <String>[
+        'miss 3',
+      ]);
+      expect(seen.last, 'on 4');
+      expect(follower.wrong, isFalse);
     });
 
     test('speech that is none of the words before is a mistake still', () {
