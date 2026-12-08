@@ -306,6 +306,9 @@ const _skipSounds = 3; // sounds of a later word that are a word left out
 const _alikeSounds = 5; // … of one that begins as the word expected
 const _backSounds = 6; // … that may be words read again
 const _backWords = 10; // words before the place a reader may go back to
+// Sounds of the one word read again that takes the place back from a word
+// in red.
+const _longWordBack = 8;
 // Beginning again from a word said before: less than a sound passed over
 // costs, so a word said twice is that, not a word with sounds put in.
 const _againPrice = -8.0;
@@ -1611,6 +1614,21 @@ class RecitationFollowCore {
     return true;
   }
 
+  /// The words [from]..[to] stand again, the same, within [_backWords]
+  /// words after [next].
+  bool _standsAhead(int from, int to) {
+    final length = to - from + 1;
+    for (var at = next + 1; at <= next + _backWords; at++) {
+      if (at + length > passage.words) break;
+      var same = true;
+      for (var k = 0; k < length && same; k++) {
+        same = _sameSounds(from + k, at + k);
+      }
+      if (same) return true;
+    }
+    return false;
+  }
+
   /// The words [a] and [b] have the same sounds that are always said.
   bool _sameSounds(int a, int b) {
     if (b >= passage.words) return false;
@@ -1757,8 +1775,10 @@ class RecitationFollowCore {
             _sameSounds(firstRead, next + 2))) {
       return beats != null ? null : false;
     }
-    // And from a word in red it takes two words read again, or one that
-    // fits what is heard clearly better than the word in red does: a
+    // And from a word in red it takes two words read again, or one long
+    // word ([_longWordBack] sounds) that fits what is heard clearly better
+    // than the word in red does (of a fast reader going on, the model now
+    // and then takes «ٱللَّهِ» for that, al-Fatiha read half as fast again): a
     // reader who goes on reading, past the word, says a word now and then
     // that stands before it too (al-Baqarah 2:3 into 2:4, a fit no better
     // than the word's), and the place would go back to that one. One who
@@ -1770,7 +1790,15 @@ class RecitationFollowCore {
     if (wrong &&
         firstRead != null &&
         lastRead == firstRead &&
-        (beats == null || all.score <= beats + _clearlyBetter)) {
+        (beats == null ||
+            all.score <= beats + _clearlyBetter ||
+            sounds < _longWordBack)) {
+      return beats != null ? null : false;
+    }
+    // Nor when the words read again stand after the word in red too, not
+    // far on: a reader who went on past it may be reading those («ٱلرَّحْمَٰنِ
+    // ٱلرَّحِيمِ» of al-Fatiha 1:3, which 1:1 has before its second ayah).
+    if (wrong && firstRead != null && _standsAhead(firstRead, lastRead!)) {
       return beats != null ? null : false;
     }
     if (firstRead != null && (sure || lastRead == before)) {
