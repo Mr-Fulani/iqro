@@ -91,6 +91,18 @@ has when it is read on, and the place went on.
    there, for sure, and the place went red on the next word, "a word was left out". He read the ayah again from
    its beginning, twice; a word waited on in red waits for itself (PR #393), and nothing moved.
 
+# 7. From a word in red the place goes back with the reader (08.12.2026, the owner's choice)
+   A word waited on in red waited for itself alone: a reader who began the ayah again saw nothing move and took
+   the check for hung. Now the place goes back from it as from any word, and the word is asked for again when
+   he comes to it. From a word in red it takes two words read again in a row: with one, a fast reciter reading
+   on past the word (2:3 into 2:4) said a word that stands before it too, and the place went back there, with
+   one false stop more in 84 surahs (17 for 16). The word in red said again, or the two words after it, are no
+   going back though the same words stand before (al-Fatiha 1:1 and 1:3).
+   False stops and words reached, before -> after: 84 surahs 16, 2268 -> 16, 2268; x1.5 4, 897 -> 4, 897;
+   x0.7 16, 837 -> 16, 837; 48 long ayat 12, 830 -> 12, 830. The mistake of section 2: 30 of 36 and 22 of 24,
+   before and after. Spoken by the Mac's voice (make_restart_cases.py, red-then-back): «rabbi» left out, red;
+   the ayah begun again; the place goes back and on to the end.
+
 # What is still let by
    - 10 of 60 of the mistake itself. In the first second, before the voice is known, a stop is told as before.
    - A word with a ta marbuta said with «h» and no vowel, the next word after it at once («al-fityah ila»): the
