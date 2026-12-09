@@ -231,6 +231,45 @@ class RecoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(RecoveryError, "budget"):
             capture_media(self.source, self.store, output, max_bytes=1, max_objects=10)
 
+    def test_dropped_media_stream_is_downloaded_again(self):
+        from botocore.exceptions import ResponseStreamingError
+
+        class BrokenOnce(io.BytesIO):
+            def read(self, amount=-1):
+                raise ResponseStreamingError(error="connection reset")
+
+        get_object = self.store.get_object
+        failures = {"pages/1.webp": 2}
+
+        def flaky(Bucket, Key, **kwargs):
+            response = get_object(Bucket, Key, **kwargs)
+            if failures.get(Key, 0):
+                failures[Key] -= 1
+                response["Body"] = BrokenOnce()
+            return response
+
+        self.store.get_object = flaky
+        output = self.root / "retry"
+        output.mkdir()
+        with patch.object(snapshot_module.time, "sleep") as sleep:
+            records = capture_media(
+                self.source, self.store, output, max_bytes=1024, max_objects=10
+            )
+        self.assertEqual(sleep.call_count, 2)
+        page = next(r for r in records if r["key"] == "pages/1.webp")
+        self.assertEqual((output / page["path"]).read_bytes(), b"page one")
+
+        failures["pages/1.webp"] = snapshot_module.MEDIA_DOWNLOAD_ATTEMPTS
+        output = self.root / "retry-exhausted"
+        output.mkdir()
+        with (
+            patch.object(snapshot_module.time, "sleep"),
+            self.assertRaises(ResponseStreamingError),
+        ):
+            capture_media(
+                self.source, self.store, output, max_bytes=1024, max_objects=10
+            )
+
     def test_git_bundle_restores_all_branches_and_tags(self):
         command(["git", "tag", "v0.1.0"], cwd=self.repo)
         output = self.root / "git-backup"
