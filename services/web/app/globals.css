@@ -269,7 +269,8 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px;
+  /* Eleven labelled items share 1158 px: Linux fonts leave little room. */
+  padding: 8px 6px;
   border-radius: var(--radius-full);
   font-size: 14px;
   font-weight: 500;
