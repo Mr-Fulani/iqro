@@ -179,6 +179,7 @@ test("header logo replaces Home and the published Dua catalog follows Quran", as
     "/ru/audio",
     "/ru/prayer",
     "/ru/courses",
+    "/ru/quiz",
     "/ru/calendar",
     "/ru/names",
     "/ru/profile",

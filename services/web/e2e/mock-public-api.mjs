@@ -211,6 +211,7 @@ const ramadanArabic = {
     namerenie: ["النية", "ما النية ومتى تكون."],
     taraviikh: ["التراويح", "قيام ليالي رمضان."],
   },
+  chapters: ["المعنى والنية", "ليالي رمضان"],
   notes: [
     { type: "heading", dir: "rtl", text: [arabic("ما النية")] },
     {
@@ -317,6 +318,7 @@ function ramadanCourse(language) {
       lesson.notes = ramadanArabic.notes;
       lesson.sources = ["صحيح البخاري"];
     }
+    document.chapters = document.chapters.map((chapter, index) => ({ ...chapter, title: ramadanArabic.chapters[index] }));
   }
   return document;
 }
@@ -609,6 +611,75 @@ const courseEvents = [];
 const courseRatings = [];
 const courseReports = [];
 
+// «Викторина» (docs/courses/quiz.md): the contract examples in Russian, and the course's quiz
+// in Arabic for RTL. Other languages have no quizzes.
+const quizListExample = JSON.parse(
+  readFileSync(new URL("../../../docs/courses/quiz-list.example.json", import.meta.url), "utf8"),
+);
+const quizDocumentExample = JSON.parse(
+  readFileSync(new URL("../../../docs/courses/quiz-document.example.json", import.meta.url), "utf8"),
+);
+const quizArabic = {
+  title: "اختبر نفسك: المعنى والنية",
+  summary: "ثلاثة أسئلة عن أول درسين في دورة رمضان.",
+  questions: [
+    ["ما معنى كلمة «الصيام» في اللغة؟", ["الإمساك", "الجوع", "الصبر"], "معنى الصيام في اللغة: الإمساك."],
+    ["يُتلفَّظ بنية صيام رمضان جهرًا.", ["صحيح", "خطأ"], "النية عزم القلب، ولا يُتلفَّظ بها."],
+    ["أيّ هذه الأمور يُفطِر الصائم؟", ["الأكل عمدًا", "الشرب عمدًا", "كل ما سبق"], null],
+  ],
+};
+
+function quizCourse(language) {
+  return { slug: "ramadan", title: ramadanCourse(language).course.title };
+}
+
+function quizDocument(slug, language) {
+  if (slug === "ramadan-1" && ramadanLanguages.includes(language)) {
+    const document = structuredClone(quizDocumentExample);
+    document.quiz.language = language;
+    document.quiz.languages = ramadanLanguages;
+    document.quiz.course = quizCourse(language);
+    if (language === "ar") {
+      document.quiz.title = quizArabic.title;
+      document.quiz.summary = quizArabic.summary;
+      const lessons = ramadanCourse("ar").lessons;
+      document.questions.forEach((question, index) => {
+        const [prompt, options, explanation] = quizArabic.questions[index];
+        question.prompt = prompt;
+        question.dir = "rtl";
+        question.options.forEach((option, item) => Object.assign(option, { text: options[item], dir: "rtl" }));
+        question.explanation = explanation
+          ? [{ type: "paragraph", dir: "rtl", lines: [[{ text: explanation, lang: "ar" }]] }]
+          : [];
+        question.source = "بلوغ المرام، كتاب الصيام";
+        if (question.lesson) question.lesson.title = lessons.find((lesson) => lesson.slug === question.lesson.slug)?.title ?? "";
+      });
+    }
+    return document;
+  }
+  if (slug === "adab-chteniya" && language === "ru") {
+    const document = structuredClone(quizDocumentExample);
+    const item = quizListExample.quizzes[1];
+    Object.assign(document.quiz, { slug: item.slug, version: item.version, title: item.title, summary: item.summary, course: null });
+    document.questions = [{ ...document.questions[1], key: "0193a1b2-0000-7000-8000-000000000010", lesson: null }];
+    return document;
+  }
+  // A release from a newer backend: the site asks for a reload instead of guessing.
+  if (slug === "future-format") return { ...quizDocumentExample, schema_version: 2 };
+  return null;
+}
+
+function quizList(language) {
+  const list = structuredClone(quizListExample);
+  list.language = language;
+  if (!ramadanLanguages.includes(language)) return { ...list, quizzes: [] };
+  if (language === "ar") {
+    const { quiz } = quizDocument("ramadan-1", "ar");
+    list.quizzes = [{ ...list.quizzes[0], title: quiz.title, summary: quiz.summary, course: quizCourse("ar") }];
+  }
+  return list;
+}
+
 const server = createServer(async (request, response) => {
   const url = new URL(request.url || "/", `http://${host}:${port}`);
   const path = url.pathname;
@@ -712,6 +783,15 @@ const server = createServer(async (request, response) => {
       return sendJson(response, 200, { ...ramadanCourse("ru"), schema_version: 2 });
     }
     return sendJson(response, 404, { detail: "Такого курса нет." });
+  }
+  if (path === "/api/v1/quizzes" || path.startsWith("/api/v1/quizzes/")) {
+    const requested = url.searchParams.get("language") ?? "ru";
+    if (!courseLanguages.has(requested)) {
+      return sendJson(response, 400, { language: ["Поддерживаются: ar, en, ru, tr."] });
+    }
+    if (path === "/api/v1/quizzes") return sendJson(response, 200, quizList(requested));
+    const document = quizDocument(path.slice("/api/v1/quizzes/".length), requested);
+    return document ? sendJson(response, 200, document) : sendJson(response, 404, { detail: "Такой викторины нет." });
   }
   const coverMedia = path.match(/^\/media\/courses\/(?:covers\/[0-9a-f]+(-640)?|posters\/[0-9a-f-]+-(?:1280|(640)))\.webp$/);
   if (coverMedia) {

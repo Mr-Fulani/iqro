@@ -100,12 +100,13 @@ test("five mobile tabs and More preserve localized destinations and keyboard acc
   await expect(page).toHaveURL("/ru/more");
   await expect(more).toHaveAttribute("aria-current", "page");
   const screen = page.locator(".more-page");
-  // What's new, eight tools, contact us, sharing, then notifications, settings and profile
+  // What's new, nine tools, contact us, sharing, then notifications, settings and profile
   // (follow us and rate IQRO are buttons that open a sheet).
-  await expect(screen.getByRole("link")).toHaveCount(14);
+  await expect(screen.getByRole("link")).toHaveCount(15);
   await expect(screen.getByRole("link", { name: /^Что нового/ })).toHaveAttribute("href", "/ru/news");
   await expect(screen.getByRole("link", { name: "Заметки", exact: true })).toHaveAttribute("href", "/ru/notes");
   await expect(screen.getByRole("link", { name: "Имена Аллаха", exact: true })).toHaveAttribute("href", "/ru/names");
+  await expect(screen.getByRole("link", { name: "Викторина", exact: true })).toHaveAttribute("href", "/ru/quiz");
   await expect(page.getByTestId("header-back")).toBeHidden();
 
   await screen.getByRole("link", { name: "Ду’а", exact: true }).click();

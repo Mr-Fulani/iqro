@@ -8,14 +8,16 @@ import { CourseProgressSummary, LessonStatusBadge } from "@/components/courses/C
 import { CourseRating } from "@/components/courses/CourseRating";
 import { CourseShareButton } from "@/components/courses/CourseShareButton";
 import { CourseSource } from "@/components/courses/CourseSources";
+import { QuizCheckCard } from "@/components/quiz/QuizCard";
 import { isLocale, localeTag, type Locale } from "@/lib/i18n";
-import { getPublishedCourse, PublicContentNotFoundError } from "@/lib/public-content";
+import { getPublishedCourse, getPublishedQuizzesOrEmpty, PublicContentNotFoundError } from "@/lib/public-content";
 import { localizedPath } from "@/lib/routing";
 import { absoluteSiteUrl, createContentMetadata } from "@/lib/seo";
 import { formatClock } from "@/lib/audio-content";
-import { courseOutline, isCourseSlug, videoMinutes } from "@/lib/thematic-courses";
+import { courseOutline, groupLessonsByChapter, isCourseSlug, videoMinutes, type CourseLesson } from "@/lib/thematic-courses";
 import { translate } from "@/lib/translate";
 import "../courses.css";
+import "../../quiz/quiz.css";
 import "@/components/courses/course-sources.css";
 
 export const revalidate = 3_600;
@@ -72,6 +74,30 @@ export default async function CoursePage({ params }: { params: Promise<RoutePara
   const format = new Intl.NumberFormat(localeTag(route.locale));
   const minutes = document.lessons.reduce((total, lesson) => total + lesson.minutes, 0);
   const video = videoMinutes(document.lessons);
+  const quizzes = await getPublishedQuizzesOrEmpty(route.locale);
+  const groups = groupLessonsByChapter(document.lessons, document.chapters);
+  const lessonList = (lessons: CourseLesson[]) => (
+    <ol className="course-lesson-list">
+      {lessons.map((lesson) => (
+        <li key={lesson.slug}>
+          <Link href={localizedPath(route.locale, `/courses/${course.slug}/${lesson.slug}`)} className="course-lesson-card">
+            <span className="course-lesson-number" aria-hidden="true">{format.format(lesson.number)}</span>
+            <span className="course-lesson-copy">
+              <span className="course-lesson-title">{lesson.title}</span>
+              <span className="course-lesson-summary">{lesson.summary}</span>
+              <span className="courses-card-meta">
+                {translate(route.locale, "common.minutes", { count: format.format(lesson.minutes) })}
+                {lesson.video
+                  ? ` · ${translate(route.locale, "courses.videoDuration", { duration: formatClock(lesson.video.duration_ms, format.format) })}`
+                  : null}
+              </span>
+            </span>
+            <LessonStatusBadge courseSlug={course.slug} lessonSlug={lesson.slug} />
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
 
   return (
     <div className="courses-page">
@@ -120,27 +146,21 @@ export default async function CoursePage({ params }: { params: Promise<RoutePara
 
       <section className="surface course-lessons" aria-labelledby="course-lessons-title">
         <h2 id="course-lessons-title">{translate(route.locale, "courses.lessons")}</h2>
-        <ol className="course-lesson-list">
-          {document.lessons.map((lesson) => (
-            <li key={lesson.slug}>
-              <Link href={localizedPath(route.locale, `/courses/${course.slug}/${lesson.slug}`)} className="course-lesson-card">
-                <span className="course-lesson-number" aria-hidden="true">{format.format(lesson.number)}</span>
-                <span className="course-lesson-copy">
-                  <span className="course-lesson-title">{lesson.title}</span>
-                  <span className="course-lesson-summary">{lesson.summary}</span>
-                  <span className="courses-card-meta">
-                    {translate(route.locale, "common.minutes", { count: format.format(lesson.minutes) })}
-                    {lesson.video
-                      ? ` · ${translate(route.locale, "courses.videoDuration", { duration: formatClock(lesson.video.duration_ms, format.format) })}`
-                      : null}
-                  </span>
-                </span>
-                <LessonStatusBadge courseSlug={course.slug} lessonSlug={lesson.slug} />
-              </Link>
-            </li>
-          ))}
-        </ol>
+        {document.chapters.length ? (
+          <div className="course-chapters">
+            {groups.map((group) => (
+              <section key={group.number} className="course-chapter" aria-labelledby={`course-chapter-${group.number}`} data-testid="course-chapter">
+                <h3 id={`course-chapter-${group.number}`} className="course-chapter-title">
+                  {translate(route.locale, "courses.chapter", { number: format.format(group.number), title: group.title })}
+                </h3>
+                {lessonList(group.lessons)}
+              </section>
+            ))}
+          </div>
+        ) : lessonList(document.lessons)}
       </section>
+
+      <QuizCheckCard locale={route.locale} courseSlug={course.slug} quizzes={quizzes} />
 
       <CourseRating
         courseSlug={course.slug}

@@ -118,7 +118,11 @@ export type CourseDocument = {
     cover: CourseCover | null;
   };
   lessons: CourseLesson[];
+  /** Chapters in course order; `[]` for a course without them (docs/courses/quiz.md, «Главы курса»). */
+  chapters: CourseChapter[];
 };
+
+export type CourseChapter = { title: string; lessons: string[] };
 
 /** A document from a newer release than this page knows: the visitor reloads to get new code. */
 export type CourseDocumentResult = { outdated: false; document: CourseDocument } | { outdated: true };
@@ -485,8 +489,42 @@ export function parseCourseDocument(value: unknown): CourseDocumentResult {
         cover: cover(course.cover, "course.cover"),
       },
       lessons,
+      chapters: chapters(value.chapters, lessons),
     },
   };
+}
+
+/**
+ * `chapters` of the course document: no field (an older release) or `[]` is no chapters.
+ * Chapters that do not hold every lesson once, in the order of `lessons`, are left out too:
+ * the lessons then show as one list, as before chapters.
+ */
+function chapters(value: unknown, lessons: CourseLesson[]): CourseChapter[] {
+  if (value === undefined || value === null) return [];
+  const parsed = list(value, "chapters").map((chapter, index): CourseChapter => {
+    const at = `chapters[${index}]`;
+    if (!isRecord(chapter)) throw new CourseDocumentError(`${at} is not an object`);
+    return {
+      title: text(chapter.title, `${at}.title`),
+      lessons: list(chapter.lessons, `${at}.lessons`).map((item, number) => text(item, `${at}.lessons[${number}]`)),
+    };
+  });
+  const order = parsed.flatMap((chapter) => chapter.lessons);
+  const fits = order.length === lessons.length && order.every((item, index) => item === lessons[index]!.slug);
+  return fits && parsed.every((chapter) => chapter.lessons.length) ? parsed : [];
+}
+
+export type LessonGroup<T> = { number: number; title: string; lessons: T[] };
+
+/** The lessons under their chapters; one group without a title when the course has none. */
+export function groupLessonsByChapter<T extends { slug: string }>(lessons: T[], chapterList: CourseChapter[]): LessonGroup<T>[] {
+  if (!chapterList.length) return [{ number: 0, title: "", lessons }];
+  const bySlug = new Map(lessons.map((lesson) => [lesson.slug, lesson]));
+  return chapterList.map((chapter, index) => ({
+    number: index + 1,
+    title: chapter.title,
+    lessons: chapter.lessons.flatMap((slug) => bySlug.get(slug) ?? []),
+  }));
 }
 
 export function courseOutline(document: CourseDocument): CourseOutline {

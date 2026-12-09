@@ -29,6 +29,7 @@ import {
   reciterSourcesForPerson,
   selectHomePopularReciters,
 } from "./reciter-catalog";
+import { parseQuizDocument, parseQuizList, type QuizDocumentResult, type QuizListItem } from "./quiz";
 import { parseNamesDocument, type NamesDocument } from "./names";
 import { parseSalahCourseDocument, type SalahCourseDocument } from "./salah";
 import { parseTajweedCourseDocument, type TajweedCourseDocument } from "./tajweed-course";
@@ -611,6 +612,35 @@ export const getPublishedCourse = cache(
       [`courses:course:${slug}`],
     );
     return parseCourseDocument(document);
+  },
+);
+
+export const getPublishedQuizzes = cache(async (locale: SupportedLocale): Promise<QuizListItem[]> => {
+  const list = await fetchPublishedJson<unknown>(
+    `/api/v1/quizzes?language=${encodeURIComponent(locale)}`,
+    ["quizzes:catalog"],
+  );
+  return parseQuizList(list);
+});
+
+/** The quizzes for the course page and its last lesson; none while the list is unavailable. */
+export async function getPublishedQuizzesOrEmpty(locale: SupportedLocale): Promise<QuizListItem[]> {
+  try {
+    return await getPublishedQuizzes(locale);
+  } catch (error) {
+    if (!(error instanceof PublicContentNotFoundError)) console.error("Quizzes are temporarily unavailable", error);
+    return [];
+  }
+}
+
+export const getPublishedQuiz = cache(
+  async (locale: SupportedLocale, slug: string): Promise<QuizDocumentResult> => {
+    const document = await fetchPublishedJson<unknown>(
+      `/api/v1/quizzes/${encodeURIComponent(slug)}?language=${encodeURIComponent(locale)}`,
+      // A course change expires the catalog tag: the lesson links of a quiz depend on it.
+      [`quizzes:quiz:${slug}`, "quizzes:catalog"],
+    );
+    return parseQuizDocument(document);
   },
 );
 

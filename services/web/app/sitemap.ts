@@ -14,6 +14,7 @@ const PRIORITY: Record<(typeof PUBLIC_INDEXABLE_PATHS)[number], number> = {
   "/salah": 0.7,
   "/tajweed": 0.7,
   "/courses": 0.7,
+  "/quiz": 0.6,
   "/names": 0.7,
   "/legal": 0.4,
   "/privacy": 0.3,

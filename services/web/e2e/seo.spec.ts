@@ -130,6 +130,7 @@ test("robots and sitemap publish only the current public route set", async ({ re
       "/salah",
       "/tajweed",
       "/courses",
+      "/quiz",
       "/names",
       "/legal",
       "/privacy",

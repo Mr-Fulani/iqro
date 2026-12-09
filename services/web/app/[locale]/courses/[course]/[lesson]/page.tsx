@@ -12,16 +12,18 @@ import { LateArabicFont } from "@/components/courses/LateArabicFont";
 import { LessonCompleteBar } from "@/components/courses/LessonCompleteBar";
 import { LessonFeedback } from "@/components/courses/LessonFeedback";
 import { LessonMedia } from "@/components/courses/LessonMedia";
+import { QuizCheckCard } from "@/components/quiz/QuizCard";
 import { formatClock } from "@/lib/audio-content";
 import { isLocale, localeTag, type Locale } from "@/lib/i18n";
-import { getPublishedCourse, PublicContentNotFoundError } from "@/lib/public-content";
+import { getPublishedCourse, getPublishedQuizzesOrEmpty, PublicContentNotFoundError } from "@/lib/public-content";
 import { localizedPath } from "@/lib/routing";
 import { absoluteSiteUrl, createContentMetadata } from "@/lib/seo";
-import { isCourseSlug, isLessonSlug, mediaVideo } from "@/lib/thematic-courses";
+import { groupLessonsByChapter, isCourseSlug, isLessonSlug, mediaVideo, type CourseLesson } from "@/lib/thematic-courses";
 import { translate } from "@/lib/translate";
 import "@/components/courses/lesson-media.css";
 import "@/components/courses/course-notes.css";
 import "../../courses.css";
+import "../../../quiz/quiz.css";
 import "@/components/courses/course-sources.css";
 
 export const revalidate = 3_600;
@@ -88,6 +90,24 @@ export default async function CourseLessonPage({ params }: { params: Promise<Rou
   const format = new Intl.NumberFormat(localeTag(route.locale));
   const lessonHref = (slug: string) => localizedPath(route.locale, `/courses/${course.slug}/${slug}`);
   const video = mediaVideo(lesson.media);
+  // «Проверить себя» comes after the last lesson only.
+  const quizzes = next ? [] : await getPublishedQuizzesOrEmpty(route.locale);
+  const outlineList = (items: CourseLesson[]) => (
+    <ol>
+      {items.map((item) => (
+        <li key={item.slug}>
+          <Link
+            href={lessonHref(item.slug)}
+            aria-current={item.slug === lesson.slug ? "page" : undefined}
+          >
+            <span className="course-outline-number" aria-hidden="true">{format.format(item.number)}</span>
+            <span className="course-outline-title">{item.title}</span>
+            <LessonStatusBadge courseSlug={course.slug} lessonSlug={item.slug} />
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
 
   return (
     <div className="courses-page course-lesson-page">
@@ -164,24 +184,22 @@ export default async function CourseLessonPage({ params }: { params: Promise<Rou
               afterLesson={lesson.slug}
             />
           )}
+
+          {next ? null : <QuizCheckCard locale={route.locale} courseSlug={course.slug} quizzes={quizzes} />}
         </article>
 
         <aside className="surface course-outline" aria-labelledby="course-outline-title">
           <h2 id="course-outline-title">{translate(route.locale, "courses.lessons")}</h2>
-          <ol>
-            {lessons.map((item) => (
-              <li key={item.slug}>
-                <Link
-                  href={lessonHref(item.slug)}
-                  aria-current={item.slug === lesson.slug ? "page" : undefined}
-                >
-                  <span className="course-outline-number" aria-hidden="true">{format.format(item.number)}</span>
-                  <span className="course-outline-title">{item.title}</span>
-                  <LessonStatusBadge courseSlug={course.slug} lessonSlug={item.slug} />
-                </Link>
-              </li>
-            ))}
-          </ol>
+          {document.chapters.length
+            ? groupLessonsByChapter(lessons, document.chapters).map((group) => (
+                <div key={group.number} className="course-chapter" data-testid="course-outline-chapter">
+                  <h3 className="course-chapter-title">
+                    {translate(route.locale, "courses.chapter", { number: format.format(group.number), title: group.title })}
+                  </h3>
+                  {outlineList(group.lessons)}
+                </div>
+              ))
+            : outlineList(lessons)}
         </aside>
       </div>
     </div>
