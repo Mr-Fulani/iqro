@@ -882,5 +882,53 @@
       "strokeLinecap": "round",
       "strokeLinejoin": "round"
     }
+  ],
+  "quiz": [
+    {
+      "tag": "rect",
+      "x": 20,
+      "y": 8,
+      "width": 36,
+      "height": 30,
+      "rx": 8,
+      "fill": "#D6E5DA"
+    },
+    {
+      "tag": "path",
+      "d": "M16 16 L42 16 Q50 16 50 24 L50 40 Q50 48 42 48 L26 48 L16 56 L17 48 Q8 47 8 40 L8 24 Q8 16 16 16 Z",
+      "fill": "#0B5D4A"
+    },
+    {
+      "tag": "path",
+      "d": "M23 27 Q23 22 29 22 Q35 22 35 27 Q35 31 29 33 L29 36",
+      "fill": "none",
+      "stroke": "#FFFDF8",
+      "strokeWidth": 3,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    {
+      "tag": "circle",
+      "cx": 29,
+      "cy": 42,
+      "r": 2,
+      "fill": "#FFFDF8"
+    },
+    {
+      "tag": "circle",
+      "cx": 49,
+      "cy": 48,
+      "r": 8,
+      "fill": "#D5A34C"
+    },
+    {
+      "tag": "path",
+      "d": "M45.5 48 L48 50.5 L52.5 45.5",
+      "fill": "none",
+      "stroke": "#FFFDF8",
+      "strokeWidth": 2,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    }
   ]
 }

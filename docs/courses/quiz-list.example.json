@@ -1,0 +1,25 @@
+{
+  "language": "ru",
+  "quizzes": [
+    {
+      "slug": "ramadan-1",
+      "version": "1",
+      "title": "Проверить себя: смысл и намерение",
+      "summary": "Три вопроса по первым двум темам курса «Рамадан».",
+      "question_count": 3,
+      "minutes": 2,
+      "course": {"slug": "ramadan", "title": "Рамадан"},
+      "published_at": "2027-01-12T10:00:00+00:00"
+    },
+    {
+      "slug": "adab-chteniya",
+      "version": "2",
+      "title": "Этикет чтения Корана",
+      "summary": "Вопросы без курса.",
+      "question_count": 1,
+      "minutes": 1,
+      "course": null,
+      "published_at": "2027-01-14T10:00:00+00:00"
+    }
+  ]
+}

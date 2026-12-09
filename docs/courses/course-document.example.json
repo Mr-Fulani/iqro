@@ -19,6 +19,21 @@
     "published_at": "2027-01-12T10:00:00+00:00",
     "checksum_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
   },
+  "chapters": [
+    {
+      "title": "Смысл и намерение",
+      "lessons": [
+        "smysl-posta",
+        "namerenie"
+      ]
+    },
+    {
+      "title": "Ночи Рамадана",
+      "lessons": [
+        "taraviikh"
+      ]
+    }
+  ],
   "lessons": [
     {
       "slug": "smysl-posta",
