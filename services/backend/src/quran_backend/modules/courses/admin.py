@@ -82,6 +82,7 @@ from quran_backend.modules.courses.models import (
     BuiltInCourse,
     BuiltInCourseCover,
     Course,
+    CourseChapter,
     CourseDocument,
     CourseLesson,
     CourseRelease,
@@ -280,8 +281,20 @@ class CourseAdminForm(CoverForm, RevisionForm):
 class CourseLessonForm(RevisionForm):
     conflict_subject = "тему"
 
-    def __init__(self, *args: Any, released: set[str] | None = None, **kwargs: Any) -> None:
+    def __init__(
+        self,
+        *args: Any,
+        released: set[str] | None = None,
+        course_id: Any = None,
+        **kwargs: Any,
+    ) -> None:
         super().__init__(*args, **kwargs)
+        if "chapter" in self.fields:
+            # Only the chapters of this lesson's course; a new course has none yet.
+            course_id = course_id or self.instance.course_id
+            chapter = cast(forms.ModelChoiceField, self.fields["chapter"])  # type: ignore[type-arg]
+            chapter.queryset = CourseChapter.objects.filter(course_id=course_id)
+            chapter.empty_label = "— без главы —"
         if released is None and self.instance.pk is not None:
             released = released_lesson_ids(self.instance.course_id)
         if "slug" in self.fields and str(self.instance.pk) in (released or set()):
@@ -302,7 +315,11 @@ class CourseLessonFormSet(BaseInlineFormSet):  # type: ignore[type-arg]
             self._released = (
                 released_lesson_ids(self.instance.pk) if self.instance.pk is not None else set()
             )
-        return {**super().get_form_kwargs(index), "released": self._released}
+        return {
+            **super().get_form_kwargs(index),
+            "released": self._released,
+            "course_id": self.instance.pk,
+        }
 
 
 class LessonInlineAdminFormSet(InlineAdminFormSet):
@@ -317,7 +334,16 @@ class CourseLessonInline(admin.TabularInline):  # type: ignore[type-arg]
     model = CourseLesson
     form = CourseLessonForm
     formset = CourseLessonFormSet
-    fields = ("position", "title_ru", "slug", "minutes", "ready", "video_state", "revision")
+    fields = (
+        "position",
+        "title_ru",
+        "slug",
+        "chapter",
+        "minutes",
+        "ready",
+        "video_state",
+        "revision",
+    )
     readonly_fields = ("ready", "video_state")
     prepopulated_fields: ClassVar[dict[str, Sequence[str]]] = {"slug": ("title_ru",)}
     ordering = ("position", "created_at")
@@ -358,6 +384,17 @@ class CourseLessonInline(admin.TabularInline):  # type: ignore[type-arg]
         if any(block["type"] == BANNER and block.get("slides") for block in obj.media):
             parts.append("баннер")
         return " · ".join(parts) or "—"
+
+
+class CourseChapterInline(admin.TabularInline):  # type: ignore[type-arg]
+    """Chapters group the lessons; a course without chapters shows one list of lessons."""
+
+    model = CourseChapter
+    fields = ("position", *(f"title_{language}" for language in editor_languages()))
+    ordering = ("position", "created_at")
+    extra = 0
+    verbose_name = "глава"
+    verbose_name_plural = "Главы (необязательно: без глав темы идут одним списком)"
 
 
 # Where the prayer and the tajweed course and the names are edited: (permission, list of
@@ -413,7 +450,7 @@ def all_courses(request: HttpRequest) -> dict[str, Any]:
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
     form = CourseAdminForm
-    inlines = (CourseLessonInline,)
+    inlines = (CourseChapterInline, CourseLessonInline)
     list_display = ("__str__", "slug", "position", "site_state")
     list_display_links = ("__str__",)
     search_fields = ("slug", "title_ru")
@@ -822,7 +859,7 @@ class CourseLessonAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
 
     def get_fieldsets(self, _request: HttpRequest, _obj: CourseLesson | None = None) -> Any:
         return [
-            (None, {"fields": ("course", "position", "slug", "minutes", "revision")}),
+            (None, {"fields": ("course", "chapter", "position", "slug", "minutes", "revision")}),
             *(
                 (
                     f"Тексты: {LANGUAGE_NAMES[language]}",

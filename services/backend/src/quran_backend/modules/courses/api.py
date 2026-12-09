@@ -181,9 +181,19 @@ class CourseHeaderSerializer(serializers.Serializer[Any]):
     checksum_sha256 = serializers.CharField()
 
 
+class CourseChapterSerializer(serializers.Serializer[Any]):
+    title = serializers.CharField()
+    lessons = serializers.ListField(child=serializers.SlugField(), help_text="slug тем главы.")
+
+
 class CourseDocumentSerializer(serializers.Serializer[Any]):
     schema_version = serializers.IntegerField()
     course = CourseHeaderSerializer()
+    chapters = CourseChapterSerializer(
+        many=True,
+        required=False,
+        help_text="Главы по порядку; пусто — курс без глав. Нет в старых выпусках.",
+    )
     lessons = CourseLessonSerializer(many=True)
 
 

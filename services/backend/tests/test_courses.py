@@ -28,6 +28,7 @@ from quran_backend.modules.courses.links import LinkChecker
 from quran_backend.modules.courses.models import (
     BuiltInCourseCover,
     Course,
+    CourseChapter,
     CourseDocument,
     CourseLesson,
     CourseRelease,
@@ -202,6 +203,15 @@ def ramadan(db: None) -> Course:
         CourseLesson.objects.create(
             course=course, video=video if lesson["slug"] == "namerenie" else None, **lesson
         )
+    return course
+
+
+def _chaptered(course: Course) -> Course:
+    """The chapters of the contract example: two lessons, then one."""
+    first = CourseChapter.objects.create(course=course, title_ru="Смысл и намерение")
+    second = CourseChapter.objects.create(course=course, title_ru="Ночи Рамадана")
+    course.lessons.filter(slug__in=["smysl-posta", "namerenie"]).update(chapter=first)
+    course.lessons.filter(slug="taraviikh").update(chapter=second)
     return course
 
 
@@ -687,7 +697,7 @@ def _published(course: Course, owner: User) -> CourseRelease:
 def test_course_document_matches_the_contract_example(
     ramadan: Course, owner: User, api_client: APIClient
 ) -> None:
-    _published(ramadan, owner)
+    _published(_chaptered(ramadan), owner)
     response = api_client.get("/api/v1/courses/ramadan")
 
     assert response.status_code == 200
@@ -918,3 +928,54 @@ def test_announcement_button_needs_the_course_on_every_language(
     assert announcement_services.readiness(_course_announcement("ramadan", "ru")).problems == [
         not_yet
     ]
+
+
+@pytest.mark.django_db
+def test_a_course_without_chapters_has_an_empty_chapter_list_and_old_checksums(
+    ramadan: Course, owner: User
+) -> None:
+    snapshot = build_snapshot(ramadan)
+    assert "chapters" not in snapshot
+    assert all("chapter" not in lesson for lesson in snapshot["lessons"])
+    release = release_course(ramadan, owner)
+    assert CourseDocument.objects.get(release=release).payload["chapters"] == []
+
+
+@pytest.mark.django_db
+def test_chapters_order_lessons_and_must_cover_every_lesson(ramadan: Course, owner: User) -> None:
+    first = CourseChapter.objects.create(course=ramadan, title_ru="Ночи")
+    second = CourseChapter.objects.create(course=ramadan, title_ru="")
+    # The last lesson in the first chapter goes first; one lesson has no chapter.
+    ramadan.lessons.filter(slug="taraviikh").update(chapter=first)
+    ramadan.lessons.filter(slug="smysl-posta").update(chapter=second)
+
+    snapshot = build_snapshot(ramadan)
+    assert [lesson["slug"] for lesson in snapshot["lessons"]] == [
+        "taraviikh",
+        "smysl-posta",
+        "namerenie",
+    ]
+    problems = [problem.text for problem in readiness(snapshot)["ru"]]
+    assert "Глава 2: нет названия." in problems
+    assert "Тема 3: не выбрана глава." in problems
+
+    second.title_ru = "Смысл"
+    second.save()
+    ramadan.lessons.filter(slug="namerenie").update(chapter=second)
+    release = release_course(ramadan, owner)
+    assert CourseDocument.objects.get(release=release).payload["chapters"] == [
+        {"title": "Ночи", "lessons": ["taraviikh"]},
+        {"title": "Смысл", "lessons": ["smysl-posta", "namerenie"]},
+    ]
+
+
+@pytest.mark.django_db
+def test_chapter_changes_are_listed_for_the_reviewer(ramadan: Course) -> None:
+    before = build_snapshot(_chaptered(ramadan))
+    chapter = CourseChapter.objects.get(title_ru="Ночи Рамадана")
+    chapter.title_ru = "Ночи"
+    chapter.save()
+    ramadan.lessons.filter(slug="namerenie").update(chapter=chapter)
+    found = changes(before, build_snapshot(ramadan))
+    assert "Глава 2: изменено название (ru)" in found
+    assert any(line.startswith("Тема 2:") and "изменена глава" in line for line in found)

@@ -291,6 +291,7 @@ ANNOUNCEMENT_EXTERNAL_HOSTS = frozenset(
 # A course release may be signed by its author until a separate religious
 # reviewer joins; then the signer must not be the author or a recent editor.
 COURSES_STRICT_REVIEW = env_bool("COURSES_STRICT_REVIEW", False)
+QUIZZES_STRICT_REVIEW = env_bool("QUIZZES_STRICT_REVIEW", False)
 WEB_CONTENT_REVALIDATION_SECRET = os.getenv("WEB_CONTENT_REVALIDATION_SECRET", "")
 PUBLIC_API_CACHE_PURGE_URL = os.getenv("PUBLIC_API_CACHE_PURGE_URL", "")
 WEB_CONTENT_REVALIDATION_TIMEOUT_SECONDS = positive_env_int(
@@ -332,6 +333,7 @@ INSTALLED_APPS = [
     "quran_backend.modules.share_referrals.apps.ShareReferralsConfig",
     "quran_backend.modules.announcements.apps.AnnouncementsConfig",
     "quran_backend.modules.courses.apps.CoursesConfig",
+    "quran_backend.modules.quizzes.apps.QuizzesConfig",
     "quran_backend.modules.course_feedback.apps.CourseFeedbackConfig",
     "quran_backend.modules.alerts.apps.AlertsConfig",
 ]

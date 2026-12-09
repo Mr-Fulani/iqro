@@ -62,13 +62,15 @@ SECTIONS: tuple[Section, ...] = (
     Section(
         "learning",
         "Обучение",
-        "Курсы, таджвид, обучение намазу и имена Аллаха: править и публиковать",
-        ("courses", "tajweed", "salah", "quiz", "names"),
+        "Курсы, викторины, таджвид, обучение намазу и имена Аллаха: править и публиковать",
+        ("courses", "quizzes", "tajweed", "salah", "names"),
         (
             "courses.Course",
             # Also in «Обращения и отзывы»: people look for it next to the courses.
             "course_feedback.CourseAnalytics",
+            "quizzes.Quiz",
             "courses.CourseRelease",
+            "quizzes.QuizRelease",
             "courses.LearnerProgress",
             "tajweed.TajweedCourseVersion",
             "salah.SalahCourseVersion",

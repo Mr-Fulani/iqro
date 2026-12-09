@@ -46,6 +46,7 @@ CHANGED = {
     "sources": "изменены источники",
     "minutes": "изменены минуты",
     "slug": "изменён адрес",
+    "chapter": "изменена глава",
 }
 
 
@@ -72,14 +73,29 @@ def build_snapshot(course: Course) -> dict[str, Any]:
             "width": course.cover_width,
             "height": course.cover_height,
         }
+    chapters = list(course.chapters.order_by("position", "created_at"))
+    chapter_order = {chapter.pk: index for index, chapter in enumerate(chapters)}
+    ordered = sorted(
+        course.lessons.order_by("position", "created_at").select_related("video"),
+        # In a course with chapters the lessons go chapter by chapter; one without
+        # a chapter goes last (readiness refuses it). Sorting is stable.
+        key=lambda lesson: (
+            chapter_order.get(lesson.chapter_id, len(chapters))
+            if lesson.chapter_id is not None
+            else len(chapters)
+        ),
+    )
     lessons = []
-    for lesson in course.lessons.order_by("position", "created_at").select_related("video"):
+    for lesson in ordered:
         item: dict[str, Any] = {
             "id": str(lesson.pk),
             "slug": lesson.slug,
             "minutes": lesson.minutes,
             "video": video_snapshot(lesson.video),
         }
+        # Only a lesson in a chapter has the key: the checksums of the rest stay.
+        if lesson.chapter_id is not None:
+            item["chapter"] = str(lesson.chapter_id)
         media = media_snapshot(
             lesson.media, has_video=lesson.video is not None, languages=COURSE_LANGUAGES
         )
@@ -90,7 +106,7 @@ def build_snapshot(course: Course) -> dict[str, Any]:
             item[field] = {language: lesson.text(field, language) for language in COURSE_LANGUAGES}
         item["checksum"] = checksum(item)
         lessons.append(item)
-    return {
+    snapshot: dict[str, Any] = {
         "course": {
             "slug": course.slug,
             "cover": cover,
@@ -101,6 +117,18 @@ def build_snapshot(course: Course) -> dict[str, Any]:
         },
         "lessons": lessons,
     }
+    # Only a course with chapters has the key: a course without them stays unchanged.
+    if chapters:
+        snapshot["chapters"] = [
+            {
+                "id": str(chapter.pk),
+                "title": {
+                    language: chapter.text("title", language) for language in COURSE_LANGUAGES
+                },
+            }
+            for chapter in chapters
+        ]
+    return snapshot
 
 
 def video_snapshot(video: CourseVideo | None) -> dict[str, Any] | None:
@@ -186,6 +214,7 @@ def readiness(snapshot: dict[str, Any]) -> dict[str, list[Problem]]:
             problems.append(Problem("Нет описания «Кратко»."))
         if not lessons:
             problems.append(Problem("В курсе нет ни одной темы."))
+        problems += chapter_problems(snapshot, language)
         for number, lesson in enumerate(lessons, start=1):
             name = f"Тема {number}"
             title = lesson["title"][language].strip()
@@ -212,10 +241,46 @@ def readiness(snapshot: dict[str, Any]) -> dict[str, list[Problem]]:
     return result
 
 
+def chapter_problems(snapshot: dict[str, Any], language: str) -> list[Problem]:
+    """A course with chapters: every chapter has a title and lessons, every lesson a chapter."""
+    chapters = snapshot.get("chapters", [])
+    if not chapters:
+        return []
+    problems = []
+    used = {lesson.get("chapter") for lesson in snapshot["lessons"]}
+    for number, chapter in enumerate(chapters, start=1):
+        if not chapter["title"][language].strip():
+            problems.append(Problem(f"Глава {number}: нет названия."))
+        if chapter["id"] not in used:
+            problems.append(Problem(f"Глава {number}: в ней нет ни одной темы."))
+    for number, lesson in enumerate(snapshot["lessons"], start=1):
+        if lesson.get("chapter") is None:
+            problems.append(Problem(f"Тема {number}: не выбрана глава.", lesson["id"]))
+    return problems
+
+
+def chapters_payload(snapshot: dict[str, Any], language: str) -> list[dict[str, Any]]:
+    """`[{title, lessons: [slug, …]}]` in course order; `[]` for a course without chapters."""
+    titles = {
+        chapter["id"]: chapter["title"][language].strip()
+        for chapter in snapshot.get("chapters", [])
+    }
+    result: list[dict[str, Any]] = []
+    for lesson in snapshot["lessons"]:
+        chapter = lesson.get("chapter")
+        if chapter not in titles:
+            continue
+        if not result or result[-1]["id"] != chapter:
+            result.append({"id": chapter, "title": titles[chapter], "lessons": []})
+        result[-1]["lessons"].append(lesson["slug"])
+    return [{"title": item["title"], "lessons": item["lessons"]} for item in result]
+
+
 def untranslated(snapshot: dict[str, Any], language: str) -> bool:
     """Nothing of the course is written on this language yet."""
     texts = [snapshot["course"][field][language] for field in COURSE_TEXTS]
     texts += [lesson[field][language] for lesson in snapshot["lessons"] for field in LESSON_TEXTS]
+    texts += [chapter["title"][language] for chapter in snapshot.get("chapters", [])]
     return not any(text.strip() for text in texts)
 
 
@@ -310,6 +375,7 @@ def build_document(
             "source": course["source"][language].strip(),
             "cover": cover_payload(course["cover"]),
         },
+        "chapters": chapters_payload(snapshot, language),
         "lessons": lessons,
     }
 
@@ -346,6 +412,7 @@ def changes(old: dict[str, Any] | None, new: dict[str, Any]) -> list[str]:
             found.append(f"Курс: {CHANGED[field]} ({languages})")
     if old_course["cover"] != new_course["cover"]:
         found.append("Курс: заменена обложка")
+    found += _chapter_changes(old.get("chapters", []), new.get("chapters", []))
     old_lessons = {lesson["id"]: lesson for lesson in old["lessons"]}
     new_ids = [lesson["id"] for lesson in new["lessons"]]
     for number, lesson in enumerate(new["lessons"], start=1):
@@ -362,6 +429,8 @@ def changes(old: dict[str, Any] | None, new: dict[str, Any]) -> list[str]:
             if (languages := _changed_languages(before[field], lesson[field]))
         ]
         parts += [CHANGED[field] for field in ("slug", "minutes") if before[field] != lesson[field]]
+        if before.get("chapter") != lesson.get("chapter"):
+            parts.append(CHANGED["chapter"])
         parts += video_changes(before["video"], lesson["video"])
         parts += media_changes(lesson_media(before), lesson_media(lesson), editor_languages())
         found.append(f"{name}: {'; '.join(parts)}")
@@ -373,6 +442,27 @@ def changes(old: dict[str, Any] | None, new: dict[str, Any]) -> list[str]:
     kept_old = [lesson["id"] for lesson in old["lessons"] if lesson["id"] in new_ids]
     if kept_old != [lesson_id for lesson_id in new_ids if lesson_id in old_lessons]:
         found.append("Изменён порядок тем")
+    return found
+
+
+def _chapter_changes(old: list[dict[str, Any]], new: list[dict[str, Any]]) -> list[str]:
+    found: list[str] = []
+    before = {chapter["id"]: chapter for chapter in old}
+    for number, chapter in enumerate(new, start=1):
+        previous = before.get(chapter["id"])
+        if previous is None:
+            found.append(f"Глава {number}: новая глава «{chapter['title']['ru']}»")
+        elif languages := _changed_languages(previous["title"], chapter["title"]):
+            found.append(f"Глава {number}: изменено название ({languages})")
+    new_ids = [chapter["id"] for chapter in new]
+    found.extend(
+        f"Удалена глава «{chapter['title']['ru']}»"
+        for chapter in old
+        if chapter["id"] not in new_ids
+    )
+    kept = [chapter["id"] for chapter in old if chapter["id"] in new_ids]
+    if kept != [chapter_id for chapter_id in new_ids if chapter_id in before]:
+        found.append("Изменён порядок глав")
     return found
 
 

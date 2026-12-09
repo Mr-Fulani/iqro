@@ -130,6 +130,18 @@ def enqueue_course_change(*, action: str, course: str, version: str) -> None:
     )
 
 
+def enqueue_quiz_change(*, action: str, quiz: str, version: str) -> None:
+    """A quiz: `activated` (published, shown again, rolled back) or `withdrawn`."""
+    enqueue_content_revalidation(
+        {
+            "type": "quizzes.quiz.changed",
+            "action": action,
+            "quiz": quiz,
+            "version": version,
+        }
+    )
+
+
 def enqueue_courses_catalog_change(*, action: str) -> None:
     """The catalog cards changed outside a course release: `updated` (a built-in course cover)."""
     enqueue_content_revalidation({"type": "courses.catalog.changed", "action": action})

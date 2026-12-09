@@ -72,7 +72,7 @@ def test_placement_rules() -> None:
     assert placement("courses", "CourseLesson") == ("learning", None)
     assert placement("tajweed", "TajweedCourseVersion") == ("learning", None)
     assert placement("tajweed", "AyahTajweed") == ("quran", "Разметка таджвида")
-    assert placement("quiz", "Quiz") == ("learning", None)
+    assert placement("quizzes", "Quiz") == ("learning", None)
     # Ratings and remarks of the parallel courses work go to feedback.
     assert placement("courses", "CourseRating") == ("feedback", "Оценки и замечания по курсам")
     assert placement("courses", "LessonRemark")[0] == "feedback"

@@ -184,6 +184,26 @@ def course_release_event(release: Any, event: str, user: Any = None, note: str =
     )
 
 
+def quiz_release_event(release: Any, event: str, user: Any = None, note: str = "") -> None:
+    """A quiz release: «in_review» waits for a signature, «published», «hidden»."""
+    headlines = {
+        "in_review": "🟡 Выпуск викторины ждёт подписи",
+        "published": "🟢 Викторина опубликована",
+        "hidden": "⚪️ Викторина скрыта с сайта",
+        "shown": "🟢 Викторина снова на сайте",
+        "rolled_back": "↩️ Викторина возвращена к прежнему выпуску",
+    }
+    notify(
+        _message(
+            headlines[event],
+            f"«{escape(str(release.quiz))}», выпуск {release.number}",
+            _preview(note) if note else "",
+            _who(user),
+            link=admin_url("admin:quizzes_quizrelease_change", release.pk),
+        )
+    )
+
+
 def course_version_event(version: Any, event: str, user: Any = None) -> None:
     """A tajweed, salah or Names version: «draft» waits for a signature, «published»."""
     course = {"tajweed": "Таджвид", "names": "Имена Аллаха"}.get(

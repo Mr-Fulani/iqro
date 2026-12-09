@@ -24,6 +24,7 @@ from quran_backend.modules.courses.models import (
     MAX_NOTES_CHARS,
     MAX_SOURCES_CHARS,
     Course,
+    CourseChapter,
     CourseLesson,
     validate_course_slug,
 )
@@ -169,10 +170,10 @@ def parse_course_draft(data: object) -> dict[str, Any]:
 
 
 def import_course_draft(data: object, *, dry_run: bool = False) -> ImportResult:
-    """Creates the course and its lessons in chapter order; nothing when `dry_run`.
+    """Creates the course, its chapters and lessons in the file's order; nothing when `dry_run`.
 
-    Thematic courses do not show chapters yet: the lessons keep the file's
-    order, and the chapter titles are not stored (docs/courses/import.md).
+    A file with a single chapter makes a course without chapters: one list of
+    lessons, as a course written in the admin (docs/courses/import.md).
     """
     draft = parse_course_draft(data)
     slug = draft["course"]["slug"]
@@ -188,11 +189,23 @@ def import_course_draft(data: object, *, dry_run: bool = False) -> ImportResult:
         course.full_clean()
         course.save()
         position = 0
-        for chapter in draft["chapters"]:
+        grouped = len(draft["chapters"]) > 1
+        for number, chapter in enumerate(draft["chapters"], start=1):
+            group = None
+            if grouped:
+                group = CourseChapter(course=course, position=number)
+                for language in COURSE_LANGUAGES:
+                    setattr(group, f"title_{language}", chapter["title"][language])
+                group.full_clean()
+                group.save()
             for lesson in chapter["lessons"]:
                 position += 1
                 item = CourseLesson(
-                    course=course, slug=lesson["slug"], position=position, minutes=lesson["minutes"]
+                    course=course,
+                    chapter=group,
+                    slug=lesson["slug"],
+                    position=position,
+                    minutes=lesson["minutes"],
                 )
                 for field in LESSON_FIELDS:
                     for language in COURSE_LANGUAGES:

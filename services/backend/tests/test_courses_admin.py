@@ -108,6 +108,8 @@ def _course_form(course: Course, **changes: Any) -> dict[str, Any]:
             "lessons-INITIAL_FORMS": len(lessons),
             "lessons-MIN_NUM_FORMS": 0,
             "lessons-MAX_NUM_FORMS": 1000,
+            "chapters-TOTAL_FORMS": 0,
+            "chapters-INITIAL_FORMS": 0,
         }
     )
     for index, lesson in enumerate(lessons):
@@ -169,6 +171,8 @@ def test_owner_creates_a_course_with_lessons(owner_client: Client) -> None:
         "lessons-INITIAL_FORMS": 0,
         "lessons-MIN_NUM_FORMS": 0,
         "lessons-MAX_NUM_FORMS": 1000,
+        "chapters-TOTAL_FORMS": 0,
+        "chapters-INITIAL_FORMS": 0,
         "lessons-0-title_ru": "Смысл поста",
         "lessons-0-slug": "smysl-posta",
         "lessons-0-position": "",
