@@ -40,6 +40,8 @@ void main() {
       expect(manifest, contains('android:pathPrefix="/$locale/salah/"'));
       expect(manifest, contains('android:path="/$locale/courses"'));
       expect(manifest, contains('android:pathPrefix="/$locale/courses/"'));
+      expect(manifest, contains('android:path="/$locale/quiz"'));
+      expect(manifest, contains('android:pathPrefix="/$locale/quiz/"'));
       expect(manifest, contains('android:path="/$locale/quran"'));
       expect(manifest, contains('android:pathPrefix="/$locale/quran/"'));
     }
@@ -186,6 +188,36 @@ void main() {
     expect(
       normalizeLocalizedCoursesDeepLink(
         Uri.parse('https://iqro.forum/ru/courses/ramadan/intention/extra'),
+      ),
+      isNull,
+    );
+  });
+
+  test('localized web quiz links normalize to quiz routes', () {
+    for (final locale in const <String>['ru', 'en', 'ar', 'tr']) {
+      expect(
+        normalizeLocalizedQuizDeepLink(
+          Uri.parse('https://iqro.forum/$locale/quiz'),
+        ),
+        '/quiz',
+      );
+      expect(
+        normalizeLocalizedQuizDeepLink(
+          Uri.parse('https://iqro.forum/$locale/quiz/uraza-1'),
+        ),
+        '/quiz/uraza-1',
+      );
+    }
+    expect(normalizeLocalizedQuizDeepLink(Uri.parse('/quiz')), isNull);
+    expect(
+      normalizeLocalizedQuizDeepLink(
+        Uri.parse('https://iqro.forum/fr/quiz/uraza-1'),
+      ),
+      isNull,
+    );
+    expect(
+      normalizeLocalizedQuizDeepLink(
+        Uri.parse('https://iqro.forum/ru/quiz/uraza-1/extra'),
       ),
       isNull,
     );

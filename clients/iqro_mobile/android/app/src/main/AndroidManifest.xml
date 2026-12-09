@@ -181,6 +181,38 @@
                     android:scheme="https"
                     android:host="iqro.forum"
                     android:pathPrefix="/tr/courses/" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:path="/ru/quiz" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:pathPrefix="/ru/quiz/" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:path="/en/quiz" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:pathPrefix="/en/quiz/" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:path="/ar/quiz" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:pathPrefix="/ar/quiz/" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:path="/tr/quiz" />
+                <data
+                    android:scheme="https"
+                    android:host="iqro.forum"
+                    android:pathPrefix="/tr/quiz/" />
                 <!-- Shared ayah links open the reader at the ayah. -->
                 <data
                     android:scheme="https"
