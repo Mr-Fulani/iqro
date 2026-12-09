@@ -3,12 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/design_system/iqro_widgets.dart';
-import '../../core/theme/iqro_theme.dart';
 import 'quiz_models.dart';
 import 'quiz_providers.dart';
 import 'quiz_widgets.dart';
-
-const _arabicFallback = <String>[IqroTheme.arabicFontFamily];
 
 /// «Викторина»: the quizzes grouped by course, then «Другие». Offline it
 /// lists the quizzes kept on the device.
@@ -86,9 +83,7 @@ class QuizCatalogScreen extends ConsumerWidget {
               child: Text(
                 title,
                 key: ValueKey('quiz-group-$key'),
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontFamilyFallback: _arabicFallback,
-                ),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(),
               ),
             ),
             const SizedBox(height: 10),
@@ -139,9 +134,7 @@ class _QuizCard extends ConsumerWidget {
               children: <Widget>[
                 Text(
                   quiz.title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontFamilyFallback: _arabicFallback,
-                  ),
+                  style: theme.textTheme.titleMedium?.copyWith(),
                 ),
                 const SizedBox(height: 4),
                 Text(quizMetaLabel(context, quiz), style: muted),

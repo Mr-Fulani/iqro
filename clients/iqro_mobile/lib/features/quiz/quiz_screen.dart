@@ -13,8 +13,6 @@ import 'quiz_providers.dart';
 import 'quiz_session.dart';
 import 'quiz_store.dart';
 
-const _arabicFallback = <String>[IqroTheme.arabicFontFamily];
-
 /// A quiz: the start, the questions one by one, the result
 /// (docs/courses/quiz.md, «Как проходит викторина»). An attempt left
 /// unfinished is not saved.
@@ -235,17 +233,13 @@ class _Intro extends StatelessWidget {
             info.title,
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              fontFamilyFallback: _arabicFallback,
             ),
           ),
           if (info.summary.isNotEmpty) ...<Widget>[
             const SizedBox(height: 8),
             Text(
               info.summary,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                height: 1.5,
-                fontFamilyFallback: _arabicFallback,
-              ),
+              style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
             ),
           ],
           const SizedBox(height: 8),
@@ -349,10 +343,7 @@ class _QuestionView extends StatelessWidget {
             child: Text(
               question.prompt,
               key: const ValueKey('quiz-prompt'),
-              style: theme.textTheme.titleLarge?.copyWith(
-                height: 1.4,
-                fontFamilyFallback: _arabicFallback,
-              ),
+              style: theme.textTheme.titleLarge?.copyWith(height: 1.4),
             ),
           ),
           const SizedBox(height: 16),
@@ -413,7 +404,6 @@ class _QuestionView extends StatelessWidget {
                 key: const ValueKey('quiz-source'),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
-                  fontFamilyFallback: _arabicFallback,
                 ),
               ),
             ],
@@ -444,10 +434,7 @@ class _LessonLink extends StatelessWidget {
       ),
       onPressed: () =>
           context.push(courseLessonPath(lesson.course, lesson.slug)),
-      child: Text(
-        context.l10n.quizLessonLink(lesson.title),
-        style: const TextStyle(fontFamilyFallback: _arabicFallback),
-      ),
+      child: Text(context.l10n.quizLessonLink(lesson.title)),
     ),
   );
 }
@@ -540,10 +527,13 @@ class _OptionButton extends StatelessWidget {
                       child: Text(
                         option.text,
                         style: theme.textTheme.bodyLarge?.copyWith(
-                          color: state == _OptionState.other
-                              ? scheme.onSurfaceVariant
-                              : null,
-                          fontFamilyFallback: _arabicFallback,
+                          color: switch (state) {
+                            _OptionState.other => scheme.onSurfaceVariant,
+                            // Readable on the light green and red fills.
+                            _OptionState.correct => scheme.onPrimaryContainer,
+                            _OptionState.wrong => scheme.onErrorContainer,
+                            _OptionState.open => null,
+                          },
                         ),
                       ),
                     ),
@@ -643,9 +633,7 @@ class _Result extends StatelessWidget {
                       textDirection: question.direction,
                       child: Text(
                         question.prompt,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontFamilyFallback: _arabicFallback,
-                        ),
+                        style: theme.textTheme.bodyLarge?.copyWith(),
                       ),
                     ),
                     if (question.lesson case final lesson?)

@@ -8,8 +8,6 @@ import '../dua/dua_thematic_icon.dart';
 import 'quiz_models.dart';
 import 'quiz_providers.dart';
 
-const _arabicFallback = <String>[IqroTheme.arabicFontFamily];
-
 /// «6 вопросов · 3 мин».
 String quizMetaLabel(BuildContext context, QuizSummary quiz) {
   final l10n = context.l10n;
@@ -102,9 +100,7 @@ class _QuizRow extends ConsumerWidget {
                   children: <Widget>[
                     Text(
                       quiz.title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontFamilyFallback: _arabicFallback,
-                      ),
+                      style: theme.textTheme.titleSmall?.copyWith(),
                     ),
                     const SizedBox(height: 2),
                     Text(

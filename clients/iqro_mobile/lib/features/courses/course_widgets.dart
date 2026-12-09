@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/design_system/iqro_widgets.dart';
 import '../../core/network/public_asset_uri.dart';
-import '../../core/theme/iqro_theme.dart';
 import 'course_models.dart';
 
 const coursesPath = '/courses';
@@ -201,7 +200,6 @@ class CourseChapterHeader extends StatelessWidget {
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           color: Theme.of(context).colorScheme.primary,
           fontWeight: FontWeight.w700,
-          fontFamilyFallback: const <String>[IqroTheme.arabicFontFamily],
         ),
       ),
     ),
