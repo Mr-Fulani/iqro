@@ -4180,4 +4180,131 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get quranSearchOffline =>
       'Поиск работает через интернет. Проверьте соединение и повторите.';
+
+  @override
+  String get quiz => 'Викторина';
+
+  @override
+  String get quizHint => 'Проверьте себя по темам курсов';
+
+  @override
+  String get quizOther => 'Другие';
+
+  @override
+  String quizQuestionCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count вопроса',
+      many: '$count вопросов',
+      few: '$count вопроса',
+      one: '$count вопрос',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quizBest(int correct, int total) {
+    return 'Лучший результат: $correct из $total';
+  }
+
+  @override
+  String quizMistakes(int count) {
+    return 'Ошибок: $count';
+  }
+
+  @override
+  String get quizStart => 'Начать';
+
+  @override
+  String quizRepeatMistakes(int count) {
+    return 'Повторить ошибки ($count)';
+  }
+
+  @override
+  String quizQuestionOf(int number, int total) {
+    return 'Вопрос $number из $total';
+  }
+
+  @override
+  String get quizCorrect => 'Верно!';
+
+  @override
+  String get quizWrong => 'Неверно';
+
+  @override
+  String get quizYourAnswer => 'ваш ответ';
+
+  @override
+  String get quizRightAnswer => 'верный ответ';
+
+  @override
+  String quizSource(String source) {
+    return 'Источник: $source';
+  }
+
+  @override
+  String quizLessonLink(String title) {
+    return 'Подробнее в теме «$title» →';
+  }
+
+  @override
+  String get quizNext => 'Дальше';
+
+  @override
+  String get quizShowResult => 'Результат';
+
+  @override
+  String quizScore(int correct, int total) {
+    return '$correct из $total';
+  }
+
+  @override
+  String get quizMistakesTitle => 'Ошибки';
+
+  @override
+  String get quizAllCorrect => 'Все ответы верные';
+
+  @override
+  String get quizRetake => 'Пройти заново';
+
+  @override
+  String get quizAllQuizzes => 'Ко всем викторинам';
+
+  @override
+  String get quizBackToCourse => 'Вернуться к курсу';
+
+  @override
+  String quizCourse(String title) {
+    return 'Курс «$title»';
+  }
+
+  @override
+  String get quizCheckYourself => 'Проверить себя';
+
+  @override
+  String get quizOfflineBanner =>
+      'Нет интернета — показаны сохранённые викторины';
+
+  @override
+  String get quizEmpty => 'Новые викторины появятся здесь.';
+
+  @override
+  String get quizOfflineEmpty =>
+      'Сохранённых викторин пока нет. Откройте раздел с интернетом — викторины останутся на телефоне.';
+
+  @override
+  String get quizLoadFailed => 'Не удалось загрузить викторины';
+
+  @override
+  String get quizUnavailable => 'Викторина сейчас недоступна';
+
+  @override
+  String get quizUpdateAppMessage =>
+      'Эта викторина сделана для новой версии IQRO.';
+
+  @override
+  String coursesChapter(int number, String title) {
+    return 'Глава $number · $title';
+  }
 }

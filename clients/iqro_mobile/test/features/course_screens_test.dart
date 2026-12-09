@@ -19,11 +19,13 @@ import 'package:iqro_mobile/features/courses/course_widgets.dart';
 import 'package:iqro_mobile/features/dua/dua_thematic_icon.dart';
 import 'package:iqro_mobile/core/network/api_exception.dart';
 import 'package:iqro_mobile/features/more/more_screen.dart';
+import 'package:iqro_mobile/features/quiz/quiz_providers.dart';
 import 'package:iqro_mobile/l10n/generated/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'course_test_data.dart';
+import 'quiz_test_data.dart';
 import 'lesson_media_test_data.dart';
 
 void main() {
@@ -350,6 +352,103 @@ void main() {
     harness.dispose();
   });
 
+  testWidgets('topics are grouped by chapter with continuous numbers', (
+    tester,
+  ) async {
+    final harness = await _pump(tester, location: '/courses/ramadan');
+    final first = tester.getRect(
+      find.byKey(const ValueKey('course-chapter-1')),
+    );
+    final second = tester.getRect(
+      find.byKey(const ValueKey('course-chapter-2')),
+    );
+    expect(find.text('Глава 1 · Смысл и намерение'), findsOneWidget);
+    expect(find.text('Глава 2 · Ночи Рамадана'), findsOneWidget);
+    Rect lesson(String slug) =>
+        tester.getRect(find.byKey(ValueKey('course-lesson-$slug')));
+    expect(first.top, lessThan(lesson('smysl-posta').top));
+    expect(lesson('namerenie').top, lessThan(second.top));
+    expect(second.top, lessThan(lesson('taraviikh').top));
+    // Numbers go on across chapters.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('course-lesson-taraviikh')),
+        matching: find.text('3'),
+      ),
+      findsOneWidget,
+    );
+    harness.dispose();
+  });
+
+  testWidgets('a course without chapters lists its topics as before', (
+    tester,
+  ) async {
+    final harness = await _pump(
+      tester,
+      location: '/courses/ramadan',
+      remote: FakeCourseGateway(
+        documents: {'1': courseDocumentJson()..remove('chapters')},
+      ),
+    );
+    expect(find.byKey(const ValueKey('course-chapter-1')), findsNothing);
+    expect(find.textContaining('Глава'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('course-lesson-taraviikh')),
+      findsOneWidget,
+    );
+    harness.dispose();
+  });
+
+  testWidgets('«Проверить себя» lists the course quizzes on its page and '
+      'after the last topic', (tester) async {
+    var harness = await _pump(
+      tester,
+      location: '/courses/ramadan',
+      quizzes: FakeQuizGateway(),
+    );
+    final card = find.byKey(const ValueKey('course-quizzes-ramadan'));
+    expect(card, findsOneWidget);
+    expect(
+      find.descendant(of: card, matching: find.text('Проверить себя')),
+      findsOneWidget,
+    );
+    // Only the quiz of this course; the one without a course is elsewhere.
+    expect(find.byKey(const ValueKey('course-quiz-ramadan-1')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('course-quiz-adab-chteniya')),
+      findsNothing,
+    );
+    expect(find.text('3 вопроса'), findsOneWidget);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('course-quiz-ramadan-1')),
+    );
+    await tester.tap(find.byKey(const ValueKey('course-quiz-ramadan-1')));
+    await _settle(tester);
+    expect(find.text('quiz ramadan-1'), findsOneWidget);
+    harness.dispose();
+
+    harness = await _pump(
+      tester,
+      location: '/courses/ramadan/taraviikh',
+      quizzes: FakeQuizGateway(),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('course-lesson-quizzes')),
+        matching: find.byKey(const ValueKey('course-quiz-ramadan-1')),
+      ),
+      findsOneWidget,
+    );
+    harness.dispose();
+    harness = await _pump(
+      tester,
+      location: '/courses/ramadan/namerenie',
+      quizzes: FakeQuizGateway(),
+    );
+    expect(find.byKey(const ValueKey('course-lesson-quizzes')), findsNothing);
+    harness.dispose();
+  });
+
   testWidgets('the mark can be taken back; the last lesson leads to all', (
     tester,
   ) async {
@@ -647,6 +746,8 @@ Future<_Harness> _pump(
   String locale = 'ru',
   FakeCourseGateway? remote,
   FakeCourseFeedbackGateway? feedback,
+  // No quizzes unless a test gives them.
+  FakeQuizGateway? quizzes,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(400, 900);
@@ -684,6 +785,11 @@ Future<_Harness> _pump(
         builder: (_, _) => const Scaffold(body: Text('salah-opened')),
       ),
       GoRoute(
+        path: '/quiz/:quiz',
+        builder: (_, state) =>
+            Scaffold(body: Text('quiz ${state.pathParameters['quiz']}')),
+      ),
+      GoRoute(
         path: '/tajweed',
         builder: (_, _) => const Scaffold(body: Text('tajweed-opened')),
       ),
@@ -698,6 +804,9 @@ Future<_Harness> _pump(
       key: UniqueKey(),
       overrides: <Override>[
         courseGatewayProvider.overrideWithValue(gateway),
+        quizGatewayProvider.overrideWithValue(
+          quizzes ?? FakeQuizGateway(list: notFoundError),
+        ),
         courseFeedbackGatewayProvider.overrideWithValue(feedbackGateway),
         feedbackRepositoryProvider.overrideWithValue(reports),
         courseShareProvider.overrideWithValue((params) async {

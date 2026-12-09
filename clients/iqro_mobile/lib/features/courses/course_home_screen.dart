@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/design_system/iqro_widgets.dart';
 import '../../core/theme/iqro_theme.dart';
+import '../quiz/quiz_widgets.dart';
 import 'account_progress_sync.dart';
 import 'course_feedback.dart';
 import 'course_feedback_widgets.dart';
@@ -118,17 +119,25 @@ class _CourseContents extends ConsumerWidget {
             const SizedBox(height: 16),
             CourseRatingCard(course: info.slug, language: info.language),
           ],
+          QuizCheckYourselfCard(
+            course: info.slug,
+            key: const ValueKey('course-home-quizzes'),
+          ),
           const SizedBox(height: 24),
           IqroSectionHeader(title: context.l10n.coursesLessons),
           const SizedBox(height: 10),
-          for (final lesson in document.lessons) ...<Widget>[
-            _LessonCard(
-              lesson: lesson,
-              done: progress.isDone(lesson.slug),
-              onTap: () =>
-                  context.push(courseLessonPath(info.slug, lesson.slug)),
-            ),
-            const SizedBox(height: 10),
+          for (final group in courseLessonGroups(document)) ...<Widget>[
+            if (group.chapter case final chapter?)
+              CourseChapterHeader(chapter: chapter),
+            for (final lesson in group.lessons) ...<Widget>[
+              _LessonCard(
+                lesson: lesson,
+                done: progress.isDone(lesson.slug),
+                onTap: () =>
+                    context.push(courseLessonPath(info.slug, lesson.slug)),
+              ),
+              const SizedBox(height: 10),
+            ],
           ],
         ],
       ),

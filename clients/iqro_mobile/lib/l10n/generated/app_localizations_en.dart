@@ -4156,4 +4156,127 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quranSearchOffline =>
       'Search needs the internet. Check the connection and try again.';
+
+  @override
+  String get quiz => 'Quiz';
+
+  @override
+  String get quizHint => 'Test yourself on course topics';
+
+  @override
+  String get quizOther => 'Other';
+
+  @override
+  String quizQuestionCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '$count question',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quizBest(int correct, int total) {
+    return 'Best result: $correct of $total';
+  }
+
+  @override
+  String quizMistakes(int count) {
+    return 'Mistakes: $count';
+  }
+
+  @override
+  String get quizStart => 'Start';
+
+  @override
+  String quizRepeatMistakes(int count) {
+    return 'Repeat mistakes ($count)';
+  }
+
+  @override
+  String quizQuestionOf(int number, int total) {
+    return 'Question $number of $total';
+  }
+
+  @override
+  String get quizCorrect => 'Correct!';
+
+  @override
+  String get quizWrong => 'Wrong';
+
+  @override
+  String get quizYourAnswer => 'your answer';
+
+  @override
+  String get quizRightAnswer => 'correct answer';
+
+  @override
+  String quizSource(String source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String quizLessonLink(String title) {
+    return 'More in the topic “$title” →';
+  }
+
+  @override
+  String get quizNext => 'Next';
+
+  @override
+  String get quizShowResult => 'Result';
+
+  @override
+  String quizScore(int correct, int total) {
+    return '$correct of $total';
+  }
+
+  @override
+  String get quizMistakesTitle => 'Mistakes';
+
+  @override
+  String get quizAllCorrect => 'All answers are correct';
+
+  @override
+  String get quizRetake => 'Take again';
+
+  @override
+  String get quizAllQuizzes => 'All quizzes';
+
+  @override
+  String get quizBackToCourse => 'Back to the course';
+
+  @override
+  String quizCourse(String title) {
+    return 'Course “$title”';
+  }
+
+  @override
+  String get quizCheckYourself => 'Test yourself';
+
+  @override
+  String get quizOfflineBanner => 'No internet — saved quizzes are shown';
+
+  @override
+  String get quizEmpty => 'New quizzes will appear here.';
+
+  @override
+  String get quizOfflineEmpty =>
+      'No saved quizzes yet. Open this section online and the quizzes will stay on the phone.';
+
+  @override
+  String get quizLoadFailed => 'Could not load quizzes';
+
+  @override
+  String get quizUnavailable => 'This quiz is not available';
+
+  @override
+  String get quizUpdateAppMessage => 'This quiz needs a newer version of IQRO.';
+
+  @override
+  String coursesChapter(int number, String title) {
+    return 'Chapter $number · $title';
+  }
 }

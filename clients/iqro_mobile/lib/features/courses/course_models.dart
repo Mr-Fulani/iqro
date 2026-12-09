@@ -518,10 +518,65 @@ class CourseLesson {
   final List<String> sources;
 }
 
+/// A chapter of the course: its title and lessons, in the order of the
+/// course. Numbers count from 1.
+@immutable
+class CourseChapter {
+  const CourseChapter({
+    required this.number,
+    required this.title,
+    required this.lessons,
+  });
+
+  final int number;
+  final String title;
+  final List<CourseLesson> lessons;
+}
+
+/// `chapters` of the document. Missing or empty is a course without
+/// chapters; chapters that do not cover every lesson once, in the order of
+/// [lessons], are ignored too: the lessons then read as one list.
+List<CourseChapter> parseCourseChapters(
+  Object? value,
+  List<CourseLesson> lessons,
+) {
+  if (value is! List || value.isEmpty) return const [];
+  final chapters = <CourseChapter>[];
+  var next = 0;
+  for (final item in value) {
+    if (item case {
+      'title': final String title,
+      'lessons': final List<Object?> slugs,
+    } when title.isNotEmpty && slugs.isNotEmpty) {
+      final members = <CourseLesson>[];
+      for (final slug in slugs) {
+        if (next >= lessons.length || lessons[next].slug != slug) {
+          return const [];
+        }
+        members.add(lessons[next++]);
+      }
+      chapters.add(
+        CourseChapter(
+          number: chapters.length + 1,
+          title: title,
+          lessons: List.unmodifiable(members),
+        ),
+      );
+    } else {
+      return const [];
+    }
+  }
+  return next == lessons.length ? List.unmodifiable(chapters) : const [];
+}
+
 /// `GET /courses/{slug}`: one published version in one language.
 @immutable
 class CourseDocument {
-  const CourseDocument({required this.course, required this.lessons});
+  const CourseDocument({
+    required this.course,
+    required this.lessons,
+    this.chapters = const [],
+  });
 
   /// Throws [CourseNeedsUpdate] for a newer schema and [FormatException]
   /// for a document that does not fit. Unknown fields are ignored.
@@ -544,6 +599,7 @@ class CourseDocument {
     return CourseDocument(
       course: CourseInfo.fromJson(json['course']),
       lessons: List.unmodifiable(lessons),
+      chapters: parseCourseChapters(json['chapters'], lessons),
     );
   }
 
@@ -551,6 +607,9 @@ class CourseDocument {
 
   /// In the order of the course.
   final List<CourseLesson> lessons;
+
+  /// Empty for a course without chapters.
+  final List<CourseChapter> chapters;
 
   int indexOf(String lesson) =>
       lessons.indexWhere((candidate) => candidate.slug == lesson);

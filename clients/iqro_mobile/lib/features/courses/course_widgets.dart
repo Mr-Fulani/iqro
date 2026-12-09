@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/design_system/iqro_widgets.dart';
 import '../../core/network/public_asset_uri.dart';
+import '../../core/theme/iqro_theme.dart';
 import 'course_models.dart';
 
 const coursesPath = '/courses';
@@ -170,4 +171,39 @@ class CourseProblem extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The lessons as listed: one group per chapter, or a single group without
+/// a header for a course without chapters.
+List<({CourseChapter? chapter, List<CourseLesson> lessons})> courseLessonGroups(
+  CourseDocument document,
+) => document.chapters.isEmpty
+    ? [(chapter: null, lessons: document.lessons)]
+    : [
+        for (final chapter in document.chapters)
+          (chapter: chapter, lessons: chapter.lessons),
+      ];
+
+/// «Глава 2 · Начало и конец месяца» above the lessons of a chapter.
+class CourseChapterHeader extends StatelessWidget {
+  const CourseChapterHeader({required this.chapter, super.key});
+
+  final CourseChapter chapter;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: ValueKey('course-chapter-${chapter.number}'),
+    padding: EdgeInsets.only(top: chapter.number == 1 ? 4 : 14, bottom: 10),
+    child: Semantics(
+      header: true,
+      child: Text(
+        context.l10n.coursesChapter(chapter.number, chapter.title),
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w700,
+          fontFamilyFallback: const <String>[IqroTheme.arabicFontFamily],
+        ),
+      ),
+    ),
+  );
 }

@@ -153,7 +153,7 @@ class MoreScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            '${context.l10n.books} · ${context.l10n.quizzes}',
+                            context.l10n.books,
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                           Text(
@@ -282,6 +282,14 @@ class MoreToolsGrid extends StatelessWidget {
         hint: context.l10n.coursesSubtitle,
         color: context.iqroColors.sand,
         onTap: () => context.push('/courses'),
+      ),
+      _ToolCard(
+        key: const ValueKey('more-quiz'),
+        art: 'quiz',
+        title: context.l10n.quiz,
+        hint: context.l10n.quizHint,
+        color: context.iqroColors.lavender,
+        onTap: () => context.push('/quiz'),
       ),
       _ToolCard(
         art: 'memorization',

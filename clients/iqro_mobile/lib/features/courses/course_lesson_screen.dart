@@ -8,6 +8,7 @@ import '../../app/providers.dart';
 import '../../core/analytics/analytics.dart';
 import '../../core/design_system/iqro_widgets.dart';
 import '../../core/theme/iqro_theme.dart';
+import '../quiz/quiz_widgets.dart';
 import 'account_progress_sync.dart';
 import 'course_feedback.dart';
 import 'course_feedback_widgets.dart';
@@ -209,6 +210,13 @@ class _LessonContentsState extends ConsumerState<_LessonContents> {
             const SizedBox(height: 12),
             CourseRatingCard(course: course.slug, language: course.language),
           ],
+          // After the last topic the course's quizzes, if it has any.
+          if (widget.document.next(lesson.slug) == null)
+            QuizCheckYourselfCard(
+              course: course.slug,
+              margin: const EdgeInsets.only(top: 12),
+              key: const ValueKey('course-lesson-quizzes'),
+            ),
         ],
       ),
     );

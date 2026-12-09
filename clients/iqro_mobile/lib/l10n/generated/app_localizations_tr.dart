@@ -4103,4 +4103,122 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get quranSearchOffline =>
       'Arama internet gerektirir. Bağlantıyı kontrol edip yeniden deneyin.';
+
+  @override
+  String get quiz => 'Test';
+
+  @override
+  String get quizHint => 'Kurs konularında kendinizi sınayın';
+
+  @override
+  String get quizOther => 'Diğer';
+
+  @override
+  String quizQuestionCount(num count) {
+    return '$count soru';
+  }
+
+  @override
+  String quizBest(int correct, int total) {
+    return 'En iyi sonuç: $correct/$total';
+  }
+
+  @override
+  String quizMistakes(int count) {
+    return 'Hata: $count';
+  }
+
+  @override
+  String get quizStart => 'Başla';
+
+  @override
+  String quizRepeatMistakes(int count) {
+    return 'Hataları tekrarla ($count)';
+  }
+
+  @override
+  String quizQuestionOf(int number, int total) {
+    return 'Soru $number/$total';
+  }
+
+  @override
+  String get quizCorrect => 'Doğru!';
+
+  @override
+  String get quizWrong => 'Yanlış';
+
+  @override
+  String get quizYourAnswer => 'cevabınız';
+
+  @override
+  String get quizRightAnswer => 'doğru cevap';
+
+  @override
+  String quizSource(String source) {
+    return 'Kaynak: $source';
+  }
+
+  @override
+  String quizLessonLink(String title) {
+    return 'Ayrıntılar “$title” konusunda →';
+  }
+
+  @override
+  String get quizNext => 'İleri';
+
+  @override
+  String get quizShowResult => 'Sonuç';
+
+  @override
+  String quizScore(int correct, int total) {
+    return '$correct/$total';
+  }
+
+  @override
+  String get quizMistakesTitle => 'Hatalar';
+
+  @override
+  String get quizAllCorrect => 'Tüm cevaplar doğru';
+
+  @override
+  String get quizRetake => 'Yeniden çöz';
+
+  @override
+  String get quizAllQuizzes => 'Tüm testler';
+
+  @override
+  String get quizBackToCourse => 'Kursa dön';
+
+  @override
+  String quizCourse(String title) {
+    return '“$title” kursu';
+  }
+
+  @override
+  String get quizCheckYourself => 'Kendini sına';
+
+  @override
+  String get quizOfflineBanner => 'İnternet yok — kayıtlı testler gösteriliyor';
+
+  @override
+  String get quizEmpty => 'Yeni testler burada görünecek.';
+
+  @override
+  String get quizOfflineEmpty =>
+      'Henüz kayıtlı test yok. Bu bölümü internetle açın, testler telefonda kalır.';
+
+  @override
+  String get quizLoadFailed => 'Testler yüklenemedi';
+
+  @override
+  String get quizUnavailable => 'Bu test şu anda kullanılamıyor';
+
+  @override
+  String get quizUpdateAppMessage =>
+      'Bu test IQRO\'nun daha yeni bir sürümünü gerektiriyor.';
+
+  @override
+  String coursesChapter(int number, String title) {
+    return 'Bölüm $number · $title';
+  }
 }
