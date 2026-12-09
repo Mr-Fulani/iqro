@@ -942,6 +942,8 @@
   "coursesMarkWarning": "Внимание",
   "coursesMarkHelp": "Пояснение",
   "coursesMarkClose": "Закрыть",
+  "coursesEvidenceAyah": "Аят",
+  "coursesEvidenceHadith": "Хадис",
   "coursesLinkOpensBrowser": "откроется в браузере",
   "coursesMarkDone": "Тема изучена",
   "coursesLessonDone": "Тема пройдена",

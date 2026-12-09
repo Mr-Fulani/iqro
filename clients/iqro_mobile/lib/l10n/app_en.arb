@@ -1091,6 +1091,14 @@
   "coursesMarkWarning": "Attention",
   "coursesMarkHelp": "Explanation",
   "coursesMarkClose": "Close",
+  "coursesEvidenceAyah": "Ayah",
+  "@coursesEvidenceAyah": {
+    "description": "Label of a lesson quote that is a verse of the Quran."
+  },
+  "coursesEvidenceHadith": "Hadith",
+  "@coursesEvidenceHadith": {
+    "description": "Label of a lesson quote that is a hadith."
+  },
   "coursesLinkOpensBrowser": "opens in the browser",
   "coursesMarkDone": "Mark as studied",
   "coursesLessonDone": "Topic studied",

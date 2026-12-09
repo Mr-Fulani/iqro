@@ -3166,6 +3166,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get coursesMarkClose => 'Закрыть';
 
   @override
+  String get coursesEvidenceAyah => 'Аят';
+
+  @override
+  String get coursesEvidenceHadith => 'Хадис';
+
+  @override
   String get coursesLinkOpensBrowser => 'откроется в браузере';
 
   @override

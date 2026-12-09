@@ -154,7 +154,7 @@ export default async function CourseLessonPage({ params }: { params: Promise<Rou
           <section className="surface course-lesson-notes" aria-labelledby="course-notes-title">
             <h2 id="course-notes-title">{translate(route.locale, "courses.notes")}</h2>
             <LateArabicFont>
-              <CourseNotes blocks={lesson.notes} locale={route.locale} />
+              <CourseNotes blocks={lesson.notes} locale={route.locale} sections />
             </LateArabicFont>
             <CourseLessonSources sources={lesson.sources} locale={route.locale} />
             <LessonFeedback

@@ -3141,6 +3141,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coursesMarkClose => 'Close';
 
   @override
+  String get coursesEvidenceAyah => 'Ayah';
+
+  @override
+  String get coursesEvidenceHadith => 'Hadith';
+
+  @override
   String get coursesLinkOpensBrowser => 'opens in the browser';
 
   @override

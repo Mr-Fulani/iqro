@@ -192,3 +192,246 @@
   margin-inline-start: 2px;
   font-size: 0.85em;
 }
+
+/* ——— A course topic as a summary (renderCourseNotes `sections`), as in the app
+   (course_note_sections.dart): a card per `##` section in four colours in turn, «Evidences»
+   on sand with each quote a plate, question numbers as chips, notes as a labelled pill. ——— */
+
+.course-notes.is-sections {
+  --course-notes-book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z'/%3E%3C/svg%3E");
+  gap: 14px;
+  line-height: 1.6;
+}
+
+.course-notes-section {
+  --accent: #0b5d4a;
+  --accent-soft: #e3f2ec;
+  display: grid;
+  gap: 10px;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--border);
+  border-top: 5px solid var(--accent);
+  border-radius: 22px;
+  background: var(--panel);
+}
+
+.course-notes-section.is-c1 { --accent: #1f5f8b; --accent-soft: #e3eef7; }
+.course-notes-section.is-c2 { --accent: #9a6d22; --accent-soft: #f7edd9; }
+.course-notes-section.is-c3 { --accent: #6a4c93; --accent-soft: #eee8f6; }
+
+.course-notes-section.is-evidence {
+  --accent: #9a6d22;
+  --accent-soft: #f5ead5;
+  background: #f5ead5;
+}
+
+.course-notes-section > * {
+  margin: 0;
+}
+
+.course-notes-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.course-notes-badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding-inline: 6px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+}
+
+/* «Evidences»: an open book instead of the number. */
+.is-evidence .course-notes-badge,
+.course-notes-book {
+  background: currentColor;
+  -webkit-mask: var(--course-notes-book) center / contain no-repeat;
+  mask: var(--course-notes-book) center / contain no-repeat;
+}
+
+.is-evidence .course-notes-badge {
+  min-width: 26px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 0;
+}
+
+.is-evidence > p {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.is-sections .course-notes-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+  counter-reset: course-note;
+}
+
+.is-sections .course-notes-list > li {
+  position: relative;
+  padding-inline-start: 20px;
+}
+
+.is-sections ul.course-notes-list > li::before {
+  position: absolute;
+  inset-block-start: 0.68em;
+  inset-inline-start: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--accent);
+  content: "";
+}
+
+.is-sections ol.course-notes-list > li {
+  padding-inline-start: 34px;
+  counter-increment: course-note;
+}
+
+.is-sections ol.course-notes-list > li::before {
+  position: absolute;
+  inset-block-start: 0.1em;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  content: counter(course-note);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.course-notes-num {
+  display: inline-block;
+  margin-inline: 2px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-family: system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.course-mark.is-labelled {
+  display: inline-flex;
+  gap: 5px;
+  width: auto;
+  height: 24px;
+  padding: 0 10px 0 3px;
+  border-radius: 999px;
+  vertical-align: 0;
+}
+
+.course-mark.is-labelled > span:first-child {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primary-text);
+  color: #fff;
+  font-size: 11px;
+}
+
+.course-mark.is-labelled.is-warning > span:first-child {
+  background: #92400e;
+}
+
+.course-mark-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.course-notes-evidence {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.course-notes-evidence-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.course-notes-kind {
+  flex: none;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #9a6d22;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.is-ayah .course-notes-kind {
+  background: #0b5d4a;
+}
+
+.course-notes-evidence blockquote {
+  margin: 0;
+}
+
+.course-notes-evidence-ar {
+  margin: 10px 12px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f5ead5;
+  color: #0e3b30;
+  font-size: 18px;
+  text-align: center;
+}
+
+.is-ayah .course-notes-evidence-ar {
+  background: #e3f2ec;
+}
+
+.course-notes-evidence-tr {
+  margin: 0;
+  padding: 10px 16px 0;
+  font-size: 15.5px;
+}
+
+.course-notes-evidence figcaption {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.course-notes-book {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}

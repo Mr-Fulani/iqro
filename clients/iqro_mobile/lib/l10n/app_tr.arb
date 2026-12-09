@@ -938,6 +938,8 @@
   "coursesMarkWarning": "Dikkat",
   "coursesMarkHelp": "Açıklama",
   "coursesMarkClose": "Kapat",
+  "coursesEvidenceAyah": "Ayet",
+  "coursesEvidenceHadith": "Hadis",
   "coursesLinkOpensBrowser": "tarayıcıda açılır",
   "coursesMarkDone": "Çalıştım",
   "coursesLessonDone": "Konu çalışıldı",

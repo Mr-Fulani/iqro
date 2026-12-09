@@ -604,6 +604,8 @@ const ru = {
   "courses.noteLabel": "Важно.",
   "courses.markWarning": "Внимание",
   "courses.markHelp": "Пояснение",
+  "courses.evidenceAyah": "Аят",
+  "courses.evidenceHadith": "Хадис",
   "courses.markClose": "Закрыть",
   "courses.linkNewTab": "откроется в новой вкладке",
   "courses.sources": "Источники",

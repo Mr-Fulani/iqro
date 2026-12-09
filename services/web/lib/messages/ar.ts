@@ -601,6 +601,8 @@ const ar: Messages = {
   "courses.noteLabel": "مهم.",
   "courses.markWarning": "انتباه",
   "courses.markHelp": "توضيح",
+  "courses.evidenceAyah": "آية",
+  "courses.evidenceHadith": "حديث",
   "courses.markClose": "إغلاق",
   "courses.linkNewTab": "يفتح في علامة تبويب جديدة",
   "courses.sources": "المصادر",

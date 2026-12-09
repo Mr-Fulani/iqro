@@ -5538,6 +5538,18 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get coursesMarkClose;
 
+  /// Label of a lesson quote that is a verse of the Quran.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah'**
+  String get coursesEvidenceAyah;
+
+  /// Label of a lesson quote that is a hadith.
+  ///
+  /// In en, this message translates to:
+  /// **'Hadith'**
+  String get coursesEvidenceHadith;
+
   /// No description provided for @coursesLinkOpensBrowser.
   ///
   /// In en, this message translates to:

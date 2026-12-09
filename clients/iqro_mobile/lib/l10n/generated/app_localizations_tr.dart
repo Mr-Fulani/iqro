@@ -3095,6 +3095,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get coursesMarkClose => 'Kapat';
 
   @override
+  String get coursesEvidenceAyah => 'Ayet';
+
+  @override
+  String get coursesEvidenceHadith => 'Hadis';
+
+  @override
   String get coursesLinkOpensBrowser => 'tarayıcıda açılır';
 
   @override

@@ -3121,6 +3121,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coursesMarkClose => 'إغلاق';
 
   @override
+  String get coursesEvidenceAyah => 'آية';
+
+  @override
+  String get coursesEvidenceHadith => 'حديث';
+
+  @override
   String get coursesLinkOpensBrowser => 'يفتح في المتصفح';
 
   @override

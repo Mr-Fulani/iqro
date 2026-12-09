@@ -601,6 +601,8 @@ const tr: Messages = {
   "courses.noteLabel": "Önemli.",
   "courses.markWarning": "Dikkat",
   "courses.markHelp": "Açıklama",
+  "courses.evidenceAyah": "Ayet",
+  "courses.evidenceHadith": "Hadis",
   "courses.markClose": "Kapat",
   "courses.linkNewTab": "yeni sekmede açılır",
   "courses.sources": "Kaynaklar",

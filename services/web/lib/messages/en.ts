@@ -601,6 +601,8 @@ const en: Messages = {
   "courses.noteLabel": "Important.",
   "courses.markWarning": "Attention",
   "courses.markHelp": "Explanation",
+  "courses.evidenceAyah": "Ayah",
+  "courses.evidenceHadith": "Hadith",
   "courses.markClose": "Close",
   "courses.linkNewTab": "opens in a new tab",
   "courses.sources": "Sources",
