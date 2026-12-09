@@ -3066,6 +3066,14 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String coursesTopicOf(int number, int total) {
+    return 'Konu $number/$total';
+  }
+
+  @override
+  String get coursesContinueTopic => 'Konuya devam et';
+
+  @override
   String coursesLessonOf(String course, int number, int total) {
     return '$course · konu $number/$total';
   }

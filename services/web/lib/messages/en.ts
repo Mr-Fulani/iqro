@@ -585,6 +585,8 @@ const en: Messages = {
   "courses.continueLesson": "{course} · Lesson {number} «{lesson}»",
   "courses.start": "Start the course",
   "courses.continue": "Continue",
+  "courses.continueTopic": "Continue the topic",
+  "courses.continueProgress": "Topics studied: {completed} of {total}",
   "courses.courseCompleted": "Course completed",
   "courses.cardStarted": "Started · {completed} of {total}",
   "courses.cardCompleted": "Completed",

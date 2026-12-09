@@ -585,6 +585,8 @@ const tr: Messages = {
   "courses.continueLesson": "{course} · Konu {number} «{lesson}»",
   "courses.start": "Kursa başla",
   "courses.continue": "Devam et",
+  "courses.continueTopic": "Konuya devam et",
+  "courses.continueProgress": "Çalışılan konular: {completed}/{total}",
   "courses.courseCompleted": "Kurs tamamlandı",
   "courses.cardStarted": "Başlandı · {completed}/{total}",
   "courses.cardCompleted": "Tamamlandı",

@@ -3092,6 +3092,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String coursesTopicOf(int number, int total) {
+    return 'الموضوع $number من $total';
+  }
+
+  @override
+  String get coursesContinueTopic => 'متابعة الموضوع';
+
+  @override
   String coursesLessonOf(String course, int number, int total) {
     return '$course · الموضوع $number من $total';
   }

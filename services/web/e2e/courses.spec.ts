@@ -103,8 +103,11 @@ test("catalog → course → lesson → «lesson learned» keeps progress on the
 
   await page.goto("/ru/courses");
   const strip = page.getByTestId("courses-continue");
-  await expect(strip).toContainText("Рамадан · Тема 1 «Смысл поста»");
-  await expect(strip.getByRole("link", { name: "Продолжить" })).toHaveAttribute("href", "/ru/courses/ramadan/smysl-posta");
+  await expect(strip.locator(".courses-continue-course")).toHaveText("Рамадан");
+  await expect(strip.locator(".courses-continue-lesson")).toHaveText("Смысл поста");
+  await expect(strip).toContainText("Тема 1 из 3");
+  await expect(strip).toContainText("Пройдено тем: 1 из 3");
+  await expect(strip.getByRole("link", { name: "Продолжить тему" })).toHaveAttribute("href", "/ru/courses/ramadan/smysl-posta");
   await expect(cards.filter({ hasText: "Рамадан" })).toContainText("Начат · 1 из 3");
 });
 
@@ -225,8 +228,9 @@ test("«Continue» in the catalog says where the video stopped", async ({ page }
   }, [progressKey, positionKey]);
   await page.reload();
   const strip = page.getByTestId("courses-continue");
-  await expect(strip).toContainText("Рамадан · Тема 2 «Намерение (ният)» · с 4:12");
-  await strip.getByRole("link", { name: "Продолжить" }).click();
+  await expect(strip.locator(".courses-continue-lesson")).toHaveText("Намерение (ният)");
+  await expect(strip).toContainText("Тема 2 из 3 · с 4:12");
+  await strip.getByRole("link", { name: "Продолжить тему" }).click();
   await expect(page).toHaveURL("/ru/courses/ramadan/namerenie");
   await expect(page.getByTestId("lesson-video")).toContainText("Продолжить с 4:12");
 });

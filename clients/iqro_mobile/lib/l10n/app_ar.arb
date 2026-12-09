@@ -929,6 +929,8 @@
   "coursesNamesHint": "عدد الأسماء: {count} · المعنى والشرح والآية",
   "coursesNamesLearned": "تمّ حفظ {done} من {total}",
   "coursesProgress": "الموضوعات المدروسة: {done} من {total}",
+  "coursesTopicOf": "الموضوع {number} من {total}",
+  "coursesContinueTopic": "متابعة الموضوع",
   "coursesLessonOf": "{course} · الموضوع {number} من {total}",
   "coursesSource": "المؤلف والمصادر",
   "coursesLessons": "الموضوعات",

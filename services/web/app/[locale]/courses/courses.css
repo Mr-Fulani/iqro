@@ -28,18 +28,112 @@
   line-height: 1.6;
 }
 
+/* «Continue», as in the app (_ResumeCard) and the topic notes: a card with a green stripe,
+   the cover, the topic, how far the course is studied and a button into the topic. */
 .courses-continue {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  padding: 16px 20px;
+  display: grid;
+  gap: 12px;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--border);
+  border-top: 5px solid #0b5d4a;
+  border-radius: 22px;
+  background: var(--panel);
 }
 
-.courses-continue p {
-  margin: 4px 0 0;
+.courses-continue-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.courses-continue-cover {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.courses-continue-cover.is-empty {
+  background: linear-gradient(135deg, #0b5d4a, #073e34 62%, #061d18);
+}
+
+.courses-continue-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 2px 10px 2px 6px;
+  border-radius: 999px;
+  background: #d9eee7;
+  color: #063e33;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.courses-continue-chip::before {
+  content: "▶";
+  font-size: 10px;
+  margin-inline-end: 4px;
+}
+
+.courses-continue-course {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
   font-weight: 600;
+}
+
+.courses-continue-lesson {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.courses-continue-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.courses-continue-bar {
+  width: 100%;
+  height: 8px;
+  margin: -6px 0 0;
+  border: 0;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+  appearance: none;
+}
+
+.courses-continue-bar::-webkit-progress-bar {
+  border-radius: 99px;
+  background: var(--border);
+}
+
+.courses-continue-bar::-webkit-progress-value {
+  border-radius: 99px;
+  background: #0b5d4a;
+}
+
+.courses-continue-bar::-moz-progress-bar {
+  border-radius: 99px;
+  background: #0b5d4a;
+}
+
+.courses-continue-button {
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 999px;
 }
 
 .courses-section-title {

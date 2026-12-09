@@ -588,6 +588,8 @@ const ru = {
   "courses.continueLesson": "{course} · Тема {number} «{lesson}»",
   "courses.start": "Начать курс",
   "courses.continue": "Продолжить",
+  "courses.continueTopic": "Продолжить тему",
+  "courses.continueProgress": "Пройдено тем: {completed} из {total}",
   "courses.courseCompleted": "Курс пройден",
   "courses.cardStarted": "Начат · {completed} из {total}",
   "courses.cardCompleted": "Пройден",

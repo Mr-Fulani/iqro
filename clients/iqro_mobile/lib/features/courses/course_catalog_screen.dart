@@ -15,7 +15,14 @@ import 'course_progress_store.dart';
 import 'course_widgets.dart';
 
 /// «Continue»: the first lesson not studied of the course studied last.
-typedef CourseResume = ({CourseSummary course, CourseLesson lesson});
+/// The course to go on with, its next topic and how many of its topics are
+/// studied.
+typedef CourseResume = ({
+  CourseSummary course,
+  CourseLesson lesson,
+  int done,
+  int total,
+});
 
 final courseResumeProvider = FutureProvider.autoDispose<CourseResume?>((
   ref,
@@ -37,7 +44,14 @@ final courseResumeProvider = FutureProvider.autoDispose<CourseResume?>((
   if (latest == null) return null;
   final document = await ref.watch(courseDocumentProvider(latest.slug).future);
   final lesson = latestProgress!.resumeLesson(document);
-  return lesson == null ? null : (course: latest, lesson: lesson);
+  return lesson == null
+      ? null
+      : (
+          course: latest,
+          lesson: lesson,
+          done: latestProgress.doneCount(document),
+          total: document.lessons.length,
+        );
 });
 
 /// «Courses»: the prayer and tajweed courses and the Names of Allah first,
@@ -132,6 +146,9 @@ class CourseCatalogScreen extends ConsumerWidget {
   }
 }
 
+/// «Continue», as the topic notes look: a card with a green stripe on top,
+/// the course's cover, the topic, how far the course is studied and a button
+/// into the topic. The site draws the same (CourseContinueStrip).
 class _ResumeCard extends ConsumerWidget {
   const _ResumeCard({required this.resume});
 
@@ -140,43 +157,167 @@ class _ResumeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = context.l10n;
     final resumeAt = resume.lesson.video == null
         ? null
         : ref
               .watch(coursePositionsProvider(resume.course.slug))
               .valueOrNull
               ?.of(resume.lesson.slug);
-    return IqroCard(
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
+    return ClipRRect(
       key: const ValueKey('courses-resume'),
-      color: theme.colorScheme.primaryContainer,
-      borderColor: Colors.transparent,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          IqroEyebrow(context.l10n.coursesContinue),
-          Text(
-            '${resume.course.title} · ${resume.lesson.title}',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          if (resumeAt != null) ...<Widget>[
-            const SizedBox(height: 3),
-            Text(
-              context.l10n.coursesVideoFrom(courseVideoTime(resumeAt)),
-              key: const ValueKey('courses-resume-video'),
-              style: theme.textTheme.bodySmall,
+      borderRadius: BorderRadius.circular(22),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: scheme.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Container(height: 5, color: scheme.primary),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: SizedBox.square(
+                          dimension: 88,
+                          child: FittedBox(
+                            fit: BoxFit.cover,
+                            clipBehavior: Clip.hardEdge,
+                            child: SizedBox(
+                              width: 160,
+                              height: 90,
+                              child: CourseCoverImage(
+                                cover: resume.course.cover,
+                                small: true,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            ExcludeSemantics(
+                              child: Container(
+                                padding: const EdgeInsetsDirectional.fromSTEB(
+                                  6,
+                                  2,
+                                  10,
+                                  2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.primaryContainer,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Icon(
+                                      Icons.play_arrow_rounded,
+                                      size: 16,
+                                      color: scheme.onPrimaryContainer,
+                                    ),
+                                    const SizedBox(width: 2),
+                                    Text(
+                                      l10n.coursesContinue,
+                                      style: TextStyle(
+                                        color: scheme.onPrimaryContainer,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              resume.course.title,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              resume.lesson.title,
+                              key: const ValueKey('courses-resume-lesson'),
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                height: 1.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          l10n.coursesTopicOf(
+                            resume.lesson.number,
+                            resume.total,
+                          ),
+                          style: muted,
+                        ),
+                      ),
+                      Text(
+                        l10n.coursesProgress(resume.done, resume.total),
+                        key: const ValueKey('courses-resume-progress'),
+                        style: muted,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: resume.total == 0 ? 0 : resume.done / resume.total,
+                      minHeight: 8,
+                      backgroundColor: scheme.outlineVariant,
+                      color: scheme.primary,
+                    ),
+                  ),
+                  if (resumeAt != null) ...<Widget>[
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.coursesVideoFrom(courseVideoTime(resumeAt)),
+                      key: const ValueKey('courses-resume-video'),
+                      style: muted,
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: () => context.push(
+                      courseLessonPath(resume.course.slug, resume.lesson.slug),
+                    ),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(l10n.coursesContinueTopic),
+                  ),
+                ],
+              ),
             ),
           ],
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            onPressed: () => context.push(
-              courseLessonPath(resume.course.slug, resume.lesson.slug),
-            ),
-            icon: const Icon(Icons.play_arrow_rounded),
-            label: Text(context.l10n.coursesContinue),
-          ),
-        ],
+        ),
       ),
     );
   }

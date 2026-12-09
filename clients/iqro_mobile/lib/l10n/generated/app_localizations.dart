@@ -5484,6 +5484,18 @@ abstract class AppLocalizations {
   /// **'Topics studied: {done} of {total}'**
   String coursesProgress(int done, int total);
 
+  /// No description provided for @coursesTopicOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic {number} of {total}'**
+  String coursesTopicOf(int number, int total);
+
+  /// No description provided for @coursesContinueTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue the topic'**
+  String get coursesContinueTopic;
+
   /// No description provided for @coursesLessonOf.
   ///
   /// In en, this message translates to:
