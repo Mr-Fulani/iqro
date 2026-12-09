@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -56,6 +57,28 @@ class DiskSpaceError(RecoveryError):
 SNAPSHOT_GROWTH = 1.1
 DISK_RESERVE = 0.15
 SNAPSHOT_DIRECTORY = re.compile(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{32}")
+
+# A media object whose download stream breaks is fetched again from the start
+# (2026-12-08 and 12-09: ResponseStreamingError failed the whole nightly snapshot).
+MEDIA_DOWNLOAD_ATTEMPTS = 4
+MEDIA_RETRY_DELAY_SECONDS = 5
+_TRANSIENT_STREAM_ERRORS: tuple[type[BaseException], ...] = (ConnectionError,)
+try:
+    from botocore.exceptions import (
+        ConnectionClosedError,
+        EndpointConnectionError,
+        ReadTimeoutError,
+        ResponseStreamingError,
+    )
+
+    _TRANSIENT_STREAM_ERRORS += (
+        ConnectionClosedError,
+        EndpointConnectionError,
+        ReadTimeoutError,
+        ResponseStreamingError,
+    )
+except ImportError:  # pragma: no cover - botocore is installed wherever backups run
+    pass
 
 
 def tree_size(path: Path) -> int:
@@ -234,6 +257,33 @@ def encrypt_config(
             raise RecoveryError("configuration changed during encryption; retry")
 
 
+def _download_media_object(
+    store: ObjectStore,
+    bucket: str,
+    item: Mapping[str, Any],
+    local: Path,
+    total: int,
+    max_bytes: int,
+) -> tuple[Mapping[str, Any], Any, int]:
+    response = store.get_object(Bucket=bucket, Key=item["Key"], IfMatch=item["ETag"])
+    body = response["Body"]
+    digest = hashlib.sha256()
+    size = 0
+    try:
+        with local.open("xb") as stream:
+            os.chmod(local, 0o600)
+            while chunk := body.read(1024 * 1024):
+                size += len(chunk)
+                if total + size > max_bytes or size > int(item["Size"]):
+                    raise RecoveryError("media object changed size or exceeds budget")
+                digest.update(chunk)
+                stream.write(chunk)
+    finally:
+        if hasattr(body, "close"):
+            body.close()
+    return response, digest, size
+
+
 def capture_media(
     source: Settings,
     store: ObjectStore,
@@ -260,26 +310,18 @@ def capture_media(
             if len(seen) > max_objects or total + int(item["Size"]) > max_bytes:
                 raise RecoveryError("media inventory exceeds configured backup budget")
             local = directory / hashlib.sha256(key.encode()).hexdigest()
-            response = store.get_object(
-                Bucket=source.bucket, Key=key, IfMatch=item["ETag"]
-            )
-            body = response["Body"]
-            digest = hashlib.sha256()
-            size = 0
-            try:
-                with local.open("xb") as stream:
-                    os.chmod(local, 0o600)
-                    while chunk := body.read(1024 * 1024):
-                        size += len(chunk)
-                        if total + size > max_bytes or size > int(item["Size"]):
-                            raise RecoveryError(
-                                "media object changed size or exceeds budget"
-                            )
-                        digest.update(chunk)
-                        stream.write(chunk)
-            finally:
-                if hasattr(body, "close"):
-                    body.close()
+            for attempt in range(1, MEDIA_DOWNLOAD_ATTEMPTS + 1):
+                try:
+                    response, digest, size = _download_media_object(
+                        store, source.bucket, item, local, total, max_bytes
+                    )
+                    break
+                except _TRANSIENT_STREAM_ERRORS:
+                    # A dropped connection mid-object must not fail the whole night.
+                    local.unlink(missing_ok=True)
+                    if attempt == MEDIA_DOWNLOAD_ATTEMPTS:
+                        raise
+                    time.sleep(MEDIA_RETRY_DELAY_SECONDS * attempt)
             if size != int(item["Size"]):
                 raise RecoveryError("incomplete media download")
             total += size
