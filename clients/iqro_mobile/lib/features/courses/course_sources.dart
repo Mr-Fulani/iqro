@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/design_system/iqro_widgets.dart';
-import '../../core/theme/iqro_theme.dart';
 
 /// «Author and sources» of a course and «Sources» of a lesson: the same
 /// blocks in thematic courses, the prayer course and tajweed
@@ -27,9 +26,7 @@ class CourseSourceBlock extends StatelessWidget {
         Text(
           source,
           key: const ValueKey('course-source'),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontFamilyFallback: const [IqroTheme.arabicFontFamily],
-          ),
+          style: theme.textTheme.bodyMedium,
         ),
       ],
     );
@@ -122,11 +119,7 @@ class _CourseLessonSourcesState extends State<CourseLessonSources> {
                           Expanded(
                             child: Text(
                               source,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontFamilyFallback: const [
-                                  IqroTheme.arabicFontFamily,
-                                ],
-                              ),
+                              style: theme.textTheme.bodyMedium,
                             ),
                           ),
                         ],

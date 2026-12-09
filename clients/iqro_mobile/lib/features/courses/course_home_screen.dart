@@ -16,8 +16,6 @@ import 'course_progress_store.dart';
 import 'course_sources.dart';
 import 'course_widgets.dart';
 
-const _arabicFallback = <String>[IqroTheme.arabicFontFamily];
-
 /// A course: its description, author and sources, progress with
 /// «Continue», then the list of lessons.
 class CourseHomeScreen extends ConsumerStatefulWidget {
@@ -97,10 +95,7 @@ class _CourseContents extends ConsumerWidget {
           if (info.summary.isNotEmpty) ...<Widget>[
             Text(
               info.summary,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                height: 1.5,
-                fontFamilyFallback: _arabicFallback,
-              ),
+              style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
             ),
             const SizedBox(height: 12),
           ],
@@ -268,20 +263,10 @@ class _LessonCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  lesson.title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontFamilyFallback: _arabicFallback,
-                  ),
-                ),
+                Text(lesson.title, style: theme.textTheme.titleSmall),
                 if (lesson.summary.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 2),
-                  Text(
-                    lesson.summary,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontFamilyFallback: _arabicFallback,
-                    ),
-                  ),
+                  Text(lesson.summary, style: theme.textTheme.bodySmall),
                 ],
                 if (minutes.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 6),
