@@ -92,8 +92,48 @@ class Course(BaseModel):
         return str(getattr(self, f"{field}_{language}"))
 
 
+class CourseChapter(BaseModel):
+    """A titled group of lessons; a course without chapters shows its lessons as one list."""
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="chapters")
+    # Not unique, like the lessons' order.
+    position = models.PositiveSmallIntegerField(
+        default=0, blank=True, help_text="Пусто — в конец курса."
+    )
+    title_ru = models.CharField(max_length=120, blank=True)
+    title_en = models.CharField(max_length=120, blank=True)
+    title_ar = models.CharField(max_length=120, blank=True)
+    title_tr = models.CharField(max_length=120, blank=True)
+
+    class Meta:
+        db_table = "course_chapter"
+        ordering = ("position", "created_at")
+
+    def __str__(self) -> str:
+        return self.title_ru or f"Глава {self.position}"
+
+    def save(self, *args: object, **kwargs: object) -> None:
+        if not self.position:
+            last = CourseChapter.objects.filter(course_id=self.course_id).aggregate(
+                last=models.Max("position")
+            )["last"]
+            self.position = (last or 0) + 1
+        super().save(*args, **kwargs)  # type: ignore[arg-type]
+
+    def text(self, field: str, language: str) -> str:
+        return str(getattr(self, f"{field}_{language}"))
+
+
 class CourseLesson(BaseModel):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="lessons")
+    chapter = models.ForeignKey(
+        CourseChapter,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="lessons",
+        help_text="Если у курса есть главы, у каждой темы должна быть глава.",
+    )
     slug = models.SlugField(max_length=64)
     # Not unique: two lessons with one number keep the order they were added in.
     position = models.PositiveSmallIntegerField(

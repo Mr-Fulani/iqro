@@ -20,6 +20,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/salah",
   "/tajweed",
   "/courses",
+  "/quiz",
   "/names",
   "/legal",
   "/privacy",

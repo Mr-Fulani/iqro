@@ -1,0 +1,74 @@
+{% extends "admin/change_form.html" %}
+
+{% block extrastyle %}{{ block.super }}{% include "admin/courses/styles.html" %}{% include "admin/courses/notes_styles.html" %}
+<style>
+  .qz-question { border: 1px solid var(--hairline-color); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+  .qz-options { margin: 6px 0; padding-inline-start: 20px; }
+  .qz-correct { font-weight: 600; color: var(--message-success-fg, #2e7d32); }
+  .qz-meta { color: var(--body-quiet-color); font-size: 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if review %}
+<section class="cp" aria-label="Проверка выпуска">
+  <div class="cp-row">
+    <span class="cp-badge cp-badge--review">Выпуск {{ original.number }} — {{ original.get_status_display|lower }}</span>
+    <a href="{{ review.quiz_url }}">К викторине</a>
+  </div>
+  <p><strong>Что изменилось:</strong> {{ original.change_note }}</p>
+  {% if review.first %}
+    <p>Это первый выпуск викторины: проверьте все вопросы.</p>
+  {% elif review.changes %}
+    <ul>{% for item in review.changes %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% else %}
+    <p>Вопросы не изменились по сравнению с выпуском {{ original.based_on.number }}.</p>
+  {% endif %}
+
+  {% for document in review.documents %}
+    <details{% if forloop.first %} open{% endif %}>
+      <summary>Как увидят ученики: {{ document.label }} — {{ document.payload.questions|length }} вопр.</summary>
+      <h3 dir="auto">{{ document.payload.quiz.title }}</h3>
+      {% for question in document.payload.questions %}
+        <div class="qz-question" dir="{{ question.dir }}">
+          <div><strong>{{ forloop.counter }}.</strong> {{ question.prompt }}</div>
+          <ol class="qz-options">
+            {% for option in question.options %}
+              <li dir="{{ option.dir }}"{% if option.key == question.correct %} class="qz-correct"{% endif %}>{{ option.text }}{% if option.key == question.correct %} ✓{% endif %}</li>
+            {% endfor %}
+          </ol>
+          {% if question.explanation %}<div class="cv-notes">{% include "admin/courses/blocks.html" with blocks=question.explanation %}</div>{% endif %}
+          <div class="qz-meta">Источник: {{ question.source }}{% if question.lesson_slug %} · тема: {{ question.lesson_slug }}{% endif %}{% if not question.keep_order %} · варианты перемешиваются{% endif %}</div>
+        </div>
+      {% endfor %}
+    </details>
+  {% endfor %}
+
+  {% if review.can_review or review.can_withdraw or review.can_publish %}
+    <div class="cp-row">
+      {% if review.can_review %}
+        <form method="post" action="{{ review.urls.sign }}">{% csrf_token %}
+          <input type="text" name="text" maxlength="2000" placeholder="Примечание (необязательно)" aria-label="Примечание">
+          <button type="submit" class="button default">Подписать</button>
+        </form>
+        <form method="post" action="{{ review.urls.return }}">{% csrf_token %}
+          <input type="text" name="text" maxlength="2000" required placeholder="Что исправить" aria-label="Что исправить">
+          <button type="submit" class="button">Вернуть на доработку</button>
+        </form>
+      {% endif %}
+      {% if review.can_withdraw %}
+        <form method="post" action="{{ review.urls.withdraw }}">{% csrf_token %}
+          <button type="submit" class="button">Отозвать с проверки</button>
+        </form>
+      {% endif %}
+      {% if review.can_publish %}
+        <form method="post" action="{{ review.urls.publish }}">{% csrf_token %}
+          <button type="submit" class="button default">Опубликовать</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endif %}
+{{ block.super }}
+{% endblock %}

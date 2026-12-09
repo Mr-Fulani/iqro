@@ -28,6 +28,8 @@ import '../features/quran/mushaf_screen.dart';
 import '../features/quran/next_surah.dart';
 import '../features/quran/quran_search_screen.dart';
 import '../features/quran/reader_page_turn.dart';
+import '../features/quiz/quiz_catalog_screen.dart';
+import '../features/quiz/quiz_screen.dart';
 import '../features/quran/reader_screen.dart';
 import '../features/reminders/reminders_screen.dart';
 import '../features/names/names_screen.dart';
@@ -88,6 +90,18 @@ String? normalizeLocalizedCoursesDeepLink(Uri uri) {
   return '/${segments.skip(1).join('/')}';
 }
 
+/// Web `/{locale}/quiz` and `/{locale}/quiz/{quiz}` are the same routes without the locale.
+String? normalizeLocalizedQuizDeepLink(Uri uri) {
+  final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+  if (segments.length < 2 ||
+      segments.length > 3 ||
+      !_supportedWebLinkLocales.contains(segments.first) ||
+      segments[1] != 'quiz') {
+    return null;
+  }
+  return '/${segments.skip(1).join('/')}';
+}
+
 /// Web Quran addresses open the reader: `/{locale}/quran/{mushaf}/surah/{n}`
 /// (and its `/ayah/{k}`) or the site reader's `/{locale}/quran?surah=n&ayah=k`
 /// open surah n at ayah k; `/{locale}/quran/search?q=…` opens the search with
@@ -141,6 +155,7 @@ GoRouter createRouter({required bool onboardingComplete}) {
         normalizeLocalizedDuaDeepLink(state.uri) ??
         normalizeLocalizedSalahDeepLink(state.uri) ??
         normalizeLocalizedCoursesDeepLink(state.uri) ??
+        normalizeLocalizedQuizDeepLink(state.uri) ??
         normalizeLocalizedQuranDeepLink(state.uri),
     routes: <RouteBase>[
       GoRoute(
@@ -422,6 +437,15 @@ GoRouter createRouter({required bool onboardingComplete}) {
           courseSlug: state.pathParameters['course'] ?? '',
           lessonSlug: state.pathParameters['lesson'] ?? '',
         ),
+      ),
+      GoRoute(
+        path: '/quiz',
+        builder: (context, state) => const QuizCatalogScreen(),
+      ),
+      GoRoute(
+        path: '/quiz/:quiz',
+        builder: (context, state) =>
+            QuizScreen(quizSlug: state.pathParameters['quiz'] ?? ''),
       ),
       GoRoute(
         path: '/favorites',

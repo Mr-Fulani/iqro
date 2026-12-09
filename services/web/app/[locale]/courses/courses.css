@@ -273,6 +273,33 @@
   flex: none;
 }
 
+/* Chapters: «Глава 2 · Title» above their lessons; the numbers run through the course. */
+.course-chapters {
+  display: grid;
+  gap: 18px;
+}
+
+.course-chapter {
+  display: grid;
+  gap: 10px;
+}
+
+.course-chapter-title {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.course-outline .course-chapter {
+  gap: 4px;
+}
+
+.course-outline .course-chapter-title {
+  padding: 6px 8px 0;
+  font-size: 13px;
+}
+
 /* Lesson page ------------------------------------------------------------- */
 .course-lesson-layout {
   display: grid;

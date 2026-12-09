@@ -6,6 +6,7 @@ import type { CourseProgress } from "./course-progress.ts";
 import {
   continueTarget,
   courseOutline,
+  groupLessonsByChapter,
   courseProgressStorageKey,
   isCourseSlug,
   isQuizSlug,
@@ -374,4 +375,39 @@ test("account sync sends only timed records and notices when nothing changed", a
   assert.equal(mergeCourseProgress(done, undone, { keepCompleted: false }).lessons.niyat?.status, "in_progress");
   assert.equal(mergeCourseProgress(undone, done, { keepCompleted: false }).lessons.niyat?.status, "in_progress");
   assert.equal(mergeCourseProgress(done, undone).lessons.niyat?.status, "completed");
+});
+
+test("chapters group the lessons; the numbers stay continuous", () => {
+  const document = exampleDocument();
+  assert.deepEqual(document.chapters.map((chapter) => chapter.title), ["Смысл и намерение", "Ночи Рамадана"]);
+  const groups = groupLessonsByChapter(document.lessons, document.chapters);
+  assert.deepEqual(groups.map((group) => [group.number, group.title, group.lessons.map((lesson) => lesson.number)]), [
+    [1, "Смысл и намерение", [1, 2]],
+    [2, "Ночи Рамадана", [3]],
+  ]);
+});
+
+test("a course without chapters (no field or []) is one list, as before", () => {
+  for (const chapters of [undefined, null, []]) {
+    const value = example("course-document.example.json");
+    if (chapters === undefined) delete value.chapters;
+    else value.chapters = chapters;
+    const result = parseCourseDocument(value);
+    assert.equal(result.outdated, false);
+    if (result.outdated) continue;
+    assert.deepEqual(result.document.chapters, []);
+    const groups = groupLessonsByChapter(result.document.lessons, result.document.chapters);
+    assert.equal(groups.length, 1);
+    assert.equal(groups[0]!.lessons.length, result.document.lessons.length);
+  }
+});
+
+test("chapters that do not cover the lessons in order are left out; broken ones are an error", () => {
+  const value = example("course-document.example.json");
+  value.chapters = [{ title: "A", lessons: ["namerenie", "smysl-posta"] }, { title: "B", lessons: ["taraviikh"] }];
+  const result = parseCourseDocument(value);
+  assert.equal(result.outdated, false);
+  if (!result.outdated) assert.deepEqual(result.document.chapters, []);
+  value.chapters = [{ title: 1, lessons: [] }];
+  assert.throws(() => parseCourseDocument(value), /chapters\[0\]\.title/);
 });

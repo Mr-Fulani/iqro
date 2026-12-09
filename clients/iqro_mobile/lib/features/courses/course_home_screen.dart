@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/design_system/iqro_widgets.dart';
 import '../../core/theme/iqro_theme.dart';
+import '../quiz/quiz_widgets.dart';
 import 'account_progress_sync.dart';
 import 'course_feedback.dart';
 import 'course_feedback_widgets.dart';
@@ -14,8 +15,6 @@ import 'course_models.dart';
 import 'course_progress_store.dart';
 import 'course_sources.dart';
 import 'course_widgets.dart';
-
-const _arabicFallback = <String>[IqroTheme.arabicFontFamily];
 
 /// A course: its description, author and sources, progress with
 /// «Continue», then the list of lessons.
@@ -96,10 +95,7 @@ class _CourseContents extends ConsumerWidget {
           if (info.summary.isNotEmpty) ...<Widget>[
             Text(
               info.summary,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                height: 1.5,
-                fontFamilyFallback: _arabicFallback,
-              ),
+              style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
             ),
             const SizedBox(height: 12),
           ],
@@ -118,17 +114,25 @@ class _CourseContents extends ConsumerWidget {
             const SizedBox(height: 16),
             CourseRatingCard(course: info.slug, language: info.language),
           ],
+          QuizCheckYourselfCard(
+            course: info.slug,
+            key: const ValueKey('course-home-quizzes'),
+          ),
           const SizedBox(height: 24),
           IqroSectionHeader(title: context.l10n.coursesLessons),
           const SizedBox(height: 10),
-          for (final lesson in document.lessons) ...<Widget>[
-            _LessonCard(
-              lesson: lesson,
-              done: progress.isDone(lesson.slug),
-              onTap: () =>
-                  context.push(courseLessonPath(info.slug, lesson.slug)),
-            ),
-            const SizedBox(height: 10),
+          for (final group in courseLessonGroups(document)) ...<Widget>[
+            if (group.chapter case final chapter?)
+              CourseChapterHeader(chapter: chapter),
+            for (final lesson in group.lessons) ...<Widget>[
+              _LessonCard(
+                lesson: lesson,
+                done: progress.isDone(lesson.slug),
+                onTap: () =>
+                    context.push(courseLessonPath(info.slug, lesson.slug)),
+              ),
+              const SizedBox(height: 10),
+            ],
           ],
         ],
       ),
@@ -259,20 +263,10 @@ class _LessonCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  lesson.title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontFamilyFallback: _arabicFallback,
-                  ),
-                ),
+                Text(lesson.title, style: theme.textTheme.titleSmall),
                 if (lesson.summary.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 2),
-                  Text(
-                    lesson.summary,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontFamilyFallback: _arabicFallback,
-                    ),
-                  ),
+                  Text(lesson.summary, style: theme.textTheme.bodySmall),
                 ],
                 if (minutes.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 6),

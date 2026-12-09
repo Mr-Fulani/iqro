@@ -158,7 +158,6 @@ class _ResumeCard extends ConsumerWidget {
             '${resume.course.title} · ${resume.lesson.title}',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              fontFamilyFallback: const [IqroTheme.arabicFontFamily],
             ),
           ),
           if (resumeAt != null) ...<Widget>[
@@ -379,7 +378,6 @@ class _CourseCard extends ConsumerWidget {
                   course.title,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    fontFamilyFallback: const [IqroTheme.arabicFontFamily],
                   ),
                 ),
                 if (course.summary.isNotEmpty) ...<Widget>[
@@ -388,9 +386,7 @@ class _CourseCard extends ConsumerWidget {
                     course.summary,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontFamilyFallback: const [IqroTheme.arabicFontFamily],
-                    ),
+                    style: theme.textTheme.bodySmall,
                   ),
                 ],
                 const SizedBox(height: 8),

@@ -153,7 +153,6 @@ class _Block extends StatelessWidget {
                     textDirection: _firstStrongDirection(source),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
-                      fontFamilyFallback: const [IqroTheme.arabicFontFamily],
                     ),
                   ),
                 ),

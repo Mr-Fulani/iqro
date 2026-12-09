@@ -19,6 +19,7 @@ const TOOLS = [
   { href: "/calendar", art: "hijri-calendar", label: "more.hijriCalendar", tone: "sand" },
   { href: "/prayer", art: "prayer", label: "more.prayerTimes", tone: "sand" },
   { href: "/courses", art: "courses", label: "nav.courses", tone: "sand" },
+  { href: "/quiz", art: "quiz", label: "nav.quiz", tone: "mint" },
   { href: "/memorization", art: "memorization", label: "nav.memorization", tone: "lavender" },
   { href: "/dua", art: "dua", label: "nav.dua", tone: "mint" },
   { href: "/profile#favorites", art: "favorites", label: "profile.favoritesTitle", tone: "soft" },
@@ -120,7 +121,7 @@ export default function MorePage({ socialProfiles = [] }: { socialProfiles?: Soc
 
       <div className="more-soon">
         <span>
-          <strong>{t("more.booksQuizzes")}</strong>
+          <strong>{t("more.books")}</strong>
           <small>{t("more.soon")}</small>
         </span>
         <span className="more-soon-chip">{t("more.soon")}</span>

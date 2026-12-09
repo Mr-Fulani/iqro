@@ -7241,6 +7241,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search needs the internet. Check the connection and try again.'**
   String get quranSearchOffline;
+
+  /// No description provided for @quiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get quiz;
+
+  /// No description provided for @quizHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Test yourself on course topics'**
+  String get quizHint;
+
+  /// No description provided for @quizOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get quizOther;
+
+  /// No description provided for @quizQuestionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} question} other{{count} questions}}'**
+  String quizQuestionCount(num count);
+
+  /// No description provided for @quizBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best result: {correct} of {total}'**
+  String quizBest(int correct, int total);
+
+  /// No description provided for @quizMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistakes: {count}'**
+  String quizMistakes(int count);
+
+  /// No description provided for @quizStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get quizStart;
+
+  /// No description provided for @quizRepeatMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat mistakes ({count})'**
+  String quizRepeatMistakes(int count);
+
+  /// No description provided for @quizQuestionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {number} of {total}'**
+  String quizQuestionOf(int number, int total);
+
+  /// No description provided for @quizCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct!'**
+  String get quizCorrect;
+
+  /// No description provided for @quizWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get quizWrong;
+
+  /// No description provided for @quizYourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'your answer'**
+  String get quizYourAnswer;
+
+  /// No description provided for @quizRightAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'correct answer'**
+  String get quizRightAnswer;
+
+  /// No description provided for @quizSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source}'**
+  String quizSource(String source);
+
+  /// No description provided for @quizLessonLink.
+  ///
+  /// In en, this message translates to:
+  /// **'More in the topic “{title}” →'**
+  String quizLessonLink(String title);
+
+  /// No description provided for @quizNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get quizNext;
+
+  /// No description provided for @quizShowResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get quizShowResult;
+
+  /// No description provided for @quizScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {total}'**
+  String quizScore(int correct, int total);
+
+  /// No description provided for @quizMistakesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistakes'**
+  String get quizMistakesTitle;
+
+  /// No description provided for @quizAllCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'All answers are correct'**
+  String get quizAllCorrect;
+
+  /// No description provided for @quizRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take again'**
+  String get quizRetake;
+
+  /// No description provided for @quizAllQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'All quizzes'**
+  String get quizAllQuizzes;
+
+  /// No description provided for @quizBackToCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the course'**
+  String get quizBackToCourse;
+
+  /// No description provided for @quizCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Course “{title}”'**
+  String quizCourse(String title);
+
+  /// No description provided for @quizCheckYourself.
+  ///
+  /// In en, this message translates to:
+  /// **'Test yourself'**
+  String get quizCheckYourself;
+
+  /// No description provided for @quizOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet — saved quizzes are shown'**
+  String get quizOfflineBanner;
+
+  /// No description provided for @quizEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'New quizzes will appear here.'**
+  String get quizEmpty;
+
+  /// No description provided for @quizOfflineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved quizzes yet. Open this section online and the quizzes will stay on the phone.'**
+  String get quizOfflineEmpty;
+
+  /// No description provided for @quizLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load quizzes'**
+  String get quizLoadFailed;
+
+  /// No description provided for @quizUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This quiz is not available'**
+  String get quizUnavailable;
+
+  /// No description provided for @quizUpdateAppMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This quiz needs a newer version of IQRO.'**
+  String get quizUpdateAppMessage;
+
+  /// No description provided for @coursesChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number} · {title}'**
+  String coursesChapter(int number, String title);
 }
 
 class _AppLocalizationsDelegate
