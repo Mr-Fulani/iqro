@@ -383,10 +383,11 @@ function section(item: NoteSection, key: number, context: Context): ReactNode {
     { key, className: `course-notes-section ${item.accent === null ? "is-evidence" : `is-c${item.accent}`}` },
     item.heading
       ? createElement(
-        "h3",
-        { dir: item.heading.dir, className: "course-notes-section-title" },
+        "div",
+        { dir: item.heading.dir, className: "course-notes-section-head" },
+        // The number beside the heading, not in it: the heading reads as the author wrote it.
         createElement("span", { className: "course-notes-badge", "aria-hidden": true }, item.number ?? ""),
-        createElement("span", null, ...line(item.heading.text, context, `${id}-h`)),
+        createElement("h3", { dir: item.heading.dir, className: "course-notes-section-title" }, ...line(item.heading.text, context, `${id}-h`)),
       )
       : null,
     ...body,

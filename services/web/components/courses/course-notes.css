@@ -229,10 +229,14 @@
   margin: 0;
 }
 
-.course-notes-section-title {
+.course-notes-section-head {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.course-notes-section-title {
+  margin: 0;
   color: var(--accent);
   font-size: 18px;
   line-height: 1.3;

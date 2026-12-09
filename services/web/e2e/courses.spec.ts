@@ -389,11 +389,16 @@ test("Arabic lesson reads right to left with Arabic runs in the Arabic font", as
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("النية");
   const notes = page.locator(".course-notes");
-  await expect(notes.locator(":scope > *")).toHaveCount(5);
-  for (const block of await notes.locator(":scope > *").all()) await expect(block).toHaveAttribute("dir", "rtl");
+  // One section: its heading and four blocks, each right to left.
+  const blocks = notes.locator(".course-notes-section > [dir]");
+  await expect(blocks).toHaveCount(5);
+  for (const block of await blocks.all()) await expect(block).toHaveAttribute("dir", "rtl");
   const arabic = notes.locator('bdi[lang="ar"]').first();
   expect(await arabic.evaluate((element) => getComputedStyle(element).fontFamily)).toMatch(/Amiri/i);
-  await expect(notes.locator('figure[dir="rtl"] figcaption')).toHaveText("— صحيح البخاري، 1");
+  // The quote is an evidence plate: «Hadith», the Arabic on its own plate, the source below.
+  const evidence = notes.locator('figure.course-notes-evidence[dir="rtl"]');
+  await expect(evidence.locator(".course-notes-kind")).toHaveText("حديث");
+  await expect(evidence.locator("figcaption")).toHaveText("صحيح البخاري، 1");
 
   // No Arabic dub yet: the Arabic lesson gets the Russian voice and says so in Arabic.
   await expect(page.getByTestId("lesson-video-language")).toHaveText("الفيديو باللغة الروسية");
@@ -419,8 +424,9 @@ test("«!» and «?» after a word open their note; Escape and a tap outside clo
   const notes = page.locator(".course-notes");
   const help = notes.getByRole("button", { name: "Пояснение" });
   const warning = notes.getByRole("button", { name: "Внимание" });
-  await expect(help).toHaveText("?");
-  await expect(warning).toHaveText("!");
+  // On a course topic the icon is a pill with its name.
+  await expect(help).toHaveText("?Пояснение");
+  await expect(warning).toHaveText("!Внимание");
   // The icon stands right after its word, in the line of text.
   expect(await help.evaluate((element) => [
     element.previousSibling?.textContent?.endsWith("ради Аллаха"),
@@ -430,7 +436,7 @@ test("«!» and «?» after a word open their note; Escape and a tap outside clo
   const icon = (await help.boundingBox())!;
   const line = (await notes.locator("p").first().boundingBox())!;
   expect(icon.y).toBeLessThan(line.y + 40);
-  // A 20 px circle with a 44 px tap target.
+  // At least a 44 px tap target.
   const target = await help.evaluate((element) => {
     const after = getComputedStyle(element, "::after");
     return element.getBoundingClientRect().width - 2 * parseFloat(after.left);
