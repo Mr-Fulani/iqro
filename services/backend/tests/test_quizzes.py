@@ -380,7 +380,7 @@ def test_the_uraza_course_and_quizzes_import_publish_and_link(
     sign_course(release, owner)
     publish_course(release, owner)
     for quiz in Quiz.objects.all():
-        assert readiness(build_snapshot(quiz))["ru"] == []
+        assert readiness(build_snapshot(quiz)) == {lang: [] for lang in ("ar", "en", "ru", "tr")}
         release_quiz(quiz, owner)
 
     listed = api_client.get("/api/v1/quizzes").json()["quizzes"]
