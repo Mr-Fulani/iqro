@@ -5,146 +5,233 @@
       "slug": "uraza-1",
       "course_slug": "uraza",
       "title": {
-        "ru": "Проверить себя: Основы уразы"
+        "ru": "Проверить себя: Основы уразы",
+        "ar": "اختبر نفسك: أساسيات الصيام",
+        "en": "Test yourself: The basics of fasting",
+        "tr": "Kendini sına: Orucun temelleri"
       },
       "summary": {
-        "ru": "Вопросы по главе «Основы уразы» курса «Ураза»."
+        "ru": "Вопросы по главе «Основы уразы» курса «Ураза».",
+        "ar": "أسئلة على فصل «أساسيات الصيام» من دورة «الصيام».",
+        "en": "Questions on the chapter “The basics of fasting” of the course “Fasting”.",
+        "tr": "“Oruç” kursunun “Orucun temelleri” bölümüyle ilgili sorular."
       },
       "questions": [
         {
           "kind": "single",
           "lesson_slug": "chto-takoe-uraza",
           "prompt": {
-            "ru": "Что значит слово «сыям» в арабском языке?"
+            "ru": "Что значит слово «сыям» в арабском языке?",
+            "ar": "ما معنى كلمة «الصيام» في اللغة العربية؟",
+            "en": "What does the word “siyam” mean in Arabic?",
+            "tr": "Arapçada “sıyâm” kelimesi ne anlama gelir?"
           },
           "options": [
             {
               "text": {
-                "ru": "Удержание"
+                "ru": "Удержание",
+                "ar": "الإمساك",
+                "en": "Holding back",
+                "tr": "Kendini alıkoymak"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Голод"
+                "ru": "Голод",
+                "ar": "الجوع",
+                "en": "Hunger",
+                "tr": "Açlık"
               }
             },
             {
               "text": {
-                "ru": "Терпение"
+                "ru": "Терпение",
+                "ar": "الصبر",
+                "en": "Patience",
+                "tr": "Sabır"
               }
             },
             {
               "text": {
-                "ru": "Очищение"
+                "ru": "Очищение",
+                "ar": "التطهير",
+                "en": "Purification",
+                "tr": "Arınma"
               }
             }
           ],
           "explanation": {
-            "ru": "В языке «сыям» — удержание; в шариате — воздержание от того, что портит уразу, с намерением, от рассвета до заката."
+            "ru": "В языке «сыям» — удержание; в шариате — воздержание от того, что портит уразу, с намерением, от рассвета до заката.",
+            "ar": "الصيام في اللغة: الإمساك؛ وفي الشرع: الإمساك عما يفسد الصيام بنية، من طلوع الفجر إلى غروب الشمس.",
+            "en": "Linguistically, “siyam” means holding back; in the Shari‘ah it is abstaining from what spoils the fast, with intention, from dawn to sunset.",
+            "tr": "Sözlükte “sıyâm” tutmak, kendini alıkoymaktır; şeriatta ise niyetle, tan yerinin ağarmasından güneşin batışına kadar orucu bozan şeylerden uzak durmaktır."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1755"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1755",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1755",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1755",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1755"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "chto-takoe-uraza",
           "prompt": {
-            "ru": "Сколько видов уразы называет источник?"
+            "ru": "Сколько видов уразы называет источник?",
+            "ar": "كم نوعًا من الصيام يذكر المصدر؟",
+            "en": "How many types of fasting does the source name?",
+            "tr": "Kaynak orucun kaç türünü sayar?"
           },
           "options": [
             {
               "text": {
-                "ru": "Пять"
+                "ru": "Пять",
+                "ar": "خمسة",
+                "en": "Five",
+                "tr": "Beş"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Два"
+                "ru": "Два",
+                "ar": "اثنان",
+                "en": "Two",
+                "tr": "İki"
               }
             },
             {
               "text": {
-                "ru": "Три"
+                "ru": "Три",
+                "ar": "ثلاثة",
+                "en": "Three",
+                "tr": "Üç"
               }
             },
             {
               "text": {
-                "ru": "Четыре"
+                "ru": "Четыре",
+                "ar": "أربعة",
+                "en": "Four",
+                "tr": "Dört"
               }
             }
           ],
           "explanation": {
-            "ru": "Рамадан, его восполнение, искупление (каффара), обет и добровольная ураза."
+            "ru": "Рамадан, его восполнение, искупление (каффара), обет и добровольная ураза.",
+            "ar": "صيام رمضان، وقضاؤه، والكفارة، والنذر، وصيام التطوع.",
+            "en": "Ramadan, making it up, expiation (kaffarah), a vow, and voluntary fasting.",
+            "tr": "Ramazan, onun kazası, kefaret orucu, adak ve nafile oruç."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1757"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1757",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1757",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1757",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1757"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "obyazatelnost-ramadana",
           "prompt": {
-            "ru": "Когда ураза Рамадана стала обязательной?"
+            "ru": "Когда ураза Рамадана стала обязательной?",
+            "ar": "متى فُرض صيام رمضان؟",
+            "en": "When did the fast of Ramadan become obligatory?",
+            "tr": "Ramazan orucu ne zaman farz oldu?"
           },
           "options": [
             {
               "text": {
-                "ru": "В ша‘бане 2-го года хиджры"
+                "ru": "В ша‘бане 2-го года хиджры",
+                "ar": "في شعبان من السنة الثانية للهجرة",
+                "en": "In Sha‘ban of the 2nd year of the Hijrah",
+                "tr": "Hicretin 2. yılında, şabanda"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "В рамадане 1-го года хиджры"
+                "ru": "В рамадане 1-го года хиджры",
+                "ar": "في رمضان من السنة الأولى للهجرة",
+                "en": "In Ramadan of the 1st year of the Hijrah",
+                "tr": "Hicretin 1. yılında, ramazanda"
               }
             },
             {
               "text": {
-                "ru": "В мухарраме 3-го года хиджры"
+                "ru": "В мухарраме 3-го года хиджры",
+                "ar": "في المحرم من السنة الثالثة للهجرة",
+                "en": "In Muharram of the 3rd year of the Hijrah",
+                "tr": "Hicretin 3. yılında, muharremde"
               }
             },
             {
               "text": {
-                "ru": "До хиджры, в Мекке"
+                "ru": "До хиджры, в Мекке",
+                "ar": "قبل الهجرة، في مكة",
+                "en": "Before the Hijrah, in Makkah",
+                "tr": "Hicretten önce, Mekke’de"
               }
             }
           ],
           "explanation": {
-            "ru": "Ураза Рамадана предписана в месяце ша‘бан 2-го года хиджры."
+            "ru": "Ураза Рамадана предписана в месяце ша‘бан 2-го года хиджры.",
+            "ar": "فُرض صيام رمضان في شهر شعبان من السنة الثانية للهجرة.",
+            "en": "The fast of Ramadan was prescribed in the month of Sha‘ban of the 2nd year of the Hijrah.",
+            "tr": "Ramazan orucu hicretin 2. yılında, şaban ayında farz kılındı."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1759"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1759",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1759",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1759",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1759"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "obyazatelnost-ramadana",
           "prompt": {
-            "ru": "Сначала ураза в Рамадан была по выбору: можно было вместо неё накормить бедняка."
+            "ru": "Сначала ураза в Рамадан была по выбору: можно было вместо неё накормить бедняка.",
+            "ar": "كان صيام رمضان في أول الأمر على التخيير: يجوز بدلًا منه إطعام مسكين.",
+            "en": "At first, fasting in Ramadan was optional: one could feed a poor person instead.",
+            "tr": "Başlangıçta Ramazan orucu isteğe bağlıydı: onun yerine bir fakiri doyurmak mümkündü."
           },
           "answer": true,
           "explanation": {
-            "ru": "Это второй этап: ураза была по выбору, а ураза ‘Ашура стала добровольной. Довод: аль-Бухари (4507), Муслим (1145)."
+            "ru": "Это второй этап: ураза была по выбору, а ураза ‘Ашура стала добровольной. Довод: аль-Бухари (4507), Муслим (1145).",
+            "ar": "هذه هي المرحلة الثانية: كان الصيام على التخيير، وصار صيام عاشوراء تطوعًا. الدليل: البخاري (4507)، مسلم (1145).",
+            "en": "This is the second stage: fasting was optional, and the fast of ‘Ashura became voluntary. Evidence: al-Bukhari (4507), Muslim (1145).",
+            "tr": "Bu ikinci aşamadır: oruç isteğe bağlıydı, Aşure orucu ise nafile hâle geldi. Delil: Buhârî (4507), Müslim (1145)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1760"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1760",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1760",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1760",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1760"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "obyazatelnost-ramadana",
           "prompt": {
-            "ru": "Ураза Рамадана обязательна и для того, кто в пути."
+            "ru": "Ураза Рамадана обязательна и для того, кто в пути.",
+            "ar": "صيام رمضان واجب على المسافر أيضًا.",
+            "en": "The fast of Ramadan is obligatory also for someone who is travelling.",
+            "tr": "Ramazan orucu yolcuya da farzdır."
           },
           "answer": false,
           "explanation": {
-            "ru": "Она обязательна мусульманину, взрослому, разумному, способному и находящемуся в своём населённом пункте. Довод: Коран, 2:183–185."
+            "ru": "Она обязательна мусульманину, взрослому, разумному, способному и находящемуся в своём населённом пункте. Довод: Коран, 2:183–185.",
+            "ar": "يجب على المسلم البالغ العاقل القادر المقيم في بلده. الدليل: القرآن، 2:183–185.",
+            "en": "It is obligatory for a Muslim who is adult, sane, able, and staying in his own town. Evidence: Qur’an, 2:183–185.",
+            "tr": "Oruç; Müslüman, ergen, akıllı, gücü yeten ve kendi yerleşim yerinde bulunan kişiye farzdır. Delil: Kur’ân, 2:183–185."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1758"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1758",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1758",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1758",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1758"
           }
         }
       ]
@@ -153,160 +240,256 @@
       "slug": "uraza-2",
       "course_slug": "uraza",
       "title": {
-        "ru": "Проверить себя: Начало и конец месяца"
+        "ru": "Проверить себя: Начало и конец месяца",
+        "ar": "اختبر نفسك: بداية الشهر ونهايته",
+        "en": "Test yourself: The beginning and end of the month",
+        "tr": "Kendini sına: Ayın başlangıcı ve sonu"
       },
       "summary": {
-        "ru": "Вопросы по главе «Начало и конец месяца» курса «Ураза»."
+        "ru": "Вопросы по главе «Начало и конец месяца» курса «Ураза».",
+        "ar": "أسئلة على فصل «بداية الشهر ونهايته» من دورة «الصيام».",
+        "en": "Questions on the chapter “The beginning and end of the month” of the course “Fasting”.",
+        "tr": "“Oruç” kursunun “Ayın başlangıcı ve sonu” bölümüyle ilgili sorular."
       },
       "questions": [
         {
           "kind": "single",
           "lesson_slug": "den-somneniya",
           "prompt": {
-            "ru": "Что такое «день сомнения»?"
+            "ru": "Что такое «день сомнения»?",
+            "ar": "ما هو «يوم الشك»؟",
+            "en": "What is “the day of doubt”?",
+            "tr": "“Şek günü” nedir?"
           },
           "options": [
             {
               "text": {
-                "ru": "День после 29-го ша‘бана, когда луну не увидели из-за туч"
+                "ru": "День после 29-го ша‘бана, когда луну не увидели из-за туч",
+                "ar": "اليوم الذي يلي التاسع والعشرين من شعبان إذا لم يُرَ الهلال بسبب الغيم",
+                "en": "The day after the 29th of Sha‘ban when the moon was not seen because of clouds",
+                "tr": "Şabanın 29’undan sonra bulutlar yüzünden hilalin görülmediği gün"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Последний день Рамадана"
+                "ru": "Последний день Рамадана",
+                "ar": "آخر يوم من رمضان",
+                "en": "The last day of Ramadan",
+                "tr": "Ramazanın son günü"
               }
             },
             {
               "text": {
-                "ru": "День, когда не знают время рассвета"
+                "ru": "День, когда не знают время рассвета",
+                "ar": "يوم لا يُعرف فيه وقت الفجر",
+                "en": "A day when the time of dawn is not known",
+                "tr": "Tan vaktinin bilinmediği gün"
               }
             },
             {
               "text": {
-                "ru": "Первый день шавваля"
+                "ru": "Первый день шавваля",
+                "ar": "أول يوم من شوال",
+                "en": "The first day of Shawwal",
+                "tr": "Şevvalin ilk günü"
               }
             }
           ],
           "explanation": {
-            "ru": "Неизвестно, 30-е ли это ша‘бана или 1-е Рамадана. Уразу в этот день держать запрещено. Довод: слова ‘Аммара ибн Ясира, Абу Дауд (2334), ат-Тирмизи (686)."
+            "ru": "Неизвестно, 30-е ли это ша‘бана или 1-е Рамадана. Уразу в этот день держать запрещено. Довод: слова ‘Аммара ибн Ясира, Абу Дауд (2334), ат-Тирмизи (686).",
+            "ar": "لا يُعلم أهو الثلاثون من شعبان أم الأول من رمضان. ويحرم صيام هذا اليوم. الدليل: قول عمار بن ياسر، أبو داود (2334)، الترمذي (686).",
+            "en": "It is unknown whether it is the 30th of Sha‘ban or the 1st of Ramadan. Fasting on this day is forbidden. Evidence: the words of ‘Ammar ibn Yasir, Abu Dawud (2334), al-Tirmidhi (686).",
+            "tr": "Şabanın 30’u mu yoksa Ramazanın 1’i mi olduğu bilinmeyen gündür. Bu gün oruç tutmak yasaktır. Delil: Ammâr b. Yâsir’in sözü, Ebû Dâvûd (2334), Tirmizî (686)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1765"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1765",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1765",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1765",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1765"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "nachalo-mesyaca",
           "prompt": {
-            "ru": "Определять начало Рамадана по астрономическим расчётам — правильный способ."
+            "ru": "Определять начало Рамадана по астрономическим расчётам — правильный способ.",
+            "ar": "تحديد بداية رمضان بالحساب الفلكي طريقة صحيحة.",
+            "en": "Determining the start of Ramadan by astronomical calculations is the correct method.",
+            "tr": "Ramazanın başlangıcını astronomik hesapla belirlemek doğru yoldur."
           },
           "answer": false,
           "explanation": {
-            "ru": "По источнику, определение по астрономическим расчётам — нововведение; начало месяца определяют видением луны. Довод: аль-Бухари (1913), Муслим (1080)."
+            "ru": "По источнику, определение по астрономическим расчётам — нововведение; начало месяца определяют видением луны. Довод: аль-Бухари (1913), Муслим (1080).",
+            "ar": "بحسب المصدر، التحديد بالحساب الفلكي بدعة؛ وتُحدَّد بداية الشهر برؤية الهلال. الدليل: البخاري (1913)، مسلم (1080).",
+            "en": "According to the source, determining it by astronomical calculations is an innovation; the start of the month is determined by sighting the moon. Evidence: al-Bukhari (1913), Muslim (1080).",
+            "tr": "Kaynağa göre astronomik hesapla belirlemek bid‘attir; ayın başlangıcı hilalin görülmesiyle belirlenir. Delil: Buhârî (1913), Müslim (1080)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1767"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1767",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1767",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1767",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1767"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "nachalo-mesyaca",
           "prompt": {
-            "ru": "Если луну увидели в одной стране, уразу обязаны держать и в остальных странах."
+            "ru": "Если луну увидели в одной стране, уразу обязаны держать и в остальных странах.",
+            "ar": "إذا رُئي الهلال في بلد وجب الصيام على سائر البلدان.",
+            "en": "If the moon is sighted in one country, fasting is obligatory in the other countries as well.",
+            "tr": "Hilal bir ülkede görülürse diğer ülkelerde de oruç tutmak gerekir."
           },
           "answer": true,
           "explanation": {
-            "ru": "Так в источнике. Довод: «Поститесь, увидев его…»."
+            "ru": "Так в источнике. Довод: «Поститесь, увидев его…».",
+            "ar": "هكذا في المصدر. الدليل: «صوموا لرؤيته…».",
+            "en": "So it is in the source. Evidence: “Fast when you see it…”.",
+            "tr": "Kaynakta böyle geçer. Delil: “Onu görünce oruç tutun…”."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1769"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1769",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1769",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1769",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1769"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "svidetelstvo-o-lune",
           "prompt": {
-            "ru": "Сколько свидетелей нужно для начала Рамадана и для его окончания?"
+            "ru": "Сколько свидетелей нужно для начала Рамадана и для его окончания?",
+            "ar": "كم شاهدًا يلزم لدخول رمضان ولخروجه؟",
+            "en": "How many witnesses are needed for the start of Ramadan and for its end?",
+            "tr": "Ramazanın başlaması ve bitmesi için kaç şahit gerekir?"
           },
           "options": [
             {
               "text": {
-                "ru": "Один — для начала, двое — для окончания"
+                "ru": "Один — для начала, двое — для окончания",
+                "ar": "واحد للدخول، واثنان للخروج",
+                "en": "One for the start, two for the end",
+                "tr": "Başlaması için bir, bitmesi için iki"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Двое — для начала и двое — для окончания"
+                "ru": "Двое — для начала и двое — для окончания",
+                "ar": "اثنان للدخول، واثنان للخروج",
+                "en": "Two for the start and two for the end",
+                "tr": "Başlaması için iki, bitmesi için iki"
               }
             },
             {
               "text": {
-                "ru": "Один — для начала и один — для окончания"
+                "ru": "Один — для начала и один — для окончания",
+                "ar": "واحد للدخول، وواحد للخروج",
+                "en": "One for the start and one for the end",
+                "tr": "Başlaması için bir, bitmesi için bir"
               }
             },
             {
               "text": {
-                "ru": "Трое — для начала, двое — для окончания"
+                "ru": "Трое — для начала, двое — для окончания",
+                "ar": "ثلاثة للدخول، واثنان للخروج",
+                "en": "Three for the start, two for the end",
+                "tr": "Başlaması için üç, bitmesi için iki"
               }
             }
           ],
           "explanation": {
-            "ru": "Для начала месяца достаточно одного свидетеля, для окончания нужны двое. Довод: Абу Дауд (2342), от Ибн ‘Умара."
+            "ru": "Для начала месяца достаточно одного свидетеля, для окончания нужны двое. Довод: Абу Дауд (2342), от Ибн ‘Умара.",
+            "ar": "يكفي لدخول الشهر شاهد واحد، ويلزم لخروجه شاهدان. الدليل: أبو داود (2342)، عن ابن عمر.",
+            "en": "One witness is enough for the start of the month; two are needed for its end. Evidence: Abu Dawud (2342), from Ibn ‘Umar.",
+            "tr": "Ayın başlaması için bir şahit yeterlidir, bitmesi için iki şahit gerekir. Delil: Ebû Dâvûd (2342), İbn Ömer’den."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1774"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1774",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1774",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1774",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1774"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "svidetelstvo-o-lune",
           "prompt": {
-            "ru": "Свидетельство ребёнка о видении луны принимается."
+            "ru": "Свидетельство ребёнка о видении луны принимается.",
+            "ar": "تُقبل شهادة الصبي برؤية الهلال.",
+            "en": "The testimony of a child about sighting the moon is accepted.",
+            "tr": "Çocuğun hilali gördüğüne dair şahitliği kabul edilir."
           },
           "answer": false,
           "explanation": {
-            "ru": "Не принимается свидетельство ребёнка, грешника и неверующего."
+            "ru": "Не принимается свидетельство ребёнка, грешника и неверующего.",
+            "ar": "لا تُقبل شهادة الصبي ولا الفاسق ولا الكافر.",
+            "en": "The testimony of a child, a sinner, or a disbeliever is not accepted.",
+            "tr": "Çocuğun, günahkârın ve kâfirin şahitliği kabul edilmez."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1778–1779"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1778–1779",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1778–1779",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1778–1779",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1778–1779"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "nachalo-mesyaca",
           "prompt": {
-            "ru": "Весть о том, что сегодня уже 1-е шавваля, пришла после полудня. Когда совершают праздничный намаз?"
+            "ru": "Весть о том, что сегодня уже 1-е шавваля, пришла после полудня. Когда совершают праздничный намаз?",
+            "ar": "جاء الخبر بعد الزوال بأن اليوم هو الأول من شوال. متى تُصلّى صلاة العيد؟",
+            "en": "News that today is already the 1st of Shawwal arrived after noon. When is the Eid prayer performed?",
+            "tr": "Bugünün şevvalin 1’i olduğu haberi öğleden sonra geldi. Bayram namazı ne zaman kılınır?"
           },
           "options": [
             {
               "text": {
-                "ru": "На следующий день"
+                "ru": "На следующий день",
+                "ar": "في اليوم التالي",
+                "en": "The next day",
+                "tr": "Ertesi gün"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Сразу, в тот же день"
+                "ru": "Сразу, в тот же день",
+                "ar": "فورًا، في اليوم نفسه",
+                "en": "Right away, the same day",
+                "tr": "Hemen, aynı gün"
               }
             },
             {
               "text": {
-                "ru": "Не совершают вовсе"
+                "ru": "Не совершают вовсе",
+                "ar": "لا تُصلّى أصلًا",
+                "en": "It is not performed at all",
+                "tr": "Hiç kılınmaz"
               }
             },
             {
               "text": {
-                "ru": "Через неделю"
+                "ru": "Через неделю",
+                "ar": "بعد أسبوع",
+                "en": "A week later",
+                "tr": "Bir hafta sonra"
               }
             }
           ],
           "explanation": {
-            "ru": "До полудня — идут на намаз в тот же день, после полудня — совершают его на следующий день."
+            "ru": "До полудня — идут на намаз в тот же день, после полудня — совершают его на следующий день.",
+            "ar": "إن جاء قبل الزوال خرجوا إلى الصلاة في اليوم نفسه، وإن جاء بعد الزوال صلّوها من الغد.",
+            "en": "Before noon, people go to the prayer the same day; after noon, it is performed the next day.",
+            "tr": "Öğleden önce gelirse aynı gün namaza gidilir, öğleden sonra gelirse ertesi gün kılınır."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1773"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1773",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1773",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1773",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1773"
           }
         }
       ]
@@ -315,138 +498,222 @@
       "slug": "uraza-3",
       "course_slug": "uraza",
       "title": {
-        "ru": "Проверить себя: Намерение (ният)"
+        "ru": "Проверить себя: Намерение (ният)",
+        "ar": "اختبر نفسك: النية",
+        "en": "Test yourself: Intention (niyyah)",
+        "tr": "Kendini sına: Niyet"
       },
       "summary": {
-        "ru": "Вопросы по главе «Намерение (ният)» курса «Ураза»."
+        "ru": "Вопросы по главе «Намерение (ният)» курса «Ураза».",
+        "ar": "أسئلة على فصل «النية» من دورة «الصيام».",
+        "en": "Questions on the chapter “Intention (niyyah)” of the course “Fasting”.",
+        "tr": "“Oruç” kursunun “Niyet” bölümüyle ilgili sorular."
       },
       "questions": [
         {
           "kind": "true_false",
           "lesson_slug": "niyat",
           "prompt": {
-            "ru": "Намерение — условие действительности уразы."
+            "ru": "Намерение — условие действительности уразы.",
+            "ar": "النية شرط لصحة الصيام.",
+            "en": "Intention is a condition for the validity of the fast.",
+            "tr": "Niyet, orucun sahih olmasının şartıdır."
           },
           "answer": true,
           "explanation": {
-            "ru": "Так в источнике."
+            "ru": "Так в источнике.",
+            "ar": "هكذا في المصدر.",
+            "en": "So it is in the source.",
+            "tr": "Kaynakta böyle geçer."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1781"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1781",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1781",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1781",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1781"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "niyat",
           "prompt": {
-            "ru": "Когда берут намерение на обязательную уразу?"
+            "ru": "Когда берут намерение на обязательную уразу?",
+            "ar": "متى يُنوى صيام الفرض؟",
+            "en": "When is the intention made for an obligatory fast?",
+            "tr": "Farz oruca ne zaman niyet edilir?"
           },
           "options": [
             {
               "text": {
-                "ru": "С ночи"
+                "ru": "С ночи",
+                "ar": "من الليل",
+                "en": "From the night",
+                "tr": "Geceden"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Днём, до полудня"
+                "ru": "Днём, до полудня",
+                "ar": "في النهار قبل الزوال",
+                "en": "During the day, before noon",
+                "tr": "Gündüz, öğleden önce"
               }
             },
             {
               "text": {
-                "ru": "После рассвета"
+                "ru": "После рассвета",
+                "ar": "بعد طلوع الفجر",
+                "en": "After dawn",
+                "tr": "Tan yeri ağardıktan sonra"
               }
             },
             {
               "text": {
-                "ru": "Намерение не нужно"
+                "ru": "Намерение не нужно",
+                "ar": "لا تلزم النية",
+                "en": "No intention is needed",
+                "tr": "Niyet gerekmez"
               }
             }
           ],
           "explanation": {
-            "ru": "На обязательную уразу намерение берут с ночи; на добровольную — не обязательно с ночи. Довод: хадис «Поистине, дела — по намерениям» (аль-Бухари, Муслим)."
+            "ru": "На обязательную уразу намерение берут с ночи; на добровольную — не обязательно с ночи. Довод: хадис «Поистине, дела — по намерениям» (аль-Бухари, Муслим).",
+            "ar": "صيام الفرض تُبيَّت نيته من الليل؛ وأما التطوع فلا يلزم تبييت نيته من الليل. الدليل: حديث «إنما الأعمال بالنيات» (البخاري، مسلم).",
+            "en": "For an obligatory fast the intention is made from the night; for a voluntary fast it need not be from the night. Evidence: the hadith “Actions are only by intentions” (al-Bukhari, Muslim).",
+            "tr": "Farz oruca geceden niyet edilir; nafile oruca geceden niyet etmek şart değildir. Delil: “Ameller ancak niyetlere göredir” hadisi (Buhârî, Müslim)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1784–1785"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1784–1785",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1784–1785",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1784–1785",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1784–1785"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "niyat",
           "prompt": {
-            "ru": "На каждый день Рамадана нужно брать отдельное намерение."
+            "ru": "На каждый день Рамадана нужно брать отдельное намерение.",
+            "ar": "يجب أن ينوي لكل يوم من رمضان نية مستقلة.",
+            "en": "A separate intention must be made for each day of Ramadan.",
+            "tr": "Ramazanın her günü için ayrı niyet etmek gerekir."
           },
           "answer": false,
           "explanation": {
-            "ru": "Достаточно общего намерения на месяц. Довод: хадис «Поистине, дела — по намерениям» (аль-Бухари, Муслим)."
+            "ru": "Достаточно общего намерения на месяц. Довод: хадис «Поистине, дела — по намерениям» (аль-Бухари, Муслим).",
+            "ar": "تكفي نية واحدة للشهر كله. الدليل: حديث «إنما الأعمال بالنيات» (البخاري، مسلم).",
+            "en": "A general intention for the month is enough. Evidence: the hadith “Actions are only by intentions” (al-Bukhari, Muslim).",
+            "tr": "Ay için genel bir niyet yeterlidir. Delil: “Ameller ancak niyetlere göredir” hadisi (Buhârî, Müslim)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1786"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1786",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1786",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1786",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1786"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "son-obmorok",
           "prompt": {
-            "ru": "Человек был в обмороке весь день от рассвета до заката. Что с этим днём?"
+            "ru": "Человек был в обмороке весь день от рассвета до заката. Что с этим днём?",
+            "ar": "أُغمي على رجل طوال اليوم من الفجر إلى الغروب. ما حكم هذا اليوم؟",
+            "en": "A person was unconscious the whole day from dawn to sunset. What about this day?",
+            "tr": "Kişi tan yerinin ağarmasından güneşin batışına kadar bütün gün baygın kaldı. Bu günün hükmü nedir?"
           },
           "options": [
             {
               "text": {
-                "ru": "Не засчитывается, его нужно возместить"
+                "ru": "Не засчитывается, его нужно возместить",
+                "ar": "لا يصح، ويجب قضاؤه",
+                "en": "It does not count and must be made up",
+                "tr": "Sayılmaz, kaza edilmesi gerekir"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Засчитывается как ураза"
+                "ru": "Засчитывается как ураза",
+                "ar": "يصح صومه",
+                "en": "It counts as a fast",
+                "tr": "Oruç olarak sayılır"
               }
             },
             {
               "text": {
-                "ru": "Не засчитывается и не возмещается"
+                "ru": "Не засчитывается и не возмещается",
+                "ar": "لا يصح ولا يُقضى",
+                "en": "It does not count and is not made up",
+                "tr": "Sayılmaz ve kaza da edilmez"
               }
             },
             {
               "text": {
-                "ru": "Нужно накормить бедняка"
+                "ru": "Нужно накормить бедняка",
+                "ar": "يجب إطعام مسكين",
+                "en": "A poor person must be fed",
+                "tr": "Bir fakiri doyurmak gerekir"
               }
             }
           ],
           "explanation": {
-            "ru": "Обморок на весь день: день не засчитан и возмещается. При потере разума на весь день возмещать не нужно."
+            "ru": "Обморок на весь день: день не засчитан и возмещается. При потере разума на весь день возмещать не нужно.",
+            "ar": "إذا أُغمي عليه اليوم كله لم يصح صومه ويقضيه. وأما من زال عقله اليوم كله فلا قضاء عليه.",
+            "en": "Unconsciousness for the whole day: the day does not count and is made up. With loss of sanity for the whole day, there is no need to make it up.",
+            "tr": "Bütün gün baygınlık: gün sayılmaz ve kaza edilir. Bütün gün aklını kaybetmişse kaza gerekmez."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1791–1792"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1791–1792",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1791–1792",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1791–1792",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1791–1792"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "son-obmorok",
           "prompt": {
-            "ru": "Сон портит уразу."
+            "ru": "Сон портит уразу.",
+            "ar": "النوم يفسد الصيام.",
+            "en": "Sleep spoils the fast.",
+            "tr": "Uyku orucu bozar."
           },
           "answer": false,
           "explanation": {
-            "ru": "Сон не влияет на действительность уразы."
+            "ru": "Сон не влияет на действительность уразы.",
+            "ar": "النوم لا يؤثر في صحة الصيام.",
+            "en": "Sleep does not affect the validity of the fast.",
+            "tr": "Uyku orucun sıhhatini etkilemez."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1794"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1794",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1794",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1794",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1794"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "son-obmorok",
           "prompt": {
-            "ru": "Если человек днём решил больше не держать уразу, но ничего не ел, его ураза в этот день остаётся действительной."
+            "ru": "Если человек днём решил больше не держать уразу, но ничего не ел, его ураза в этот день остаётся действительной.",
+            "ar": "إذا عزم الصائم في النهار على ترك الصيام ولم يأكل شيئًا، بقي صومه ذلك اليوم صحيحًا.",
+            "en": "If a person decides during the day to stop fasting but eats nothing, his fast that day remains valid.",
+            "tr": "Kişi gündüz orucu bırakmaya karar verir ama hiçbir şey yemezse o günkü orucu geçerli kalır."
           },
           "answer": false,
           "explanation": {
-            "ru": "Решение прекратить уразу делает её недействительной, даже без еды и питья. Довод: хадис «Поистине, дела — по намерениям» (аль-Бухари, Муслим)."
+            "ru": "Решение прекратить уразу делает её недействительной, даже без еды и питья. Довод: хадис «Поистине, дела — по намерениям» (аль-Бухари, Муслим).",
+            "ar": "العزم على قطع الصيام يبطله، ولو لم يأكل ولم يشرب. الدليل: حديث «إنما الأعمال بالنيات» (البخاري، مسلم).",
+            "en": "The decision to stop fasting invalidates it, even without food or drink. Evidence: the hadith “Actions are only by intentions” (al-Bukhari, Muslim).",
+            "tr": "Orucu bırakma kararı, yiyip içmeden de orucu geçersiz kılar. Delil: “Ameller ancak niyetlere göredir” hadisi (Buhârî, Müslim)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1796"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1796",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1796",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1796",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1796"
           }
         }
       ]
@@ -455,182 +722,290 @@
       "slug": "uraza-4",
       "course_slug": "uraza",
       "title": {
-        "ru": "Проверить себя: Сухур и ифтар"
+        "ru": "Проверить себя: Сухур и ифтар",
+        "ar": "اختبر نفسك: السحور والإفطار",
+        "en": "Test yourself: Suhur and iftar",
+        "tr": "Kendini sına: Sahur ve iftar"
       },
       "summary": {
-        "ru": "Вопросы по главе «Сухур и ифтар» курса «Ураза»."
+        "ru": "Вопросы по главе «Сухур и ифтар» курса «Ураза».",
+        "ar": "أسئلة على فصل «السحور والإفطار» من دورة «الصيام».",
+        "en": "Questions on the chapter “Suhur and iftar” of the course “Fasting”.",
+        "tr": "“Oruç” kursunun “Sahur ve iftar” bölümüyle ilgili sorular."
       },
       "questions": [
         {
           "kind": "single",
           "lesson_slug": "iftar",
           "prompt": {
-            "ru": "Каково постановление спешить с разговением после захода солнца?"
+            "ru": "Каково постановление спешить с разговением после захода солнца?",
+            "ar": "ما حكم تعجيل الإفطار بعد غروب الشمس؟",
+            "en": "What is the ruling on hastening to break the fast after sunset?",
+            "tr": "Güneş battıktan sonra iftarı acele etmenin hükmü nedir?"
           },
           "options": [
             {
               "text": {
-                "ru": "Сунна"
+                "ru": "Сунна",
+                "ar": "سنة",
+                "en": "Sunnah",
+                "tr": "Sünnet"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Обязательно"
+                "ru": "Обязательно",
+                "ar": "واجب",
+                "en": "Obligatory",
+                "tr": "Farz"
               }
             },
             {
               "text": {
-                "ru": "Нежелательно"
+                "ru": "Нежелательно",
+                "ar": "مكروه",
+                "en": "Disliked",
+                "tr": "Mekruh"
               }
             },
             {
               "text": {
-                "ru": "Не установлено"
+                "ru": "Не установлено",
+                "ar": "لم يثبت فيه شيء",
+                "en": "Not established",
+                "tr": "Sabit değil"
               }
             }
           ],
           "explanation": {
-            "ru": "Торопиться с разговением — сунна. Довод: аль-Бухари (1957), Муслим (1098)."
+            "ru": "Торопиться с разговением — сунна. Довод: аль-Бухари (1957), Муслим (1098).",
+            "ar": "تعجيل الإفطار سنة. الدليل: البخاري (1957)، مسلم (1098).",
+            "en": "Hastening to break the fast is a sunnah. Evidence: al-Bukhari (1957), Muslim (1098).",
+            "tr": "İftarda acele etmek sünnettir. Delil: Buhârî (1957), Müslim (1098)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1797"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1797",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1797",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1797",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1797"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "iftar",
           "prompt": {
-            "ru": "Для разговения установлена особая мольба по достоверным хадисам."
+            "ru": "Для разговения установлена особая мольба по достоверным хадисам.",
+            "ar": "ثبت للإفطار دعاء مخصوص في الأحاديث الصحيحة.",
+            "en": "A special supplication for breaking the fast is established by sahih hadiths.",
+            "tr": "Sahih hadislerle iftar için özel bir dua sabittir."
           },
           "answer": false,
           "explanation": {
-            "ru": "Особой мольбы при разговении не установлено, хадисы об этом слабые. Но мольба постящегося днём не отвергается."
+            "ru": "Особой мольбы при разговении не установлено, хадисы об этом слабые. Но мольба постящегося днём не отвергается.",
+            "ar": "لم يثبت عند الإفطار دعاء مخصوص، والأحاديث في ذلك ضعيفة. لكن دعوة الصائم في نهاره لا تُرد.",
+            "en": "No special supplication for breaking the fast is established; the hadiths about it are da‘if. But the supplication of the fasting person during the day is not rejected.",
+            "tr": "İftarda özel bir dua sabit değildir, bu konudaki hadisler zayıftır. Ancak oruçlunun gündüz yaptığı dua geri çevrilmez."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1812"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1812",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1812",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1812",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1812"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "suhur",
           "prompt": {
-            "ru": "Каково постановление сухура?"
+            "ru": "Каково постановление сухура?",
+            "ar": "ما حكم السحور؟",
+            "en": "What is the ruling on suhur?",
+            "tr": "Sahurun hükmü nedir?"
           },
           "options": [
             {
               "text": {
-                "ru": "Желателен"
+                "ru": "Желателен",
+                "ar": "مستحب",
+                "en": "Recommended",
+                "tr": "Müstehap"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Обязателен"
+                "ru": "Обязателен",
+                "ar": "واجب",
+                "en": "Obligatory",
+                "tr": "Farz"
               }
             },
             {
               "text": {
-                "ru": "Нежелателен"
+                "ru": "Нежелателен",
+                "ar": "مكروه",
+                "en": "Disliked",
+                "tr": "Mekruh"
               }
             },
             {
               "text": {
-                "ru": "Запрещён"
+                "ru": "Запрещён",
+                "ar": "محرم",
+                "en": "Forbidden",
+                "tr": "Haram"
               }
             }
           ],
           "explanation": {
-            "ru": "Сухур желателен, а откладывать его — сунна. Сухуром считается даже глоток воды. Довод: аль-Бухари (1923), Муслим (1095)."
+            "ru": "Сухур желателен, а откладывать его — сунна. Сухуром считается даже глоток воды. Довод: аль-Бухари (1923), Муслим (1095).",
+            "ar": "السحور مستحب، وتأخيره سنة. ويحصل السحور ولو بجرعة ماء. الدليل: البخاري (1923)، مسلم (1095).",
+            "en": "Suhur is recommended, and delaying it is a sunnah. Even a sip of water counts as suhur. Evidence: al-Bukhari (1923), Muslim (1095).",
+            "tr": "Sahur müstehaptır, onu geciktirmek sünnettir. Bir yudum su bile sahur sayılır. Delil: Buhârî (1923), Müslim (1095)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1804–1806"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1804–1806",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1804–1806",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1804–1806",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1804–1806"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "suhur",
           "prompt": {
-            "ru": "Известно, что азан дают точно при рассвете. Что делать с едой?"
+            "ru": "Известно, что азан дают точно при рассвете. Что делать с едой?",
+            "ar": "عُلم أن الأذان يُرفع عند طلوع الفجر تمامًا. ماذا يفعل بالطعام؟",
+            "en": "It is known that the adhan is called exactly at dawn. What should be done with food?",
+            "tr": "Ezanın tam tan vaktinde okunduğu biliniyor. Yemek konusunda ne yapılır?"
           },
           "options": [
             {
               "text": {
-                "ru": "Прекратить"
+                "ru": "Прекратить",
+                "ar": "يمسك عن الأكل",
+                "en": "Stop",
+                "tr": "Bırakılır"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Можно доесть"
+                "ru": "Можно доесть",
+                "ar": "يجوز أن يُتم أكله",
+                "en": "One may finish eating",
+                "tr": "Yemek bitirilebilir"
               }
             },
             {
               "text": {
-                "ru": "Можно есть до конца азана"
+                "ru": "Можно есть до конца азана",
+                "ar": "يجوز الأكل حتى ينتهي الأذان",
+                "en": "One may eat until the end of the adhan",
+                "tr": "Ezan bitene kadar yenebilir"
               }
             },
             {
               "text": {
-                "ru": "Можно есть, если сомневаешься"
+                "ru": "Можно есть, если сомневаешься",
+                "ar": "يجوز الأكل إن شكّ",
+                "en": "One may eat if in doubt",
+                "tr": "Şüphe varsa yenebilir"
               }
             }
           ],
           "explanation": {
-            "ru": "Если известно, что азан при рассвете, есть прекращают; если азан дают заранее — можно есть. Довод: Коран, 2:187."
+            "ru": "Если известно, что азан при рассвете, есть прекращают; если азан дают заранее — можно есть. Довод: Коран, 2:187.",
+            "ar": "إذا عُلم أن الأذان عند طلوع الفجر أمسك عن الأكل؛ وإذا كان الأذان يُرفع قبل الفجر جاز له الأكل. الدليل: القرآن، 2:187.",
+            "en": "If it is known that the adhan is at dawn, one stops eating; if the adhan is called early, one may eat. Evidence: Qur’an, 2:187.",
+            "tr": "Ezanın tan vaktinde okunduğu biliniyorsa yemek bırakılır; ezan erken okunuyorsa yenebilir. Delil: Kur’ân, 2:187."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1808"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1808",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1808",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1808",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1808"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "dolgiy-den",
           "prompt": {
-            "ru": "Светлое время суток в стране длится 24 часа и больше. Как держать уразу?"
+            "ru": "Светлое время суток в стране длится 24 часа и больше. Как держать уразу?",
+            "ar": "يدوم النهار في بلد ما 24 ساعة فأكثر. كيف يصوم أهله؟",
+            "en": "Daylight in a country lasts 24 hours or more. How is the fast kept?",
+            "tr": "Bir ülkede gündüz 24 saat veya daha uzun sürüyor. Oruç nasıl tutulur?"
           },
           "options": [
             {
               "text": {
-                "ru": "Ориентироваться на ближайший населённый пункт, где день короче 24 часов"
+                "ru": "Ориентироваться на ближайший населённый пункт, где день короче 24 часов",
+                "ar": "يقدّرون بأقرب بلد يكون نهاره أقل من 24 ساعة",
+                "en": "Follow the nearest town where the day is shorter than 24 hours",
+                "tr": "Günün 24 saatten kısa olduğu en yakın yerleşim yerine göre"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Держать все 24 часа"
+                "ru": "Держать все 24 часа",
+                "ar": "يصومون الساعات الأربع والعشرين كلها",
+                "en": "Fast all 24 hours",
+                "tr": "24 saatin tamamında oruç tutulur"
               }
             },
             {
               "text": {
-                "ru": "Не держать уразу"
+                "ru": "Не держать уразу",
+                "ar": "لا يصومون",
+                "en": "Do not fast",
+                "tr": "Oruç tutulmaz"
               }
             },
             {
               "text": {
-                "ru": "Ориентироваться на Мекку"
+                "ru": "Ориентироваться на Мекку",
+                "ar": "يقدّرون بمكة",
+                "en": "Follow Makkah",
+                "tr": "Mekke’ye göre"
               }
             }
           ],
           "explanation": {
-            "ru": "Если день короче 24 часов, держат все эти часы; если 24 часа и больше — по ближайшему населённому пункту. Довод: Муслим (2937)."
+            "ru": "Если день короче 24 часов, держат все эти часы; если 24 часа и больше — по ближайшему населённому пункту. Довод: Муслим (2937).",
+            "ar": "إن كان النهار أقل من 24 ساعة صاموا ساعاته كلها؛ وإن كان 24 ساعة فأكثر قدّروا بأقرب بلد. الدليل: مسلم (2937).",
+            "en": "If the day is shorter than 24 hours, one fasts all those hours; if it is 24 hours or more, one follows the nearest town. Evidence: Muslim (2937).",
+            "tr": "Gün 24 saatten kısaysa bu saatlerin tamamı oruçla geçirilir; 24 saat veya daha uzunsa en yakın yerleşim yerine göre tutulur. Delil: Müslim (2937)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1813"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1813",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1813",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1813",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1813"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "dolgiy-den",
           "prompt": {
-            "ru": "Держать уразу два дня подряд, не разговляясь, разрешено."
+            "ru": "Держать уразу два дня подряд, не разговляясь, разрешено.",
+            "ar": "يجوز صيام يومين متتاليين دون إفطار.",
+            "en": "Fasting two days in a row without breaking the fast is permitted.",
+            "tr": "İftar etmeden iki gün art arda oruç tutmak caizdir."
           },
           "answer": false,
           "explanation": {
-            "ru": "Это запрещено. Разрешено лишь держать уразу до следующего рассвета, не разговляясь. Довод: аль-Бухари (1965), Муслим (1103)."
+            "ru": "Это запрещено. Разрешено лишь держать уразу до следующего рассвета, не разговляясь. Довод: аль-Бухари (1965), Муслим (1103).",
+            "ar": "هذا محرم. وإنما يجوز الصيام إلى السحر دون إفطار. الدليل: البخاري (1965)، مسلم (1103).",
+            "en": "This is forbidden. It is only permitted to fast until the next dawn without breaking the fast. Evidence: al-Bukhari (1965), Muslim (1103).",
+            "tr": "Bu yasaktır. Yalnızca iftar etmeden ertesi tan vaktine kadar oruç tutmak caizdir. Delil: Buhârî (1965), Müslim (1103)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1815–1816"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1815–1816",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1815–1816",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1815–1816",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1815–1816"
           }
         }
       ]
@@ -639,174 +1014,279 @@
       "slug": "uraza-5",
       "course_slug": "uraza",
       "title": {
-        "ru": "Проверить себя: Что нарушает уразу, а что нет"
+        "ru": "Проверить себя: Что нарушает уразу, а что нет",
+        "ar": "اختبر نفسك: ما يفسد الصيام وما لا يفسده",
+        "en": "Test yourself: What breaks the fast and what does not",
+        "tr": "Kendini sına: Orucu bozan ve bozmayan şeyler"
       },
       "summary": {
-        "ru": "Вопросы по главе «Что нарушает уразу, а что нет» курса «Ураза»."
+        "ru": "Вопросы по главе «Что нарушает уразу, а что нет» курса «Ураза».",
+        "ar": "أسئلة على فصل «ما يفسد الصيام وما لا يفسده» من دورة «الصيام».",
+        "en": "Questions on the chapter “What breaks the fast and what does not” of the course “Fasting”.",
+        "tr": "“Oruç” kursunun “Orucu bozan ve bozmayan şeyler” bölümüyle ilgili sorular."
       },
       "questions": [
         {
           "kind": "true_false",
           "lesson_slug": "grehi-i-nagrada",
           "prompt": {
-            "ru": "Грех делает уразу недействительной."
+            "ru": "Грех делает уразу недействительной.",
+            "ar": "المعصية تُبطل الصيام.",
+            "en": "A sin invalidates the fast.",
+            "tr": "Günah orucu geçersiz kılar."
           },
           "answer": false,
           "explanation": {
-            "ru": "Ураза грешащего действительна, но награда может уменьшиться или пропасть. Довод: Ахмад (2/373)."
+            "ru": "Ураза грешащего действительна, но награда может уменьшиться или пропасть. Довод: Ахмад (2/373).",
+            "ar": "صيام العاصي صحيح، لكن قد ينقص أجره أو يذهب. الدليل: أحمد (2/373).",
+            "en": "The fast of one who sins is valid, but the reward may decrease or be lost. Evidence: Ahmad (2/373).",
+            "tr": "Günah işleyenin orucu geçerlidir, ancak sevabı azalabilir veya yok olabilir. Delil: Ahmed (2/373)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1818"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1818",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1818",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1818",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1818"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "zabyvchivost",
           "prompt": {
-            "ru": "Человек поел, забыв об уразе. Что с его уразой?"
+            "ru": "Человек поел, забыв об уразе. Что с его уразой?",
+            "ar": "أكل رجل ناسيًا أنه صائم. ما حكم صومه؟",
+            "en": "A person ate, forgetting that he was fasting. What about his fast?",
+            "tr": "Kişi oruçlu olduğunu unutarak yemek yedi. Orucunun hükmü nedir?"
           },
           "options": [
             {
               "text": {
-                "ru": "Действительна, возмещать не нужно"
+                "ru": "Действительна, возмещать не нужно",
+                "ar": "صحيح، ولا قضاء عليه",
+                "en": "Valid, no need to make it up",
+                "tr": "Geçerlidir, kaza gerekmez"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Недействительна, нужно возместить"
+                "ru": "Недействительна, нужно возместить",
+                "ar": "باطل، ويجب القضاء",
+                "en": "Invalid, it must be made up",
+                "tr": "Geçersizdir, kaza edilmesi gerekir"
               }
             },
             {
               "text": {
-                "ru": "Нужно искупление"
+                "ru": "Нужно искупление",
+                "ar": "تجب الكفارة",
+                "en": "Expiation is required",
+                "tr": "Kefaret gerekir"
               }
             },
             {
               "text": {
-                "ru": "Нужно накормить бедняка"
+                "ru": "Нужно накормить бедняка",
+                "ar": "يجب إطعام مسكين",
+                "en": "A poor person must be fed",
+                "tr": "Bir fakiri doyurmak gerekir"
               }
             }
           ],
           "explanation": {
-            "ru": "Ураза действительна, её додерживают до вечера. Довод: аль-Бухари (1933), Муслим (1155)."
+            "ru": "Ураза действительна, её додерживают до вечера. Довод: аль-Бухари (1933), Муслим (1155).",
+            "ar": "صومه صحيح، ويُتمه إلى المساء. الدليل: البخاري (1933)، مسلم (1155).",
+            "en": "The fast is valid; he completes it until evening. Evidence: al-Bukhari (1933), Muslim (1155).",
+            "tr": "Orucu geçerlidir, akşama kadar tamamlanır. Delil: Buhârî (1933), Müslim (1155)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1832"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1832",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1832",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1832",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1832"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "rot-slyuna-sivak",
           "prompt": {
-            "ru": "Что из этого портит уразу?"
+            "ru": "Что из этого портит уразу?",
+            "ar": "أيّ هذه يفسد الصيام؟",
+            "en": "Which of these spoils the fast?",
+            "tr": "Bunlardan hangisi orucu bozar?"
           },
           "options": [
             {
               "text": {
-                "ru": "Курение сигареты"
+                "ru": "Курение сигареты",
+                "ar": "تدخين السيجارة",
+                "en": "Smoking a cigarette",
+                "tr": "Sigara içmek"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Рвота"
+                "ru": "Рвота",
+                "ar": "القيء",
+                "en": "Vomiting",
+                "tr": "Kusmak"
               }
             },
             {
               "text": {
-                "ru": "Глотание своей слюны"
+                "ru": "Глотание своей слюны",
+                "ar": "بلع الريق",
+                "en": "Swallowing one’s own saliva",
+                "tr": "Kendi tükürüğünü yutmak"
               }
             },
             {
               "text": {
-                "ru": "Пробовать еду на вкус"
+                "ru": "Пробовать еду на вкус",
+                "ar": "تذوق الطعام",
+                "en": "Tasting food",
+                "tr": "Yemeğin tadına bakmak"
               }
             }
           ],
           "explanation": {
-            "ru": "Курение сигарет и кальяна портит уразу; рвота, своя слюна и проба еды на вкус — нет."
+            "ru": "Курение сигарет и кальяна портит уразу; рвота, своя слюна и проба еды на вкус — нет.",
+            "ar": "تدخين السجائر والشيشة يفسد الصيام؛ أما القيء، وريق الإنسان نفسه، وتذوق الطعام فلا.",
+            "en": "Smoking cigarettes and a hookah spoils the fast; vomiting, one’s own saliva, and tasting food do not.",
+            "tr": "Sigara ve nargile içmek orucu bozar; kusmak, kendi tükürüğünü yutmak ve yemeğin tadına bakmak bozmaz."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1841, 1843, 1848, 1858"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1841, 1843, 1848, 1858",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1841، 1843، 1848، 1858",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1841, 1843, 1848, 1858",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1841, 1843, 1848, 1858"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "lekarstva-i-krov",
           "prompt": {
-            "ru": "Какие уколы портят уразу?"
+            "ru": "Какие уколы портят уразу?",
+            "ar": "أي الإبر تفسد الصيام؟",
+            "en": "Which injections spoil the fast?",
+            "tr": "Hangi iğneler orucu bozar?"
           },
           "options": [
             {
               "text": {
-                "ru": "Питательные"
+                "ru": "Питательные",
+                "ar": "المغذية",
+                "en": "Nutritional ones",
+                "tr": "Besleyici olanlar"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Любые"
+                "ru": "Любые",
+                "ar": "جميعها",
+                "en": "Any",
+                "tr": "Hepsi"
               }
             },
             {
               "text": {
-                "ru": "Никакие"
+                "ru": "Никакие",
+                "ar": "لا شيء منها",
+                "en": "None",
+                "tr": "Hiçbiri"
               }
             },
             {
               "text": {
-                "ru": "Только в вену"
+                "ru": "Только в вену",
+                "ar": "ما كان في الوريد فقط",
+                "en": "Only intravenous ones",
+                "tr": "Sadece damardan yapılanlar"
               }
             }
           ],
           "explanation": {
-            "ru": "Питательные уколы портят уразу, остальные — нет."
+            "ru": "Питательные уколы портят уразу, остальные — нет.",
+            "ar": "الإبر المغذية تفسد الصيام، وغيرها لا يفسده.",
+            "en": "Nutritional injections spoil the fast; others do not.",
+            "tr": "Besleyici iğneler orucu bozar, diğerleri bozmaz."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1852"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1852",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1852",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1852",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1852"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "lekarstva-i-krov",
           "prompt": {
-            "ru": "Хиджама (кровопускание) портит уразу."
+            "ru": "Хиджама (кровопускание) портит уразу.",
+            "ar": "الحجامة تفسد الصيام.",
+            "en": "Hijamah (cupping) spoils the fast.",
+            "tr": "Hacamat (kan aldırma) orucu bozar."
           },
           "answer": false,
           "explanation": {
-            "ru": "Кровопускание, сдача крови и кровотечение из носа уразу не портят. Довод: аль-Бухари (1938, 1940)."
+            "ru": "Кровопускание, сдача крови и кровотечение из носа уразу не портят. Довод: аль-Бухари (1938, 1940).",
+            "ar": "الحجامة والتبرع بالدم والرعاف لا تفسد الصيام. الدليل: البخاري (1938، 1940).",
+            "en": "Cupping, donating blood, and a nosebleed do not spoil the fast. Evidence: al-Bukhari (1938, 1940).",
+            "tr": "Hacamat, kan bağışı ve burun kanaması orucu bozmaz. Delil: Buhârî (1938, 1940)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1823–1826"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1823–1826",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1823–1826",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1823–1826",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1823–1826"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "rot-slyuna-sivak",
           "prompt": {
-            "ru": "Сивак постящемуся желателен."
+            "ru": "Сивак постящемуся желателен.",
+            "ar": "السواك مستحب للصائم.",
+            "en": "Siwak is recommended for the fasting person.",
+            "tr": "Oruçlu için misvak kullanmak müstehaptır."
           },
           "answer": true,
           "explanation": {
-            "ru": "Сивак желателен; сок свежего сивака в начале использования сплёвывают. Довод: аль-Бухари и Муслим, хадис о сиваке."
+            "ru": "Сивак желателен; сок свежего сивака в начале использования сплёвывают. Довод: аль-Бухари и Муслим, хадис о сиваке.",
+            "ar": "السواك مستحب؛ ويُبصق ما يخرج من السواك الرطب في أول استعماله. الدليل: البخاري ومسلم، حديث السواك.",
+            "en": "Siwak is recommended; the juice of a fresh siwak is spat out at the start of use. Evidence: al-Bukhari and Muslim, the hadith about siwak.",
+            "tr": "Misvak müstehaptır; taze misvakın suyu kullanımın başında tükürülür. Delil: Buhârî ve Müslim, misvak hadisi."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1855–1856"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1855–1856",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1855–1856",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1855–1856",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1855–1856"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "osnovnye-narusheniya",
           "prompt": {
-            "ru": "Кто намеренно нарушил уразу Рамадана без уважительной причины, может просто возместить этот день."
+            "ru": "Кто намеренно нарушил уразу Рамадана без уважительной причины, может просто возместить этот день.",
+            "ar": "من أفطر في رمضان عمدًا بغير عذر يكفيه أن يقضي ذلك اليوم.",
+            "en": "Whoever deliberately breaks a Ramadan fast without a valid excuse can simply make up that day.",
+            "tr": "Ramazan orucunu meşru bir mazeret olmadan kasten bozan kişi, o günü sadece kaza edebilir."
           },
           "answer": false,
           "explanation": {
-            "ru": "По источнику, такой день возместить нельзя. Это мнение по книге «Фатх уль-‘Аллям»; в ханафитском мазхабе иначе. Довод: слова Ибн Мас‘уда и Абу Хурайры (‘Абд ар-Раззак, Ибн Абу Шейба)."
+            "ru": "По источнику, такой день возместить нельзя. Это мнение по книге «Фатх уль-‘Аллям»; в ханафитском мазхабе иначе. Довод: слова Ибн Мас‘уда и Абу Хурайры (‘Абд ар-Раззак, Ибн Абу Шейба).",
+            "ar": "بحسب المصدر، لا يمكن قضاء مثل هذا اليوم. هذا رأي حسب كتاب «فتح العلام»، وفي المذهب الحنفي خلاف ذلك. الدليل: قول ابن مسعود وأبي هريرة (عبد الرزاق، ابن أبي شيبة).",
+            "en": "According to the source, such a day cannot be made up. This is the opinion according to the book “Fath al-‘Allam”; the Hanafi madhhab holds otherwise. Evidence: the words of Ibn Mas‘ud and Abu Hurayrah (‘Abd al-Razzaq, Ibn Abi Shaybah).",
+            "tr": "Kaynağa göre böyle bir gün kaza edilemez. Bu, “Fethu’l-Allâm” kitabına göre görüştür; Hanefî mezhebinde farklıdır. Delil: İbn Mes’ûd ve Ebû Hüreyre’nin sözleri (Abdürrezzâk, İbn Ebî Şeybe)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1861"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1861",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1861",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1861",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1861"
           }
         }
       ]
@@ -815,204 +1295,324 @@
       "slug": "uraza-6",
       "course_slug": "uraza",
       "title": {
-        "ru": "Проверить себя: Кому можно не держать уразу"
+        "ru": "Проверить себя: Кому можно не держать уразу",
+        "ar": "اختبر نفسك: من يجوز له ترك الصيام",
+        "en": "Test yourself: Who may leave the fast",
+        "tr": "Kendini sına: Kimler oruç tutmayabilir"
       },
       "summary": {
-        "ru": "Вопросы по главе «Кому можно не держать уразу» курса «Ураза»."
+        "ru": "Вопросы по главе «Кому можно не держать уразу» курса «Ураза».",
+        "ar": "أسئلة على فصل «من يجوز له ترك الصيام» من دورة «الصيام».",
+        "en": "Questions on the chapter “Who may leave the fast” of the course “Fasting”.",
+        "tr": "“Oruç” kursunun “Kimler oruç tutmayabilir” bölümüyle ilgili sorular."
       },
       "questions": [
         {
           "kind": "single",
           "lesson_slug": "putnik",
           "prompt": {
-            "ru": "Что лучше путнику, которому ураза не тяжела и не вредит?"
+            "ru": "Что лучше путнику, которому ураза не тяжела и не вредит?",
+            "ar": "ما الأفضل للمسافر الذي لا يشق عليه الصيام ولا يضره؟",
+            "en": "What is better for a traveller for whom fasting is neither hard nor harmful?",
+            "tr": "Orucun zor gelmediği ve zarar vermediği yolcu için hangisi daha faziletlidir?"
           },
           "options": [
             {
               "text": {
-                "ru": "Держать уразу"
+                "ru": "Держать уразу",
+                "ar": "الصيام",
+                "en": "To fast",
+                "tr": "Oruç tutmak"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Разговеться"
+                "ru": "Разговеться",
+                "ar": "الفطر",
+                "en": "To break the fast",
+                "tr": "İftar etmek"
               }
             },
             {
               "text": {
-                "ru": "Всё равно"
+                "ru": "Всё равно",
+                "ar": "سواء",
+                "en": "It makes no difference",
+                "tr": "Fark etmez"
               }
             },
             {
               "text": {
-                "ru": "Держать уразу за обет"
+                "ru": "Держать уразу за обет",
+                "ar": "الصيام عن نذر",
+                "en": "To fast as a vow",
+                "tr": "Adak olarak oruç tutmak"
               }
             }
           ],
           "explanation": {
-            "ru": "Если не тяжело и не вредит, лучше держать; иначе лучше разговеться. Довод: Муслим (1116–1121)."
+            "ru": "Если не тяжело и не вредит, лучше держать; иначе лучше разговеться. Довод: Муслим (1116–1121).",
+            "ar": "إن لم يشق عليه ولم يضره فالصوم أفضل؛ وإلا فالفطر أفضل. الدليل: مسلم (1116–1121).",
+            "en": "If it is neither hard nor harmful, it is better to fast; otherwise it is better to break the fast. Evidence: Muslim (1116–1121).",
+            "tr": "Zor gelmiyor ve zarar vermiyorsa tutmak daha faziletlidir; aksi hâlde iftar etmek daha faziletlidir. Delil: Müslim (1116–1121)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1865"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1865",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1865",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1865",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1865"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "putnik",
           "prompt": {
-            "ru": "С какого момента путник может разговеться?"
+            "ru": "С какого момента путник может разговеться?",
+            "ar": "متى يجوز للمسافر أن يفطر؟",
+            "en": "From what moment may a traveller break the fast?",
+            "tr": "Yolcu hangi andan itibaren orucunu açabilir?"
           },
           "options": [
             {
               "text": {
-                "ru": "Когда покинул последние дома своего населённого пункта"
+                "ru": "Когда покинул последние дома своего населённого пункта",
+                "ar": "إذا فارق آخر بيوت بلده",
+                "en": "When he has left the last houses of his town",
+                "tr": "Yerleşim yerinin son evlerini geride bıraktığında"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Как только принял решение ехать"
+                "ru": "Как только принял решение ехать",
+                "ar": "بمجرد عزمه على السفر",
+                "en": "As soon as he decides to travel",
+                "tr": "Yola çıkmaya karar verir vermez"
               }
             },
             {
               "text": {
-                "ru": "Проехав 80 километров"
+                "ru": "Проехав 80 километров",
+                "ar": "بعد قطع 80 كيلومترًا",
+                "en": "After travelling 80 kilometres",
+                "tr": "80 kilometre gittikten sonra"
               }
             },
             {
               "text": {
-                "ru": "Только на следующий день"
+                "ru": "Только на следующий день",
+                "ar": "في اليوم التالي فقط",
+                "en": "Only on the next day",
+                "tr": "Ancak ertesi gün"
               }
             }
           ],
           "explanation": {
-            "ru": "Разговляются после выхода за последние дома; определённого километража нет."
+            "ru": "Разговляются после выхода за последние дома; определённого километража нет.",
+            "ar": "يفطر بعد مجاوزة آخر البيوت؛ ولا تحديد بعدد معين من الكيلومترات.",
+            "en": "One breaks the fast after passing the last houses; there is no fixed distance in kilometres.",
+            "tr": "Son evlerin dışına çıktıktan sonra oruç açılır; belirli bir kilometre yoktur."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1868–1869"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1868–1869",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1868–1869",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1868–1869",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1868–1869"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "putnik",
           "prompt": {
-            "ru": "Путник остановился в городе. С какого срока ему уже нельзя разговляться?"
+            "ru": "Путник остановился в городе. С какого срока ему уже нельзя разговляться?",
+            "ar": "نزل مسافر في مدينة. متى لا يجوز له الفطر؟",
+            "en": "A traveller has stopped in a city. From what length of stay may he no longer break the fast?",
+            "tr": "Yolcu bir şehirde konakladı. Hangi süreden itibaren artık oruç açamaz?"
           },
           "options": [
             {
               "text": {
-                "ru": "Если остановился больше чем на четыре дня"
+                "ru": "Если остановился больше чем на четыре дня",
+                "ar": "إذا أقام أكثر من أربعة أيام",
+                "en": "If he stays more than four days",
+                "tr": "Dört günden fazla kalırsa"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Если остановился больше чем на один день"
+                "ru": "Если остановился больше чем на один день",
+                "ar": "إذا أقام أكثر من يوم واحد",
+                "en": "If he stays more than one day",
+                "tr": "Bir günden fazla kalırsa"
               }
             },
             {
               "text": {
-                "ru": "Если остановился больше чем на 15 дней"
+                "ru": "Если остановился больше чем на 15 дней",
+                "ar": "إذا أقام أكثر من 15 يومًا",
+                "en": "If he stays more than 15 days",
+                "tr": "15 günden fazla kalırsa"
               }
             },
             {
               "text": {
-                "ru": "Можно всегда, пока он не дома"
+                "ru": "Можно всегда, пока он не дома",
+                "ar": "يجوز له دائمًا ما دام بعيدًا عن بيته",
+                "en": "He always may, as long as he is not at home",
+                "tr": "Evinde olmadığı sürece her zaman açabilir"
               }
             }
           ],
           "explanation": {
-            "ru": "Так в источнике. Это мнение по книге «Фатх уль-‘Аллям»; в ханафитском мазхабе иначе."
+            "ru": "Так в источнике. Это мнение по книге «Фатх уль-‘Аллям»; в ханафитском мазхабе иначе.",
+            "ar": "هكذا في المصدر. هذا رأي حسب كتاب «فتح العلام»، وفي المذهب الحنفي خلاف ذلك.",
+            "en": "So it is in the source. This is the opinion according to the book “Fath al-‘Allam”; the Hanafi madhhab holds otherwise.",
+            "tr": "Kaynakta böyle geçer. Bu, “Fethu’l-Allâm” kitabına göre görüştür; Hanefî mezhebinde farklıdır."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1873"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1873",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1873",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1873",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1873"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "pozhilye-i-bolnye",
           "prompt": {
-            "ru": "Что делает пожилой человек, неспособный держать уразу, по мнению источника?"
+            "ru": "Что делает пожилой человек, неспособный держать уразу, по мнению источника?",
+            "ar": "ماذا يفعل الشيخ الكبير العاجز عن الصيام بحسب رأي المصدر؟",
+            "en": "What does an elderly person unable to fast do, according to the source?",
+            "tr": "Kaynağa göre oruç tutamayan yaşlı kişi ne yapar?"
           },
           "options": [
             {
               "text": {
-                "ru": "Не держит уразу, не возмещает и не кормит бедняка"
+                "ru": "Не держит уразу, не возмещает и не кормит бедняка",
+                "ar": "لا يصوم ولا يقضي ولا يطعم مسكينًا",
+                "en": "Does not fast, does not make up, and does not feed a poor person",
+                "tr": "Oruç tutmaz, kaza etmez ve fakir doyurmaz"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Возмещает дни позже"
+                "ru": "Возмещает дни позже",
+                "ar": "يقضي الأيام لاحقًا",
+                "en": "Makes up the days later",
+                "tr": "Günleri sonra kaza eder"
               }
             },
             {
               "text": {
-                "ru": "Кормит бедняка за каждый день"
+                "ru": "Кормит бедняка за каждый день",
+                "ar": "يطعم عن كل يوم مسكينًا",
+                "en": "Feeds a poor person for each day",
+                "tr": "Her gün için bir fakir doyurur"
               }
             },
             {
               "text": {
-                "ru": "Держит уразу через силу"
+                "ru": "Держит уразу через силу",
+                "ar": "يصوم مع المشقة",
+                "en": "Fasts despite the hardship",
+                "tr": "Zorlanarak oruç tutar"
               }
             }
           ],
           "explanation": {
-            "ru": "Так в источнике; о кормлении источник говорит лишь как о другом мнении. Это мнение по книге «Фатх уль-‘Аллям»; в ханафитском мазхабе иначе. Довод: Коран, 2:286."
+            "ru": "Так в источнике; о кормлении источник говорит лишь как о другом мнении. Это мнение по книге «Фатх уль-‘Аллям»; в ханафитском мазхабе иначе. Довод: Коран, 2:286.",
+            "ar": "هكذا في المصدر؛ ولا يذكر المصدر الإطعام إلا قولًا آخر. هذا رأي حسب كتاب «فتح العلام»، وفي المذهب الحنفي خلاف ذلك. الدليل: القرآن، 2:286.",
+            "en": "So it is in the source; the source mentions feeding only as another opinion. This is the opinion according to the book “Fath al-‘Allam”; the Hanafi madhhab holds otherwise. Evidence: Qur’an, 2:286.",
+            "tr": "Kaynakta böyle geçer; kaynak doyurmayı yalnızca başka bir görüş olarak zikreder. Bu, “Fethu’l-Allâm” kitabına göre görüştür; Hanefî mezhebinde farklıdır. Delil: Kur’ân, 2:286."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1877"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1877",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1877",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1877",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1877"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "zhenshchiny",
           "prompt": {
-            "ru": "Что делают беременная и кормящая, если разговелись?"
+            "ru": "Что делают беременная и кормящая, если разговелись?",
+            "ar": "ماذا تفعل الحامل والمرضع إذا أفطرتا؟",
+            "en": "What do a pregnant and a breastfeeding woman do if they break the fast?",
+            "tr": "Hamile ve emzikli kadın oruç açarsa ne yapar?"
           },
           "options": [
             {
               "text": {
-                "ru": "Возмещают дни и не кормят бедняка"
+                "ru": "Возмещают дни и не кормят бедняка",
+                "ar": "تقضيان الأيام ولا تطعمان",
+                "en": "They make up the days and do not feed a poor person",
+                "tr": "Günleri kaza eder ve fakir doyurmaz"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Только кормят бедняка"
+                "ru": "Только кормят бедняка",
+                "ar": "تطعمان فقط",
+                "en": "They only feed a poor person",
+                "tr": "Sadece fakir doyurur"
               }
             },
             {
               "text": {
-                "ru": "Возмещают и кормят бедняка"
+                "ru": "Возмещают и кормят бедняка",
+                "ar": "تقضيان وتطعمان",
+                "en": "They make up the days and feed a poor person",
+                "tr": "Hem kaza eder hem fakir doyurur"
               }
             },
             {
               "text": {
-                "ru": "Ничего не делают"
+                "ru": "Ничего не делают",
+                "ar": "لا شيء عليهما",
+                "en": "They do nothing",
+                "tr": "Hiçbir şey yapmaz"
               }
             }
           ],
           "explanation": {
-            "ru": "Разговляются, после родов или кормления возмещают, бедняка не кормят. Довод: Абу Дауд (2408), ат-Тирмизи (715)."
+            "ru": "Разговляются, после родов или кормления возмещают, бедняка не кормят. Довод: Абу Дауд (2408), ат-Тирмизи (715).",
+            "ar": "تفطران، وتقضيان بعد الولادة أو الرضاع، ولا تطعمان. الدليل: أبو داود (2408)، الترمذي (715).",
+            "en": "They break the fast and make it up after giving birth or breastfeeding; they do not feed a poor person. Evidence: Abu Dawud (2408), al-Tirmidhi (715).",
+            "tr": "Oruç açarlar, doğumdan veya emzirmeden sonra kaza ederler, fakir doyurmazlar. Delil: Ebû Dâvûd (2408), Tirmizî (715)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1890"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1890",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1890",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1890",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1890"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "deti-i-drugie",
           "prompt": {
-            "ru": "Ребёнок, став взрослым, возмещает дни Рамадана, пропущенные в детстве."
+            "ru": "Ребёнок, став взрослым, возмещает дни Рамадана, пропущенные в детстве.",
+            "ar": "الصبي إذا بلغ يقضي ما فاته من رمضان في صغره.",
+            "en": "A child, on becoming an adult, makes up the days of Ramadan missed in childhood.",
+            "tr": "Çocuk ergenliğe erince çocukken kaçırdığı Ramazan günlerini kaza eder."
           },
           "answer": false,
           "explanation": {
-            "ru": "Ребёнок не обязан держать уразу и не возмещает пропущенное. Довод: «Перо поднято с троих…»."
+            "ru": "Ребёнок не обязан держать уразу и не возмещает пропущенное. Довод: «Перо поднято с троих…».",
+            "ar": "الصبي لا يجب عليه الصيام ولا يقضي ما فاته. الدليل: «رُفع القلم عن ثلاثة…».",
+            "en": "A child is not obliged to fast and does not make up what was missed. Evidence: “The pen is lifted from three…”.",
+            "tr": "Çocuk oruç tutmakla yükümlü değildir ve kaçırdığını kaza etmez. Delil: “Kalem üç kişiden kaldırılmıştır…”."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1895"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1895",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1895",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1895",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1895"
           }
         }
       ]
@@ -1021,160 +1621,256 @@
       "slug": "uraza-7",
       "course_slug": "uraza",
       "title": {
-        "ru": "Проверить себя: Искупление (каффара)"
+        "ru": "Проверить себя: Искупление (каффара)",
+        "ar": "اختبر نفسك: الكفارة",
+        "en": "Test yourself: Expiation (kaffarah)",
+        "tr": "Kendini sına: Kefaret"
       },
       "summary": {
-        "ru": "Вопросы по главе «Искупление (каффара)» курса «Ураза»."
+        "ru": "Вопросы по главе «Искупление (каффара)» курса «Ураза».",
+        "ar": "أسئلة على فصل «الكفارة» من دورة «الصيام».",
+        "en": "Questions on the chapter “Expiation (kaffarah)” of the course “Fasting”.",
+        "tr": "“Oruç” kursunun “Kefaret” bölümüyle ilgili sorular."
       },
       "questions": [
         {
           "kind": "single",
           "lesson_slug": "kaffara-poryadok",
           "prompt": {
-            "ru": "Какой порядок искупления за близость днём Рамадана?"
+            "ru": "Какой порядок искупления за близость днём Рамадана?",
+            "ar": "ما ترتيب كفارة الجماع في نهار رمضان؟",
+            "en": "What is the order of expiation for intercourse during the day in Ramadan?",
+            "tr": "Ramazan gündüzünde cinsel ilişkinin kefaretinin sırası nedir?"
           },
           "options": [
             {
               "text": {
-                "ru": "Освободить раба, иначе два месяца уразы подряд, иначе накормить 60 бедняков"
+                "ru": "Освободить раба, иначе два месяца уразы подряд, иначе накормить 60 бедняков",
+                "ar": "عتق رقبة، فإن لم يجد فصيام شهرين متتابعين، فإن لم يستطع فإطعام ستين مسكينًا",
+                "en": "Free a slave; if not, fast two consecutive months; if not, feed 60 poor people",
+                "tr": "Köle azat etmek, olmazsa art arda iki ay oruç, olmazsa 60 fakiri doyurmak"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Накормить 60 бедняков, иначе два месяца уразы"
+                "ru": "Накормить 60 бедняков, иначе два месяца уразы",
+                "ar": "إطعام ستين مسكينًا، فإن لم يجد فصيام شهرين",
+                "en": "Feed 60 poor people; if not, fast two months",
+                "tr": "60 fakiri doyurmak, olmazsa iki ay oruç"
               }
             },
             {
               "text": {
-                "ru": "Только возместить день"
+                "ru": "Только возместить день",
+                "ar": "قضاء اليوم فقط",
+                "en": "Only make up the day",
+                "tr": "Sadece günü kaza etmek"
               }
             },
             {
               "text": {
-                "ru": "Любое из трёх по выбору"
+                "ru": "Любое из трёх по выбору",
+                "ar": "أيّ الثلاثة شاء",
+                "en": "Any of the three, by choice",
+                "tr": "Üçünden istenen biri"
               }
             }
           ],
           "explanation": {
-            "ru": "Искупление совершают по порядку. Довод: аль-Бухари (1936), Муслим (1111)."
+            "ru": "Искупление совершают по порядку. Довод: аль-Бухари (1936), Муслим (1111).",
+            "ar": "الكفارة على الترتيب. الدليل: البخاري (1936)، مسلم (1111).",
+            "en": "Expiation is done in order. Evidence: al-Bukhari (1936), Muslim (1111).",
+            "tr": "Kefaret sırasıyla yerine getirilir. Delil: Buhârî (1936), Müslim (1111)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1899–1900"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1899–1900",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1899–1900",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1899–1900",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1899–1900"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "kaffara-kto",
           "prompt": {
-            "ru": "Искупление обязательно и за нарушение уразы едой."
+            "ru": "Искупление обязательно и за нарушение уразы едой.",
+            "ar": "تجب الكفارة أيضًا على من أفطر بالأكل.",
+            "en": "Expiation is also obligatory for breaking the fast by eating.",
+            "tr": "Orucu yemekle bozmak da kefareti gerektirir."
           },
           "answer": false,
           "explanation": {
-            "ru": "Искупление — только за нарушение уразы близостью. Довод: аль-Бухари (1936), Муслим (1111)."
+            "ru": "Искупление — только за нарушение уразы близостью. Довод: аль-Бухари (1936), Муслим (1111).",
+            "ar": "الكفارة إنما تجب على من أفطر بالجماع. الدليل: البخاري (1936)، مسلم (1111).",
+            "en": "Expiation is only for breaking the fast by intercourse. Evidence: al-Bukhari (1936), Muslim (1111).",
+            "tr": "Kefaret yalnızca orucu cinsel ilişkiyle bozmak içindir. Delil: Buhârî (1936), Müslim (1111)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1917"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1917",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1917",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1917",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1917"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "kaffara-kto",
           "prompt": {
-            "ru": "За день, нарушенный близостью, по источнику возмещают уразу и совершают искупление."
+            "ru": "За день, нарушенный близостью, по источнику возмещают уразу и совершают искупление.",
+            "ar": "اليوم الذي أُفسد بالجماع يُقضى صومه وتجب فيه الكفارة بحسب المصدر.",
+            "en": "For a day broken by intercourse, according to the source, one makes up the fast and performs expiation.",
+            "tr": "Kaynağa göre cinsel ilişkiyle bozulan gün için hem oruç kaza edilir hem kefaret ödenir."
           },
           "answer": false,
           "explanation": {
-            "ru": "По источнику — только искупление и покаяние за этот день. Это мнение по книге «Фатх уль-‘Аллям»; в ханафитском мазхабе иначе. Довод: аль-Бухари (1936), Муслим (1111)."
+            "ru": "По источнику — только искупление и покаяние за этот день. Это мнение по книге «Фатх уль-‘Аллям»; в ханафитском мазхабе иначе. Довод: аль-Бухари (1936), Муслим (1111).",
+            "ar": "بحسب المصدر: الكفارة والتوبة فقط عن ذلك اليوم. هذا رأي حسب كتاب «فتح العلام»، وفي المذهب الحنفي خلاف ذلك. الدليل: البخاري (1936)، مسلم (1111).",
+            "en": "According to the source, only expiation and repentance for that day. This is the opinion according to the book “Fath al-‘Allam”; the Hanafi madhhab holds otherwise. Evidence: al-Bukhari (1936), Muslim (1111).",
+            "tr": "Kaynağa göre bu gün için yalnızca kefaret ve tövbe vardır. Bu, “Fethu’l-Allâm” kitabına göre görüştür; Hanefî mezhebinde farklıdır. Delil: Buhârî (1936), Müslim (1111)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1919"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1919",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1919",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1919",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1919"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "kaffara-poryadok",
           "prompt": {
-            "ru": "Две близости в один день без искупления между ними. Сколько искуплений?"
+            "ru": "Две близости в один день без искупления между ними. Сколько искуплений?",
+            "ar": "جماعان في يوم واحد دون كفارة بينهما. كم كفارة تجب؟",
+            "en": "Intercourse twice in one day with no expiation in between. How many expiations?",
+            "tr": "Aralarında kefaret olmaksızın aynı gün iki kez cinsel ilişki. Kaç kefaret gerekir?"
           },
           "options": [
             {
               "text": {
-                "ru": "Одно"
+                "ru": "Одно",
+                "ar": "واحدة",
+                "en": "One",
+                "tr": "Bir"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Два"
+                "ru": "Два",
+                "ar": "اثنتان",
+                "en": "Two",
+                "tr": "İki"
               }
             },
             {
               "text": {
-                "ru": "Ни одного"
+                "ru": "Ни одного",
+                "ar": "لا شيء",
+                "en": "None",
+                "tr": "Hiç"
               }
             },
             {
               "text": {
-                "ru": "Три"
+                "ru": "Три",
+                "ar": "ثلاث",
+                "en": "Three",
+                "tr": "Üç"
               }
             }
           ],
           "explanation": {
-            "ru": "За две близости в один день — одно искупление."
+            "ru": "За две близости в один день — одно искупление.",
+            "ar": "على الجماعين في يوم واحد كفارة واحدة.",
+            "en": "For intercourse twice in one day, one expiation.",
+            "tr": "Aynı gündeki iki ilişki için bir kefaret gerekir."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1905"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1905",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1905",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1905",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1905"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "kaffara-poryadok",
           "prompt": {
-            "ru": "Человек прервал два месяца уразы искупления без уважительной причины. Что делать?"
+            "ru": "Человек прервал два месяца уразы искупления без уважительной причины. Что делать?",
+            "ar": "قطع رجل صيام شهري الكفارة بغير عذر. ماذا يفعل؟",
+            "en": "A person interrupted the two months of expiation fasting without a valid excuse. What should he do?",
+            "tr": "Kişi iki aylık kefaret orucunu meşru bir mazeret olmadan bozdu. Ne yapmalı?"
           },
           "options": [
             {
               "text": {
-                "ru": "Начать заново"
+                "ru": "Начать заново",
+                "ar": "يستأنف من جديد",
+                "en": "Start again",
+                "tr": "Baştan başlamak"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Продолжить с того места"
+                "ru": "Продолжить с того места",
+                "ar": "يكمل من حيث توقف",
+                "en": "Continue from where he stopped",
+                "tr": "Kaldığı yerden devam etmek"
               }
             },
             {
               "text": {
-                "ru": "Накормить бедняков за пропущенное"
+                "ru": "Накормить бедняков за пропущенное",
+                "ar": "يطعم المساكين عما فاته",
+                "en": "Feed poor people for the missed days",
+                "tr": "Kaçırdığı günler için fakir doyurmak"
               }
             },
             {
               "text": {
-                "ru": "Ничего"
+                "ru": "Ничего",
+                "ar": "لا شيء عليه",
+                "en": "Nothing",
+                "tr": "Hiçbir şey"
               }
             }
           ],
           "explanation": {
-            "ru": "Без причины — заново; по уважительной причине — продолжает с того места."
+            "ru": "Без причины — заново; по уважительной причине — продолжает с того места.",
+            "ar": "إن قطعه بغير عذر استأنف؛ وإن قطعه لعذر بنى على ما مضى.",
+            "en": "Without an excuse, he starts again; with a valid excuse, he continues from where he stopped.",
+            "tr": "Mazeretsiz bozduysa baştan başlar; meşru bir mazeretle bozduysa kaldığı yerden devam eder."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1929–1930"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1929–1930",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1929–1930",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1929–1930",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1929–1930"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "kaffara-poryadok",
           "prompt": {
-            "ru": "Можно накормить одного бедняка 60 раз вместо 60 разных бедняков."
+            "ru": "Можно накормить одного бедняка 60 раз вместо 60 разных бедняков.",
+            "ar": "يجوز إطعام مسكين واحد ستين مرة بدلًا من ستين مسكينًا مختلفين.",
+            "en": "One may feed one poor person 60 times instead of 60 different poor people.",
+            "tr": "60 ayrı fakir yerine bir fakiri 60 kez doyurmak caizdir."
           },
           "answer": false,
           "explanation": {
-            "ru": "Нужно 60 разных бедняков; можно в течение нескольких дней."
+            "ru": "Нужно 60 разных бедняков; можно в течение нескольких дней.",
+            "ar": "يجب إطعام ستين مسكينًا مختلفين؛ ويجوز ذلك على عدة أيام.",
+            "en": "60 different poor people are required; it may be done over several days.",
+            "tr": "60 ayrı fakir gerekir; birkaç gün içinde doyurulabilir."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1932, 1935"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1932, 1935",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1932، 1935",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1932, 1935",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1932, 1935"
           }
         }
       ]
@@ -1183,110 +1879,176 @@
       "slug": "uraza-8",
       "course_slug": "uraza",
       "title": {
-        "ru": "Проверить себя: Возмещение пропущенных дней"
+        "ru": "Проверить себя: Возмещение пропущенных дней",
+        "ar": "اختبر نفسك: قضاء الأيام الفائتة",
+        "en": "Test yourself: Making up missed days",
+        "tr": "Kendini sına: Kaçırılan günlerin kazası"
       },
       "summary": {
-        "ru": "Вопросы по главе «Возмещение пропущенных дней» курса «Ураза»."
+        "ru": "Вопросы по главе «Возмещение пропущенных дней» курса «Ураза».",
+        "ar": "أسئلة على فصل «قضاء الأيام الفائتة» من دورة «الصيام».",
+        "en": "Questions on the chapter “Making up missed days” of the course “Fasting”.",
+        "tr": "“Oruç” kursunun “Kaçırılan günlerin kazası” bölümüyle ilgili sorular."
       },
       "questions": [
         {
           "kind": "true_false",
           "lesson_slug": "kada",
           "prompt": {
-            "ru": "Пропущенные дни Рамадана нужно возмещать строго подряд."
+            "ru": "Пропущенные дни Рамадана нужно возмещать строго подряд.",
+            "ar": "يجب قضاء ما فات من رمضان متتابعًا.",
+            "en": "Missed days of Ramadan must be made up strictly in a row.",
+            "tr": "Kaçırılan Ramazan günleri mutlaka art arda kaza edilmelidir."
           },
           "answer": false,
           "explanation": {
-            "ru": "Подряд не обязательно. Довод: Коран, 2:184."
+            "ru": "Подряд не обязательно. Довод: Коран, 2:184.",
+            "ar": "لا يجب التتابع. الدليل: القرآن، 2:184.",
+            "en": "They need not be in a row. Evidence: Qur’an, 2:184.",
+            "tr": "Art arda olması şart değildir. Delil: Kur’ân, 2:184."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1942"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1942",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1942",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1942",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1942"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "kada",
           "prompt": {
-            "ru": "До какого срока можно отложить возмещение Рамадана?"
+            "ru": "До какого срока можно отложить возмещение Рамадана?",
+            "ar": "إلى متى يجوز تأخير قضاء رمضان؟",
+            "en": "Until when may making up Ramadan be postponed?",
+            "tr": "Ramazan kazası hangi zamana kadar ertelenebilir?"
           },
           "options": [
             {
               "text": {
-                "ru": "До следующего Рамадана"
+                "ru": "До следующего Рамадана",
+                "ar": "إلى رمضان التالي",
+                "en": "Until the next Ramadan",
+                "tr": "Bir sonraki Ramazana kadar"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "До конца шавваля"
+                "ru": "До конца шавваля",
+                "ar": "إلى آخر شوال",
+                "en": "Until the end of Shawwal",
+                "tr": "Şevvalin sonuna kadar"
               }
             },
             {
               "text": {
-                "ru": "До ‘Ашуры"
+                "ru": "До ‘Ашуры",
+                "ar": "إلى عاشوراء",
+                "en": "Until ‘Ashura",
+                "tr": "Aşureye kadar"
               }
             },
             {
               "text": {
-                "ru": "Срока нет"
+                "ru": "Срока нет",
+                "ar": "لا حدّ له",
+                "en": "There is no deadline",
+                "tr": "Süre yoktur"
               }
             }
           ],
           "explanation": {
-            "ru": "Отложить можно, но не позже следующего Рамадана. Довод: Коран, 2:184."
+            "ru": "Отложить можно, но не позже следующего Рамадана. Довод: Коран, 2:184.",
+            "ar": "يجوز التأخير، ولكن لا يتجاوز رمضان التالي. الدليل: القرآن، 2:184.",
+            "en": "It may be postponed, but not beyond the next Ramadan. Evidence: Qur’an, 2:184.",
+            "tr": "Ertelenebilir, ancak bir sonraki Ramazandan sonraya kalmamalıdır. Delil: Kur’ân, 2:184."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1943"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1943",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1943",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1943",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1943"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "kada",
           "prompt": {
-            "ru": "Пока на тебе возмещение Рамадана, добровольную уразу держать нельзя."
+            "ru": "Пока на тебе возмещение Рамадана, добровольную уразу держать нельзя.",
+            "ar": "من كان عليه قضاء من رمضان لا يجوز له صيام التطوع.",
+            "en": "While you owe days of Ramadan to make up, you may not keep a voluntary fast.",
+            "tr": "Üzerinde Ramazan kazası varken nafile oruç tutulamaz."
           },
           "answer": false,
           "explanation": {
-            "ru": "Добровольную уразу держать можно (об исключении для шавваля — отдельный вопрос). Довод: Коран, 2:184."
+            "ru": "Добровольную уразу держать можно (об исключении для шавваля — отдельный вопрос). Довод: Коран, 2:184.",
+            "ar": "يجوز له صيام التطوع (وأما الاستثناء في شوال فمسألة أخرى). الدليل: القرآن، 2:184.",
+            "en": "A voluntary fast may be kept (the exception for Shawwal is a separate question). Evidence: Qur’an, 2:184.",
+            "tr": "Nafile oruç tutulabilir (şevval için istisna ayrı bir sorudur). Delil: Kur’ân, 2:184."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1946"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1946",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1946",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1946",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1946"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "kada-za-umershego",
           "prompt": {
-            "ru": "Кто возмещает обязательную уразу за умершего?"
+            "ru": "Кто возмещает обязательную уразу за умершего?",
+            "ar": "من يقضي الصيام الواجب عن الميت؟",
+            "en": "Who makes up an obligatory fast on behalf of a deceased person?",
+            "tr": "Ölen kişinin farz orucunu kim kaza eder?"
           },
           "options": [
             {
               "text": {
-                "ru": "Близкий родственник (опекун)"
+                "ru": "Близкий родственник (опекун)",
+                "ar": "القريب (الولي)",
+                "en": "A close relative (the guardian)",
+                "tr": "Yakın akrabası (velisi)"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Никто"
+                "ru": "Никто",
+                "ar": "لا أحد",
+                "en": "No one",
+                "tr": "Hiç kimse"
               }
             },
             {
               "text": {
-                "ru": "Только сын"
+                "ru": "Только сын",
+                "ar": "الابن فقط",
+                "en": "Only a son",
+                "tr": "Sadece oğlu"
               }
             },
             {
               "text": {
-                "ru": "Имам мечети"
+                "ru": "Имам мечети",
+                "ar": "إمام المسجد",
+                "en": "The imam of the mosque",
+                "tr": "Caminin imamı"
               }
             }
           ],
           "explanation": {
-            "ru": "Возмещает опекун — близкий родственник; можно и постороннему. Довод: аль-Бухари (1952), Муслим (1147)."
+            "ru": "Возмещает опекун — близкий родственник; можно и постороннему. Довод: аль-Бухари (1952), Муслим (1147).",
+            "ar": "يقضيه وليه وهو القريب؛ ويجوز أن يقضيه غيره. الدليل: البخاري (1952)، مسلم (1147).",
+            "en": "The guardian, a close relative, makes it up; an unrelated person may also do so. Evidence: al-Bukhari (1952), Muslim (1147).",
+            "tr": "Velisi, yani yakın akrabası kaza eder; yabancı birinin tutması da caizdir. Delil: Buhârî (1952), Müslim (1147)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1938, 1940"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1938, 1940",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1938، 1940",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1938, 1940",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1938, 1940"
           }
         }
       ]
@@ -1295,160 +2057,256 @@
       "slug": "uraza-9",
       "course_slug": "uraza",
       "title": {
-        "ru": "Проверить себя: Добровольная ураза"
+        "ru": "Проверить себя: Добровольная ураза",
+        "ar": "اختبر نفسك: صيام التطوع",
+        "en": "Test yourself: Voluntary fasting",
+        "tr": "Kendini sına: Nafile oruç"
       },
       "summary": {
-        "ru": "Вопросы по главе «Добровольная ураза» курса «Ураза»."
+        "ru": "Вопросы по главе «Добровольная ураза» курса «Ураза».",
+        "ar": "أسئلة على فصل «صيام التطوع» من دورة «الصيام».",
+        "en": "Questions on the chapter “Voluntary fasting” of the course “Fasting”.",
+        "tr": "“Oruç” kursunun “Nafile oruç” bölümüyle ilgili sorular."
       },
       "questions": [
         {
           "kind": "single",
           "lesson_slug": "arafa-i-ashura",
           "prompt": {
-            "ru": "Какая добровольная ураза лучшая без разногласий?"
+            "ru": "Какая добровольная ураза лучшая без разногласий?",
+            "ar": "ما أفضل صيام التطوع بلا خلاف؟",
+            "en": "Which voluntary fast is the best without disagreement?",
+            "tr": "İhtilafsız olarak en faziletli nafile oruç hangisidir?"
           },
           "options": [
             {
               "text": {
-                "ru": "День Арафа"
+                "ru": "День Арафа",
+                "ar": "يوم عرفة",
+                "en": "The Day of ‘Arafah",
+                "tr": "Arefe günü"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "‘Ашура"
+                "ru": "‘Ашура",
+                "ar": "عاشوراء",
+                "en": "‘Ashura",
+                "tr": "Aşure"
               }
             },
             {
               "text": {
-                "ru": "Понедельник и четверг"
+                "ru": "Понедельник и четверг",
+                "ar": "الاثنين والخميس",
+                "en": "Monday and Thursday",
+                "tr": "Pazartesi ve perşembe"
               }
             },
             {
               "text": {
-                "ru": "Шесть дней шавваля"
+                "ru": "Шесть дней шавваля",
+                "ar": "ستة أيام من شوال",
+                "en": "Six days of Shawwal",
+                "tr": "Şevvalin altı günü"
               }
             }
           ],
           "explanation": {
-            "ru": "Так в источнике. Довод: Муслим (1162)."
+            "ru": "Так в источнике. Довод: Муслим (1162).",
+            "ar": "هكذا في المصدر. الدليل: مسلم (1162).",
+            "en": "So it is in the source. Evidence: Muslim (1162).",
+            "tr": "Kaynakta böyle geçer. Delil: Müslim (1162)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1949"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1949",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1949",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1949",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1949"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "arafa-i-ashura",
           "prompt": {
-            "ru": "Какой день держат вместе с ‘Ашурой, чтобы отличаться от иудеев?"
+            "ru": "Какой день держат вместе с ‘Ашурой, чтобы отличаться от иудеев?",
+            "ar": "أي يوم يُصام مع عاشوراء مخالفةً لليهود؟",
+            "en": "Which day is fasted together with ‘Ashura to differ from the Jews?",
+            "tr": "Yahudilerden farklı olmak için Aşure ile birlikte hangi gün tutulur?"
           },
           "options": [
             {
               "text": {
-                "ru": "9-й мухаррама"
+                "ru": "9-й мухаррама",
+                "ar": "التاسع من المحرم",
+                "en": "The 9th of Muharram",
+                "tr": "Muharremin 9’u"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "11-й мухаррама"
+                "ru": "11-й мухаррама",
+                "ar": "الحادي عشر من المحرم",
+                "en": "The 11th of Muharram",
+                "tr": "Muharremin 11’i"
               }
             },
             {
               "text": {
-                "ru": "8-й мухаррама"
+                "ru": "8-й мухаррама",
+                "ar": "الثامن من المحرم",
+                "en": "The 8th of Muharram",
+                "tr": "Muharremin 8’i"
               }
             },
             {
               "text": {
-                "ru": "Любой из соседних"
+                "ru": "Любой из соседних",
+                "ar": "أيّ يوم من اليومين المجاورين",
+                "en": "Either neighbouring day",
+                "tr": "Komşu günlerden herhangi biri"
               }
             }
           ],
           "explanation": {
-            "ru": "9-й — желательно. Держать 11-й вместе с 10-м, по источнику, не узаконено. Это мнение по книге «Фатх уль-‘Аллям»; в ханафитском мазхабе иначе. Довод: Муслим (1134)."
+            "ru": "9-й — желательно. Держать 11-й вместе с 10-м, по источнику, не узаконено. Это мнение по книге «Фатх уль-‘Аллям»; в ханафитском мазхабе иначе. Довод: Муслим (1134).",
+            "ar": "التاسع مستحب. وأما صيام الحادي عشر مع العاشر فغير مشروع بحسب المصدر. هذا رأي حسب كتاب «فتح العلام»، وفي المذهب الحنفي خلاف ذلك. الدليل: مسلم (1134).",
+            "en": "The 9th is recommended. Fasting the 11th together with the 10th is, according to the source, not legislated. This is the opinion according to the book “Fath al-‘Allam”; the Hanafi madhhab holds otherwise. Evidence: Muslim (1134).",
+            "tr": "9. gün müstehaptır. Kaynağa göre 10. günle birlikte 11. günü tutmak meşru değildir. Bu, “Fethu’l-Allâm” kitabına göre görüştür; Hanefî mezhebinde farklıdır. Delil: Müslim (1134)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1951–1952"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1951–1952",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1951–1952",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1951–1952",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1951–1952"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "ponedelnik-shavval",
           "prompt": {
-            "ru": "Шесть дней шавваля нужно держать подряд."
+            "ru": "Шесть дней шавваля нужно держать подряд.",
+            "ar": "يجب صيام ستة أيام من شوال متتابعة.",
+            "en": "The six days of Shawwal must be fasted in a row.",
+            "tr": "Şevvalin altı günü art arda tutulmalıdır."
           },
           "answer": false,
           "explanation": {
-            "ru": "Подряд не обязательно. Довод: Муслим (1164)."
+            "ru": "Подряд не обязательно. Довод: Муслим (1164).",
+            "ar": "لا يجب التتابع. الدليل: مسلم (1164).",
+            "en": "They need not be in a row. Evidence: Muslim (1164).",
+            "tr": "Art arda olması şart değildir. Delil: Müslim (1164)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1957"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1957",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1957",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1957",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1957"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "mesyacy-i-dni",
           "prompt": {
-            "ru": "Ураза в раджабе особо желательна."
+            "ru": "Ураза в раджабе особо желательна.",
+            "ar": "الصيام في رجب مستحب استحبابًا خاصًا.",
+            "en": "Fasting in Rajab is especially recommended.",
+            "tr": "Recep ayında oruç tutmak özellikle müstehaptır."
           },
           "answer": false,
           "explanation": {
-            "ru": "Достоверного побуждения к уразе в раджабе не пришло; она была делом джахилии."
+            "ru": "Достоверного побуждения к уразе в раджабе не пришло; она была делом джахилии.",
+            "ar": "لم يثبت حثّ صحيح على صيام رجب؛ وكان ذلك من عمل الجاهلية.",
+            "en": "No authentic encouragement to fast in Rajab has come; it was a practice of the Jahiliyyah.",
+            "tr": "Recep orucuna teşvik eden sahih bir rivayet gelmemiştir; bu, cahiliye âdetiydi."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1962"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1962",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1962",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1962",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1962"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "mesyacy-i-dni",
           "prompt": {
-            "ru": "Что такое ураза Давуда?"
+            "ru": "Что такое ураза Давуда?",
+            "ar": "ما صيام داود؟",
+            "en": "What is the fast of Dawud?",
+            "tr": "Dâvûd orucu nedir?"
           },
           "options": [
             {
               "text": {
-                "ru": "День через день"
+                "ru": "День через день",
+                "ar": "صيام يوم وإفطار يوم",
+                "en": "Every other day",
+                "tr": "Bir gün tutup bir gün tutmamak"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Каждый день"
+                "ru": "Каждый день",
+                "ar": "كل يوم",
+                "en": "Every day",
+                "tr": "Her gün"
               }
             },
             {
               "text": {
-                "ru": "Три дня в месяц"
+                "ru": "Три дня в месяц",
+                "ar": "ثلاثة أيام من كل شهر",
+                "en": "Three days a month",
+                "tr": "Ayda üç gün"
               }
             },
             {
               "text": {
-                "ru": "Понедельник и четверг"
+                "ru": "Понедельник и четверг",
+                "ar": "الاثنين والخميس",
+                "en": "Monday and Thursday",
+                "tr": "Pazartesi ve perşembe"
               }
             }
           ],
           "explanation": {
-            "ru": "Желательна. Довод: аль-Бухари (1976), Муслим (1159)."
+            "ru": "Желательна. Довод: аль-Бухари (1976), Муслим (1159).",
+            "ar": "مستحب. الدليل: البخاري (1976)، مسلم (1159).",
+            "en": "It is recommended. Evidence: al-Bukhari (1976), Muslim (1159).",
+            "tr": "Müstehaptır. Delil: Buhârî (1976), Müslim (1159)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1964"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1964",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1964",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1964",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1964"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "dobrovolnaya-pravila",
           "prompt": {
-            "ru": "Добровольную уразу можно прервать и без уважительной причины."
+            "ru": "Добровольную уразу можно прервать и без уважительной причины.",
+            "ar": "يجوز قطع صيام التطوع ولو بغير عذر.",
+            "en": "A voluntary fast may be broken even without a valid excuse.",
+            "tr": "Nafile oruç meşru bir mazeret olmadan da bozulabilir."
           },
           "answer": true,
           "explanation": {
-            "ru": "Можно; возместить её в другой день желательно. Довод: Муслим (1154)."
+            "ru": "Можно; возместить её в другой день желательно. Довод: Муслим (1154).",
+            "ar": "يجوز؛ ويستحب قضاؤه في يوم آخر. الدليل: مسلم (1154).",
+            "en": "It may; making it up on another day is recommended. Evidence: Muslim (1154).",
+            "tr": "Bozulabilir; başka bir gün kaza etmek müstehaptır. Delil: Müslim (1154)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1969–1970"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1969–1970",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1969–1970",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1969–1970",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1969–1970"
           }
         }
       ]
@@ -1457,110 +2315,176 @@
       "slug": "uraza-10",
       "course_slug": "uraza",
       "title": {
-        "ru": "Проверить себя: Запретные дни"
+        "ru": "Проверить себя: Запретные дни",
+        "ar": "اختبر نفسك: الأيام المنهي عن صيامها",
+        "en": "Test yourself: Forbidden days",
+        "tr": "Kendini sına: Oruç tutmanın yasak olduğu günler"
       },
       "summary": {
-        "ru": "Вопросы по главе «Запретные дни» курса «Ураза»."
+        "ru": "Вопросы по главе «Запретные дни» курса «Ураза».",
+        "ar": "أسئلة على فصل «الأيام المنهي عن صيامها» من دورة «الصيام».",
+        "en": "Questions on the chapter “Forbidden days” of the course “Fasting”.",
+        "tr": "“Oruç” kursunun “Oruç tutmanın yasak olduğu günler” bölümüyle ilgili sorular."
       },
       "questions": [
         {
           "kind": "single",
           "lesson_slug": "zapretnye-dni",
           "prompt": {
-            "ru": "Какие дни — дни ташрика?"
+            "ru": "Какие дни — дни ташрика?",
+            "ar": "ما أيام التشريق؟",
+            "en": "Which days are the days of Tashriq?",
+            "tr": "Teşrik günleri hangileridir?"
           },
           "options": [
             {
               "text": {
-                "ru": "11, 12 и 13 зуль-хиджи"
+                "ru": "11, 12 и 13 зуль-хиджи",
+                "ar": "11 و12 و13 من ذي الحجة",
+                "en": "The 11th, 12th and 13th of Dhu al-Hijjah",
+                "tr": "Zilhiccenin 11, 12 ve 13’ü"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "8, 9 и 10 зуль-хиджи"
+                "ru": "8, 9 и 10 зуль-хиджи",
+                "ar": "8 و9 و10 من ذي الحجة",
+                "en": "The 8th, 9th and 10th of Dhu al-Hijjah",
+                "tr": "Zilhiccenin 8, 9 ve 10’u"
               }
             },
             {
               "text": {
-                "ru": "1, 2 и 3 шавваля"
+                "ru": "1, 2 и 3 шавваля",
+                "ar": "1 و2 و3 من شوال",
+                "en": "The 1st, 2nd and 3rd of Shawwal",
+                "tr": "Şevvalin 1, 2 ve 3’ü"
               }
             },
             {
               "text": {
-                "ru": "9, 10 и 11 мухаррама"
+                "ru": "9, 10 и 11 мухаррама",
+                "ar": "9 و10 و11 من المحرم",
+                "en": "The 9th, 10th and 11th of Muharram",
+                "tr": "Muharremin 9, 10 ve 11’i"
               }
             }
           ],
           "explanation": {
-            "ru": "Ураза в них запрещена, кроме совершающего хадж таматту‘ без жертвенного животного. Довод: Муслим (1141), аль-Бухари (1997)."
+            "ru": "Ураза в них запрещена, кроме совершающего хадж таматту‘ без жертвенного животного. Довод: Муслим (1141), аль-Бухари (1997).",
+            "ar": "يحرم صيامها، إلا للمتمتع في الحج الذي لم يجد الهدي. الدليل: مسلم (1141)، البخاري (1997).",
+            "en": "Fasting on them is forbidden, except for one performing Hajj tamattu‘ without a sacrificial animal. Evidence: Muslim (1141), al-Bukhari (1997).",
+            "tr": "Bu günlerde oruç yasaktır; kurbanlık hayvanı olmayan temettu haccı yapan kişi hariç. Delil: Müslim (1141), Buhârî (1997)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1974–1975"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1974–1975",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1974–1975",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1974–1975",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1974–1975"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "zapretnye-dni",
           "prompt": {
-            "ru": "Выделять пятницу для уразы запрещено."
+            "ru": "Выделять пятницу для уразы запрещено.",
+            "ar": "يحرم إفراد يوم الجمعة بالصيام.",
+            "en": "Singling out Friday for fasting is forbidden.",
+            "tr": "Cuma gününü oruç için ayırmak yasaktır."
           },
           "answer": true,
           "explanation": {
-            "ru": "Так в источнике. Довод: аль-Бухари (1985), Муслим (1144)."
+            "ru": "Так в источнике. Довод: аль-Бухари (1985), Муслим (1144).",
+            "ar": "هكذا في المصدر. الدليل: البخاري (1985)، مسلم (1144).",
+            "en": "So it is in the source. Evidence: al-Bukhari (1985), Muslim (1144).",
+            "tr": "Kaynakta böyle geçer. Delil: Buhârî (1985), Müslim (1144)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1976"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1976",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1976",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1976",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1976"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "zapretnye-dni",
           "prompt": {
-            "ru": "Ураза в праздничный день действительна, хотя и нежелательна."
+            "ru": "Ураза в праздничный день действительна, хотя и нежелательна.",
+            "ar": "الصيام يوم العيد صحيح وإن كان مكروهًا.",
+            "en": "Fasting on the day of Eid is valid, though disliked.",
+            "tr": "Bayram gününde tutulan oruç mekruh olsa da geçerlidir."
           },
           "answer": false,
           "explanation": {
-            "ru": "Ураза в два праздника запрещена и недействительна. Довод: аль-Бухари (1191), Муслим."
+            "ru": "Ураза в два праздника запрещена и недействительна. Довод: аль-Бухари (1191), Муслим.",
+            "ar": "صيام العيدين محرم ولا يصح. الدليل: البخاري (1191)، مسلم.",
+            "en": "Fasting on the two Eids is forbidden and invalid. Evidence: al-Bukhari (1191), Muslim.",
+            "tr": "İki bayramda oruç tutmak yasaktır ve geçersizdir. Delil: Buhârî (1191), Müslim."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1971–1972"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1971–1972",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1971–1972",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1971–1972",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1971–1972"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "den-somneniya",
           "prompt": {
-            "ru": "Можно ли держать уразу 28–29 ша‘бана?"
+            "ru": "Можно ли держать уразу 28–29 ша‘бана?",
+            "ar": "هل يجوز صيام 28–29 من شعبان؟",
+            "en": "May one fast on the 28th–29th of Sha‘ban?",
+            "tr": "Şabanın 28–29’unda oruç tutulabilir mi?"
           },
           "options": [
             {
               "text": {
-                "ru": "Нельзя, если только это не постоянная добровольная ураза человека"
+                "ru": "Нельзя, если только это не постоянная добровольная ураза человека",
+                "ar": "لا يجوز، إلا أن يكون صومًا اعتاده تطوعًا",
+                "en": "No, unless it is the person’s regular voluntary fast",
+                "tr": "Kişinin düzenli tuttuğu nafile oruç değilse tutulamaz"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "Можно всегда"
+                "ru": "Можно всегда",
+                "ar": "يجوز دائمًا",
+                "en": "Always allowed",
+                "tr": "Her zaman tutulabilir"
               }
             },
             {
               "text": {
-                "ru": "Нельзя никогда"
+                "ru": "Нельзя никогда",
+                "ar": "لا يجوز أبدًا",
+                "en": "Never allowed",
+                "tr": "Asla tutulamaz"
               }
             },
             {
               "text": {
-                "ru": "Можно только 28-го"
+                "ru": "Можно только 28-го",
+                "ar": "يجوز الثامن والعشرون فقط",
+                "en": "Only on the 28th",
+                "tr": "Sadece 28’inde tutulabilir"
               }
             }
           ],
           "explanation": {
-            "ru": "Запрет — чтобы не смешивать обязательную уразу с добровольной. Довод: аль-Бухари (1914), Муслим (1082)."
+            "ru": "Запрет — чтобы не смешивать обязательную уразу с добровольной. Довод: аль-Бухари (1914), Муслим (1082).",
+            "ar": "النهي لئلا يُخلط الصيام الواجب بالتطوع. الدليل: البخاري (1914)، مسلم (1082).",
+            "en": "The prohibition is so as not to mix the obligatory fast with a voluntary one. Evidence: al-Bukhari (1914), Muslim (1082).",
+            "tr": "Yasak, farz orucun nafile oruçla karışmaması içindir. Delil: Buhârî (1914), Müslim (1082)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1763–1764"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1763–1764",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1763–1764",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1763–1764",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1763–1764"
           }
         }
       ]
@@ -1569,160 +2493,256 @@
       "slug": "uraza-11",
       "course_slug": "uraza",
       "title": {
-        "ru": "Проверить себя: Ночи Рамадана и и‘тикаф"
+        "ru": "Проверить себя: Ночи Рамадана и и‘тикаф",
+        "ar": "اختبر نفسك: ليالي رمضان والاعتكاف",
+        "en": "Test yourself: The nights of Ramadan and i‘tikaf",
+        "tr": "Kendini sına: Ramazan geceleri ve itikâf"
       },
       "summary": {
-        "ru": "Вопросы по главе «Ночи Рамадана и и‘тикаф» курса «Ураза»."
+        "ru": "Вопросы по главе «Ночи Рамадана и и‘тикаф» курса «Ураза».",
+        "ar": "أسئلة على فصل «ليالي رمضان والاعتكاف» من دورة «الصيام».",
+        "en": "Questions on the chapter “The nights of Ramadan and i‘tikaf” of the course “Fasting”.",
+        "tr": "“Oruç” kursunun “Ramazan geceleri ve itikâf” bölümüyle ilgili sorular."
       },
       "questions": [
         {
           "kind": "true_false",
           "lesson_slug": "itikaf",
           "prompt": {
-            "ru": "Для и‘тикафа обязательно держать уразу."
+            "ru": "Для и‘тикафа обязательно держать уразу.",
+            "ar": "يشترط الصيام للاعتكاف.",
+            "en": "Fasting is obligatory for i‘tikaf.",
+            "tr": "İtikâf için oruç tutmak şarttır."
           },
           "answer": false,
           "explanation": {
-            "ru": "Не обязательно. Довод: аль-Бухари (2032), Муслим (1656)."
+            "ru": "Не обязательно. Довод: аль-Бухари (2032), Муслим (1656).",
+            "ar": "لا يشترط. الدليل: البخاري (2032)، مسلم (1656).",
+            "en": "It is not obligatory. Evidence: al-Bukhari (2032), Muslim (1656).",
+            "tr": "Şart değildir. Delil: Buhârî (2032), Müslim (1656)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1987"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1987",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1987",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 1987",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1987"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "itikaf",
           "prompt": {
-            "ru": "В какой мечети совершают и‘тикаф?"
+            "ru": "В какой мечети совершают и‘тикаф?",
+            "ar": "في أي مسجد يكون الاعتكاف؟",
+            "en": "In which mosque is i‘tikaf performed?",
+            "tr": "İtikâf hangi camide yapılır?"
           },
           "options": [
             {
               "text": {
-                "ru": "Где коллективно совершают пять обязательных намазов"
+                "ru": "Где коллективно совершают пять обязательных намазов",
+                "ar": "الذي تُقام فيه الصلوات الخمس جماعة",
+                "en": "One where the five obligatory prayers are performed in congregation",
+                "tr": "Beş vakit farz namazın cemaatle kılındığı camide"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "В любой комнате для намаза"
+                "ru": "В любой комнате для намаза",
+                "ar": "في أي مصلى",
+                "en": "In any prayer room",
+                "tr": "Herhangi bir namaz odasında"
               }
             },
             {
               "text": {
-                "ru": "Только в трёх великих мечетях"
+                "ru": "Только в трёх великих мечетях",
+                "ar": "في المساجد الثلاثة العظيمة فقط",
+                "en": "Only in the three great mosques",
+                "tr": "Sadece üç büyük mescitte"
               }
             },
             {
               "text": {
-                "ru": "Только в пятничной"
+                "ru": "Только в пятничной",
+                "ar": "في الجامع فقط",
+                "en": "Only in a Friday mosque",
+                "tr": "Sadece cuma camisinde"
               }
             }
           ],
           "explanation": {
-            "ru": "И‘тикаф действителен только в мечети, и для мужчин, и для женщин. Довод: Коран, 2:187."
+            "ru": "И‘тикаф действителен только в мечети, и для мужчин, и для женщин. Довод: Коран, 2:187.",
+            "ar": "لا يصح الاعتكاف إلا في المسجد، للرجال والنساء. الدليل: القرآن، 2:187.",
+            "en": "I‘tikaf is valid only in a mosque, for both men and women. Evidence: Qur’an, 2:187.",
+            "tr": "İtikâf, erkekler için de kadınlar için de yalnızca camide geçerlidir. Delil: Kur’ân, 2:187."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1988–1989"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1988–1989",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1988–1989",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1988–1989",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1988–1989"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "itikaf",
           "prompt": {
-            "ru": "Когда входят на и‘тикаф последних десяти дней Рамадана?"
+            "ru": "Когда входят на и‘тикаф последних десяти дней Рамадана?",
+            "ar": "متى يدخل المعتكف في العشر الأواخر من رمضان؟",
+            "en": "When does one enter i‘tikaf for the last ten days of Ramadan?",
+            "tr": "Ramazanın son on gününün itikâfına ne zaman girilir?"
           },
           "options": [
             {
               "text": {
-                "ru": "С заходом солнца 20-го Рамадана"
+                "ru": "С заходом солнца 20-го Рамадана",
+                "ar": "عند غروب شمس اليوم العشرين من رمضان",
+                "en": "At sunset on the 20th of Ramadan",
+                "tr": "Ramazanın 20’sinde güneş batınca"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "С рассветом 21-го"
+                "ru": "С рассветом 21-го",
+                "ar": "عند فجر اليوم الحادي والعشرين",
+                "en": "At dawn on the 21st",
+                "tr": "21’inde tan yeri ağarınca"
               }
             },
             {
               "text": {
-                "ru": "С заходом солнца 25-го"
+                "ru": "С заходом солнца 25-го",
+                "ar": "عند غروب شمس اليوم الخامس والعشرين",
+                "en": "At sunset on the 25th",
+                "tr": "25’inde güneş batınca"
               }
             },
             {
               "text": {
-                "ru": "В 27-ю ночь"
+                "ru": "В 27-ю ночь",
+                "ar": "في الليلة السابعة والعشرين",
+                "en": "On the 27th night",
+                "tr": "27. gecede"
               }
             }
           ],
           "explanation": {
-            "ru": "Так в источнике. Довод: аль-Бухари (2018), Муслим (1167)."
+            "ru": "Так в источнике. Довод: аль-Бухари (2018), Муслим (1167).",
+            "ar": "هكذا في المصدر. الدليل: البخاري (2018)، مسلم (1167).",
+            "en": "So it is in the source. Evidence: al-Bukhari (2018), Muslim (1167).",
+            "tr": "Kaynakta böyle geçer. Delil: Buhârî (2018), Müslim (1167)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 2001"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 2001",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 2001",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 2001",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 2001"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "itikaf-narusheniya",
           "prompt": {
-            "ru": "Если человек вышел из мечети без нужды, и‘тикаф становится недействительным."
+            "ru": "Если человек вышел из мечети без нужды, и‘тикаф становится недействительным.",
+            "ar": "إذا خرج المعتكف من المسجد لغير حاجة بطل اعتكافه.",
+            "en": "If a person leaves the mosque without need, the i‘tikaf becomes invalid.",
+            "tr": "Kişi ihtiyaç olmadan camiden çıkarsa itikâfı geçersiz olur."
           },
           "answer": true,
           "explanation": {
-            "ru": "Выходить можно только для нужды и по необходимости. Довод: аль-Бухари (2029), Муслим (297)."
+            "ru": "Выходить можно только для нужды и по необходимости. Довод: аль-Бухари (2029), Муслим (297).",
+            "ar": "لا يجوز الخروج إلا لحاجة وضرورة. الدليل: البخاري (2029)، مسلم (297).",
+            "en": "One may leave only for a need and out of necessity. Evidence: al-Bukhari (2029), Muslim (297).",
+            "tr": "Yalnızca ihtiyaç ve zaruret için çıkılabilir. Delil: Buhârî (2029), Müslim (297)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1992–1993, 2000"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 1992–1993, 2000",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 1992–1993، 2000",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, Nos. 1992–1993, 2000",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 1992–1993, 2000"
           }
         },
         {
           "kind": "single",
           "lesson_slug": "laylat-al-qadr",
           "prompt": {
-            "ru": "Какая ночь, по источнику, ближе всего к Ночи предопределения?"
+            "ru": "Какая ночь, по источнику, ближе всего к Ночи предопределения?",
+            "ar": "أي ليلة هي الأقرب إلى ليلة القدر بحسب المصدر؟",
+            "en": "Which night, according to the source, is the most likely to be Laylat al-Qadr (Night of Decree)?",
+            "tr": "Kaynağa göre Kadir Gecesine en yakın gece hangisidir?"
           },
           "options": [
             {
               "text": {
-                "ru": "27-я"
+                "ru": "27-я",
+                "ar": "السابعة والعشرون",
+                "en": "The 27th",
+                "tr": "27. gece"
               },
               "correct": true
             },
             {
               "text": {
-                "ru": "21-я"
+                "ru": "21-я",
+                "ar": "الحادية والعشرون",
+                "en": "The 21st",
+                "tr": "21. gece"
               }
             },
             {
               "text": {
-                "ru": "15-я ша‘бана"
+                "ru": "15-я ша‘бана",
+                "ar": "ليلة النصف من شعبان",
+                "en": "The 15th of Sha‘ban",
+                "tr": "Şabanın 15. gecesi"
               }
             },
             {
               "text": {
-                "ru": "Первая ночь Рамадана"
+                "ru": "Первая ночь Рамадана",
+                "ar": "أول ليلة من رمضان",
+                "en": "The first night of Ramadan",
+                "tr": "Ramazanın ilk gecesi"
               }
             }
           ],
           "explanation": {
-            "ru": "Она в последних десяти ночах, вероятнее — в нечётной, и ближе всего — 27-я. Довод: Муслим (762)."
+            "ru": "Она в последних десяти ночах, вероятнее — в нечётной, и ближе всего — 27-я. Довод: Муслим (762).",
+            "ar": "هي في العشر الأواخر، وأرجاها في الأوتار، وأقربها السابعة والعشرون. الدليل: مسلم (762).",
+            "en": "It is in the last ten nights, more likely an odd one, and the most likely is the 27th. Evidence: Muslim (762).",
+            "tr": "Son on gecededir, daha muhtemel olarak tek gecelerdedir ve en yakını 27. gecedir. Delil: Müslim (762)."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 2006"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 2006",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 2006",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 2006",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 2006"
           }
         },
         {
           "kind": "true_false",
           "lesson_slug": "laylat-al-qadr",
           "prompt": {
-            "ru": "Кто выстоял Ночь предопределения, не зная о ней, не получит её награды."
+            "ru": "Кто выстоял Ночь предопределения, не зная о ней, не получит её награды.",
+            "ar": "من قام ليلة القدر وهو لا يعلم بها لا ينال أجرها.",
+            "en": "Whoever stood in prayer on Laylat al-Qadr without knowing it will not receive its reward.",
+            "tr": "Kadir Gecesini bilmeden ihya eden kişi onun sevabını alamaz."
           },
           "answer": false,
           "explanation": {
-            "ru": "Получит награду."
+            "ru": "Получит награду.",
+            "ar": "ينال أجرها.",
+            "en": "He will receive the reward.",
+            "tr": "Sevabını alır."
           },
           "source": {
-            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 2007"
+            "ru": "«Правильные мнения» по «Булуг аль-марам», Книга уразы, № 2007",
+            "ar": "«الأقوال الصحيحة» على «بلوغ المرام»، كتاب الصيام، رقم 2007",
+            "en": "“Correct Opinions” on “Bulugh al-Maram”, Book of Fasting, No. 2007",
+            "tr": "“Doğru Görüşler” – “Bulûğu’l-Merâm”, Oruç Kitabı, No. 2007"
           }
         }
       ]

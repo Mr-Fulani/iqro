@@ -125,12 +125,12 @@ def test_the_command_checks_or_creates_and_reports_what_each_language_lacks() ->
 
 
 @pytest.mark.django_db
-def test_the_uraza_course_and_its_quizzes_import_cleanly_in_russian() -> None:
+def test_the_uraza_course_and_its_quizzes_import_cleanly_in_every_language() -> None:
     course = _example(DOCS / "uraza" / "course.json")
     result = import_course_draft(course, dry_run=True)
     assert (result.chapters, result.lessons) == (11, 34)
-    # Russian is complete and its notes markup and links pass the release check.
-    assert result.readiness["ru"] == []
+    # Every language is complete and its notes markup and links pass the release check.
+    assert result.readiness == {language: [] for language in ("ar", "en", "ru", "tr")}
     questions = check_quiz_draft(
         _example(DOCS / "uraza" / "quizzes.json"), course_lessons=result.lesson_slugs
     )
