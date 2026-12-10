@@ -204,7 +204,12 @@ void main() {
     // The catalog shows the place too.
     harness.router.go('/courses');
     await _settle(tester);
-    expect(find.text('Рамадан · Намерение (ният)'), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('courses-resume-lesson')))
+          .data,
+      'Намерение (ният)',
+    );
     expect(find.text('Видео с 4:12'), findsOneWidget);
     harness.dispose();
   });
