@@ -18,6 +18,7 @@ import {
   summarizeThematicProgress,
   videoPositionStorageKey,
   writeThematicProgress,
+  type CourseCover,
   type CourseOutline,
 } from "../../lib/thematic-courses";
 import { useAccountProgressSync } from "../../lib/use-account-progress-sync";
@@ -89,29 +90,43 @@ function useThematicProgressOf(courseSlugs: string[]): Map<string, CourseProgres
 
 const NO_PROGRESS: CourseProgress = { lessons: {} };
 
-/** «Continue: course · lesson» above the catalog, once a course has been opened here. */
-export function CourseContinueStrip({ courses }: { courses: CourseOutline[] }) {
+/**
+ * «Continue» above the catalog, once a course has been opened here, as the app draws it
+ * (course_catalog_screen.dart, _ResumeCard): the cover, the course and its next topic, how far
+ * the course is studied and a button into the topic.
+ */
+export function CourseContinueStrip({ courses, covers }: { courses: CourseOutline[]; covers: Record<string, CourseCover | null> }) {
   const { formatNumber, locale, t } = useI18n();
   const slugs = useMemo(() => courses.map((course) => course.slug), [courses]);
   const progress = useThematicProgressOf(slugs);
   const target = progress ? continueTarget(courses, (slug) => progress.get(slug) ?? NO_PROGRESS) : null;
   const position = useVideoPosition(target?.course.slug ?? "", target?.lesson.slug ?? "");
-  if (!target) return null;
+  if (!target || !progress) return null;
+  const { completed, total } = summarizeThematicProgress(target.course, progress.get(target.course.slug) ?? NO_PROGRESS);
+  const cover = covers[target.course.slug] ?? null;
   const href = localizedPath(locale, `/courses/${target.course.slug}/${target.lesson.slug}`);
   return (
-    <section className="surface courses-continue" aria-labelledby="courses-continue-title" data-testid="courses-continue">
-      <div>
-        <h2 id="courses-continue-title" className="eyebrow">{t("courses.continueTitle")}</h2>
-        <p>
-          {t("courses.continueLesson", {
-            course: target.course.title,
-            number: formatNumber(target.lesson.number),
-            lesson: target.lesson.title,
-          })}
-          {position ? ` · ${t("courses.continueFrom", { position: formatClock(position, (value) => formatNumber(value)) })}` : null}
-        </p>
+    <section className="courses-continue" aria-labelledby="courses-continue-title" data-testid="courses-continue">
+      <div className="courses-continue-main">
+        {cover
+          // eslint-disable-next-line @next/next/no-img-element -- a ready WebP from the media host, as the catalog cards
+          ? <img className="courses-continue-cover" src={cover.thumb_url} alt="" width={88} height={88} loading="lazy" decoding="async" />
+          : <span className="courses-continue-cover is-empty" aria-hidden="true" />}
+        <div>
+          <h2 id="courses-continue-title" className="courses-continue-chip">{t("courses.continueTitle")}</h2>
+          <p className="courses-continue-course">{target.course.title}</p>
+          <p className="courses-continue-lesson">{target.lesson.title}</p>
+        </div>
       </div>
-      <Link href={href} className="btn btn-primary">{t("courses.continue")}</Link>
+      <p className="courses-continue-meta">
+        <span>
+          {t("courses.lessonOf", { number: formatNumber(target.lesson.number), total: formatNumber(total) })}
+          {position ? ` · ${t("courses.continueFrom", { position: formatClock(position, (value) => formatNumber(value)) })}` : null}
+        </span>
+        <span>{t("courses.continueProgress", { completed: formatNumber(completed), total: formatNumber(total) })}</span>
+      </p>
+      <progress className="courses-continue-bar" max={total} value={completed} aria-label={t("courses.progressAria")} />
+      <Link href={href} className="btn btn-primary courses-continue-button">{t("courses.continueTopic")}</Link>
     </section>
   );
 }

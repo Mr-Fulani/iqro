@@ -339,7 +339,15 @@ void main() {
     harness.router.go('/courses');
     await _settle(tester);
     expect(find.byKey(const ValueKey('courses-resume')), findsOneWidget);
-    expect(find.text('Рамадан · Намерение (ният)'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('courses-resume')),
+        matching: find.text('Намерение (ният)'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Тема 2 из 3'), findsOneWidget);
+    expect(find.text('Пройдено тем: 1 из 3'), findsOneWidget);
     expect(find.text('Начат · 1/3'), findsOneWidget);
     await tester.tap(
       find.descendant(

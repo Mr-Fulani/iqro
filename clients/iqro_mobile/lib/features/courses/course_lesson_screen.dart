@@ -188,9 +188,10 @@ class _LessonContentsState extends ConsumerState<_LessonContents> {
               ),
             ),
             const SizedBox(height: 12),
-            IqroCard(
+            CourseNotesView(
               key: const ValueKey('course-lesson-notes'),
-              child: CourseNotesView(blocks: lesson.notes),
+              blocks: lesson.notes,
+              sections: true,
             ),
           ],
           const SizedBox(height: 12),

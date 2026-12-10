@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/design_system/iqro_widgets.dart';
 import '../../core/theme/iqro_theme.dart';
 import 'course_models.dart';
+import 'course_note_sections.dart';
 
 /// First strong isolate and pop directional isolate around Arabic runs: a
 /// run inside Russian text keeps its own order and does not reorder the
@@ -38,6 +39,7 @@ class CourseNotesView extends StatelessWidget {
   const CourseNotesView({
     required this.blocks,
     this.plainArabic = false,
+    this.sections = false,
     super.key,
   });
 
@@ -46,22 +48,29 @@ class CourseNotesView extends StatelessWidget {
   /// Arabic runs in the text font: a tajweed lesson in Arabic keeps its look.
   final bool plainArabic;
 
+  /// The notes of a course topic as a summary: each `##` section in a card
+  /// of its own colour, evidences as plates, question numbers as chips
+  /// (docs/courses/README.md, «Конспект»). The site draws the same.
+  final bool sections;
+
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      for (final (index, block) in blocks.indexed)
-        Padding(
-          padding: EdgeInsets.only(
-            top: index == 0 ? 0 : (block is NoteHeading ? 20 : 12),
-          ),
-          child: Directionality(
-            textDirection: block.direction,
-            child: _Block(block, plainArabic: plainArabic),
-          ),
-        ),
-    ],
-  );
+  Widget build(BuildContext context) => sections
+      ? NoteSections(blocks: blocks)
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (final (index, block) in blocks.indexed)
+              Padding(
+                padding: EdgeInsets.only(
+                  top: index == 0 ? 0 : (block is NoteHeading ? 20 : 12),
+                ),
+                child: Directionality(
+                  textDirection: block.direction,
+                  child: _Block(block, plainArabic: plainArabic),
+                ),
+              ),
+          ],
+        );
 }
 
 class _Block extends StatelessWidget {
@@ -235,11 +244,19 @@ class NoteText extends StatefulWidget {
     required this.style,
     this.color,
     this.plainArabic = false,
+    this.chips = false,
+    this.textAlign = TextAlign.start,
     super.key,
   });
 
   final List<NoteLine> lines;
   final TextStyle style;
+
+  /// Question numbers («№ 1862») as chips and notes as a labelled pill, as in
+  /// the sections of a course topic.
+  final bool chips;
+
+  final TextAlign textAlign;
 
   /// Of all the text; by default Arabic takes the theme's Arabic ink.
   final Color? color;
@@ -294,13 +311,21 @@ class _NoteTextState extends State<NoteText> {
       TextSpan(
         style: style.copyWith(color: widget.color),
         children: <InlineSpan>[
-          for (final (index, line) in widget.lines.indexed) ...<InlineSpan>[
+          for (final (index, line) in [
+            for (final line in widget.lines)
+              widget.chips ? chipQuestionNumbers(line) : line,
+          ].indexed) ...<InlineSpan>[
             if (index > 0) const TextSpan(text: '\n'),
             for (final (position, segment) in line.indexed)
               if (segment.note case final note?)
                 WidgetSpan(
                   alignment: PlaceholderAlignment.middle,
-                  child: NoteMarkButton(mark: note),
+                  child: NoteMarkButton(mark: note, labelled: widget.chips),
+                )
+              else if (segment is QuestionNumberSegment)
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: QuestionNumberChip(segment.text),
                 )
               else ...<InlineSpan>[
                 TextSpan(
@@ -331,7 +356,7 @@ class _NoteTextState extends State<NoteText> {
           ],
         ],
       ),
-      textAlign: TextAlign.start,
+      textAlign: widget.textAlign,
     );
   }
 }
@@ -386,14 +411,18 @@ String noteMarkLabel(BuildContext context, NoteMarkKind kind) =>
 
 /// «!» or «?» after a word: a 22 dp circle in a 44 dp tap target.
 class NoteMarkButton extends StatelessWidget {
-  const NoteMarkButton({required this.mark, super.key});
+  const NoteMarkButton({required this.mark, this.labelled = false, super.key});
 
   final NoteMark mark;
+
+  /// A pill with the circle and its name («? Пояснение»), easier to notice.
+  final bool labelled;
 
   @override
   Widget build(BuildContext context) {
     final colors = noteMarkColors(context, mark.kind);
     final label = noteMarkLabel(context, mark.kind);
+    final glyph = mark.kind == NoteMarkKind.warning ? '!' : '?';
     return Tooltip(
       message: label,
       excludeFromSemantics: true,
@@ -407,34 +436,101 @@ class NoteMarkButton extends StatelessWidget {
           key: ValueKey('course-note-mark-${mark.kind.name}'),
           onTap: () => showNoteMark(context, mark),
           radius: 22,
-          child: SizedBox.square(
-            dimension: 44,
-            child: Center(
-              child: Container(
-                width: 22,
-                height: 22,
+          child: labelled
+              ? _LabelledMark(glyph: glyph, label: label, colors: colors)
+              : SizedBox.square(
+                  dimension: 44,
+                  child: Center(
+                    child: Container(
+                      width: 22,
+                      height: 22,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: colors.fill,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: colors.border, width: 1.5),
+                      ),
+                      child: Text(
+                        glyph,
+                        style: TextStyle(
+                          color: colors.ink,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          height: 1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «? Пояснение»: the circle and the note's name in a pill, 44 dp tall to tap.
+class _LabelledMark extends StatelessWidget {
+  const _LabelledMark({
+    required this.glyph,
+    required this.label,
+    required this.colors,
+  });
+
+  final String glyph;
+  final String label;
+  final ({Color fill, Color ink, Color border}) colors;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 44),
+    child: Padding(
+      padding: const EdgeInsetsDirectional.only(start: 4),
+      child: Center(
+        widthFactor: 1,
+        child: Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(3, 2, 10, 2),
+          decoration: BoxDecoration(
+            color: colors.fill,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: colors.border, width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 18,
+                height: 18,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: colors.fill,
+                  color: colors.ink,
                   shape: BoxShape.circle,
-                  border: Border.all(color: colors.border, width: 1.5),
                 ),
                 child: Text(
-                  mark.kind == NoteMarkKind.warning ? '!' : '?',
+                  glyph,
                   style: TextStyle(
-                    color: colors.ink,
-                    fontSize: 13,
+                    color: colors.fill,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                     height: 1,
                   ),
                 ),
               ),
-            ),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  color: colors.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  height: 1.2,
+                ),
+              ),
+            ],
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// The note in a bottom sheet: a tap outside, a swipe down, «Close» or Esc

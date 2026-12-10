@@ -10,6 +10,8 @@ export function courseNotesLabels(locale: Locale): CourseNotesLabels {
     help: translate(locale, "courses.markHelp"),
     close: translate(locale, "courses.markClose"),
     newTab: translate(locale, "courses.linkNewTab"),
+    ayah: translate(locale, "courses.evidenceAyah"),
+    hadith: translate(locale, "courses.evidenceHadith"),
   };
 }
 

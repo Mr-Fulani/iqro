@@ -100,6 +100,7 @@ export default async function CoursesPage({ params }: { params: Promise<RoutePar
   const { courses, builtIn: builtInCovers } = await publishedCourses(locale);
   const format = new Intl.NumberFormat(localeTag(locale));
   const outlines = courses.flatMap(({ outline }) => (outline ? [outline] : []));
+  const continueCovers = Object.fromEntries(courses.map(({ course }) => [course.slug, course.cover]));
   // The prayer and tajweed courses and the Names of Allah keep their own pages and come first.
   const names = builtInCovers.names;
   const builtIn: { href: string; title: string; summary: string; meta: string; icon: ReactNode; cover: CourseCover | null; progress?: ReactNode }[] = [
@@ -141,7 +142,7 @@ export default async function CoursesPage({ params }: { params: Promise<RoutePar
         <p>{translate(locale, "courses.description")}</p>
       </header>
 
-      <CourseContinueStrip courses={outlines} />
+      <CourseContinueStrip courses={outlines} covers={continueCovers} />
 
       <section aria-labelledby="courses-all-title">
         <h2 id="courses-all-title" className="courses-section-title">{translate(locale, "courses.all")}</h2>

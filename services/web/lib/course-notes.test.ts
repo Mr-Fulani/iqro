@@ -4,7 +4,7 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { renderCourseNotes } from "./course-notes.ts";
+import { evidenceTitle, layoutNoteSections, renderCourseNotes, splitEvidence, splitQuestionNumbers } from "./course-notes.ts";
 import { noteLinkPath, parseNoteBlocks, type NoteBlock, type Segment } from "./thematic-courses.ts";
 
 // The shared «markup → blocks» examples: the backend checks its parser on them,
@@ -13,7 +13,7 @@ const { cases } = JSON.parse(
   readFileSync(new URL("../../../docs/courses/notes-markup.cases.json", import.meta.url), "utf8"),
 ) as { cases: { name: string; blocks: unknown }[] };
 
-const LABELS = { note: "Важно", warning: "Внимание", help: "Пояснение", close: "Закрыть", newTab: "новая вкладка" };
+const LABELS = { note: "Важно", warning: "Внимание", help: "Пояснение", close: "Закрыть", newTab: "новая вкладка", ayah: "Аят", hadith: "Хадис" };
 
 function html(blocks: NoteBlock[]): string {
   return renderToStaticMarkup(renderCourseNotes(blocks, LABELS, { locale: "ru" }));
@@ -183,4 +183,58 @@ test("an Arabic tajweed lesson keeps the interface font and its own popover ids"
   );
   assert.doesNotMatch(markup, /<bdi/);
   assert.match(markup, /id="tajweed-how-0-0-1"/);
+});
+
+// The shared «blocks → sections» examples: the app (course_note_sections_test.dart) checks the same.
+const sectionsDoc = JSON.parse(
+  readFileSync(new URL("../../../docs/courses/notes-sections.cases.json", import.meta.url), "utf8"),
+) as {
+  cases: { name: string; blocks: unknown; sections: unknown; chips: number }[];
+  numbers: { text: string; parts: unknown }[];
+};
+
+const plainText = (items: Segment[]) => items.map((item) => item.text).join("");
+
+for (const item of sectionsDoc.cases) {
+  test(`lays out the case «${item.name}» as the app does`, () => {
+    const actual = layoutNoteSections(parseNoteBlocks(item.blocks)).map((section) => ({
+      heading: section.heading ? plainText(section.heading.text) : null,
+      number: section.number,
+      accent: section.accent,
+      quotes: section.blocks.flatMap((entry, index) => {
+        if (entry.type !== "quote") return [];
+        const { arabic, translation, kind } = splitEvidence(entry);
+        const title = evidenceTitle(section.blocks, index);
+        return [{ kind, title: title ? plainText(title) : null, arabic_lines: arabic.length, translation_lines: translation.length }];
+      }),
+    }));
+    assert.deepEqual(actual, item.sections);
+  });
+}
+
+for (const item of sectionsDoc.cases) {
+  test(`draws every question number of «${item.name}» as a chip`, () => {
+    const markup = renderToStaticMarkup(
+      renderCourseNotes(parseNoteBlocks(item.blocks), LABELS, { locale: "ru", sections: true }),
+    );
+    assert.equal(markup.match(/class="course-notes-num"/g)?.length ?? 0, item.chips);
+  });
+}
+
+test("question numbers become chips as in the app", () => {
+  for (const item of sectionsDoc.numbers) assert.deepEqual(splitQuestionNumbers(item.text), item.parts, item.text);
+});
+
+test("a topic is drawn as cards with evidence plates, chips and a labelled note", () => {
+  const putnik = sectionsDoc.cases.find((item) => item.name === "uraza_putnik_ru")!;
+  const markup = renderToStaticMarkup(
+    renderCourseNotes(parseNoteBlocks(putnik.blocks), LABELS, { locale: "ru", sections: true }),
+  );
+  assert.equal(markup.match(/class="course-notes-section /g)?.length, 5);
+  assert.equal(markup.match(/course-notes-evidence is-ayah/g)?.length, 1);
+  assert.equal(markup.match(/course-notes-evidence is-hadith/g)?.length, 3);
+  assert.ok(markup.includes('<span class="course-notes-num" dir="auto">№\u00a01862</span>'));
+  assert.ok(markup.includes('<span class="course-mark-label" aria-hidden="true">Пояснение</span>'));
+  // The bold line before a quote is the quote's title, not a paragraph of its own.
+  assert.ok(!markup.includes("<p dir=\"ltr\"><strong>Разрешение"));
 });

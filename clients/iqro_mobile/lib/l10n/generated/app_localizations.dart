@@ -5484,6 +5484,18 @@ abstract class AppLocalizations {
   /// **'Topics studied: {done} of {total}'**
   String coursesProgress(int done, int total);
 
+  /// No description provided for @coursesTopicOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic {number} of {total}'**
+  String coursesTopicOf(int number, int total);
+
+  /// No description provided for @coursesContinueTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue the topic'**
+  String get coursesContinueTopic;
+
   /// No description provided for @coursesLessonOf.
   ///
   /// In en, this message translates to:
@@ -5537,6 +5549,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get coursesMarkClose;
+
+  /// Label of a lesson quote that is a verse of the Quran.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah'**
+  String get coursesEvidenceAyah;
+
+  /// Label of a lesson quote that is a hadith.
+  ///
+  /// In en, this message translates to:
+  /// **'Hadith'**
+  String get coursesEvidenceHadith;
 
   /// No description provided for @coursesLinkOpensBrowser.
   ///

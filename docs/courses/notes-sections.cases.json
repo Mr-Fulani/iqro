@@ -1,0 +1,1384 @@
+{
+  "about": "How the notes of a course topic are laid out as sections (docs/courses/README.md, «Конспект»): the site (lib/course-notes.ts) and the app (course_note_sections.dart) test the same cases. Blocks are the backend's parse of the markup.",
+  "cases": [
+    {
+      "name": "uraza_putnik_ru",
+      "blocks": [
+        {
+          "type": "heading",
+          "dir": "ltr",
+          "text": [
+            {
+              "text": "Главное"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "ltr",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "Путнику в Рамадан можно разговляться (№ 1862) — даже если он вышел в путь ради греха (№ 1863)."
+              }
+            ],
+            [
+              {
+                "text": "Держать уразу в пути тоже можно (№ 1864)."
+              }
+            ],
+            [
+              {
+                "text": "Что лучше: если путнику не тяжело и это не вредит здоровью, лучше держать уразу; иначе лучше разговеться (№ 1865)."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "ltr",
+          "text": [
+            {
+              "text": "Когда можно разговеться"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "ltr",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "Можно разговеться, если вышел в путь посреди дня (№ 1866) или выехал, держа уразу (№ 1867)."
+              }
+            ],
+            [
+              {
+                "text": "Разговляться можно после того, как покинул последние дома своего населённого пункта (№ 1868)."
+              }
+            ],
+            [
+              {
+                "text": "Путь — это то, что люди по обычаю называют путём; определённого километража нет (№ 1869)."
+              }
+            ],
+            [
+              {
+                "text": "Кто собирается в путь завтра, всё равно берёт намерение на уразу с ночи (№ 1872)."
+              }
+            ],
+            [
+              {
+                "text": "Остановился в городе "
+              },
+              {
+                "text": "больше чем на четыре дня",
+                "bold": true
+              },
+              {
+                "text": " — разговляться уже нельзя (№ 1873)"
+              },
+              {
+                "text": "",
+                "note": {
+                  "kind": "help",
+                  "text": [
+                    {
+                      "text": "Мнение по книге «Фатх уль-‘Аллям»; в ханафитском мазхабе иначе."
+                    }
+                  ]
+                }
+              },
+              {
+                "text": "."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "ltr",
+          "text": [
+            {
+              "text": "Возвращение"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "ltr",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "Вернулся домой разговевшимся — не обязан воздерживаться от еды до вечера (№ 1870)."
+              }
+            ],
+            [
+              {
+                "text": "Не разговлялся в пути — дома разговеться уже нельзя (№ 1871)."
+              }
+            ],
+            [
+              {
+                "text": "Вышел в путь, разговелся, но был вынужден вернуться — в этот день уразу не держит, а возмещает его после Рамадана (№ 1875)."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "ltr",
+          "text": [
+            {
+              "text": "Ещё"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "ltr",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "В Рамадан путник не может держать уразу за обет, возмещение и т. п.; если продержит, такая ураза недействительна — ни за Рамадан, ни за обет (№ 1874)."
+              }
+            ],
+            [
+              {
+                "text": "Кочевники держат уразу, когда находятся в местах зимовки или летовки, даже если ходят в поисках пастбищ, и могут не держать её на пути между ними (№ 1876)."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "ltr",
+          "text": [
+            {
+              "text": "Доводы"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "По книге «Фатх уль-‘Аллям» (Мухаммад ибн Хизам, «"
+              },
+              {
+                "text": "كتاب الصيام",
+                "lang": "ar"
+              },
+              {
+                "text": "»). Перевод доводов — на проверке."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "Разрешение (№ 1862)",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "«…а кто из вас болен или в пути, то (пусть постится) столько же дней в другое время»."
+              }
+            ],
+            [
+              {
+                "text": "﴿وَمَنْ كَانَ مَرِيضًا أَوْ عَلَى سَفَرٍ فَعِدَّةٌ مِنْ أَيَّامٍ أُخَرَ﴾",
+                "lang": "ar"
+              }
+            ]
+          ],
+          "source": "Коран, 2:185."
+        },
+        {
+          "type": "paragraph",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "Можно и поститься (№ 1864)",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "«Это облегчение от Аллаха: кто воспользуется им — хорошо, а кто захочет поститься — на нём нет греха»."
+              }
+            ],
+            [
+              {
+                "text": "«"
+              },
+              {
+                "text": "هِيَ رُخْصَةٌ مِنَ اللهِ، فَمَنْ أَخَذَ بِهَا فَحَسَنٌ وَمَنْ أَحَبَّ أَنْ يَصُومَ فَلَا جُنَاحَ عَلَيْهِ",
+                "lang": "ar"
+              },
+              {
+                "text": "»"
+              }
+            ]
+          ],
+          "source": "Муслим (1121), от Хамзы ибн ‘Амра аль-Аслями; «Булуг аль-марам» № 654."
+        },
+        {
+          "type": "paragraph",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "№ 1864–1865",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "«Мы путешествовали с Посланником Аллаха "
+              },
+              {
+                "text": "ﷺ",
+                "lang": "ar"
+              },
+              {
+                "text": ": одни постились, другие нет, и постящийся не упрекал разговевшегося, а разговевшийся — постящегося»."
+              }
+            ],
+            [
+              {
+                "text": "«"
+              },
+              {
+                "text": "كُنَّا نسافر مع رسول الله ﷺ فمنا الصائم، ومنا المفطر، فلا يعيب الصائم على المفطر، ولا المفطر على الصائم",
+                "lang": "ar"
+              },
+              {
+                "text": "»"
+              }
+            ]
+          ],
+          "source": "Муслим (1116–1118), аль-Бухари (1947), от Анаса, Джабира и Абу Са‘ида."
+        },
+        {
+          "type": "paragraph",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "Разговеться в пути (№ 1867)",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "Посланник Аллаха "
+              },
+              {
+                "text": "ﷺ",
+                "lang": "ar"
+              },
+              {
+                "text": " в год взятия Мекки вышел в Рамадан и постился до Кура‘ аль-Гамим… затем попросил чашу с водой, поднял её, чтобы люди видели, и выпил."
+              }
+            ],
+            [
+              {
+                "text": "«"
+              },
+              {
+                "text": "خَرَجَ عَامَ الفَتْحِ إلَى مَكَّةَ، فِي رَمَضَانَ، فَصَامَ حَتَّى بَلَغَ كُرَاعَ الغَمِيمِ ... ثُمَّ دَعَا بِقَدَحٍ مِنْ مَاءٍ فَرَفَعَهُ ... ثُمَّ شَرِبَ",
+                "lang": "ar"
+              },
+              {
+                "text": "»"
+              }
+            ]
+          ],
+          "source": "Муслим (1114), от Джабира; «Булуг аль-марам» № 653."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Главное",
+          "number": "1",
+          "accent": 0,
+          "quotes": []
+        },
+        {
+          "heading": "Когда можно разговеться",
+          "number": "2",
+          "accent": 1,
+          "quotes": []
+        },
+        {
+          "heading": "Возвращение",
+          "number": "3",
+          "accent": 2,
+          "quotes": []
+        },
+        {
+          "heading": "Ещё",
+          "number": "4",
+          "accent": 3,
+          "quotes": []
+        },
+        {
+          "heading": "Доводы",
+          "number": null,
+          "accent": null,
+          "quotes": [
+            {
+              "kind": "ayah",
+              "title": "Разрешение (№ 1862)",
+              "arabic_lines": 1,
+              "translation_lines": 1
+            },
+            {
+              "kind": "hadith",
+              "title": "Можно и поститься (№ 1864)",
+              "arabic_lines": 1,
+              "translation_lines": 1
+            },
+            {
+              "kind": "hadith",
+              "title": "№ 1864–1865",
+              "arabic_lines": 1,
+              "translation_lines": 1
+            },
+            {
+              "kind": "hadith",
+              "title": "Разговеться в пути (№ 1867)",
+              "arabic_lines": 1,
+              "translation_lines": 1
+            }
+          ]
+        }
+      ],
+      "chips": 19
+    },
+    {
+      "name": "uraza_putnik_ar",
+      "blocks": [
+        {
+          "type": "heading",
+          "dir": "rtl",
+          "text": [
+            {
+              "text": "الأهم",
+              "lang": "ar"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "rtl",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "يجوز للمسافر الفطر في رمضان (رقم 1862)، ولو خرج في سفر معصية (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1863)."
+              }
+            ],
+            [
+              {
+                "text": "ويجوز له الصيام في السفر أيضًا (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1864)."
+              }
+            ],
+            [
+              {
+                "text": "أيهما أفضل: إن لم يشق الصيام على المسافر ولم يضر بصحته فالصيام أفضل، وإلا فالفطر أفضل (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1865)."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "rtl",
+          "text": [
+            {
+              "text": "متى يجوز الفطر",
+              "lang": "ar"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "rtl",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "يجوز الفطر لمن خرج للسفر في أثناء النهار (رقم 1866)، أو سافر وهو صائم (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1867)."
+              }
+            ],
+            [
+              {
+                "text": "ويجوز الفطر بعد مفارقة آخر بيوت بلده (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1868)."
+              }
+            ],
+            [
+              {
+                "text": "السفر هو ما يسميه الناس في العرف سفرًا، وليست له مسافة محددة بالكيلومترات (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1869)."
+              }
+            ],
+            [
+              {
+                "text": "من عزم على السفر غدًا ينوي الصيام من الليل مع ذلك (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1872)."
+              }
+            ],
+            [
+              {
+                "text": "من أقام في بلد",
+                "lang": "ar"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "أكثر من أربعة أيام",
+                "bold": true,
+                "lang": "ar"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "فلا يجوز له الفطر (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1873)"
+              },
+              {
+                "text": "",
+                "note": {
+                  "kind": "help",
+                  "text": [
+                    {
+                      "text": "رأي حسب كتاب «فتح العلام»، وفي المذهب الحنفي خلاف ذلك",
+                      "lang": "ar"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              },
+              {
+                "text": "."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "rtl",
+          "text": [
+            {
+              "text": "الرجوع",
+              "lang": "ar"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "rtl",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "من رجع إلى بلده مفطرًا لا يلزمه الإمساك عن الطعام إلى المساء (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1870)."
+              }
+            ],
+            [
+              {
+                "text": "من لم يفطر في السفر فلا يجوز له أن يفطر بعد وصوله إلى بلده (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1871)."
+              }
+            ],
+            [
+              {
+                "text": "من خرج للسفر وأفطر ثم اضطر إلى الرجوع فلا يصوم ذلك اليوم، ويقضيه بعد رمضان (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1875)."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "rtl",
+          "text": [
+            {
+              "text": "مسائل أخرى",
+              "lang": "ar"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "rtl",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "لا يصح للمسافر في رمضان أن يصوم عن نذر أو قضاء ونحو ذلك؛ فإن صام فصومه باطل، لا يجزئ عن رمضان ولا عن النذر (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1874)."
+              }
+            ],
+            [
+              {
+                "text": "البدو الرحّل يصومون إذا كانوا في مواضع إقامتهم في الشتاء أو الصيف ولو تنقلوا طلبًا للمرعى، ولهم الفطر في الطريق بينها (رقم",
+                "lang": "ar"
+              },
+              {
+                "text": " 1876)."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "rtl",
+          "text": [
+            {
+              "text": "الأدلة",
+              "lang": "ar"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "dir": "rtl",
+          "lines": [
+            [
+              {
+                "text": "من كتاب «فتح العلام» (محمد بن حزام، «كتاب الصيام",
+                "lang": "ar"
+              },
+              {
+                "text": "»)."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "dir": "rtl",
+          "lines": [
+            [
+              {
+                "text": "الرخصة (رقم",
+                "bold": true,
+                "lang": "ar"
+              },
+              {
+                "text": " 1862)",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "rtl",
+          "lines": [
+            [
+              {
+                "text": "﴿وَمَنْ كَانَ مَرِيضًا أَوْ عَلَى سَفَرٍ فَعِدَّةٌ مِنْ أَيَّامٍ أُخَرَ﴾",
+                "lang": "ar"
+              }
+            ]
+          ],
+          "source": "القرآن الكريم، 2:185."
+        },
+        {
+          "type": "paragraph",
+          "dir": "rtl",
+          "lines": [
+            [
+              {
+                "text": "ويجوز الصيام أيضًا (رقم",
+                "bold": true,
+                "lang": "ar"
+              },
+              {
+                "text": " 1864)",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "rtl",
+          "lines": [
+            [
+              {
+                "text": "«"
+              },
+              {
+                "text": "هِيَ رُخْصَةٌ مِنَ اللهِ، فَمَنْ أَخَذَ بِهَا فَحَسَنٌ وَمَنْ أَحَبَّ أَنْ يَصُومَ فَلَا جُنَاحَ عَلَيْهِ",
+                "lang": "ar"
+              },
+              {
+                "text": "»"
+              }
+            ]
+          ],
+          "source": "مسلم (1121)، عن حمزة بن عمرو الأسلمي؛ «بلوغ المرام» رقم 654."
+        },
+        {
+          "type": "paragraph",
+          "dir": "rtl",
+          "lines": [
+            [
+              {
+                "text": "رقم",
+                "bold": true,
+                "lang": "ar"
+              },
+              {
+                "text": " 1864–1865",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "rtl",
+          "lines": [
+            [
+              {
+                "text": "«"
+              },
+              {
+                "text": "كُنَّا نسافر مع رسول الله ﷺ فمنا الصائم، ومنا المفطر، فلا يعيب الصائم على المفطر، ولا المفطر على الصائم",
+                "lang": "ar"
+              },
+              {
+                "text": "»"
+              }
+            ]
+          ],
+          "source": "مسلم (1116–1118)، البخاري (1947)، عن أنس وجابر وأبي سعيد."
+        },
+        {
+          "type": "paragraph",
+          "dir": "rtl",
+          "lines": [
+            [
+              {
+                "text": "الفطر في السفر (رقم",
+                "bold": true,
+                "lang": "ar"
+              },
+              {
+                "text": " 1867)",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "rtl",
+          "lines": [
+            [
+              {
+                "text": "«"
+              },
+              {
+                "text": "خَرَجَ عَامَ الفَتْحِ إلَى مَكَّةَ، فِي رَمَضَانَ، فَصَامَ حَتَّى بَلَغَ كُرَاعَ الغَمِيمِ ... ثُمَّ دَعَا بِقَدَحٍ مِنْ مَاءٍ فَرَفَعَهُ ... ثُمَّ شَرِبَ",
+                "lang": "ar"
+              },
+              {
+                "text": "»"
+              }
+            ]
+          ],
+          "source": "مسلم (1114)، عن جابر؛ «بلوغ المرام» رقم 653."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "الأهم",
+          "number": "١",
+          "accent": 0,
+          "quotes": []
+        },
+        {
+          "heading": "متى يجوز الفطر",
+          "number": "٢",
+          "accent": 1,
+          "quotes": []
+        },
+        {
+          "heading": "الرجوع",
+          "number": "٣",
+          "accent": 2,
+          "quotes": []
+        },
+        {
+          "heading": "مسائل أخرى",
+          "number": "٤",
+          "accent": 3,
+          "quotes": []
+        },
+        {
+          "heading": "الأدلة",
+          "number": null,
+          "accent": null,
+          "quotes": [
+            {
+              "kind": "ayah",
+              "title": "الرخصة (رقم 1862)",
+              "arabic_lines": 1,
+              "translation_lines": 0
+            },
+            {
+              "kind": "hadith",
+              "title": "ويجوز الصيام أيضًا (رقم 1864)",
+              "arabic_lines": 1,
+              "translation_lines": 0
+            },
+            {
+              "kind": "hadith",
+              "title": "رقم 1864–1865",
+              "arabic_lines": 1,
+              "translation_lines": 0
+            },
+            {
+              "kind": "hadith",
+              "title": "الفطر في السفر (رقم 1867)",
+              "arabic_lines": 1,
+              "translation_lines": 0
+            }
+          ]
+        }
+      ],
+      "chips": 19
+    },
+    {
+      "name": "uraza_putnik_tr",
+      "blocks": [
+        {
+          "type": "heading",
+          "dir": "ltr",
+          "text": [
+            {
+              "text": "Esas"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "ltr",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "Yolcu Ramazan'da orucunu bozabilir (No. 1862) — günah için yola çıkmış olsa bile (No. 1863)."
+              }
+            ],
+            [
+              {
+                "text": "Yolculukta oruç tutmak da caizdir (No. 1864)."
+              }
+            ],
+            [
+              {
+                "text": "Hangisi daha iyi: yolcuya zor gelmiyor ve sağlığına zarar vermiyorsa oruç tutması daha iyidir; aksi hâlde orucunu bozması daha iyidir (No. 1865)."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "ltr",
+          "text": [
+            {
+              "text": "Ne zaman bozulabilir"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "ltr",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "Günün ortasında yola çıkan (No. 1866) ya da oruçlu olarak yola çıkan kimse orucunu bozabilir (No. 1867)."
+              }
+            ],
+            [
+              {
+                "text": "Oruç, kişi kendi yerleşim yerinin son evlerini geride bıraktıktan sonra bozulabilir (No. 1868)."
+              }
+            ],
+            [
+              {
+                "text": "Yolculuk, insanların örfen yolculuk dediği şeydir; belirli bir kilometre yoktur (No. 1869)."
+              }
+            ],
+            [
+              {
+                "text": "Ertesi gün yola çıkacak olan kimse yine de geceden oruca niyet eder (No. 1872)."
+              }
+            ],
+            [
+              {
+                "text": "Bir şehirde "
+              },
+              {
+                "text": "dört günden fazla",
+                "bold": true
+              },
+              {
+                "text": " kalan artık orucunu bozamaz (No. 1873)"
+              },
+              {
+                "text": "",
+                "note": {
+                  "kind": "help",
+                  "text": [
+                    {
+                      "text": "“Fethu’l-Allâm” kitabına göre görüş; Hanefî mezhebinde farklıdır."
+                    }
+                  ]
+                }
+              },
+              {
+                "text": "."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "ltr",
+          "text": [
+            {
+              "text": "Dönüş"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "ltr",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "Evine oruçsuz olarak dönen, akşama kadar yemekten uzak durmak zorunda değildir (No. 1870)."
+              }
+            ],
+            [
+              {
+                "text": "Yolculukta orucunu bozmayan, evde artık bozamaz (No. 1871)."
+              }
+            ],
+            [
+              {
+                "text": "Yola çıkıp orucunu bozan ama geri dönmek zorunda kalan, o gün oruç tutmaz; o günü Ramazan'dan sonra kaza eder (No. 1875)."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "ltr",
+          "text": [
+            {
+              "text": "Diğer"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "ltr",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "text": "Yolcu Ramazan'da adak, kaza vb. orucu tutamaz; tutarsa bu oruç geçersizdir — ne Ramazan yerine ne de adak yerine geçer (No. 1874)."
+              }
+            ],
+            [
+              {
+                "text": "Göçebeler kışlakta veya yaylada bulunduklarında, otlak aramak için dolaşsalar bile oruç tutarlar; ikisi arasındaki yolda ise tutmayabilirler (No. 1876)."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "ltr",
+          "text": [
+            {
+              "text": "Deliller"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "“Fethu’l-Allâm” kitabından (Muhammed b. Hizâm, «"
+              },
+              {
+                "text": "كتاب الصيام",
+                "lang": "ar"
+              },
+              {
+                "text": "»). Delillerin tercümesi gözden geçiriliyor."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "Ruhsat (No. 1862)",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "“…sizden kim hasta veya yolculukta olursa, (tutamadığı günler) sayısınca başka günlerde (oruç tutsun)”."
+              }
+            ],
+            [
+              {
+                "text": "﴿وَمَنْ كَانَ مَرِيضًا أَوْ عَلَى سَفَرٍ فَعِدَّةٌ مِنْ أَيَّامٍ أُخَرَ﴾",
+                "lang": "ar"
+              }
+            ]
+          ],
+          "source": "Kur’ân, 2:185."
+        },
+        {
+          "type": "paragraph",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "Oruç tutmak da caizdir (No. 1864)",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "“Bu, Allah'tan bir ruhsattır: kim onu kullanırsa güzeldir, kim de oruç tutmak isterse ona günah yoktur”."
+              }
+            ],
+            [
+              {
+                "text": "«"
+              },
+              {
+                "text": "هِيَ رُخْصَةٌ مِنَ اللهِ، فَمَنْ أَخَذَ بِهَا فَحَسَنٌ وَمَنْ أَحَبَّ أَنْ يَصُومَ فَلَا جُنَاحَ عَلَيْهِ",
+                "lang": "ar"
+              },
+              {
+                "text": "»"
+              }
+            ]
+          ],
+          "source": "Müslim (1121), Hamza b. Amr el-Eslemî'den; “Bulûğu’l-Merâm” No. 654."
+        },
+        {
+          "type": "paragraph",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "No. 1864–1865",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "“Allah'ın Resûlü "
+              },
+              {
+                "text": "ﷺ",
+                "lang": "ar"
+              },
+              {
+                "text": " ile yolculuk yapardık: kimimiz oruç tutar, kimimiz tutmazdı; oruç tutan tutmayanı, tutmayan da tutanı ayıplamazdı”."
+              }
+            ],
+            [
+              {
+                "text": "«"
+              },
+              {
+                "text": "كُنَّا نسافر مع رسول الله ﷺ فمنا الصائم، ومنا المفطر، فلا يعيب الصائم على المفطر، ولا المفطر على الصائم",
+                "lang": "ar"
+              },
+              {
+                "text": "»"
+              }
+            ]
+          ],
+          "source": "Müslim (1116–1118), Buhârî (1947), Enes, Câbir ve Ebû Saîd'den."
+        },
+        {
+          "type": "paragraph",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "Yolculukta orucu bozmak (No. 1867)",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "Allah'ın Resûlü "
+              },
+              {
+                "text": "ﷺ",
+                "lang": "ar"
+              },
+              {
+                "text": " Mekke'nin fethi yılında Ramazan'da yola çıktı ve Kürâu’l-Gamîm'e varıncaya kadar oruç tuttu… sonra bir kap su istedi, insanlar görsün diye onu kaldırdı ve içti."
+              }
+            ],
+            [
+              {
+                "text": "«"
+              },
+              {
+                "text": "خَرَجَ عَامَ الفَتْحِ إلَى مَكَّةَ، فِي رَمَضَانَ، فَصَامَ حَتَّى بَلَغَ كُرَاعَ الغَمِيمِ ... ثُمَّ دَعَا بِقَدَحٍ مِنْ مَاءٍ فَرَفَعَهُ ... ثُمَّ شَرِبَ",
+                "lang": "ar"
+              },
+              {
+                "text": "»"
+              }
+            ]
+          ],
+          "source": "Müslim (1114), Câbir'den; “Bulûğu’l-Merâm” No. 653."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Esas",
+          "number": "1",
+          "accent": 0,
+          "quotes": []
+        },
+        {
+          "heading": "Ne zaman bozulabilir",
+          "number": "2",
+          "accent": 1,
+          "quotes": []
+        },
+        {
+          "heading": "Dönüş",
+          "number": "3",
+          "accent": 2,
+          "quotes": []
+        },
+        {
+          "heading": "Diğer",
+          "number": "4",
+          "accent": 3,
+          "quotes": []
+        },
+        {
+          "heading": "Deliller",
+          "number": null,
+          "accent": null,
+          "quotes": [
+            {
+              "kind": "ayah",
+              "title": "Ruhsat (No. 1862)",
+              "arabic_lines": 1,
+              "translation_lines": 1
+            },
+            {
+              "kind": "hadith",
+              "title": "Oruç tutmak da caizdir (No. 1864)",
+              "arabic_lines": 1,
+              "translation_lines": 1
+            },
+            {
+              "kind": "hadith",
+              "title": "No. 1864–1865",
+              "arabic_lines": 1,
+              "translation_lines": 1
+            },
+            {
+              "kind": "hadith",
+              "title": "Yolculukta orucu bozmak (No. 1867)",
+              "arabic_lines": 1,
+              "translation_lines": 1
+            }
+          ]
+        }
+      ],
+      "chips": 19
+    },
+    {
+      "name": "lead_and_plain_quote",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "Вступление без заголовка."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "dir": "ltr",
+          "text": [
+            {
+              "text": "Правило"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "dir": "ltr",
+          "ordered": true,
+          "items": [
+            [
+              {
+                "text": "Первое."
+              }
+            ],
+            [
+              {
+                "text": "Второе."
+              }
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "dir": "ltr",
+          "lines": [
+            [
+              {
+                "text": "«Цитата без арабского»"
+              }
+            ]
+          ],
+          "source": "Автор"
+        }
+      ],
+      "sections": [
+        {
+          "heading": null,
+          "number": null,
+          "accent": 0,
+          "quotes": []
+        },
+        {
+          "heading": "Правило",
+          "number": "1",
+          "accent": 1,
+          "quotes": [
+            {
+              "kind": null,
+              "title": null,
+              "arabic_lines": 0,
+              "translation_lines": 1
+            }
+          ]
+        }
+      ],
+      "chips": 0
+    }
+  ],
+  "numbers": [
+    {
+      "text": "можно (№ 1862) — даже",
+      "parts": [
+        {
+          "text": "можно ",
+          "number": false
+        },
+        {
+          "text": "№ 1862",
+          "number": true
+        },
+        {
+          "text": " — даже",
+          "number": false
+        }
+      ]
+    },
+    {
+      "text": "№ 1864–1865",
+      "parts": [
+        {
+          "text": "№ 1864–1865",
+          "number": true
+        }
+      ]
+    },
+    {
+      "text": "Muslim (No. 1121), Nos. 3–4",
+      "parts": [
+        {
+          "text": "Muslim ",
+          "number": false
+        },
+        {
+          "text": "No. 1121",
+          "number": true
+        },
+        {
+          "text": ", ",
+          "number": false
+        },
+        {
+          "text": "Nos. 3–4",
+          "number": true
+        }
+      ]
+    },
+    {
+      "text": "للمسافر (رقم 1862)،",
+      "parts": [
+        {
+          "text": "للمسافر ",
+          "number": false
+        },
+        {
+          "text": "رقم 1862",
+          "number": true
+        },
+        {
+          "text": "،",
+          "number": false
+        }
+      ]
+    },
+    {
+      "text": "без номера (1862)",
+      "parts": [
+        {
+          "text": "без номера (1862)",
+          "number": false
+        }
+      ]
+    }
+  ]
+}

@@ -3137,6 +3137,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String coursesTopicOf(int number, int total) {
+    return 'Тема $number из $total';
+  }
+
+  @override
+  String get coursesContinueTopic => 'Продолжить тему';
+
+  @override
   String coursesLessonOf(String course, int number, int total) {
     return '$course · тема $number из $total';
   }
@@ -3164,6 +3172,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get coursesMarkClose => 'Закрыть';
+
+  @override
+  String get coursesEvidenceAyah => 'Аят';
+
+  @override
+  String get coursesEvidenceHadith => 'Хадис';
 
   @override
   String get coursesLinkOpensBrowser => 'откроется в браузере';
