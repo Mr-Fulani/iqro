@@ -87,6 +87,56 @@ void main() {
     ]);
   });
 
+  test(
+    "a standing step holds still; rising for the next rak'ah picks its own movement",
+    () {
+      final document = SalahCourseDocument.fromJson(salahFixture());
+      final course = SalahCourseDocument(
+        schemaVersion: document.schemaVersion,
+        course: document.course,
+        sections: document.sections,
+        lessons: document.lessons,
+        formulas: document.formulas,
+        media: <String, SalahMedia>{
+          for (final item in <SalahMedia>[
+            picture('position-qiyam', still('qiyam')),
+            picture('position-takbir', still('takbir')),
+            picture('position-sujud', still('sujud')),
+            picture('position-tashahhud', still('tashahhud')),
+          ])
+            item.key: item,
+        },
+      );
+      final steps = <SalahStep>[
+        step('r1.intention', 'position-qiyam'),
+        step('r1.takbir', 'position-takbir'),
+        step('r1.istiftah', 'position-qiyam'),
+        step('r1.fatiha', 'position-qiyam'),
+        step('r1.sujud-2', 'position-sujud'),
+        step('r1.rise', 'position-qiyam'),
+        step('r2.fatiha', 'position-qiyam'),
+        step('r2.middle-tashahhud', 'position-tashahhud'),
+        step('r3.fatiha', 'position-qiyam'),
+        step('r3.surah', 'position-qiyam'),
+      ];
+      expect(
+        salahStepScenes(course, steps).map((scene) => scene?.pose).toList(),
+        <String>[
+          'qiyam',
+          'takbir',
+          'qiyam',
+          'qiyam',
+          'sujud',
+          'rise',
+          'qiyam',
+          'tashahhud',
+          'rise3',
+          'qiyam',
+        ],
+      );
+    },
+  );
+
   test('the controller cycles speeds and keeps the stills after a failure', () {
     final three = Salah3DController();
     expect(three.speed, 1);

@@ -29,6 +29,8 @@ export const SALAH_SCENE_POSES: readonly SalahSceneStepId[] = [
   "wudu-ears",
   "wudu-feet",
   "wudu-finish",
+  "rise",
+  "rise3",
 ];
 
 export type SalahStepScene = { pose: SalahSceneStepId; view: SalahSceneView };
@@ -45,9 +47,17 @@ export function salahStepScenes(
   return steps.map((step, index) => {
     const scene = sceneOf(step, media);
     if (!scene || !SALAH_SCENE_POSES.includes(scene.pose as SalahSceneStepId)) return null;
+    const before = sceneOf(steps[index - 1], media)?.pose;
     // One picture serves both prostrations; the second rises from the sitting between them.
-    if (scene.pose === "sujud" && scene.view === "full" && sceneOf(steps[index - 1], media)?.pose === "jalsa") {
+    if (scene.pose === "sujud" && scene.view === "full" && before === "jalsa") {
       return { pose: "sujud2", view: "full" };
+    }
+    // One picture serves every standing step. The hands are raised only with the opening takbir,
+    // before ruku, on rising from it and on standing up for the third rak'ah after the first
+    // tashahhud; a standing step otherwise holds still (docs/salah/salah-3d.md).
+    if (scene.pose === "qiyam" && scene.view === "full") {
+      if (before === "sujud") return { pose: "rise", view: "full" };
+      if (before === "tashahhud") return { pose: "rise3", view: "full" };
     }
     return { pose: scene.pose as SalahSceneStepId, view: scene.view };
   });

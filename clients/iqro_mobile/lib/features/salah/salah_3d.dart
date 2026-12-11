@@ -37,6 +37,8 @@ const salahScenePoses = <String>{
   'wudu-ears',
   'wudu-feet',
   'wudu-finish',
+  'rise',
+  'rise3',
 };
 
 /// The scene of each step, from the still its picture is, or null where the
@@ -52,12 +54,23 @@ List<SalahMediaScene?> salahStepScenes(
       () {
         final scene = sceneOf(index);
         if (scene == null || !salahScenePoses.contains(scene.pose)) return null;
+        final before = sceneOf(index - 1)?.pose;
         // One picture serves both prostrations; the second rises from the
         // sitting between them.
         if (scene.pose == 'sujud' &&
             scene.view == 'full' &&
-            sceneOf(index - 1)?.pose == 'jalsa') {
+            before == 'jalsa') {
           return const SalahMediaScene(pose: 'sujud2');
+        }
+        // One picture serves every standing step. The hands are raised only
+        // with the opening takbir, before ruku, on rising from it and on
+        // standing up for the third rak'ah after the first tashahhud; a
+        // standing step otherwise holds still (docs/salah/salah-3d.md).
+        if (scene.pose == 'qiyam' && scene.view == 'full') {
+          if (before == 'sujud') return const SalahMediaScene(pose: 'rise');
+          if (before == 'tashahhud') {
+            return const SalahMediaScene(pose: 'rise3');
+          }
         }
         return scene;
       }(),

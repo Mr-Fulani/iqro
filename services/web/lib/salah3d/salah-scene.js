@@ -1130,7 +1130,9 @@ import * as THREE from 'three';
     { id: 'wudu-head', title: 'Вуду: голова' },
     { id: 'wudu-ears', title: 'Вуду: уши' },
     { id: 'wudu-feet', title: 'Вуду: ноги' },
-    { id: 'wudu-finish', title: 'Вуду: после омовения' }
+    { id: 'wudu-finish', title: 'Вуду: после омовения' },
+    { id: 'rise', title: 'Подъём на следующий ракаат' },
+    { id: 'rise3', title: 'Подъём на третий ракаат' }
   ];
   // [pose, transition seconds, hold seconds, step index, blend options]
   var MAIN = [
@@ -1198,7 +1200,26 @@ import * as THREE from 'three';
     ['wuduFeetB', 0.7, 0.1, 18],
     ['wuduFeetA', 0.7, 0.8, 18],
     ['wuduSit', 1.0, 0.0, 19],
-    ['wuduFinish', 1.2, 2.0, 19]
+    ['wuduFinish', 1.2, 2.0, 19],
+    // Hands are raised only with the opening takbir, before ruku, on rising from it and on
+    // standing up for the third rak'ah after the first tashahhud. A standing step (intention,
+    // opening supplication, al-Fatiha, a surah) holds the qiyam pose without that movement.
+    ['qiyam', 0, 0.6, 0],
+    ['qiyam', 0, 2.0, 0],
+    // rising from the second prostration for the next rak'ah: no raising of the hands
+    ['sujud', 0, 0.6, 20],
+    ['handsDown', 0.8, 0.0, 20],
+    ['kneel', 0.8, 0.0, 20],
+    ['descend', 0.9, 0.0, 20],
+    ['qiyam', 1.1, 1.6, 20],
+    // standing up from the first tashahhud for the third rak'ah, raising the hands once upright
+    ['tash', 0, 0.6, 21],
+    ['sitRise', 0.9, 0.0, 21],
+    ['kneel', 0.8, 0.0, 21],
+    ['descend', 0.9, 0.0, 21],
+    ['stand', 0.9, 0.0, 21],
+    ['takbir', 0.9, 0.35, 21],
+    ['qiyam', 1.0, 1.6, 21]
   ];
   var CYCLE_KEYS = 32; // MAIN[0..31] is the prayer cycle played when no step is chosen
   var HAND = [
@@ -1210,11 +1231,12 @@ import * as THREE from 'three';
   // MAIN, plus the key shown when paused if it is not the last. Played once, with LEAD_IN
   // seconds of the previous pose before it, and held on its last frame.
   var SEGMENTS = {
-    qiyam: [2, 2], takbir: [1, 1], ruku: [3, 4], itidal: [5, 6], sujud: [7, 10],
+    qiyam: [63, 63], takbir: [1, 1], ruku: [3, 4], itidal: [5, 6], sujud: [7, 10],
     jalsa: [11, 13], sujud2: [14, 16], tashahhud: [17, 23, 22], salam: [24, 27, 24],
     qunut: [33, 33], tawarruk: [35, 37], 'wudu-start': [39, 39], 'wudu-hands': [40, 44],
     'wudu-mouth-nose': [45, 46], 'wudu-face': [47, 49], 'wudu-arms': [50, 51], 'wudu-head': [52, 54],
-    'wudu-ears': [55, 55], 'wudu-feet': [56, 59], 'wudu-finish': [60, 61]
+    'wudu-ears': [55, 55], 'wudu-feet': [56, 59], 'wudu-finish': [60, 61],
+    rise: [65, 68], rise3: [70, 75]
   };
   var LEAD_IN = 0.6;
 

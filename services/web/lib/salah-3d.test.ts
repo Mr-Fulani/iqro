@@ -66,6 +66,46 @@ test("a step shows the scene pose its illustration is a still of", () => {
   ]);
 });
 
+test("a standing step holds still; rising for the next rak'ah picks its own movement", () => {
+  // the same cases as clients/iqro_mobile/test/features/salah_3d_test.dart
+  const media = {
+    "position-qiyam": still("qiyam"),
+    "position-takbir": still("takbir"),
+    "position-sujud": still("sujud"),
+    "position-jalsa": still("jalsa"),
+    "position-tashahhud": still("tashahhud"),
+  };
+  const steps = [
+    step("r1.intention", "position-qiyam"),
+    step("r1.takbir", "position-takbir"),
+    step("r1.istiftah", "position-qiyam"),
+    step("r1.fatiha", "position-qiyam"),
+    step("r1.sujud-2", "position-sujud"),
+    step("r1.rise", "position-qiyam"),
+    step("r2.fatiha", "position-qiyam"),
+    step("r2.middle-tashahhud", "position-tashahhud"),
+    step("r3.fatiha", "position-qiyam"),
+    step("r3.surah", "position-qiyam"),
+  ];
+  assert.deepEqual(
+    salahStepScenes(steps, media).map((scene) => scene?.pose),
+    ["qiyam", "takbir", "qiyam", "qiyam", "sujud", "rise", "qiyam", "tashahhud", "rise3", "qiyam"],
+  );
+});
+
+test("the hands go up only with the takbir, before ruku, rising from it and for the third rak'ah", () => {
+  // A step plays its keys with the one before them as a lead-in: neither may raise the hands
+  // where the prayer does not (the owner's rule, docs/salah/salah-3d.md).
+  const raising = new Set(["takbir", "ruku", "itidal", "rise3"]);
+  for (const [id, [first, last]] of Object.entries(SEGMENTS)) {
+    const poses = MAIN.slice(Math.max(0, first - 1), last + 1).map((key) => key[0]);
+    assert.equal(poses.includes("takbir"), raising.has(id), id);
+  }
+  const rise3 = MAIN.slice(SEGMENTS.rise3[0], SEGMENTS.rise3[1] + 1).map((key) => key[0]);
+  assert.equal(rise3.filter((pose) => pose === "takbir").length, 1);
+  assert.equal(rise3.at(-1), "qiyam");
+});
+
 test("the document keeps a well-formed scene and drops a malformed one", () => {
   const example = JSON.parse(
     readFileSync(new URL("../../../docs/salah/course-document.example.json", import.meta.url), "utf8"),
