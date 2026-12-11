@@ -1759,8 +1759,7 @@ class PlanController extends StateNotifier<AsyncValue<DailyPlan>> {
   );
 
   Future<void> setPrayerAmount(String prayer, double amount) => _mutate(
-    (scope) =>
-        _repository.setPrayerAmount(prayer, amount, accountScope: scope),
+    (scope) => _repository.setPrayerAmount(prayer, amount, accountScope: scope),
   );
 
   Future<void> setPrayerPlanNotifications(bool enabled) => _mutate(
