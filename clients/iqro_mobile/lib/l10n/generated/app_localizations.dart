@@ -3903,7 +3903,7 @@ abstract class AppLocalizations {
   /// No description provided for @planPrayerSummary.
   ///
   /// In en, this message translates to:
-  /// **'Pages you marked today. These are completed entries, not a target.'**
+  /// **'Your daily goal is split between the five prayers. It starts again by itself every new day — just mark what you read.'**
   String get planPrayerSummary;
 
   /// No description provided for @planEditPrayer.
@@ -3915,8 +3915,20 @@ abstract class AppLocalizations {
   /// No description provided for @planPrayerInstructions.
   ///
   /// In en, this message translates to:
-  /// **'Mark pages read after each prayer. + adds one page, − removes one. Zero means no pages are marked.'**
+  /// **'Your daily goal is split between the five prayers and carries over to each new day by itself — nothing to enter again. When you have read, tap “Mark”. Adjust the exact amount with + and −. Reading continues from where you stopped.'**
   String get planPrayerInstructions;
+
+  /// No description provided for @planPrayerPortion.
+  ///
+  /// In en, this message translates to:
+  /// **'Portion: {amount}'**
+  String planPrayerPortion(String amount);
+
+  /// No description provided for @planPrayerMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark'**
+  String get planPrayerMark;
 
   /// No description provided for @planRemovePage.
   ///

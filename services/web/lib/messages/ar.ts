@@ -784,7 +784,7 @@ const ar: Messages = {
   "planner.history.amount": "المقدار المقروء فعليًا",
   "prayerReading.eyebrow": "خطوة صغيرة بعد كل صلاة",
   "prayerReading.title": "القراءة بعد الصلاة",
-  "prayerReading.unifiedDescription": "يُوزَّع هدفك اليومي على الصلوات الخمس، وتُحتسب جميع السجلات ضمن تقدم اليوم نفسه.",
+  "prayerReading.unifiedDescription": "يُوزَّع هدفك اليومي على الصلوات الخمس وينتقل تلقائياً إلى كل يوم جديد — لا حاجة لضبطه مرة أخرى. وتُحتسب جميع السجلات ضمن تقدم اليوم نفسه.",
   "prayerReading.setDailyGoal": "حدّد هدفك اليومي أعلاه لتوزيع القراءة بعد الصلوات.",
   "prayerReading.slotTarget": "الهدف",
   "prayerReading.unifiedReaderDescription": "اقرأ بالوتيرة المناسبة لك، ثم احفظ المقدار الفعلي بوحدة هدفك اليومي.",

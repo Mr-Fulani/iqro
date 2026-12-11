@@ -573,6 +573,56 @@ test("Today card left open past midnight starts the new day by itself", async ({
   await expect(today.getByText("1 / 3 стр.")).toHaveCount(0);
 });
 
+test("after-prayer portions carry over past midnight and new marks go to the new day", async ({ page }) => {
+  // 23:59 in Istanbul, the goal's timezone.
+  await page.clock.install({ time: new Date("2026-08-28T20:59:00Z") });
+  const { writes } = await installReadingMocks(page);
+  let nextDay = false;
+  await page.route(
+    (url) => url.pathname === "/api/v1/me/prayer-reading-plan",
+    (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      const localDate = nextDay ? "2026-08-29" : "2026-08-28";
+      const checkIns = nextDay ? [] : [{
+        id: "019a1284-9800-7000-8000-000000000901", prayer: "fajr", local_date: localDate,
+        timezone_name: "Europe/Istanbul", pages: 2, metric: "pages", amount: "2.00",
+        reading_session_id: null, revision: 1, client_updated_at: "2026-08-28T03:00:00Z",
+        device_id: null, created_at: "2026-08-28T03:00:00Z", updated_at: "2026-08-28T03:00:00Z",
+      }];
+      return route.fulfill({
+        json: {
+          local_date: localDate,
+          timezone_name: "Europe/Istanbul",
+          plan: null,
+          goal: { ...goalSnapshot(), target_amount: "7.00" },
+          targets: { fajr: "2.00", dhuhr: "2.00", asr: "1.00", maghrib: "1.00", isha: "1.00" },
+          target_amount: "7.00",
+          achieved_amount: nextDay ? "0.00" : "2.00",
+          remaining_amount: nextDay ? "7.00" : "5.00",
+          check_ins: checkIns,
+          achieved_pages: nextDay ? 0 : 2, target_pages: 7, remaining_pages: nextDay ? 7 : 5,
+        },
+      });
+    },
+  );
+  await page.goto("/ru/planner");
+
+  const plan = page.getByTestId("prayer-reading-plan");
+  const fajr = plan.locator(".prayer-reading-slot").filter({ hasText: "Фаджр" });
+  await expect(fajr.getByText("2 стр. · норма 2 стр.")).toBeVisible();
+  nextDay = true;
+  await page.clock.fastForward("02:00");
+  // The same portion waits on the new day, with nothing to set up again.
+  await expect(fajr.getByText("0 стр. · норма 2 стр.")).toBeVisible();
+  await fajr.getByRole("button", { name: "Добавить вручную" }).click();
+  await expect(plan.getByLabel("Сколько прочитано после намаза Фаджр — стр.")).toHaveValue("2");
+  await plan.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect.poll(() => writes.at(-1)).toMatchObject({
+    prayer: "fajr", local_date: "2026-08-29", metric: "pages", amount: 2,
+  });
+  expect(writes.some((item) => "pages_per_prayer" in item || "target_amount" in item)).toBe(false);
+});
+
 test("palm photographs load only with the palm card", async ({ page }) => {
   const palmImages: string[] = [];
   page.on("request", (request) => {

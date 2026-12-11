@@ -119,7 +119,7 @@ void main() {
         remote: remote,
         timezoneLoader: () async => 'Europe/Istanbul',
       );
-      final plan = await repository.setPrayerPages('fajr', 1);
+      final plan = await repository.setPrayerAmount('fajr', 1);
       expect(remote.savedPrayerCheckIn?['timezone_name'], 'America/New_York');
       expect(remote.savedPrayerCheckIn?['local_date'], '2026-08-28');
       expect(plan.localDate, '2026-08-29');
@@ -143,7 +143,10 @@ void main() {
       );
       await repository.load();
       remote.offline = true;
-      await expectLater(repository.setPrayerPages('fajr', 1), throwsStateError);
+      await expectLater(
+        repository.setPrayerAmount('fajr', 1),
+        throwsStateError,
+      );
       expect(remote.savedPrayerPlan, isNull);
       expect(remote.savedPrayerCheckIn, isNull);
     },
@@ -229,7 +232,7 @@ void main() {
       preferredTarget: 10,
     );
 
-    final updated = await repository.setPrayerPages('fajr', 2);
+    final updated = await repository.setPrayerAmount('fajr', 2);
 
     expect(remote.savedPrayerPlan?['pages_per_prayer'], 2);
     expect(remote.savedPrayerPlan?['base_revision'], 0);
@@ -237,6 +240,188 @@ void main() {
     expect(remote.savedPrayerCheckIn?['pages'], 2);
     expect(remote.savedPrayerCheckIn?['session_id'], isNotEmpty);
     expect(updated.prayerPages['fajr'], 2);
+  });
+
+  group('after-prayer plan rolls over to the next day', () {
+    const portions = <String, Object?>{
+      'fajr': '2.00',
+      'dhuhr': '1.00',
+      'asr': '1.00',
+      'maghrib': '1.00',
+      'isha': '1.00',
+    };
+
+    test('the portion stays and the marks start empty', () async {
+      final remote = _FakePlanRemote(target: 6)
+        ..prayerPlan = {'revision': 1, 'pages_per_prayer': 2}
+        ..prayerTargets = portions;
+      final repository = PlanRepository(
+        _FakeLocalDatabase(),
+        remote: remote,
+        timezoneLoader: () async => 'UTC',
+      );
+      final today = await repository.setPrayerAmount('fajr', 2);
+      expect(today.prayerTargets['fajr'], 2);
+      expect(today.prayerCheckIns['fajr']?.amount, 2);
+
+      // Midnight: the server's day moves on, yesterday's marks stay there.
+      remote
+        ..prayerDate = '2026-08-30'
+        ..prayerCheckIn = null
+        ..savedPrayerPlan = null
+        ..savedGoal = null;
+      final tomorrow = await repository.load();
+
+      expect(tomorrow.prayerLocalDate, '2026-08-30');
+      expect(tomorrow.prayerTargets, today.prayerTargets);
+      expect(tomorrow.prayerCheckIns, isEmpty);
+      expect(tomorrow.prayerPages.values, everyElement(0));
+      // Nothing is set up again: no plan or goal is written on a new day.
+      expect(remote.savedPrayerPlan, isNull);
+      expect(remote.savedGoal, isNull);
+
+      final marked = await repository.setPrayerAmount(
+        'fajr',
+        tomorrow.prayerTargets['fajr']!,
+      );
+      expect(remote.savedPrayerCheckIn?['local_date'], '2026-08-30');
+      expect(remote.savedPrayerCheckIn?['pages'], 2);
+      expect(marked.prayerCheckIns['fajr']?.amount, 2);
+    });
+
+    test('a copy saved yesterday keeps the portion, not the marks', () async {
+      final remote = _FakePlanRemote(target: 6)
+        ..prayerPlan = {'revision': 1, 'pages_per_prayer': 2}
+        ..prayerTargets = portions;
+      final database = _FakeLocalDatabase();
+      final repository = PlanRepository(
+        database,
+        remote: remote,
+        timezoneLoader: () async => 'UTC',
+      );
+      await repository.setPrayerAmount('fajr', 2);
+      final saved = database.cached!;
+      database.cached = CachedValue(
+        value: saved.value,
+        updatedAt: saved.updatedAt.subtract(const Duration(days: 1)),
+        expiresAt: saved.expiresAt,
+      );
+
+      final shown = await repository.cached();
+
+      expect(shown?.prayerTargets['fajr'], 2);
+      expect(shown?.prayerCheckIns, isEmpty);
+      expect(shown?.prayerPages.values, everyElement(0));
+    });
+
+    test('an ayah goal is marked in ayahs, as on the site', () async {
+      final remote = _FakePlanRemote(metric: ReadingGoalMetric.ayahs)
+        ..prayerPlan = {'revision': 1, 'pages_per_prayer': 1}
+        ..prayerTargets = const <String, Object?>{
+          'fajr': '4.00',
+          'dhuhr': '4.00',
+          'asr': '4.00',
+          'maghrib': '4.00',
+          'isha': '4.00',
+        };
+      final repository = PlanRepository(
+        _FakeLocalDatabase(),
+        remote: remote,
+        timezoneLoader: () async => 'UTC',
+      );
+      final plan = await repository.load();
+
+      final marked = await repository.setPrayerAmount(
+        'asr',
+        plan.prayerTargets['asr']!,
+      );
+
+      expect(remote.savedPrayerCheckIn?['metric'], 'ayahs');
+      expect(remote.savedPrayerCheckIn?['amount'], 4);
+      expect(remote.savedPrayerCheckIn?.containsKey('pages'), isFalse);
+      expect(marked.prayerCheckIns['asr']?.metric, ReadingGoalMetric.ayahs);
+      expect(marked.prayerCheckIns['asr']?.amount, 4);
+    });
+
+    testWidgets('one tap marks the portion again on the next day', (
+      tester,
+    ) async {
+      final database = _FakeLocalDatabase();
+      final scope = await database.captureAccount();
+      final remote = _FakePlanRemote(target: 6)
+        ..prayerPlan = {'revision': 1, 'pages_per_prayer': 2}
+        ..prayerTargets = portions;
+      final repository = PlanRepository(
+        database,
+        remote: remote,
+        timezoneLoader: () async => 'UTC',
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            localDatabaseProvider.overrideWithValue(database),
+            audioControllerProvider.overrideWith((ref) => _IdleAudio()),
+            activeAccountScopeKeyProvider.overrideWithValue(
+              accountScopeKey(scope),
+            ),
+            planProvider.overrideWith(
+              (ref) => PlanController(
+                repository,
+                database: database,
+                accountScope: scope,
+                preferredTarget: 6,
+                preferredMetric: ReadingGoalMetric.pages,
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            theme: IqroTheme.light(),
+            locale: const Locale('ru'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const AfterPrayerScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(AfterPrayerScreen)),
+      );
+      final mark = find.text(l10n.planPrayerMark);
+      expect(mark, findsNWidgets(5));
+      expect(
+        find.text(l10n.planPrayerPortion(l10n.planPages(2))),
+        findsOneWidget,
+      );
+
+      await tester.tap(mark.first);
+      await tester.pumpAndSettle();
+      expect(remote.savedPrayerCheckIn?['prayer'], 'fajr');
+      expect(remote.savedPrayerCheckIn?['pages'], 2);
+      expect(remote.savedPrayerCheckIn?['local_date'], '2026-08-29');
+      expect(find.text(l10n.planPrayerMark), findsNWidgets(4));
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+
+      // The next morning the same portion waits, with nothing to set up.
+      remote
+        ..prayerDate = '2026-08-30'
+        ..prayerCheckIn = null;
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AfterPrayerScreen)),
+      );
+      await container.read(planProvider.notifier).reload();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.planPrayerMark), findsNWidgets(5));
+      expect(
+        find.text(l10n.planPrayerPortion(l10n.planPages(2))),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(l10n.planPrayerMark).first);
+      await tester.pumpAndSettle();
+      expect(remote.savedPrayerCheckIn?['local_date'], '2026-08-30');
+      expect(remote.savedPrayerCheckIn?['pages'], 2);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   test('history grouping keeps prayer check-ins out of manual records', () {
@@ -892,6 +1077,9 @@ class _FakePlanRemote implements PlanRemoteGateway {
   Map<String, Object?>? savedPrayerCheckIn;
   Map<String, Object?>? prayerPlan;
   Map<String, Object?>? prayerCheckIn;
+
+  /// The goal's share per prayer, as the server sends it (null: not sent).
+  Map<String, Object?>? prayerTargets;
   final List<Map<String, Object?>> automaticPayloads = <Map<String, Object?>>[];
 
   Future<void> _check(String timezoneName) async {
@@ -977,6 +1165,7 @@ class _FakePlanRemote implements PlanRemoteGateway {
       'local_date': prayerDate,
       'timezone_name': prayerTimezone ?? timezoneName,
       'plan': prayerPlan,
+      'targets': ?prayerTargets,
       'check_ins': <Object?>[?prayerCheckIn],
     };
   }
@@ -1071,10 +1260,13 @@ class _FakePlanRemote implements PlanRemoteGateway {
     prayerCheckIn = <String, Object?>{
       'id': payload['id'],
       'prayer': payload['prayer'],
-      'pages': payload['pages'],
+      'pages': payload['pages'] ?? 0,
+      'metric': payload['metric'] ?? 'pages',
+      'amount': '${payload['amount'] ?? payload['pages']}',
+      'local_date': payload['local_date'],
       'revision': 1,
     };
-    achieved += (payload['pages'] as num).toInt();
+    achieved += ((payload['amount'] ?? payload['pages']) as num).toInt();
     return prayerCheckIn;
   }
 
@@ -1090,7 +1282,9 @@ class _FakePlanRemote implements PlanRemoteGateway {
     prayerCheckIn = <String, Object?>{
       'id': id,
       'prayer': prayerCheckIn?['prayer'],
-      'pages': payload['pages'],
+      'pages': payload['pages'] ?? 0,
+      'metric': payload['metric'] ?? 'pages',
+      'amount': '${payload['amount'] ?? payload['pages']}',
       'revision': (payload['base_revision'] as int) + 1,
     };
     return prayerCheckIn;

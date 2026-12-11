@@ -182,6 +182,8 @@ class PrayerReadingCheckIn {
     this.localDate,
     this.timezoneName,
     this.readingSessionId,
+    this.metric = ReadingGoalMetric.pages,
+    this.recordedAmount,
   });
 
   factory PrayerReadingCheckIn.fromJson(Map<String, Object?> json) =>
@@ -190,6 +192,10 @@ class PrayerReadingCheckIn {
         prayer: json['prayer']?.toString() ?? '',
         pages: (json['pages'] as num?)?.toInt() ?? 0,
         revision: (json['revision'] as num?)?.toInt() ?? 0,
+        metric: json['metric'] == null
+            ? ReadingGoalMetric.pages
+            : ReadingGoalMetric.fromWire(json['metric']),
+        recordedAmount: json['amount'] == null ? null : _amount(json['amount']),
         localDate: json['local_date']?.toString(),
         timezoneName: json['timezone_name']?.toString(),
         readingSessionId: json['reading_session_id']?.toString(),
@@ -202,6 +208,13 @@ class PrayerReadingCheckIn {
   final String? localDate;
   final String? timezoneName;
   final String? readingSessionId;
+
+  /// The unit the entry was recorded in: the daily goal's, as on the site.
+  final ReadingGoalMetric metric;
+  final double? recordedAmount;
+
+  /// How much was read after this prayer, in [metric].
+  double get amount => recordedAmount ?? pages.toDouble();
 }
 
 class ReadingPlanStats {
@@ -247,6 +260,7 @@ class DailyPlan {
     this.localDate = '',
     this.history = const <ReadingHistoryDay>[],
     this.prayerCheckIns = const <String, PrayerReadingCheckIn>{},
+    this.prayerTargets = const <String, double>{},
     this.sessions = const <ReadingSession>[],
     this.continueReading,
     this.prayerPlanRevision,
@@ -275,6 +289,7 @@ class DailyPlan {
        localDate = '',
        history = const <ReadingHistoryDay>[],
        prayerCheckIns = const <String, PrayerReadingCheckIn>{},
+       prayerTargets = const <String, double>{},
        sessions = const <ReadingSession>[],
        continueReading = null,
        prayerPlanRevision = null,
@@ -301,6 +316,7 @@ class DailyPlan {
         for (final code in _prayerCodes)
           code: (prayer[code] as num?)?.toInt() ?? 0,
       },
+      prayerTargets: _prayerTargets(json['prayer_targets']),
       streak: (json['streak'] as num?)?.toInt() ?? 0,
       longestStreak: (json['longest_streak'] as num?)?.toInt() ?? 0,
       goalRevision: (json['goal_revision'] as num?)?.toInt() ?? 0,
@@ -373,6 +389,7 @@ class DailyPlan {
       localDate: today['local_date']?.toString() ?? '',
       history: history.toList(growable: false),
       prayerCheckIns: checkIns,
+      prayerTargets: _prayerTargets(prayer['targets']),
       sessions: sessions,
       continueReading: continueReading,
       prayerPlanRevision: (rawPlan?['revision'] as num?)?.toInt(),
@@ -395,6 +412,10 @@ class DailyPlan {
   final String localDate;
   final List<ReadingHistoryDay> history;
   final Map<String, PrayerReadingCheckIn> prayerCheckIns;
+
+  /// Each prayer's share of the daily goal, in the goal's unit. It comes
+  /// from the goal, not from the day, so every new day starts with it.
+  final Map<String, double> prayerTargets;
   final int? prayerPlanRevision;
   final int? prayerPlanPages;
 
@@ -417,6 +438,7 @@ class DailyPlan {
     String? localDate,
     List<ReadingHistoryDay>? history,
     Map<String, PrayerReadingCheckIn>? prayerCheckIns,
+    Map<String, double>? prayerTargets,
     List<ReadingSession>? sessions,
     ReadingPositionSummary? continueReading,
     int? prayerPlanRevision,
@@ -435,6 +457,7 @@ class DailyPlan {
     localDate: localDate ?? this.localDate,
     history: history ?? this.history,
     prayerCheckIns: prayerCheckIns ?? this.prayerCheckIns,
+    prayerTargets: prayerTargets ?? this.prayerTargets,
     sessions: sessions ?? this.sessions,
     continueReading: continueReading ?? this.continueReading,
     prayerPlanRevision: prayerPlanRevision ?? this.prayerPlanRevision,
@@ -451,6 +474,7 @@ class DailyPlan {
     'target': target,
     'achieved': achieved,
     'prayer_pages': prayerPages,
+    'prayer_targets': prayerTargets,
     'streak': streak,
     'longest_streak': longestStreak,
     'goal_revision': goalRevision,
@@ -1181,14 +1205,17 @@ class PlanRepository {
     return _loadRemote(scope);
   }
 
-  Future<DailyPlan> setPrayerPages(
+  /// Sets what was read after [prayer] today, in the daily goal's unit
+  /// (pages for a plan without a goal). Zero removes the entry.
+  Future<DailyPlan> setPrayerAmount(
     String prayer,
-    int pages, {
+    double amount, {
     AccountScopeSnapshot? accountScope,
   }) async {
-    if (!_prayerCodes.contains(prayer) || pages < 0 || pages > 604) {
+    if (!_prayerCodes.contains(prayer) || amount < 0) {
       throw const FormatException('Prayer reading value is invalid');
     }
+    final pages = amount.round();
     final scope = accountScope ?? await _database.captureAccount();
     final remote = _remote;
     // Mutations need current revisions; an offline snapshot is read-only.
@@ -1225,8 +1252,22 @@ class PlanRepository {
       plan = await _loadRemote(scope);
     }
     final existing = plan.prayerCheckIns[prayer];
+    // Pages go as pages; ayahs and minutes go in the goal's unit, as the
+    // site sends them, so they count towards that goal.
+    final metric =
+        existing?.metric ??
+        (plan.goalRevision > 0 ? plan.metric : ReadingGoalMetric.pages);
+    if (amount > maximumReadingTarget(metric)) {
+      throw const FormatException('Prayer reading value is invalid');
+    }
+    final value = metric == ReadingGoalMetric.pages
+        ? <String, Object?>{'pages': pages}
+        : <String, Object?>{
+            'metric': metric.wireValue,
+            'amount': (amount * 100).round() / 100,
+          };
     final now = DateTime.now().toUtc();
-    if (pages == 0) {
+    if (metric == ReadingGoalMetric.pages ? pages == 0 : amount <= 0) {
       if (existing != null) {
         await remote.deletePrayerCheckIn(
           existing.id,
@@ -1240,14 +1281,14 @@ class PlanRepository {
         'id': _uuid.v7(),
         'session_id': _uuid.v7(),
         'prayer': prayer,
-        'pages': pages,
+        ...value,
         'local_date': plan.prayerLocalDate ?? plan.localDate,
         'timezone_name': plan.prayerTimezoneName ?? timezoneName,
         'client_updated_at': now.toIso8601String(),
       }, accountScope: scope);
     } else {
       await remote.updatePrayerCheckIn(existing.id, <String, Object?>{
-        'pages': pages,
+        ...value,
         'base_revision': existing.revision,
         'client_updated_at': now.toIso8601String(),
       }, accountScope: scope);
@@ -1584,6 +1625,14 @@ int maximumReadingTarget(ReadingGoalMetric metric) => switch (metric) {
   ReadingGoalMetric.pages => 604,
   ReadingGoalMetric.ayahs => 6236,
 };
+
+Map<String, double> _prayerTargets(Object? raw) {
+  if (raw is! Map) return const <String, double>{};
+  return <String, double>{
+    for (final code in _prayerCodes)
+      if (raw[code] != null) code: _amount(raw[code]),
+  };
+}
 
 double _amount(Object? value, {double fallback = 0}) =>
     double.tryParse(value?.toString() ?? '') ?? fallback;

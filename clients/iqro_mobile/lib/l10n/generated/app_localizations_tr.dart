@@ -2115,14 +2115,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get planPrayerSummary =>
-      'Bugün işaretlediğiniz sayfalar. Bunlar hedef değil, tamamlanan okuma kayıtlarıdır.';
+      'Günlük hedefiniz beş namaza bölünür. Her yeni gün kendiliğinden yeniden başlar — okuduğunuzu işaretlemeniz yeterli.';
 
   @override
   String get planEditPrayer => 'Bugünkü kayıtları düzenle';
 
   @override
   String get planPrayerInstructions =>
-      'Her namazdan sonra okuduğunuz sayfaları işaretleyin. + bir sayfa ekler, − bir sayfa çıkarır. Sıfır, kayıt olmadığını gösterir.';
+      'Günlük hedefiniz beş namaza bölünür ve her yeni güne kendiliğinden geçer — yeniden girmeniz gerekmez. Okuduktan sonra «İşaretle»ye dokunun. Tam miktarı + ve − ile düzeltebilirsiniz. Okuma kaldığınız yerden devam eder.';
+
+  @override
+  String planPrayerPortion(String amount) {
+    return 'Pay: $amount';
+  }
+
+  @override
+  String get planPrayerMark => 'İşaretle';
 
   @override
   String planRemovePage(String prayer) {

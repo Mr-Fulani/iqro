@@ -37,7 +37,7 @@ function browserTimezone(): string {
 // Marks the card's own refresh signal so it does not reload itself twice.
 const PROGRESS_CHANGED_BY_CARD = "today-reading";
 
-function todayInTimezone(timezoneName: string): string {
+export function todayInTimezone(timezoneName: string): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: timezoneName,
     year: "numeric",

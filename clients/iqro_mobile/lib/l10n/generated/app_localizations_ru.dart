@@ -2123,14 +2123,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get planPrayerSummary =>
-      'Страницы, отмеченные вами за сегодня. Это выполненное чтение, а не цель.';
+      'Дневная норма распределена между пятью намазами. Каждый новый день она начинается сама — достаточно отметить прочитанное.';
 
   @override
   String get planEditPrayer => 'Изменить отметки за сегодня';
 
   @override
   String get planPrayerInstructions =>
-      'Отмечайте страницы, прочитанные после каждого намаза. «+» добавляет одну страницу, «−» убирает одну. Ноль означает, что страницы не отмечены.';
+      'Дневная норма распределена между пятью намазами и сама переносится на каждый новый день — заново ничего вводить не нужно. Прочитали — нажмите «Отметить». Точное количество можно поправить кнопками «+» и «−». Чтение продолжается с того места, где вы остановились.';
+
+  @override
+  String planPrayerPortion(String amount) {
+    return 'Норма: $amount';
+  }
+
+  @override
+  String get planPrayerMark => 'Отметить';
 
   @override
   String planRemovePage(String prayer) {

@@ -2096,14 +2096,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planPrayerSummary =>
-      'الصفحات التي سجلتها اليوم. هذه قراءات مسجلة وليست هدفاً.';
+      'وِردك اليومي مقسّم على الصلوات الخمس، ويبدأ من جديد تلقائياً كل يوم — يكفي أن تسجّل ما قرأت.';
 
   @override
   String get planEditPrayer => 'تعديل تسجيلات اليوم';
 
   @override
   String get planPrayerInstructions =>
-      'سجّل الصفحات المقروءة بعد كل صلاة. يضيف + صفحة واحدة ويزيل − صفحة واحدة. الصفر يعني عدم وجود صفحات مسجلة.';
+      'وِردك اليومي مقسّم على الصلوات الخمس وينتقل تلقائياً إلى كل يوم جديد — لا حاجة لإدخاله مرة أخرى. بعد القراءة اضغط «تمّ». يمكنك تعديل المقدار بالزرين + و −. وتستمر القراءة من حيث توقفت.';
+
+  @override
+  String planPrayerPortion(String amount) {
+    return 'الورد: $amount';
+  }
+
+  @override
+  String get planPrayerMark => 'تمّ';
 
   @override
   String planRemovePage(String prayer) {
