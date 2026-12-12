@@ -4440,30 +4440,6 @@ abstract class AppLocalizations {
   /// **'Schematic 3D illustration'**
   String get salah3dSchematic;
 
-  /// No description provided for @salah3dPlay.
-  ///
-  /// In en, this message translates to:
-  /// **'Play the movement'**
-  String get salah3dPlay;
-
-  /// No description provided for @salah3dPause.
-  ///
-  /// In en, this message translates to:
-  /// **'Pause the movement'**
-  String get salah3dPause;
-
-  /// No description provided for @salah3dSpeed.
-  ///
-  /// In en, this message translates to:
-  /// **'Movement speed: {speed}'**
-  String salah3dSpeed(String speed);
-
-  /// No description provided for @salah3dReplay.
-  ///
-  /// In en, this message translates to:
-  /// **'Replay'**
-  String get salah3dReplay;
-
   /// No description provided for @salah3dTurnLeft.
   ///
   /// In en, this message translates to:

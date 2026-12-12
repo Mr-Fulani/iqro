@@ -106,96 +106,49 @@ void main() {
     final view = find.byKey(const ValueKey('salah-3d-view'));
     final caption = find.text('Схематичная 3D-иллюстрация');
 
-    testWidgets(
-      'replaces the still, follows the steps and pauses in background',
-      (tester) async {
-        final semantics = tester.ensureSemantics();
-        final fake = _Fake3D();
-        await _pump(tester, location: '/salah/lesson/fajr', view3d: fake.build);
-        expect(view, findsOneWidget);
-        expect(fake.last.step, 'takbir');
-        expect(fake.last.view, 'full');
-        expect(caption, findsOneWidget);
-        expect(find.byTooltip('Остановить движение'), findsNothing);
-        fake.last.onReady();
-        await tester.pump();
-        expect(fake.last.running, isTrue);
-        // The still underneath keeps describing the step.
-        expect(
-          find.bySemanticsLabel('Стоящий мужчина поднимает руки до плеч'),
-          findsOneWidget,
-        );
-
-        await tester.tap(find.byTooltip('Остановить движение'));
-        await tester.pump();
-        expect(fake.last.running, isFalse);
-        await tester.tap(find.byTooltip('Воспроизвести движение'));
-        await tester.pump();
-        expect(fake.last.running, isTrue);
-        await tester.tap(find.byKey(const ValueKey('salah-3d-speed')));
-        await tester.pump();
-        expect(find.text('0,75×'), findsOneWidget);
-        expect(
-          find.bySemanticsLabel('Скорость движения: 0,75×'),
-          findsOneWidget,
-        );
-        expect(fake.last.speed, .75);
-
-        await _tapNext(tester);
-        expect(find.text('Шаг 2 из 5'), findsOneWidget);
-        expect(fake.last.step, 'qiyam');
-        expect(view, findsOneWidget);
-        expect(find.byTooltip('Остановить движение'), findsNothing);
-        fake.last.onReady();
-        await tester.pump();
-
-        // Frames stop in the background: the view hears it without a rebuild.
-        final foreground = fake.last.foreground;
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-        expect(foreground.value, isFalse);
-        tester.binding.handleAppLifecycleStateChanged(
-          AppLifecycleState.resumed,
-        );
-        expect(foreground.value, isTrue);
-        expect(fake.last.running, isTrue);
-        semantics.dispose();
-      },
-    );
-
-    testWidgets('a pose plays once, «Повторить» plays it again and the next '
-        'step plays its own', (tester) async {
+    testWidgets('replaces the still with the pose and follows the steps', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
       final fake = _Fake3D();
       await _pump(tester, location: '/salah/lesson/fajr', view3d: fake.build);
-      final replay = find.byTooltip('Повторить');
+      expect(view, findsOneWidget);
+      expect(fake.last.step, 'takbir');
+      expect(fake.last.view, 'full');
+      expect(caption, findsOneWidget);
+      expect(find.byTooltip('Повернуть вправо'), findsNothing);
       fake.last.onReady();
       await tester.pump();
-      expect(replay, findsNothing);
-      expect(find.byTooltip('Остановить движение'), findsOneWidget);
-
-      // The scene says the pose has played: it holds, and the pause button
-      // turns into «Повторить».
-      fake.last.onEnded();
-      await tester.pump();
-      expect(replay, findsOneWidget);
+      // The still underneath keeps describing the step.
       expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('salah-3d-play')),
-          matching: find.byIcon(Icons.replay),
-        ),
+        find.bySemanticsLabel('Стоящий мужчина поднимает руки до плеч'),
         findsOneWidget,
       );
+      // The pose holds still: no play, pause, replay or speed.
       expect(find.byTooltip('Остановить движение'), findsNothing);
-      expect(find.byTooltip('Воспроизвести движение'), findsNothing);
-      expect(fake.last.running, isTrue);
-      final replays = fake.last.replayCount;
+      expect(find.byTooltip('Повторить'), findsNothing);
+      expect(find.byKey(const ValueKey('salah-3d-speed')), findsNothing);
+      expect(find.byKey(const ValueKey('salah-3d-play')), findsNothing);
 
-      await tester.tap(replay);
+      await _tapNext(tester);
+      expect(find.text('Шаг 2 из 5'), findsOneWidget);
+      expect(fake.last.step, 'qiyam');
+      expect(view, findsOneWidget);
+      // The next step's tools wait for its own scene.
+      expect(find.byTooltip('Повернуть вправо'), findsNothing);
+      fake.last.onReady();
       await tester.pump();
-      expect(fake.last.replayCount, replays + 1);
-      expect(replay, findsNothing);
-      expect(find.byTooltip('Остановить движение'), findsOneWidget);
+      expect(find.byTooltip('Повернуть вправо'), findsOneWidget);
+      semantics.dispose();
+    });
 
-      // The camera buttons turn the figure and bring the view back.
+    testWidgets('the camera buttons turn the figure and bring the view back', (
+      tester,
+    ) async {
+      final fake = _Fake3D();
+      await _pump(tester, location: '/salah/lesson/fajr', view3d: fake.build);
+      fake.last.onReady();
+      await tester.pump();
       await tester.tap(find.byTooltip('Повернуть вправо'));
       await tester.pump();
       expect(fake.last.camera.turn, lessThan(0));
@@ -207,24 +160,10 @@ void main() {
       await tester.pump();
       expect(fake.last.camera, (id: presses + 1, turn: 0.0));
 
-      // Paused or ended, the next step plays its own pose once.
-      await tester.tap(find.byTooltip('Остановить движение'));
-      await tester.pump();
-      expect(fake.last.running, isFalse);
       await _tapNext(tester);
       expect(fake.last.step, 'qiyam');
-      expect(fake.last.running, isTrue);
-      fake.last.onReady();
-      fake.last.onEnded();
-      await tester.pump();
-      expect(replay, findsOneWidget);
       await _tapNext(tester);
       expect(fake.last.step, 'ruku');
-      expect(fake.last.running, isTrue);
-      fake.last.onReady();
-      await tester.pump();
-      expect(replay, findsNothing);
-      expect(find.byTooltip('Остановить движение'), findsOneWidget);
     });
 
     testWidgets('a failure leaves the stills for the visit', (tester) async {
@@ -283,7 +222,7 @@ void main() {
       tester,
     ) async {
       final fake = _Fake3D();
-      // The owner's call: the movement plays whatever the system setting.
+      // The pose holds still, so it shows whatever the system setting.
       await _pump(
         tester,
         location: '/salah/lesson/fajr',
@@ -291,7 +230,6 @@ void main() {
         disableAnimations: true,
       );
       expect(view, findsOneWidget);
-      expect(fake.last.running, isTrue);
       final built = fake.configs.length;
 
       await _pump(
@@ -318,10 +256,8 @@ void main() {
       expect(find.text('رسم توضيحي تخطيطي ثلاثي الأبعاد'), findsOneWidget);
       fake.last.onReady();
       await tester.pump();
-      expect(find.byTooltip('إيقاف الحركة مؤقتًا'), findsOneWidget);
-      fake.last.onEnded();
-      await tester.pump();
-      expect(find.byTooltip('إعادة الحركة'), findsOneWidget);
+      expect(find.byTooltip('تدوير إلى اليمين'), findsOneWidget);
+      expect(find.byTooltip('إعادة زاوية العرض'), findsOneWidget);
     });
   });
 

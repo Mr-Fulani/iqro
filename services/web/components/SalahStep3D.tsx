@@ -1,15 +1,8 @@
 "use client";
 
-import { lazy, type ReactNode, Suspense, useCallback, useEffect, useReducer, useState } from "react";
+import { lazy, type ReactNode, Suspense, useCallback, useEffect, useState } from "react";
 
-import {
-  nextSalahScenePlayback,
-  nextSalahSceneSpeed,
-  SALAH_SCENE_PLAYBACK,
-  SALAH_SCENE_TURN,
-  type SalahSceneSpeed,
-  type SalahStepScene,
-} from "../lib/salah-3d";
+import { SALAH_SCENE_TURN, type SalahStepScene } from "../lib/salah-3d";
 import type { Salah3DStageProps } from "./Salah3DStage";
 
 function Salah3DLoadFailed({ onError }: Salah3DStageProps) {
@@ -43,15 +36,7 @@ export type Salah3D = {
   /** The current step shows the running scene over its still. */
   shown: boolean;
   ready: boolean;
-  /** The pose is moving: neither paused nor played to its end. */
-  playing: boolean;
-  /** The pose has played once and holds its last frame. */
-  ended: boolean;
-  speed: SalahSceneSpeed;
   slot: (element: HTMLDivElement | null) => void;
-  /** Pause, play, or replay once the pose has played. */
-  togglePlaying: () => void;
-  cycleSpeed: () => void;
   /** Turns the figure a step to the left (-1) or to the right (1). */
   turn: (direction: -1 | 1) => void;
   /** Back to the view the step opened with. */
@@ -64,24 +49,15 @@ export type Salah3D = {
  * The schematic 3D scene in place of the pose stills: it starts once the visitor acts on the
  * page and needs WebGL (it plays with reduced motion too, as in the app); any failure leaves
  * the stills for the visit.
- * Each step plays its pose once; play after the end plays it again.
+ * Each step shows its pose at once and holds it; the visitor only turns the figure.
  */
-export function useSalah3D(scene: SalahStepScene | null, lessonHasScenes: boolean, stepIndex: number): Salah3D {
+export function useSalah3D(scene: SalahStepScene | null, lessonHasScenes: boolean): Salah3D {
   const [capable, setCapable] = useState(false);
   const [engaged, setEngaged] = useState(false);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
-  const [playback, dispatch] = useReducer(nextSalahScenePlayback, SALAH_SCENE_PLAYBACK);
-  const [speed, setSpeed] = useState<SalahSceneSpeed>(1);
   const [camera, setCamera] = useState({ id: 0, turn: 0 });
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
-
-  // A new step plays its pose once, whether the last one was paused or had ended.
-  const [playbackStep, setPlaybackStep] = useState(stepIndex);
-  if (playbackStep !== stepIndex) {
-    setPlaybackStep(stepIndex);
-    dispatch("step");
-  }
 
   useEffect(() => {
     setCapable("WebGLRenderingContext" in window);
@@ -105,20 +81,13 @@ export function useSalah3D(scene: SalahStepScene | null, lessonHasScenes: boolea
     setReady(false);
   }, []);
   const markReady = useCallback(() => setReady(true), []);
-  const markEnded = useCallback(() => dispatch("ended"), []);
 
   const active = wanted && engaged;
   const view = scene?.view ?? "full";
-  const playing = playback.playing && !playback.ended;
   return {
     shown: active && scene !== null,
     ready,
-    playing,
-    ended: playback.ended,
-    speed,
     slot: setSlot,
-    togglePlaying: () => dispatch("toggle"),
-    cycleSpeed: () => setSpeed(nextSalahSceneSpeed),
     // Dragging the figure to the right lowers the camera's azimuth; the buttons do the same.
     turn: (direction) => setCamera(({ id }) => ({ id: id + 1, turn: -direction * SALAH_SCENE_TURN })),
     resetCamera: () => setCamera(({ id }) => ({ id: id + 1, turn: 0 })),
@@ -130,12 +99,8 @@ export function useSalah3D(scene: SalahStepScene | null, lessonHasScenes: boolea
           slot={slot}
           view={view}
           step={scene && scene.view === "full" ? scene.pose : null}
-          playing={playing}
-          run={playback.run}
-          speed={speed}
           camera={camera}
           onReady={markReady}
-          onEnded={markEnded}
           onError={fail}
         />
       </Suspense>
