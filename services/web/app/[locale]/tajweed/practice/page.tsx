@@ -63,7 +63,8 @@ export default async function TajweedPracticePage({ params }: { params: Promise<
 
       <TajweedPractice
         courseSlug={document.course.slug}
-        lessons={courseLessons(document).map((lesson) => ({
+        // «Alphabet and sounds» has no rule to practise.
+        lessons={courseLessons(document).filter((lesson) => lesson.kind === "rule").map((lesson) => ({
           slug: lesson.slug,
           title: lesson.title,
           target: lesson.target,

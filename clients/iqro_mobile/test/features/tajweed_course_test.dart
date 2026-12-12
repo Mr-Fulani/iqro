@@ -466,7 +466,7 @@ void main() {
         database: database,
       );
       final document = await repository.course('tajweed', 'ru');
-      expect(document.lessons, hasLength(3));
+      expect(document.lessons, hasLength(8));
       expect(remote.documentRequests, ['tajweed:ru']);
       expect(
         await database.readCache('tajweed-course:tajweed:ru:2026-10-22'),
@@ -490,8 +490,8 @@ void main() {
       );
     });
 
-    test('a copy kept before chapters is asked for again; without an answer '
-        'it still opens', () async {
+    test('a copy kept before chapters or «Alphabet and sounds» is asked for '
+        'again; without an answer it still opens', () async {
       final repository = TajweedCourseRepository(
         remote: remote,
         database: database,
@@ -499,13 +499,17 @@ void main() {
       remote.document = tajweedCourseDocumentBeforeChaptersJson();
       expect((await repository.course('tajweed', 'ru')).hasChapters, isFalse);
 
+      // Chapters without the alphabet: kept, and asked for again too.
       remote.document = tajweedCourseDocumentJson();
+      expect((await repository.course('tajweed', 'ru')).hasBasics, isFalse);
+      remote.document = tajweedCourseDocumentWithBasicsJson();
       final document = await repository.course('tajweed', 'ru');
-      expect(remote.documentRequests, hasLength(2));
+      expect(remote.documentRequests, hasLength(3));
       expect(document.hasChapters, isTrue);
+      expect(document.hasBasics, isTrue);
       expect(document.lesson('izhar')!.simple!.name, 'Ясный нун');
       await repository.course('tajweed', 'ru');
-      expect(remote.documentRequests, hasLength(2));
+      expect(remote.documentRequests, hasLength(3));
 
       // The list answers, the document does not: the kept copy opens.
       await database.writeCache(
@@ -519,7 +523,9 @@ void main() {
 
     test('keeps the pictures of the lessons with the document', () async {
       final kept = <List<LessonMedia>>[];
-      remote.document = tajweedCourseDocumentWithMediaJson();
+      remote.document = tajweedCourseDocumentWithBasicsJson(
+        tajweedCourseDocumentWithMediaJson(),
+      );
       final repository = TajweedCourseRepository(
         remote: remote,
         database: database,
@@ -728,7 +734,7 @@ class _FakeRemote implements TajweedCourseRemoteGateway {
     documentRequests.add('$slug:$language');
     _check();
     if (documentFails) throw const ApiException(message: 'offline');
-    return document ?? tajweedCourseDocumentJson();
+    return document ?? tajweedCourseDocumentWithBasicsJson();
   }
 
   @override

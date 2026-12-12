@@ -201,13 +201,15 @@ class _TajweedLessonPlayerState extends ConsumerState<TajweedLessonPlayer>
       repository: ref.read(audioRepositoryProvider),
       recitation: ref.read(tajweedCourseRecitationProvider),
     );
+    // «Alphabet and sounds» has no examples to wait for.
+    if (widget.lesson.isBasics) _loading = false;
     _steps = _stepSlugs();
     final first = widget.resume.isEmpty ? null : widget.resume.first;
     final initial = first == null ? -1 : _steps.indexOf(first);
     if (first != null && initial < 0) _pending = widget.resume;
     _pager = IqroStepController(initialIndex: initial < 0 ? 0 : initial);
     if (_pending.isEmpty) unawaited(_record(_pager.index.value));
-    unawaited(_loadExamples());
+    if (!widget.lesson.isBasics) unawaited(_loadExamples());
   }
 
   @override
@@ -243,10 +245,12 @@ class _TajweedLessonPlayerState extends ConsumerState<TajweedLessonPlayer>
 
   void _stopAudio() => unawaited(_sound.stopAll());
 
-  List<String> _stepSlugs() => tajweedLessonStepSlugs(
-    _loading || _failed ? 1 : _shown.length,
-    find: _find != null,
-  );
+  List<String> _stepSlugs() => widget.lesson.isBasics
+      ? tajweedBasicsSteps
+      : tajweedLessonStepSlugs(
+          _loading || _failed ? 1 : _shown.length,
+          find: _find != null,
+        );
 
   Future<void> _loadExamples() async {
     if (!_loading) {
@@ -509,7 +513,7 @@ class _TajweedLessonPlayerState extends ConsumerState<TajweedLessonPlayer>
         child: _completed
             ? _CompletedView(
                 lesson: lesson,
-                target: widget.document.target(lesson),
+                target: widget.document.targetOrNull(lesson),
                 chapter: _chapterProgress(chapter),
                 next: widget.document.nextLesson(lesson.slug),
                 onNext: (next) =>
@@ -593,6 +597,16 @@ class _TajweedLessonPlayerState extends ConsumerState<TajweedLessonPlayer>
   Widget _page(BuildContext context, String slug) {
     final document = widget.document;
     final lesson = widget.lesson;
+    if (lesson.isBasics) {
+      return switch (slug) {
+        'intro' => _BasicsIntroPage(
+          lesson: lesson,
+          pendingReview: document.pendingReview,
+        ),
+        'table' => _BasicsTablePage(lesson: lesson),
+        _ => _HowPage(lesson: lesson),
+      };
+    }
     final target = document.target(lesson);
     if (slug == 'intro') {
       return _IntroPage(
@@ -950,6 +964,164 @@ class _IntroPage extends StatelessWidget {
   }
 }
 
+/// The explanation of an «Alphabet and sounds» lesson: no rule and no
+/// example from the Quran, these lessons come before the rules.
+class _BasicsIntroPage extends StatelessWidget {
+  const _BasicsIntroPage({required this.lesson, required this.pendingReview});
+
+  final TajweedCourseLesson lesson;
+  final bool pendingReview;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return _StepScroll(
+      children: <Widget>[
+        _stepTitle(context, context.l10n.tajweedCourseStepExplanation),
+        const SizedBox(height: 14),
+        ..._lessonText(context, lesson.explanationBlocks, lesson.explanation),
+        if (pendingReview) ...<Widget>[
+          const SizedBox(height: 16),
+          Text(
+            context.l10n.tajweedReviewNote,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The tables of an «Alphabet and sounds» lesson. A table wider than the
+/// screen scrolls sideways in its own frame.
+class _BasicsTablePage extends StatelessWidget {
+  const _BasicsTablePage({required this.lesson});
+
+  final TajweedCourseLesson lesson;
+
+  @override
+  Widget build(BuildContext context) => _StepScroll(
+    children: <Widget>[
+      _stepTitle(context, context.l10n.tajweedCourseStepTable),
+      const SizedBox(height: 14),
+      for (final (index, table) in lesson.tables.indexed) ...<Widget>[
+        if (table.title.isNotEmpty) ...<Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              table.title,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        TajweedBasicsTableView(
+          key: ValueKey('tajweed-basics-table-$index'),
+          table: table,
+        ),
+        const SizedBox(height: 20),
+      ],
+    ],
+  );
+}
+
+/// One table: a header row, then the rows of each group under its heading.
+class TajweedBasicsTableView extends StatelessWidget {
+  const TajweedBasicsTableView({required this.table, super.key});
+
+  final TajweedBasicsTable table;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final line = BorderSide(color: context.iqroColors.line);
+    final arabic = tajweedArabicStyle(context, 26);
+    final body = theme.textTheme.bodyMedium;
+    Widget cell(String text, TajweedBasicsColumn column) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      child: column.arabic
+          ? Text(
+              text,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: arabic,
+            )
+          : Text(text, style: body),
+    );
+    final rows = <TableRow>[
+      TableRow(
+        decoration: BoxDecoration(border: Border(bottom: line)),
+        children: <Widget>[
+          for (final column in table.columns)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Text(
+                column.label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+        ],
+      ),
+      for (final group in table.groups) ...<TableRow>[
+        if (group.title.isNotEmpty)
+          TableRow(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest,
+            ),
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Text(group.title, style: theme.textTheme.labelLarge),
+              ),
+              for (var i = 1; i < table.columns.length; i++)
+                const SizedBox.shrink(),
+            ],
+          ),
+        for (final row in group.rows)
+          TableRow(
+            decoration: BoxDecoration(border: Border(bottom: line)),
+            children: <Widget>[
+              for (final (index, text) in row.indexed)
+                cell(text, table.columns[index]),
+            ],
+          ),
+      ],
+    ];
+    // Short text columns size to their content; a long description takes
+    // the rest of the width and wraps.
+    final wide = table.columns.length <= 2;
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: constraints.maxWidth,
+            maxWidth: wide ? constraints.maxWidth : double.infinity,
+          ),
+          child: Table(
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+            columnWidths: <int, TableColumnWidth>{
+              for (var i = 0; i < table.columns.length; i++)
+                // A group heading sits in the first cell: in a two-column
+                // table the letters get a fixed share, not its width.
+                i: !wide
+                    ? const IntrinsicColumnWidth()
+                    : table.columns[i].arabic
+                    ? const FractionColumnWidth(0.3)
+                    : const FlexColumnWidth(),
+            },
+            children: rows,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// «What it looks like»: one word of the Quran with the rule's letters in
 /// colour, and its sound.
 class _LooksBlock extends StatelessWidget {
@@ -1022,7 +1194,12 @@ class _HowPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _StepScroll(
     children: <Widget>[
-      _stepTitle(context, context.l10n.tajweedHowToRead),
+      _stepTitle(
+        context,
+        lesson.isBasics
+            ? context.l10n.tajweedCourseStepPractise
+            : context.l10n.tajweedHowToRead,
+      ),
       const SizedBox(height: 14),
       ..._lessonText(context, lesson.howBlocks, lesson.how),
     ],
@@ -1332,7 +1509,9 @@ class _CompletedView extends StatelessWidget {
   });
 
   final TajweedCourseLesson lesson;
-  final TajweedCourseTarget target;
+
+  /// Null for an «Alphabet and sounds» lesson.
+  final TajweedCourseTarget? target;
 
   /// The lesson's chapter and how many of its lessons are done; null from a
   /// server before chapters.
@@ -1371,7 +1550,10 @@ class _CompletedView extends StatelessWidget {
                   style: theme.textTheme.headlineSmall,
                 ),
               ),
-              if (lesson.simple case final simple?) ...<Widget>[
+              if ((lesson.simple, target) case (
+                final simple?,
+                final target?,
+              )) ...<Widget>[
                 const SizedBox(height: 16),
                 TajweedLearnedBadge(simple: simple, target: target),
               ],

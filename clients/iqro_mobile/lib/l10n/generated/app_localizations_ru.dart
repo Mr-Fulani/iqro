@@ -2864,6 +2864,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tajweedCourseRule => 'Правило';
 
   @override
+  String get tajweedCourseStepExplanation => 'Объяснение';
+
+  @override
+  String get tajweedCourseStepTable => 'Таблица';
+
+  @override
+  String get tajweedCourseStepPractise => 'Как тренироваться';
+
+  @override
   String get tajweedCourseLetters => 'Буквы правила';
 
   @override

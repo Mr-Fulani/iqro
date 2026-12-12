@@ -337,22 +337,80 @@ button.tajweed-course-word.is-lit {
   gap: 8px;
 }
 
+/* «Alphabet and sounds»: the lesson's tables. Letters are large; a wide table scrolls
+   sideways inside its frame, never the page. */
+.tajweed-basics-table-wrap {
+  margin-block: 12px 20px;
+  overflow-x: auto;
+}
+
+.tajweed-basics-table-wrap h3 {
+  margin-block: 0 8px;
+}
+
+.tajweed-basics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.tajweed-basics-table :is(th, td) {
+  padding: 6px 8px;
+  border-block-end: 1px solid var(--border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.tajweed-basics-table thead th {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.tajweed-basics-group th {
+  padding-block-start: 14px;
+  background: var(--bg-subtle);
+  font-weight: 600;
+}
+
+.tajweed-basics-table td.tajweed-basics-arabic {
+  font-size: 1.7rem;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* A phone: five columns of letters fit 360 px without scrolling. */
+@media (max-width: 480px) {
+  .tajweed-basics-table :is(th, td) {
+    padding: 4px 3px;
+  }
+
+  .tajweed-basics-table thead th {
+    font-size: 0.7rem;
+  }
+
+  .tajweed-basics-table td.tajweed-basics-arabic {
+    font-size: 1.45rem;
+  }
+}
+
 /* On a phone the Quran font (Amiri, about 130 KB) waits until the page has loaded, so the
    lesson's title and text paint first in the system Arabic font, as in the prayer course.
    A wider screen uses Amiri from the first paint. */
 .tajweed-lesson :is(.tajweed-lesson-letters li, .tajweed-lesson-arabic-name, .tajweed-course-ayah,
-  .tajweed-lesson-word, .tajweed-inline-arabic) {
+  .tajweed-lesson-word, .tajweed-inline-arabic, .tajweed-basics-arabic) {
   font-family: "Scheherazade New", "Traditional Arabic", serif;
 }
 
 .tajweed-lesson.has-arabic-font :is(.tajweed-lesson-letters li, .tajweed-lesson-arabic-name,
-  .tajweed-course-ayah, .tajweed-lesson-word, .tajweed-inline-arabic) {
+  .tajweed-course-ayah, .tajweed-lesson-word, .tajweed-inline-arabic, .tajweed-basics-arabic) {
   font-family: var(--font-arabic);
 }
 
 @media (min-width: 900px) {
   .tajweed-lesson :is(.tajweed-lesson-letters li, .tajweed-lesson-arabic-name, .tajweed-course-ayah,
-    .tajweed-lesson-word, .tajweed-inline-arabic) {
+    .tajweed-lesson-word, .tajweed-inline-arabic, .tajweed-basics-arabic) {
     font-family: var(--font-arabic);
   }
 }
