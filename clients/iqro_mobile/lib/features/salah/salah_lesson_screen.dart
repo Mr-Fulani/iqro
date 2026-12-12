@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../app/providers.dart';
 import '../../core/analytics/analytics.dart';
@@ -803,8 +802,8 @@ class _StepVisual extends StatelessWidget {
         final runs =
             scene != null &&
             state.current.value == state.index &&
-            // The movement plays even when the system turns animations off:
-            // the owner's call, as on the site.
+            // The figure holds its pose, so it shows even when the system
+            // turns animations off, as on the site.
             !three.failed;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -823,60 +822,23 @@ class _StepVisual extends StatelessWidget {
   }
 }
 
-/// Runs the scene only while it plays, the app is in the foreground and the
-/// lesson is the visible route.
-class _Salah3DHost extends ConsumerStatefulWidget {
+/// The scene of the current step.
+class _Salah3DHost extends ConsumerWidget {
   const _Salah3DHost({required this.scene, required this.three});
 
   final SalahMediaScene scene;
   final Salah3DController three;
 
   @override
-  ConsumerState<_Salah3DHost> createState() => _Salah3DHostState();
-}
-
-class _Salah3DHostState extends ConsumerState<_Salah3DHost>
-    with WidgetsBindingObserver {
-  final _foreground = ValueNotifier<bool>(
-    WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden,
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _foreground.dispose();
-    super.dispose();
-  }
-
-  // Frames stop in the background, so this does not wait for a rebuild.
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    _foreground.value = state == AppLifecycleState.resumed;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final three = widget.three;
+  Widget build(BuildContext context, WidgetRef ref) {
     final builder = ref.watch(salah3DViewBuilderProvider);
     return builder(
       context,
       Salah3DViewConfig(
-        step: widget.scene.pose,
-        view: widget.scene.view,
-        running: three.playing && TickerMode.valuesOf(context).enabled,
-        foreground: _foreground,
-        speed: three.speed,
-        replayCount: three.replayCount,
+        step: scene.pose,
+        view: scene.view,
         camera: three.camera,
         onReady: three.markReady,
-        onEnded: three.markEnded,
         onError: (code) {
           debugPrint('Salah 3D falls back to the still: $code');
           three.fail();
@@ -899,8 +861,6 @@ class _Salah3DBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final speed =
-        '${NumberFormat.decimalPattern(Localizations.localeOf(context).toLanguageTag()).format(three.speed)}×';
     // As tall as its tools, so they do not move the step when they appear.
     return Padding(
       padding: const EdgeInsets.only(top: 6),
@@ -935,34 +895,6 @@ class _Salah3DBar extends StatelessWidget {
                 tooltip: l10n.salah3dResetView,
                 onPressed: three.resetCamera,
                 icon: const Icon(Icons.center_focus_strong),
-              ),
-              // Pause while the pose moves, play when paused, replay once it
-              // has played.
-              IconButton(
-                key: const ValueKey('salah-3d-play'),
-                tooltip: three.ended
-                    ? l10n.salah3dReplay
-                    : three.moving
-                    ? l10n.salah3dPause
-                    : l10n.salah3dPlay,
-                onPressed: three.togglePlaying,
-                icon: Icon(
-                  three.ended
-                      ? Icons.replay
-                      : three.moving
-                      ? Icons.pause
-                      : Icons.play_arrow,
-                ),
-              ),
-              Semantics(
-                label: l10n.salah3dSpeed(speed),
-                excludeSemantics: true,
-                button: true,
-                child: TextButton(
-                  key: const ValueKey('salah-3d-speed'),
-                  onPressed: three.cycleSpeed,
-                  child: Text(speed),
-                ),
               ),
             ],
           ],

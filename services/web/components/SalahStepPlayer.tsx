@@ -83,17 +83,6 @@ function AudioIcon({ playing }: { playing: boolean }) {
   );
 }
 
-function ReplayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
 function CameraIcon({ path }: { path: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -177,9 +166,7 @@ function StepVisual({
   three: Omit<Salah3D, "slot" | "stage"> | null;
   slot?: Salah3D["slot"];
 }) {
-  const { formatNumber, t } = useI18n();
-  // Pause while the pose moves, play when paused, replay once it has played.
-  const motion = three?.ended ? t("salah.replay3d") : three?.playing ? t("salah.pause3d") : t("salah.play3d");
+  const { t } = useI18n();
   return (
     <figure className="salah-step-visual">
       <div className="salah-step-frame">
@@ -209,23 +196,6 @@ function StepVisual({
                   <CameraIcon path={icon} />
                 </button>
               ))}
-              <button
-                type="button"
-                className="dua-icon-action"
-                onClick={three.togglePlaying}
-                aria-label={motion}
-                title={motion}
-              >
-                {three.ended ? <ReplayIcon /> : <AudioIcon playing={three.playing} />}
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm btn-secondary salah-3d-speed"
-                onClick={three.cycleSpeed}
-                aria-label={t("salah.speed3d", { speed: `${formatNumber(three.speed)}×` })}
-              >
-                {formatNumber(three.speed)}×
-              </button>
             </span>
           ) : null}
         </figcaption>
@@ -268,7 +238,7 @@ export function SalahStepPlayer({
   const [formulaFont, setFormulaFont] = useState(false);
   const step = steps[index]!;
   const scenes = useMemo(() => salahStepScenes(steps, media), [media, steps]);
-  const three = useSalah3D(scenes[index] ?? null, scenes.some(Boolean), index);
+  const three = useSalah3D(scenes[index] ?? null, scenes.some(Boolean));
   // A lesson that is only text («What is salah») has nothing to practise: no switch, always «Learn».
   const hasPractice = useMemo(() => lessonHasPractice(lesson, media), [lesson, media]);
   const practice = hasPractice && display.mode === "practice";

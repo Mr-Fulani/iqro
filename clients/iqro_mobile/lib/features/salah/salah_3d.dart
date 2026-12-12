@@ -77,8 +77,6 @@ List<SalahMediaScene?> salahStepScenes(
   ];
 }
 
-const salahSceneSpeeds = <double>[1, .75, .5];
-
 /// One press of a turn button, in radians: an eighth of a full turn, as
 /// SALAH_SCENE_TURN in services/web/lib/salah-3d.ts.
 const salahSceneTurn = math.pi / 4;
@@ -89,32 +87,14 @@ typedef Salah3DCamera = ({int id, double turn});
 
 /// The lesson's 3D scene: it runs on the current step when the device can,
 /// and any failure leaves the stills for the rest of the visit. Each step
-/// plays its pose once and holds the last frame; play then replays it.
-/// Mirrors nextSalahScenePlayback in services/web/lib/salah-3d.ts.
+/// opens in its pose and holds it; only the learner turns the figure.
 class Salah3DController extends ChangeNotifier {
   bool _failed = false;
   bool _ready = false;
-  bool _playing = true;
-  bool _ended = false;
-  double _speed = 1;
-  int _replayCount = 0;
   Salah3DCamera _camera = (id: 0, turn: 0);
 
   bool get failed => _failed;
   bool get ready => _ready;
-
-  /// Not paused; the pose may still have played to its end.
-  bool get playing => _playing;
-
-  /// The pose has played once and holds its last frame.
-  bool get ended => _ended;
-
-  /// The pose is moving: neither paused nor played to its end.
-  bool get moving => _playing && !_ended;
-  double get speed => _speed;
-
-  /// Grows whenever the current pose should play again from its start.
-  int get replayCount => _replayCount;
   Salah3DCamera get camera => _camera;
 
   /// Turns the figure a step to the left (-1) or to the right (1). Dragging
@@ -143,42 +123,10 @@ class Salah3DController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void markEnded() {
-    if (_ended) return;
-    _ended = true;
-    notifyListeners();
-  }
-
-  /// The next step loads its own scene and plays its pose once, whether the
-  /// last one was paused or had ended.
+  /// The next step loads its own scene: its still shows until it is drawn.
   void stepChanged() {
-    if (!_ready && _playing && !_ended) return;
+    if (!_ready) return;
     _ready = false;
-    _playing = true;
-    _ended = false;
-    notifyListeners();
-  }
-
-  void replay() {
-    _playing = true;
-    _ended = false;
-    _replayCount++;
-    notifyListeners();
-  }
-
-  /// Play after the end is a replay.
-  void togglePlaying() {
-    if (_ended) {
-      replay();
-      return;
-    }
-    _playing = !_playing;
-    notifyListeners();
-  }
-
-  void cycleSpeed() {
-    final next = salahSceneSpeeds.indexOf(_speed) + 1;
-    _speed = salahSceneSpeeds[next % salahSceneSpeeds.length];
     notifyListeners();
   }
 }
@@ -189,13 +137,8 @@ class Salah3DViewConfig {
   const Salah3DViewConfig({
     required this.step,
     required this.view,
-    required this.running,
-    required this.foreground,
-    required this.speed,
-    required this.replayCount,
     required this.camera,
     required this.onReady,
-    required this.onEnded,
     required this.onError,
   });
 
@@ -204,22 +147,8 @@ class Salah3DViewConfig {
 
   /// `full`, or the `hand` or `back` close view.
   final String view;
-
-  /// Playing, with the lesson the visible route.
-  final bool running;
-
-  /// The app is in the foreground. It changes while frames are off, so the
-  /// view follows it without waiting for a rebuild.
-  final ValueListenable<bool> foreground;
-  final double speed;
-
-  /// Changes when the pose should play again from its start.
-  final int replayCount;
   final Salah3DCamera camera;
   final VoidCallback onReady;
-
-  /// The pose has played once and holds its last frame.
-  final VoidCallback onEnded;
   final ValueChanged<String> onError;
 }
 
@@ -254,20 +183,9 @@ class _Salah3DWebViewState extends State<Salah3DWebView> {
 
   Salah3DViewConfig get _config => widget.config;
 
-  bool get _running => _config.running && _config.foreground.value;
-  bool? _applied;
-
-  void _sync() {
-    final running = _running;
-    if (!_shown || running == _applied) return;
-    _applied = running;
-    _run(running ? 'salah.play()' : 'salah.pause()');
-  }
-
   @override
   void initState() {
     super.initState();
-    _config.foreground.addListener(_sync);
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFFF1EDE4))
@@ -301,13 +219,6 @@ class _Salah3DWebViewState extends State<Salah3DWebView> {
   void didUpdateWidget(Salah3DWebView oldWidget) {
     super.didUpdateWidget(oldWidget);
     final old = oldWidget.config;
-    if (old.foreground != _config.foreground) {
-      old.foreground.removeListener(_sync);
-      _config.foreground.addListener(_sync);
-    }
-    _sync();
-    if (old.speed != _config.speed) _run('salah.setSpeed(${_config.speed})');
-    if (old.replayCount != _config.replayCount) _run('salah.replay()');
     if (old.camera != _config.camera) {
       final turn = _config.camera.turn;
       _run(turn == 0 ? 'salah.resetCamera()' : 'salah.turn($turn)');
@@ -319,7 +230,6 @@ class _Salah3DWebViewState extends State<Salah3DWebView> {
 
   @override
   void dispose() {
-    _config.foreground.removeListener(_sync);
     _timeout?.cancel();
     _run('salah.dispose()');
     super.dispose();
@@ -342,16 +252,13 @@ class _Salah3DWebViewState extends State<Salah3DWebView> {
     switch (decoded['type']) {
       case 'LOADED':
         _run(
-          'salah.show(${jsonEncode(_config.step)}, ${_config.speed}, '
+          'salah.show(${jsonEncode(_config.step)}, '
           '${jsonEncode(_config.view)})',
         );
       case 'READY':
         _timeout?.cancel();
         _shown = true;
-        _sync();
         _config.onReady();
-      case 'ENDED':
-        _config.onEnded();
       case 'ERROR':
         _timeout?.cancel();
         _config.onError('${decoded['code']}');

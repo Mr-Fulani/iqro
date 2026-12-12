@@ -30,6 +30,8 @@ export type SalahSceneOptions = {
   view?: "full" | "main" | "hand" | "back";
   /** Play only this step's movement, once, instead of looping the whole cycle. */
   step?: SalahSceneStepId | null;
+  /** Show the step's pose at once and hold it, from the home camera: no movement but the viewer's turns. */
+  still?: boolean;
   speed?: number;
   /** The canvas sits in a scrolling page: vertical swipes and the wheel scroll it. */
   pageScroll?: boolean;
