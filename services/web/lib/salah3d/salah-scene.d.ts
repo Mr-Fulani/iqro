@@ -20,7 +20,9 @@ export type SalahSceneStepId =
   | "wudu-head"
   | "wudu-ears"
   | "wudu-feet"
-  | "wudu-finish";
+  | "wudu-finish"
+  | "rise"
+  | "rise3";
 
 export type SalahSceneStep = { id: SalahSceneStepId; title: string };
 
