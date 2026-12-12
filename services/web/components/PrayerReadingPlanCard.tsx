@@ -7,6 +7,7 @@ import { useAuth } from "../lib/auth-context";
 import { MessageKey } from "../lib/i18n";
 import { useI18n } from "../lib/i18n-context";
 import { localizedPath } from "../lib/routing";
+import { todayInTimezone } from "./TodayReadingCard";
 
 const PRAYERS: Array<{ code: PrayerReadingPrayer; label: MessageKey }> = [
   { code: "fajr", label: "prayer.fajr" },
@@ -82,6 +83,26 @@ export function PrayerReadingPlanCard() {
     window.addEventListener("quran-reading-progress-changed", refresh);
     return () => window.removeEventListener("quran-reading-progress-changed", refresh);
   }, [loadDay]);
+
+  // The portions come from the daily goal, so a card left open past midnight
+  // starts the new day with them by itself, and new marks go to that day.
+  const shownDate = day?.local_date;
+  const shownTimezone = day?.timezone_name;
+  useEffect(() => {
+    if (!shownDate || !shownTimezone) return;
+    const checkDate = () => {
+      if (document.visibilityState === "visible" && todayInTimezone(shownTimezone) !== shownDate) {
+        setEditingPrayer(null);
+        void loadDay();
+      }
+    };
+    const timer = window.setInterval(checkDate, 60_000);
+    document.addEventListener("visibilitychange", checkDate);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", checkDate);
+    };
+  }, [loadDay, shownDate, shownTimezone]);
 
   const metric = day?.goal?.metric || "pages";
   const unit = (value: ReadingGoalMetric) => t(`reading.unit.${value}`);

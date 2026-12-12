@@ -1758,8 +1758,8 @@ class PlanController extends StateNotifier<AsyncValue<DailyPlan>> {
     (scope) => _repository.deleteManualReading(session, accountScope: scope),
   );
 
-  Future<void> setPrayerPages(String prayer, int pages) => _mutate(
-    (scope) => _repository.setPrayerPages(prayer, pages, accountScope: scope),
+  Future<void> setPrayerAmount(String prayer, double amount) => _mutate(
+    (scope) => _repository.setPrayerAmount(prayer, amount, accountScope: scope),
   );
 
   Future<void> setPrayerPlanNotifications(bool enabled) => _mutate(

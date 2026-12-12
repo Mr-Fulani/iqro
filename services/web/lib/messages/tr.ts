@@ -784,7 +784,7 @@ const tr: Messages = {
   "planner.history.amount": "Gerçekte okunan miktar",
   "prayerReading.eyebrow": "Her namazdan sonra küçük bir adım",
   "prayerReading.title": "Namazdan sonra okuma",
-  "prayerReading.unifiedDescription": "Günlük hedefiniz beş namaza bölünür. Her kayıt aynı günlük ilerlemeye eklenir.",
+  "prayerReading.unifiedDescription": "Günlük hedefiniz beş namaza bölünür ve her yeni güne kendiliğinden geçer — yeniden ayarlamanız gerekmez. Her kayıt aynı günlük ilerlemeye eklenir.",
   "prayerReading.setDailyGoal": "Okumayı namazlara bölmek için yukarıdan günlük hedefinizi belirleyin.",
   "prayerReading.slotTarget": "hedef",
   "prayerReading.unifiedReaderDescription": "Kendi temponuzda okuyun, ardından gerçek miktarı günlük hedefinizin biriminde kaydedin.",

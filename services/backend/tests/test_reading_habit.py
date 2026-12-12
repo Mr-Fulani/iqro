@@ -503,6 +503,72 @@ def test_prayer_reading_plan_check_ins_are_flexible_idempotent_and_reversible() 
     assert ReadingSession.objects.get(id=session_id).status == "discarded"
 
 
+def test_prayer_reading_plan_rolls_over_to_the_next_day_without_setup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    user = User.objects.create_user()
+    client = _authenticated_client(user)
+    client.put(
+        reverse("reading:reading-goal"),
+        _goal_payload(metric="pages", amount="7"),
+        format="json",
+    )
+    client.put(
+        reverse("reading:prayer-reading-plan"),
+        {
+            "pages_per_prayer": 2,
+            "timezone_name": "UTC",
+            "base_revision": 0,
+            "client_updated_at": timezone.now().isoformat(),
+        },
+        format="json",
+    )
+
+    def check_in(local_date: str) -> int:
+        return client.post(
+            reverse("reading:prayer-reading-check-in-create"),
+            {
+                "id": str(uuid.uuid7()),
+                "session_id": str(uuid.uuid7()),
+                "prayer": "fajr",
+                "metric": "pages",
+                "amount": "2",
+                "local_date": local_date,
+                "timezone_name": "UTC",
+                "client_updated_at": timezone.now().isoformat(),
+            },
+            format="json",
+        ).status_code
+
+    today = client.get(reverse("reading:prayer-reading-plan")).json()
+    assert check_in(today["local_date"]) == 201
+
+    # The next day: the same goal and plan, an empty day of marks.
+    real_now = timezone.now
+    monkeypatch.setattr(timezone, "now", lambda: real_now() + timedelta(days=1))
+    tomorrow = client.get(reverse("reading:prayer-reading-plan")).json()
+
+    assert tomorrow["local_date"] != today["local_date"]
+    assert (
+        tomorrow["targets"]
+        == today["targets"]
+        == {
+            "fajr": "2.00",
+            "dhuhr": "2.00",
+            "asr": "1.00",
+            "maghrib": "1.00",
+            "isha": "1.00",
+        }
+    )
+    assert tomorrow["plan"]["revision"] == today["plan"]["revision"]
+    assert tomorrow["plan"]["pages_per_prayer"] == 2
+    assert tomorrow["goal"]["id"] == today["goal"]["id"]
+    assert tomorrow["check_ins"] == []
+    assert tomorrow["achieved_amount"] == "0.00"
+    assert check_in(tomorrow["local_date"]) == 201
+    assert PrayerReadingCheckIn.objects.filter(user=user, prayer="fajr").count() == 2
+
+
 @pytest.mark.parametrize(
     ("metric", "expected_amount"),
     [

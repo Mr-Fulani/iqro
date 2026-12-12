@@ -2122,14 +2122,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planPrayerSummary =>
-      'Pages you marked today. These are completed entries, not a target.';
+      'Your daily goal is split between the five prayers. It starts again by itself every new day — just mark what you read.';
 
   @override
   String get planEditPrayer => 'Edit today’s entries';
 
   @override
   String get planPrayerInstructions =>
-      'Mark pages read after each prayer. + adds one page, − removes one. Zero means no pages are marked.';
+      'Your daily goal is split between the five prayers and carries over to each new day by itself — nothing to enter again. When you have read, tap “Mark”. Adjust the exact amount with + and −. Reading continues from where you stopped.';
+
+  @override
+  String planPrayerPortion(String amount) {
+    return 'Portion: $amount';
+  }
+
+  @override
+  String get planPrayerMark => 'Mark';
 
   @override
   String planRemovePage(String prayer) {

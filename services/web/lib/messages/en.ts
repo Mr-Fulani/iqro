@@ -784,7 +784,7 @@ const en: Messages = {
   "planner.history.amount": "Amount actually read",
   "prayerReading.eyebrow": "A small step after every prayer",
   "prayerReading.title": "Read after prayer",
-  "prayerReading.unifiedDescription": "Your daily goal is split across the five prayers. Every entry counts toward the same daily progress.",
+  "prayerReading.unifiedDescription": "Your daily goal is split across the five prayers and carries over to each new day by itself — nothing to set up again. Every entry counts toward the same daily progress.",
   "prayerReading.setDailyGoal": "Set your daily goal above to split reading across prayers.",
   "prayerReading.slotTarget": "target",
   "prayerReading.unifiedReaderDescription": "Read at your own pace, then save the actual amount in your daily goal's units.",

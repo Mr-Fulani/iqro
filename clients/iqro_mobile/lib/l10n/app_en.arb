@@ -714,9 +714,12 @@
   "planDailyHelp": "Progress is counted separately for each day. Changing your target does not reset it; previous days stay in your history.",
   "planResetHelp": "Use − to undo pages marked after prayer. This screen cannot reset all of today’s progress.",
   "planPrayerTitle": "After-prayer reading",
-  "planPrayerSummary": "Pages you marked today. These are completed entries, not a target.",
+  "planPrayerSummary": "Your daily goal is split between the five prayers. It starts again by itself every new day — just mark what you read.",
   "planEditPrayer": "Edit today’s entries",
-  "planPrayerInstructions": "Mark pages read after each prayer. + adds one page, − removes one. Zero means no pages are marked.",
+  "planPrayerInstructions": "Your daily goal is split between the five prayers and carries over to each new day by itself — nothing to enter again. When you have read, tap “Mark”. Adjust the exact amount with + and −. Reading continues from where you stopped.",
+  "planPrayerPortion": "Portion: {amount}",
+  "@planPrayerPortion": {"placeholders": {"amount": {"type": "String"}}},
+  "planPrayerMark": "Mark",
   "planRemovePage": "Remove one page: {prayer}",
   "@planRemovePage": {
     "placeholders": {

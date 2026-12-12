@@ -231,7 +231,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                           ),
                           title: Text(_prayerName(context, entry.key)),
                           trailing: Text(
-                            context.l10n.planPages(entry.value),
+                            _prayerProgress(context, value, entry.key),
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
@@ -256,26 +256,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   void _openContinueReading(
     BuildContext context,
     ReadingPositionSummary position,
-  ) {
-    final preferences = ref.read(appPreferencesProvider);
-    if (preferences.readerMode == ReaderMode.mushaf) {
-      final surah = position.surah;
-      final ayah = position.ayah;
-      if (surah != null && ayah != null) {
-        context.push('/mushaf?page=${position.page}&surah=$surah&ayah=$ayah');
-        return;
-      }
-      context.push('/mushaf?page=${position.page}');
-      return;
-    }
-    final surah = position.surah;
-    final ayah = position.ayah;
-    if (surah != null && ayah != null) {
-      context.push('/reader/$surah?ayah=$ayah');
-    } else {
-      context.push('/mushaf?page=${position.page}');
-    }
-  }
+  ) => _openReadingPosition(context, ref, position);
 
   Future<void> _addHomeWidget(
     BuildContext context,
@@ -1305,6 +1286,9 @@ class _AfterPrayerScreenState extends ConsumerState<AfterPrayerScreen> {
     final plan = ref.watch(planProvider);
     final database = ref.watch(localDatabaseProvider);
     final accountKey = ref.watch(activeAccountScopeKeyProvider);
+    final localPosition = accountKey == null
+        ? null
+        : ref.watch(readingPositionProvider(accountKey)).valueOrNull;
     final scope = database.accountScope.current;
     final controller = ref.read(planProvider.notifier);
     final canMutate =
@@ -1344,29 +1328,69 @@ class _AfterPrayerScreenState extends ConsumerState<AfterPrayerScreen> {
                 ),
                 const SizedBox(height: 12),
               ],
-              for (final entry in value.prayerPages.entries)
+              if ((localPosition == null
+                      ? value.continueReading
+                      : ReadingPositionSummary(
+                          editionCode: localPosition.edition,
+                          page: localPosition.page,
+                          surah: localPosition.surah,
+                          ayah: localPosition.ayah,
+                        ))
+                  case final position?) ...<Widget>[
+                _ContinueReadingCard(
+                  position: position,
+                  onTap: () => _openReadingPosition(context, ref, position),
+                ),
+                const SizedBox(height: 12),
+              ],
+              for (final code in value.prayerPages.keys)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: _PrayerCheckInRow(
-                    prayer: _prayerName(context, entry.key),
-                    pages: entry.value,
-                    saving: _savingPrayer == entry.key,
-                    onMinus: entry.value <= 0 || !canMutate || value.fromCache
-                        ? null
-                        : () => _setPrayerPages(
-                            context,
-                            controller,
-                            entry.key,
-                            entry.value - 1,
-                          ),
-                    onPlus: entry.value >= 604 || !canMutate || value.fromCache
-                        ? null
-                        : () => _setPrayerPages(
-                            context,
-                            controller,
-                            entry.key,
-                            entry.value + 1,
-                          ),
+                  child: Builder(
+                    builder: (context) {
+                      final checkIn = value.prayerCheckIns[code];
+                      final amount = checkIn?.amount ?? 0;
+                      final metric = checkIn?.metric ?? value.metric;
+                      // The portion is the goal's share, so it is the same
+                      // every day: one tap marks it, + and − fine-tune.
+                      final portion = metric == value.metric
+                          ? value.prayerTargets[code] ?? 0
+                          : 0.0;
+                      final enabled = canMutate && !value.fromCache;
+                      return _PrayerCheckInRow(
+                        prayer: _prayerName(context, code),
+                        amount: amount,
+                        portion: portion,
+                        metric: metric,
+                        saving: _savingPrayer == code,
+                        onMark: !enabled || portion <= 0 || amount >= portion
+                            ? null
+                            : () => _setPrayerAmount(
+                                context,
+                                controller,
+                                code,
+                                portion,
+                              ),
+                        onMinus: amount <= 0 || !enabled
+                            ? null
+                            : () => _setPrayerAmount(
+                                context,
+                                controller,
+                                code,
+                                amount <= 1 ? 0 : amount - 1,
+                              ),
+                        onPlus:
+                            amount + 1 > maximumReadingTarget(metric) ||
+                                !enabled
+                            ? null
+                            : () => _setPrayerAmount(
+                                context,
+                                controller,
+                                code,
+                                amount + 1,
+                              ),
+                      );
+                    },
                   ),
                 ),
             ],
@@ -1376,16 +1400,16 @@ class _AfterPrayerScreenState extends ConsumerState<AfterPrayerScreen> {
     );
   }
 
-  Future<void> _setPrayerPages(
+  Future<void> _setPrayerAmount(
     BuildContext context,
     PlanController controller,
     String prayer,
-    int pages,
+    double amount,
   ) async {
     if (_savingPrayer != null) return;
     setState(() => _savingPrayer = prayer);
     try {
-      await controller.setPrayerPages(prayer, pages);
+      await controller.setPrayerAmount(prayer, amount);
     } on Object {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -1400,14 +1424,20 @@ class _AfterPrayerScreenState extends ConsumerState<AfterPrayerScreen> {
 class _PrayerCheckInRow extends StatelessWidget {
   const _PrayerCheckInRow({
     required this.prayer,
-    required this.pages,
+    required this.amount,
+    required this.portion,
+    required this.metric,
     required this.saving,
+    required this.onMark,
     required this.onMinus,
     required this.onPlus,
   });
   final String prayer;
-  final int pages;
+  final double amount;
+  final double portion;
+  final ReadingGoalMetric metric;
   final bool saving;
+  final VoidCallback? onMark;
   final VoidCallback? onMinus;
   final VoidCallback? onPlus;
 
@@ -1418,17 +1448,29 @@ class _PrayerCheckInRow extends StatelessWidget {
         final stack =
             constraints.maxWidth < 280 ||
             MediaQuery.textScalerOf(context).scale(16) > 21;
+        final done = portion > 0 && amount >= portion;
         final title = Row(
           children: [
             Icon(
-              Icons.mosque_outlined,
-              color: Theme.of(context).colorScheme.primary,
+              done ? Icons.check_circle : Icons.mosque_outlined,
+              color: done
+                  ? Colors.green.shade600
+                  : Theme.of(context).colorScheme.primary,
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                prayer,
-                style: Theme.of(context).textTheme.titleMedium,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(prayer, style: Theme.of(context).textTheme.titleMedium),
+                  if (portion > 0)
+                    Text(
+                      context.l10n.planPrayerPortion(
+                        _amountWithUnit(context, metric, portion),
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                ],
               ),
             ),
           ],
@@ -1451,7 +1493,7 @@ class _PrayerCheckInRow extends StatelessWidget {
                       ),
                     )
                   : Text(
-                      '$pages',
+                      _formatAmount(amount),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
@@ -1463,7 +1505,7 @@ class _PrayerCheckInRow extends StatelessWidget {
             ),
           ],
         );
-        return stack
+        final head = stack
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1482,6 +1524,22 @@ class _PrayerCheckInRow extends StatelessWidget {
                   controls,
                 ],
               );
+        if (portion <= 0 || done) return head;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            head,
+            const SizedBox(height: 4),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FilledButton.tonalIcon(
+                onPressed: onMark,
+                icon: const Icon(Icons.check),
+                label: Text(context.l10n.planPrayerMark),
+              ),
+            ),
+          ],
+        );
       },
     ),
   );
@@ -1546,3 +1604,56 @@ Color _stateColor(BuildContext context, String state) => switch (state) {
   'missed' => Theme.of(context).colorScheme.error,
   _ => Theme.of(context).colorScheme.outline,
 };
+
+/// Opens the reader where the reader last stopped, in the chosen mode.
+void _openReadingPosition(
+  BuildContext context,
+  WidgetRef ref,
+  ReadingPositionSummary position,
+) {
+  final preferences = ref.read(appPreferencesProvider);
+  if (preferences.readerMode == ReaderMode.mushaf) {
+    final surah = position.surah;
+    final ayah = position.ayah;
+    if (surah != null && ayah != null) {
+      context.push('/mushaf?page=${position.page}&surah=$surah&ayah=$ayah');
+      return;
+    }
+    context.push('/mushaf?page=${position.page}');
+    return;
+  }
+  final surah = position.surah;
+  final ayah = position.ayah;
+  if (surah != null && ayah != null) {
+    context.push('/reader/$surah?ayah=$ayah');
+  } else {
+    context.push('/mushaf?page=${position.page}');
+  }
+}
+
+/// "1 / 2 pages" once a portion exists, the old page count otherwise.
+String _prayerProgress(BuildContext context, DailyPlan plan, String code) {
+  final checkIn = plan.prayerCheckIns[code];
+  final metric = checkIn?.metric ?? plan.metric;
+  final portion = metric == plan.metric ? plan.prayerTargets[code] ?? 0 : 0.0;
+  if (portion <= 0) return context.l10n.planPages(plan.prayerPages[code] ?? 0);
+  return '${_formatAmount(checkIn?.amount ?? 0)} / '
+      '${_amountWithUnit(context, metric, portion)}';
+}
+
+/// "2 страницы", with the plural form for whole numbers.
+String _amountWithUnit(
+  BuildContext context,
+  ReadingGoalMetric metric,
+  double value,
+) {
+  if (value != value.roundToDouble()) {
+    return '${_formatAmount(value)} ${_metricLabel(context, metric)}';
+  }
+  final count = value.toInt();
+  return switch (metric) {
+    ReadingGoalMetric.pages => context.l10n.planPages(count),
+    ReadingGoalMetric.minutes => context.l10n.planMinutes(count),
+    ReadingGoalMetric.ayahs => context.l10n.planAyahs(count),
+  };
+}
