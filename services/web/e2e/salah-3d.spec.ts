@@ -29,24 +29,14 @@ const currentStep = (page: Page) => page.locator(".salah-step:not([hidden])");
 const SCENE_TIMEOUT = { timeout: 30_000 };
 // Any first action on the page starts the scene.
 const act = (page: Page) => page.mouse.move(5, 5);
-// A pose plays once: the takbir in about 2.5 s, the tashahhud in about 12 s. The scene takes
-// at most 0.05 s per frame, so on a busy machine's software WebGL it plays several times slower.
-const POSE_TIMEOUT = { timeout: 60_000 };
-// Once the pose has played, play turns into «Повторить».
-const replayButton = (step: Locator) => step.getByRole("button", { name: "Повторить", exact: true });
+// A turned camera glides back; software WebGL on a busy machine draws slowly.
+const SETTLE_TIMEOUT = { timeout: 30_000 };
 
 /** Whether the scene draws anything new between two looks a moment apart. */
 async function moving(canvas: Locator) {
   const before = await canvas.screenshot();
   await canvas.page().waitForTimeout(400);
   return !before.equals(await canvas.screenshot());
-}
-
-function setTabHidden(page: Page, hidden: boolean) {
-  return page.evaluate((value) => {
-    Object.defineProperty(document, "hidden", { configurable: true, get: () => value });
-    document.dispatchEvent(new Event("visibilitychange"));
-  }, hidden);
 }
 
 test("the scene replaces the still once the visitor acts and follows the steps", async ({ page }) => {
@@ -76,64 +66,30 @@ test("the scene replaces the still once the visitor acts and follows the steps",
   await expect(page.locator("canvas")).toHaveCount(1);
 });
 
-test("a pose plays once, holds its last frame and plays again on «Повторить»", async ({ page }) => {
+test("a step opens in its pose and holds it; only the visitor turns the figure", async ({ page }) => {
   test.slow();
-  await openLesson(page, "/ru/salah/fajr");
-  await act(page);
-  const step = currentStep(page);
-  const canvas = step.locator("[data-testid='salah-3d'] canvas");
-  await expect(canvas).toHaveAttribute("data-running", "true", SCENE_TIMEOUT);
-  await expect(replayButton(step)).toHaveCount(0);
-
-  await expect(replayButton(step)).toBeVisible(POSE_TIMEOUT);
-  await expect(canvas).toHaveAttribute("data-running", "false");
-  // The same button as pause and play, not one more: the tools are the three camera
-  // buttons, it and the speed.
-  await expect(step.locator(".salah-3d-tools button")).toHaveCount(5);
-  // A camera button turns the still figure; it settles again.
-  await step.getByRole("button", { name: "Повернуть вправо" }).click();
-  await expect.poll(() => moving(canvas), POSE_TIMEOUT).toBe(true);
-  await step.getByRole("button", { name: "Сбросить ракурс" }).click();
-  // No loop: the figure holds still.
-  await expect.poll(() => moving(canvas), POSE_TIMEOUT).toBe(false);
-
-  await replayButton(step).click();
-  await expect(replayButton(step)).toHaveCount(0);
-  await expect(canvas).toHaveAttribute("data-running", "true");
-  expect(await moving(canvas)).toBe(true);
-  await expect(replayButton(step)).toBeVisible(POSE_TIMEOUT);
-  await expect.poll(() => moving(canvas), POSE_TIMEOUT).toBe(false);
-
-  // The next step plays its own pose once.
-  await page.getByRole("button", { name: "Далее" }).click();
-  await expect(step).toHaveAttribute("data-step", "fajr.r1.fatiha");
-  await expect(page.locator("canvas")).toHaveAttribute("data-running", "true");
-  await expect(replayButton(step)).toHaveCount(0);
-  await expect(replayButton(step)).toBeVisible(POSE_TIMEOUT);
-  await expect(page.locator("canvas")).toHaveAttribute("data-running", "false");
-});
-
-test("pause, speed and a hidden tab hold the movement", async ({ page }) => {
   await openLesson(page, "/ru/salah/fajr#fajr.r2.tashahhud");
   await act(page);
   const step = currentStep(page);
   const canvas = step.locator("[data-testid='salah-3d'] canvas");
-  await expect(canvas).toHaveAttribute("data-running", "true", SCENE_TIMEOUT);
+  await expect(canvas).toBeVisible(SCENE_TIMEOUT);
+  // The tools are the three camera buttons: no play, replay or speed.
+  await expect(step.locator(".salah-3d-tools button")).toHaveCount(3, SCENE_TIMEOUT);
+  // No movement into the pose: the figure is still from the start.
+  await expect.poll(() => moving(canvas), SETTLE_TIMEOUT).toBe(false);
+  expect(await moving(canvas)).toBe(false);
+  // A camera button turns the figure; it settles again.
+  await step.getByRole("button", { name: "Повернуть вправо" }).click();
+  expect(await moving(canvas)).toBe(true);
+  await expect.poll(() => moving(canvas), SETTLE_TIMEOUT).toBe(false);
+  await step.getByRole("button", { name: "Сбросить ракурс" }).click();
+  await expect.poll(() => moving(canvas), SETTLE_TIMEOUT).toBe(false);
 
-  await step.getByRole("button", { name: "Остановить движение" }).click();
-  await expect(canvas).toHaveAttribute("data-running", "false");
-  await expect.poll(() => moving(canvas)).toBe(false);
-  // Paused is not ended.
-  await expect(replayButton(step)).toHaveCount(0);
-  await step.getByRole("button", { name: "Воспроизвести движение" }).click();
-  await expect(canvas).toHaveAttribute("data-running", "true");
-  await step.getByRole("button", { name: "Скорость движения: 1×" }).click();
-  await expect(step.getByRole("button", { name: "Скорость движения: 0,75×" })).toHaveText("0,75×");
-
-  await setTabHidden(page, true);
-  await expect(canvas).toHaveAttribute("data-running", "false");
-  await setTabHidden(page, false);
-  await expect(canvas).toHaveAttribute("data-running", "true");
+  // The next step shows its own pose, as still.
+  await page.getByRole("button", { name: "Далее" }).click();
+  await expect(step).toHaveAttribute("data-step", /^fajr\.r2\./);
+  await expect(page.locator("canvas")).toHaveCount(1);
+  await expect.poll(() => moving(page.locator("canvas")), SETTLE_TIMEOUT).toBe(false);
 });
 
 test("without WebGL the still stays and three.js is never fetched", async ({ page }) => {
@@ -164,18 +120,17 @@ test("a failed scene download leaves the still", async ({ page }) => {
   await act(page);
   const step = currentStep(page);
   await expect(step.locator("img")).toBeVisible();
-  await expect(step.getByRole("button", { name: "Остановить движение" })).toHaveCount(0);
-  await expect(replayButton(step)).toHaveCount(0);
+  await expect(step.getByRole("button", { name: "Повернуть вправо" })).toHaveCount(0);
   await expect(page.locator("canvas")).toHaveCount(0);
 });
 
-test("reduced motion still plays the scene, and a picture without a scene stays a picture", async ({ page }) => {
-  // The owner wants the prayer movement whatever the system setting, as in the app.
+test("reduced motion still shows the scene, and a picture without a scene stays a picture", async ({ page }) => {
+  // The scene holds the pose still, so it shows whatever the system setting, as in the app.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openLesson(page, "/ru/salah/fajr#fajr.r2.tashahhud");
   await act(page);
   const canvas = currentStep(page).locator("[data-testid='salah-3d'] canvas");
-  await expect(canvas).toHaveAttribute("data-running", "true", SCENE_TIMEOUT);
+  await expect(canvas).toBeVisible(SCENE_TIMEOUT);
 
   await openLesson(page, "/ru/salah/wudu#wudu.face");
   await act(page);
@@ -191,6 +146,6 @@ test("the Arabic page labels the scene and its tools in Arabic", async ({ page }
   const step = currentStep(page);
   await expect(step.locator("figcaption")).toContainText("رسم توضيحي تخطيطي ثلاثي الأبعاد");
   await act(page);
-  await expect(step.getByRole("button", { name: "إيقاف الحركة مؤقتًا" })).toBeVisible(SCENE_TIMEOUT);
-  await expect(step.getByRole("button", { name: "إعادة الحركة" })).toBeVisible(POSE_TIMEOUT);
+  await expect(step.getByRole("button", { name: "تدوير إلى اليمين" })).toBeVisible(SCENE_TIMEOUT);
+  await expect(step.getByRole("button", { name: "إعادة زاوية العرض" })).toBeVisible();
 });
