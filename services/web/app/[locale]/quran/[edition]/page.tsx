@@ -12,6 +12,7 @@ import {
 import { editionName, quranEditionPath, quranSurahPath, surahName } from "@/lib/quran-content";
 import { localizedPath } from "@/lib/routing";
 import { createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 import { SurahNameArt } from "../../../../components/SurahNameArt";
 
 export const revalidate = 3_600;
@@ -51,6 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
       edition: name,
       count: surahs.length,
     }),
+    descriptionContext: [seoText(route.locale, "editionContext")],
     path: quranEditionPath(route.edition),
   });
 }

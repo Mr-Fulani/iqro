@@ -14,7 +14,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) notFound();
   return createPageMetadata(locale, {
     titleKey: "nav.more",
-    descriptionKey: "more.subtitle",
+    description: { message: "more.subtitle" },
     path: "/more",
     index: false,
   });

@@ -10,6 +10,7 @@ import { isLocale, localeTag, type Locale } from "@/lib/i18n";
 import { getPublishedTajweedCourse, PublicContentNotFoundError } from "@/lib/public-content";
 import { localizedPath } from "@/lib/routing";
 import { createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 import { isTajweedLessonSlug, nextTajweedLesson, TAJWEED_COURSE_SLUG } from "@/lib/tajweed-course";
 import { translate } from "@/lib/translate";
 import "../tajweed.css";
@@ -51,6 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
   return createContentMetadata(route.locale, {
     title: `${lesson.title} · ${document.course.title}`,
     description: lesson.summary,
+    descriptionContext: [seoText(route.locale, "tajweedLessonContext")],
     path: `/tajweed/${lesson.slug}`,
   });
 }

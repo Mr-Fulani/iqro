@@ -13,6 +13,7 @@ import {
 import { editionName, quranAyahPath, quranSurahPath, surahName } from "@/lib/quran-content";
 import { localizedPath } from "@/lib/routing";
 import { absoluteSiteUrl, createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 import QuranPage from "@/components/QuranPage";
 import { AppBanner } from "@/components/AppBanner";
 import { SHARE_PREVIEW_SIZE, sharePreviewPath } from "@/lib/share-preview";
@@ -103,6 +104,7 @@ export async function generateMetadata({
       name,
       edition: editionName(edition, route.locale),
     })}`,
+    descriptionContext: [seoText(route.locale, "quranContext")],
     path: quranAyahPath(route.edition, route.surah, route.ayah),
     // In chats the link shows the ayah itself, as the app's share picture.
     image: {

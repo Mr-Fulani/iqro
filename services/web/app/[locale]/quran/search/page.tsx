@@ -15,7 +15,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) notFound();
   return createPageMetadata(locale, {
     titleKey: "quranSearch.title",
-    descriptionKey: "quranSearch.intro",
+    description: { message: "quranSearch.intro" },
     path: "/quran/search",
     index: false,
   });

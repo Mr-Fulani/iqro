@@ -86,6 +86,7 @@ jobs:
           python -m ops.staging.test_config
           python -m unittest \
             ops.test_dev \
+            ops.indexnow.test_submit_sitemap \
             ops.postgres.test_offsite \
             ops.postgres.test_backup \
             ops.recovery.test_snapshot \

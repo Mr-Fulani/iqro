@@ -14,7 +14,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) notFound();
   return createPageMetadata(locale, {
     titleKey: "audio.title",
-    descriptionKey: "audio.description",
+    description: { seo: "audio" },
     path: "/audio",
   });
 }

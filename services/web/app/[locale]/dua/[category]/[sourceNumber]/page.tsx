@@ -13,6 +13,7 @@ import {
   PublicContentNotFoundError,
 } from "@/lib/public-content";
 import { createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 import { SHARE_PREVIEW_SIZE, sharePreviewPath } from "@/lib/share-preview";
 
 export const revalidate = 3_600;
@@ -76,6 +77,7 @@ export async function generateMetadata({
   return createContentMetadata(route.locale, {
     title,
     description: meaning || entry.arabic_text,
+    descriptionContext: [seoText(route.locale, "duaContext")],
     path: `/dua/${entry.collection}/${entry.source_number}`,
     // In chats the link shows the du'a itself, as the app's share picture.
     image: {

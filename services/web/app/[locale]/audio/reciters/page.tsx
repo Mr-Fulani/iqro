@@ -21,7 +21,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) notFound();
   return createPageMetadata(locale, {
     titleKey: "audio.deep.reciterCatalogTitle",
-    descriptionKey: "audio.deep.reciterCatalogDescription",
+    description: { seo: "reciters" },
     path: "/audio/reciters",
   });
 }

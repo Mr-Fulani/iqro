@@ -17,6 +17,7 @@ import {
   salahLessonBundle,
 } from "@/lib/salah";
 import { createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 import "../salah.css";
 import "@/components/courses/lesson-media.css";
 import "@/components/courses/course-sources.css";
@@ -55,6 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
   return createContentMetadata(route.locale, {
     title: `${lesson.title} · ${translate(route.locale, "salah.title")}`,
     description: lesson.summary,
+    descriptionContext: [seoText(route.locale, "salahLessonContext")],
     path: `/salah/${lesson.slug}`,
   });
 }

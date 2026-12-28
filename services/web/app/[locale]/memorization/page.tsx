@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(locale)) return {};
   return createPageMetadata(locale, {
     titleKey: "memorization.metaTitle",
-    descriptionKey: "memorization.metaDescription",
+    description: { message: "memorization.metaDescription" },
     path: "/memorization",
     index: false,
   });

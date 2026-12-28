@@ -20,6 +20,7 @@ import {
 import { reciterAvatarUrl } from "@/lib/reciter-portraits";
 import { localizedPath } from "@/lib/routing";
 import { absoluteSiteUrl, createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 
 export const revalidate = 3_600;
 
@@ -56,6 +57,7 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
       name,
       count: recitations.length,
     }),
+    descriptionContext: [seoText(route.locale, "audioContext")],
     path: reciterPath(route.reciter),
   });
 }

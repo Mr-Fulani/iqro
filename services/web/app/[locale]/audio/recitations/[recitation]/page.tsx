@@ -18,6 +18,7 @@ import {
 } from "@/lib/public-content";
 import { localizedPath } from "@/lib/routing";
 import { absoluteSiteUrl, createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 import { serializeJsonLd } from "@/lib/json-ld";
 
 export const revalidate = 3_600;
@@ -59,6 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
       recitation: label,
       count: recitation.coverage.surah_count,
     }),
+    descriptionContext: [seoText(route.locale, "audioContext")],
     path: recitationPath(route.recitation),
   });
 }

@@ -31,7 +31,7 @@ async function publishedQuizzes(locale: Locale): Promise<QuizListItem[]> {
 
 export async function generateMetadata({ params }: { params: Promise<RouteParams> }): Promise<Metadata> {
   const locale = localeParam((await params).locale);
-  return createPageMetadata(locale, { titleKey: "quiz.title", descriptionKey: "quiz.description", path: "/quiz" });
+  return createPageMetadata(locale, { titleKey: "quiz.title", description: { seo: "quiz" }, path: "/quiz" });
 }
 
 export default async function QuizCatalogPage({ params }: { params: Promise<RouteParams> }) {

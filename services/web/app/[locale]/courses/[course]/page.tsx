@@ -13,6 +13,7 @@ import { isLocale, localeTag, type Locale } from "@/lib/i18n";
 import { getPublishedCourse, getPublishedQuizzesOrEmpty, PublicContentNotFoundError } from "@/lib/public-content";
 import { localizedPath } from "@/lib/routing";
 import { absoluteSiteUrl, createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 import { formatClock } from "@/lib/audio-content";
 import { courseOutline, groupLessonsByChapter, isCourseSlug, videoMinutes, type CourseLesson } from "@/lib/thematic-courses";
 import { translate } from "@/lib/translate";
@@ -59,6 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
   return createContentMetadata(route.locale, {
     title: course.title,
     description: course.summary,
+    descriptionContext: [seoText(route.locale, "courseContext", { count: result.document.lessons.length })],
     path: `/courses/${course.slug}`,
     locales: course.languages.filter(isLocale),
     image: course.cover ?? undefined,

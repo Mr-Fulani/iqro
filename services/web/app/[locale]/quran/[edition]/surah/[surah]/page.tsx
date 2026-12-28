@@ -13,6 +13,7 @@ import {
 import { editionName, quranAyahPath, quranSurahPath, surahName } from "@/lib/quran-content";
 import { localizedPath } from "@/lib/routing";
 import { absoluteSiteUrl, createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 import { ayahDisplayText } from "@/lib/word-range";
 
 export const revalidate = 3_600;
@@ -77,6 +78,7 @@ export async function generateMetadata({
       count: surah.ayah_count,
       edition: publishedEditionName,
     }),
+    descriptionContext: [seoText(route.locale, "quranContext")],
     path: quranSurahPath(route.edition, route.surah),
   });
 }

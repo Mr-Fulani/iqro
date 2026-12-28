@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
   const locale = localeParam((await params).locale);
   return createPageMetadata(locale, {
     titleKey: "courses.title",
-    descriptionKey: "courses.description",
+    description: { seo: "courses" },
     path: "/courses",
   });
 }

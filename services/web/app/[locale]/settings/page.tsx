@@ -13,7 +13,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) notFound();
   return createPageMetadata(locale, {
     titleKey: "home.settings",
-    descriptionKey: "settings.privacyHint",
+    description: { message: "settings.privacyHint" },
     path: "/settings",
     index: false,
   });

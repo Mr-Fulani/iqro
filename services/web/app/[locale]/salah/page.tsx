@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
   const locale = localeParam((await params).locale);
   return createPageMetadata(locale, {
     titleKey: "salah.title",
-    descriptionKey: "salah.description",
+    description: { seo: "salah" },
     path: "/salah",
   });
 }

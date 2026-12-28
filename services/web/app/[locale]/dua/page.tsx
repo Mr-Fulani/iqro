@@ -14,7 +14,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) notFound();
   return createPageMetadata(locale, {
     titleKey: "dua.title",
-    descriptionKey: "dua.description",
+    description: { seo: "dua" },
     path: "/dua",
     index: true,
   });

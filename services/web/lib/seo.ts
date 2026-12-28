@@ -8,6 +8,7 @@ import { translate } from "./translate";
 import { localizedAlternates, localizedPath } from "./routing";
 import { appStoreAppId } from "./store-badge";
 import { appPosterPath, SHARE_PREVIEW_SIZE } from "./share-preview";
+import { fitMetaDescription, seoText, type SeoTextKey } from "./seo-descriptions";
 
 export const SITE_NAME = "IQRO";
 export const LOCAL_SITE_URL = "http://localhost:3000";
@@ -42,7 +43,8 @@ const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
 
 type PageMetadataOptions = {
   titleKey: MessageKey;
-  descriptionKey: MessageKey;
+  /** The section's text for search engines, or the page's own subtitle. */
+  description: { seo: SeoTextKey } | { message: MessageKey };
   path: string;
   index?: boolean;
 };
@@ -50,6 +52,8 @@ type PageMetadataOptions = {
 type ContentMetadataOptions = {
   title: string;
   description: string;
+  /** Sentences added after a description too short for search engines. */
+  descriptionContext?: readonly string[];
   path: string;
   index?: boolean;
   /** Languages the content exists in, for hreflang; all of them by default. */
@@ -78,7 +82,7 @@ export function absoluteSiteUrl(path = "/"): string {
 
 export function createRootMetadata(locale: Locale): Metadata {
   const title = translate(locale, "meta.title");
-  const description = translate(locale, "meta.description");
+  const description = seoText(locale, "home");
   const canonical = localizedPath(locale, "/");
   // Safari's banner on iPhone, once the app is out in the App Store.
   const appStoreId = appStoreAppId(process.env.NEXT_PUBLIC_IOS_APP_STORE_URL);
@@ -135,11 +139,13 @@ export function createRootMetadata(locale: Locale): Metadata {
 
 export function createPageMetadata(
   locale: Locale,
-  { titleKey, descriptionKey, path, index = true }: PageMetadataOptions,
+  { titleKey, description, path, index = true }: PageMetadataOptions,
 ): Metadata {
   return createContentMetadata(locale, {
     title: translate(locale, titleKey),
-    description: translate(locale, descriptionKey),
+    description: "seo" in description
+      ? seoText(locale, description.seo)
+      : translate(locale, description.message),
     path,
     index,
   });
@@ -147,8 +153,20 @@ export function createPageMetadata(
 
 export function createContentMetadata(
   locale: Locale,
-  { title, description, path, index = true, locales, image }: ContentMetadataOptions,
+  {
+    title,
+    description: ownDescription,
+    descriptionContext = [],
+    path,
+    index = true,
+    locales,
+    image,
+  }: ContentMetadataOptions,
 ): Metadata {
+  const description = fitMetaDescription(ownDescription, [
+    ...descriptionContext,
+    seoText(locale, "tagline"),
+  ]);
   const canonical = localizedPath(locale, path);
   const picture = image
     ? { url: image.url, width: image.width, height: image.height, alt: image.alt ?? title }

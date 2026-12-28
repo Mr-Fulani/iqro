@@ -18,6 +18,7 @@ import { isLocale, localeTag, type Locale } from "@/lib/i18n";
 import { getPublishedCourse, getPublishedQuizzesOrEmpty, PublicContentNotFoundError } from "@/lib/public-content";
 import { localizedPath } from "@/lib/routing";
 import { absoluteSiteUrl, createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 import { groupLessonsByChapter, isCourseSlug, isLessonSlug, mediaVideo, type CourseLesson } from "@/lib/thematic-courses";
 import { translate } from "@/lib/translate";
 import "@/components/courses/lesson-media.css";
@@ -71,6 +72,7 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
   return createContentMetadata(route.locale, {
     title: `${lesson.title} · ${course.title}`,
     description: lesson.summary,
+    descriptionContext: [seoText(route.locale, "lessonContext", { course: course.title })],
     path: `/courses/${course.slug}/${lesson.slug}`,
     locales: course.languages.filter(isLocale),
     // The lesson's own video cover; the course cover for a lesson without a video.

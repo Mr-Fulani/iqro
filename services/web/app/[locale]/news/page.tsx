@@ -10,7 +10,7 @@ import { createPageMetadata } from "../../../lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return createPageMetadata(locale, { titleKey: "news.title", descriptionKey: "news.description", path: "/news" });
+  return createPageMetadata(locale, { titleKey: "news.title", description: { message: "news.description" }, path: "/news" });
 }
 
 export default async function NewsPage({ params }: { params: Promise<{ locale: string }> }) {

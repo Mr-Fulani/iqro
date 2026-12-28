@@ -11,6 +11,7 @@ import { getPublishedQuiz, PublicContentNotFoundError } from "@/lib/public-conte
 import { isQuizSlug } from "@/lib/thematic-courses";
 import { localizedPath } from "@/lib/routing";
 import { createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 import { translate } from "@/lib/translate";
 import "@/components/courses/course-notes.css";
 import "../../courses/courses.css";
@@ -54,7 +55,8 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
   const { quiz } = result.document;
   return createContentMetadata(route.locale, {
     title: quiz.title,
-    description: quiz.summary || translate(route.locale, "quiz.description"),
+    description: quiz.summary || seoText(route.locale, "quiz"),
+    descriptionContext: [seoText(route.locale, "quizContext")],
     path: `/quiz/${quiz.slug}`,
     locales: quiz.languages.filter(isLocale),
   });
