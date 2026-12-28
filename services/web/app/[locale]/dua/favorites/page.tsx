@@ -15,7 +15,7 @@ export async function generateMetadata({
   // Personal: the page is the same empty frame for every crawler.
   return createPageMetadata(locale, {
     titleKey: "dua.favorites",
-    descriptionKey: "dua.favoritesSubtitle",
+    description: { message: "dua.favoritesSubtitle" },
     path: "/dua/favorites",
     index: false,
   });

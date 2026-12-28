@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
   const published = await publishedNames(locale).catch(() => null);
   return createPageMetadata(locale, {
     titleKey: "names.title",
-    descriptionKey: "names.description",
+    description: { seo: "names" },
     path: "/names",
     index: published !== null,
   });

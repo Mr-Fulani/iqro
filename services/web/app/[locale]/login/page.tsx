@@ -13,7 +13,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) notFound();
   return createPageMetadata(locale, {
     titleKey: "authForm.loginTitle",
-    descriptionKey: "authForm.description",
+    description: { message: "authForm.description" },
     path: "/login",
     index: false,
   });

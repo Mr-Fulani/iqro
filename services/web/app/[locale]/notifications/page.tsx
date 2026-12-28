@@ -13,7 +13,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) notFound();
   return createPageMetadata(locale, {
     titleKey: "notifications.title",
-    descriptionKey: "notifications.subtitle",
+    description: { message: "notifications.subtitle" },
     path: "/notifications",
     index: false,
   });

@@ -1,5 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
 import { parseContentChange, revalidateContentChange } from "@/lib/content-revalidation";
+import { indexNowPathsForChange, submitToIndexNow } from "@/lib/indexnow";
+import { siteUrl } from "@/lib/seo";
 
 export const runtime = "nodejs";
 const MAX_EVENT_BYTES = 4_096;
@@ -50,5 +53,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   revalidateContentChange(change);
+  // Search engines learn about the change once the answer has gone out.
+  after(() => submitToIndexNow(indexNowPathsForChange(change), siteUrl()));
   return Response.json({ accepted: true, type: change.type });
 }

@@ -7,7 +7,7 @@ import { createPageMetadata } from "../../../lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return createPageMetadata(locale, {titleKey: "calendar.title", descriptionKey: "calendar.description", path: "/calendar"});
+  return createPageMetadata(locale, {titleKey: "calendar.title", description: { message: "calendar.description" }, path: "/calendar"});
 }
 
 export default CalendarPage;

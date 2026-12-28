@@ -8,6 +8,7 @@ import { duaDisplayTitle } from "@/lib/dua-share";
 import { duaTopics, topicCategories, topicEntries, type DuaTopic } from "@/lib/dua-topics";
 import { getPublishedDuaCategoryData, getPublishedDuaInitialData } from "@/lib/public-content";
 import { createContentMetadata } from "@/lib/seo";
+import { seoText } from "@/lib/seo-descriptions";
 import { translatorFor } from "@/lib/translate";
 
 export const revalidate = 3_600;
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return createContentMetadata(locale, {
     title: topic.title[locale],
     description: topic.description[locale],
+    descriptionContext: [seoText(locale, "duaContext")],
     path: `/dua/topics/${topic.id}`,
   });
 }
