@@ -180,7 +180,7 @@ test("lesson steps: the first page is read except its last example, which is fou
   assert.deepEqual(lessonStepSlugs(shown.length, true), ["intro", "how", "example-1", "example-2", "example-3", "find"]);
   assert.deepEqual(splitFirstExamples(examples.slice(0, 1)), { shown: examples.slice(0, 1), find: null });
   assert.deepEqual(lessonStepSlugs(0, false), ["intro", "how", "example-1"]);
-  assert.deepEqual(lessonOutline({ slug: "izhar" }).steps.map((step) => step.slug), [
+  assert.deepEqual(lessonOutline({ slug: "izhar", kind: "rule" }).steps.map((step) => step.slug), [
     "intro", "how", "example-1", "example-2", "example-3", "find",
   ]);
 });
@@ -291,4 +291,39 @@ test("«Author and sources» and a lesson's sources; older documents give empty 
   const parsed = parseTajweedCourseDocument(older);
   assert.equal(parsed.course.source, "");
   assert.ok(parsed.lessons.every((lesson) => lesson.sources.length === 0));
+});
+
+const basicsJson = JSON.parse(
+  readFileSync(new URL("../../../docs/tajweed/course-basics.example.json", import.meta.url), "utf8"),
+);
+
+test("«Alphabet and sounds» comes first: lessons without a target, with tables and their own steps", () => {
+  const document = parseTajweedCourseDocument({
+    ...documentJson,
+    sections: [basicsJson.section, ...documentJson.sections],
+    lessons: [...basicsJson.lessons, ...documentJson.lessons],
+  });
+  const lessons = courseLessons(document);
+  assert.equal(lessons.length, 26);
+  assert.equal(lessons[0]!.slug, "letters");
+  assert.equal(lessons[0]!.kind, "basics");
+  assert.equal(lessons[5]!.kind, "rule");
+  assert.equal(nextTajweedLesson(document, "long-vowels")!.slug, "izhar");
+  const letters = lessons[0]!.tables[0]!;
+  assert.equal(letters.groups[0]!.rows.length, 28);
+  assert.deepEqual(letters.groups[0]!.rows[1], ["Ба", "ب", "بـ", "ـبـ", "ـب"]);
+  assert.deepEqual(lessonOutline(lessons[0]!).steps.map((step) => step.slug), ["intro", "table", "how"]);
+  assert.equal(tajweedStepFromLocation("#table", ""), "table");
+  // A rule lesson still needs a known target.
+  assert.throws(
+    () => parseTajweedCourseDocument({ ...documentJson, lessons: [{ ...basicsJson.lessons[0], kind: "rule" }] }),
+    TajweedCourseDocumentError,
+  );
+  // A row that does not fit its columns breaks the document, as any broken field does.
+  const broken = structuredClone(basicsJson.lessons[0]);
+  broken.tables[0].groups[0].rows[0].pop();
+  assert.throws(
+    () => parseTajweedCourseDocument({ ...documentJson, sections: [basicsJson.section], lessons: [broken] }),
+    TajweedCourseDocumentError,
+  );
 });

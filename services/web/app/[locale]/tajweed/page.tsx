@@ -91,12 +91,13 @@ export default async function TajweedCoursePage({ params }: { params: Promise<Ro
             glyph: section.glyph,
             lessons: section.lessons.map((slug) => {
               const lesson = lessons.get(slug)!;
-              const target = document.targets[lesson.target]!;
+              const target = document.targets[lesson.target];
               return {
                 ...lessonOutline(lesson),
                 title: lesson.title,
-                name: lesson.simple?.name ?? target.name,
-                color: target.color,
+                // An «Alphabet and sounds» lesson has no rule to name: its dot is the chapter's.
+                name: target ? lesson.simple?.name ?? target.name : "",
+                color: target?.color ?? section.color ?? "#7B5EA7",
                 minutes: lesson.minutes,
               };
             }),
@@ -113,13 +114,13 @@ export default async function TajweedCoursePage({ params }: { params: Promise<Ro
           <ol className="tajweed-course-lessons">
             {section.lessons.map((slug) => {
               const lesson = lessons.get(slug)!;
-              const target = document.targets[lesson.target]!;
+              const color = document.targets[lesson.target]?.color ?? section.color ?? "#7B5EA7";
               return (
                 <li key={slug}>
                   <Link href={localizedPath(locale, `/tajweed/${slug}`)} className="tajweed-course-card">
                     <div className="tajweed-course-card-head">
                       <h3>
-                        <span className="tajweed-dot" style={{ background: target.color }} aria-hidden="true" />
+                        <span className="tajweed-dot" style={{ background: color }} aria-hidden="true" />
                         {lesson.title}
                       </h3>
                       <TajweedLessonStatusBadge slug={slug} />

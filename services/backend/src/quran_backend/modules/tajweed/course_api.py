@@ -21,6 +21,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from quran_backend.modules.core.public_api import PublicReadOnlyViewMixin
+from quran_backend.modules.tajweed.course_basics import with_basics
 from quran_backend.modules.tajweed.course_examples import (
     DEFAULT_LIMIT,
     MAX_LIMIT,
@@ -53,6 +54,13 @@ LANGUAGE_PARAMETER = OpenApiParameter(
     enum=list(TAJWEED_COURSE_LANGUAGES),
     default="ru",
     description="Язык документа.",
+)
+BASICS_PARAMETER = OpenApiParameter(
+    "basics",
+    str,
+    enum=["1"],
+    required=False,
+    description="1 — добавить главу «Алфавит и звуки» (уроки без цели, kind=basics).",
 )
 
 
@@ -162,7 +170,7 @@ class TajweedCourseListView(PublicReadOnlyViewMixin, APIView):
 class TajweedCourseDocumentView(PublicReadOnlyViewMixin, APIView):
     @extend_schema(
         tags=["tajweed"],
-        parameters=[LANGUAGE_PARAMETER],
+        parameters=[LANGUAGE_PARAMETER, BASICS_PARAMETER],
         responses=OpenApiTypes.OBJECT,
         description="Скомпилированный документ курса (docs/tajweed/course.md).",
     )
@@ -175,7 +183,11 @@ class TajweedCourseDocumentView(PublicReadOnlyViewMixin, APIView):
         if document is None:
             raise NotFound("Такого курса нет.")
         # Chapters and plain texts are not part of a version: see course_simple.py.
-        return Response(with_beginner_view(document.payload))
+        payload = with_beginner_view(document.payload)
+        # «Alphabet and sounds» only for clients that know lessons without a target.
+        if request.query_params.get("basics") == "1":
+            payload = with_basics(payload)
+        return Response(payload)
 
 
 class TajweedLessonExamplesView(PublicReadOnlyViewMixin, APIView):

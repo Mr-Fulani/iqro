@@ -973,6 +973,35 @@ void main() {
     await _capture(tester, 'app-salah-lesson-sources-ru');
   }, skip: _directory.isEmpty);
 
+  testWidgets('tajweed course: «Alphabet and sounds» first', (tester) async {
+    await _pump(
+      tester,
+      location: '/tajweed',
+      tajweed: tajweedCourseDocumentWithBasicsJson(),
+    );
+    await _capture(tester, 'app-tajweed-alphabet-home-ru');
+  }, skip: _directory.isEmpty);
+
+  for (final (lesson, step) in [
+    ('letters', 0),
+    ('letters', 1),
+    ('makharij', 1),
+    ('short-vowels', 1),
+  ]) {
+    testWidgets('tajweed «$lesson», step ${step + 1}', (tester) async {
+      await _pump(
+        tester,
+        location: '/tajweed/lesson/$lesson',
+        tajweed: tajweedCourseDocumentWithBasicsJson(),
+      );
+      for (var i = 0; i < step; i++) {
+        await tester.tap(find.byKey(const ValueKey('tajweed-course-next')));
+        await _settle(tester);
+      }
+      await _capture(tester, 'app-tajweed-alphabet-$lesson-${step + 1}-ru');
+    }, skip: _directory.isEmpty);
+  }
+
   testWidgets('tajweed course: «Author and sources»', (tester) async {
     await _pump(
       tester,

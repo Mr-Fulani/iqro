@@ -239,15 +239,17 @@ test("a lesson explains the rule, plays its examples and asks to find it", async
   ]);
 
   await page.goto("/ru/tajweed");
-  await expect(page.getByTestId("tajweed-course-progress")).toContainText("1 из 21 уроков");
-  // The first chapter holds the next lesson: it is open, its counter and path show the passed one.
+  await expect(page.getByTestId("tajweed-course-progress")).toContainText("1 из 26 уроков");
+  // The chapter of the passed lesson counts and marks it.
   const chapter = page.getByTestId("tajweed-chapter-noon-sakinah");
-  await expect(chapter).toHaveAttribute("open", "");
   await expect(chapter.locator(".tajweed-chapter-count")).toHaveText("1/5");
   await expect(chapter.locator('a[href="/ru/tajweed/ikhfa"]')).toHaveAttribute("data-status", "completed");
   await expect(chapter.locator('a[href="/ru/tajweed/ikhfa"] .tajweed-path-mark')).toHaveAttribute("aria-label", "Пройден");
-  const current = chapter.locator('a[data-status="current"]');
-  await expect(current).toHaveAttribute("href", "/ru/tajweed/izhar");
+  // The next lesson is the first one not started: «Alphabet and sounds» comes first, open.
+  const alphabet = page.getByTestId("tajweed-chapter-alphabet");
+  await expect(alphabet).toHaveAttribute("open", "");
+  const current = alphabet.locator('a[data-status="current"]');
+  await expect(current).toHaveAttribute("href", "/ru/tajweed/letters");
   await expect(current).toContainText("Продолжить");
   // Another chapter opens on a press; any of its lessons can be opened.
   const madd = page.getByTestId("tajweed-chapter-madd");
@@ -340,7 +342,7 @@ test("a signed-in visitor's progress is merged with the account", async ({ page 
     await route.fulfill({ json: { course: "tajweed", lessons: { ...body.lessons, iqlab: remote } } });
   });
   await page.goto("/ru/tajweed");
-  await expect(page.getByTestId("tajweed-course-progress")).toContainText("1 из 21 уроков");
+  await expect(page.getByTestId("tajweed-course-progress")).toContainText("1 из 26 уроков");
   expect(sent).toEqual([{ lessons: {} }]);
   expect((await storedProgress(page)).lessons.iqlab).toEqual(remote);
 
@@ -510,4 +512,52 @@ test("the course shows «Author and sources» and izhar's last step its sources"
 
   // A lesson without sources has no block.
   expect(await (await request.get("/ru/tajweed/ikhfa")).text()).not.toContain("course-lesson-sources");
+});
+
+// «Alphabet and sounds» (docs/tajweed/course.md): lessons without examples, with tables.
+async function openBasics(page: Page, path: string) {
+  await page.goto(path);
+  const lesson = page.getByTestId("tajweed-lesson");
+  await expect(lesson).toHaveAttribute("aria-busy", "false");
+  return lesson;
+}
+
+test("«Alphabet and sounds» opens the course; its lesson shows the explanation, the table and practice", async ({ page, request }) => {
+  const html = await (await request.get("/ru/tajweed")).text();
+  expect(html).toContain("Алфавит и звуки");
+  expect(html).toContain('href="/ru/tajweed/makharij"');
+
+  const lesson = await openBasics(page, "/ru/tajweed/letters");
+  await expect(counter(page)).toHaveText(/^Шаг 1 из 3/);
+  await expect(lesson.getByRole("heading", { name: "Объяснение" })).toBeVisible();
+  await expect(lesson.locator('[data-step="intro"]')).toContainText("справа налево");
+  await lesson.getByRole("button", { name: "Далее" }).click();
+  const table = lesson.locator('[data-step="table"]').getByTestId("tajweed-basics-table");
+  await expect(table).toBeVisible();
+  await expect(table.locator("tbody tr")).toHaveCount(28);
+  await expect(table.locator("tbody tr").nth(1).locator("td")).toHaveText(["Ба", "ب", "بـ", "ـبـ", "ـب"]);
+  expect(page.url()).toMatch(/#table$/);
+  // No examples are asked for: these lessons come before the rules.
+  await lesson.getByRole("button", { name: "Далее" }).click();
+  await expect(lesson.getByRole("heading", { name: "Как тренироваться" })).toBeVisible();
+  await expect(lesson.locator('[data-step="how"]')).toContainText("Нураниййа каида");
+  await lesson.getByRole("button", { name: "Завершить урок" }).click();
+  await expect(lesson.getByTestId("tajweed-course-chapter-count")).toHaveText("Алфавит и звуки: 1 из 5");
+  await expect(lesson.getByRole("link", { name: /^Следующий урок:/ })).toHaveAttribute("href", "/ru/tajweed/makharij");
+  expect((await storedProgress(page)).lessons.letters.status).toBe("completed");
+});
+
+test("the alphabet tables fit a 360 px phone, in Arabic too", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const lesson = await openBasics(page, "/ar/tajweed/makharij#table");
+  const step = lesson.locator('[data-step="table"]');
+  await expect(step).toBeVisible();
+  await expect(step.getByTestId("tajweed-basics-table")).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  // The five columns of letters fit too, without scrolling sideways.
+  await page.goto("/ru/tajweed/letters#table");
+  const wrap = page.locator('[data-step="table"] .tajweed-basics-table-wrap');
+  await expect(wrap).toBeVisible();
+  const [scroll, client] = await wrap.evaluate((element) => [element.scrollWidth, element.clientWidth]);
+  expect(scroll).toBeLessThanOrEqual(client);
 });

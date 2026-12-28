@@ -28,6 +28,55 @@ import 'lesson_video_test_data.dart';
 import 'tajweed_course_test_data.dart';
 
 void main() {
+  testWidgets('«Alphabet and sounds» comes first: explanation, tables, '
+      'practice, no examples', (tester) async {
+    final harness = await _pump(tester, basics: true);
+    expect(_text(tester, 'tajweed-course-progress'), '0 из 8 уроков');
+    // The first lesson not started is the first letter lesson.
+    expect(find.byKey(const ValueKey('tajweed-lesson-letters')), findsOne);
+    await tester.tap(find.byKey(const ValueKey('tajweed-lesson-continue')));
+    await _settle(tester);
+    expect(harness.repository.requests, isEmpty);
+    expect(_label(tester), 'Шаг 1 из 3');
+    expect(find.text('Объяснение'), findsOneWidget);
+    expect(_text(tester, 'tajweed-course-chapter'), 'Алфавит и звуки');
+    expect(find.textContaining('справа налево', findRichText: true), findsOne);
+    await _next(tester);
+    expect(find.text('Таблица'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tajweed-basics-table-0')), findsOne);
+    expect(find.text('ـبـ'), findsOneWidget);
+    expect(harness.store.progress.lessons['letters']?.stepSlug, 'table');
+    await _next(tester);
+    expect(find.text('Как тренироваться'), findsOneWidget);
+    await _next(tester);
+    expect(find.byKey(const ValueKey('tajweed-course-completed')), findsOne);
+    expect(
+      _text(tester, 'tajweed-course-chapter-count'),
+      'Алфавит и звуки: 1 из 5',
+    );
+    expect(
+      harness.store.progress.statusOf('letters'),
+      TajweedLessonStatus.completed,
+    );
+    expect(harness.repository.requests, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final locale in ['ru', 'ar']) {
+    testWidgets('$locale: the makharij tables fit a 360×740 phone', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        basics: true,
+        locale: locale,
+        size: const Size(360, 740),
+        location: '/tajweed/lesson/makharij/step/table',
+      );
+      expect(find.byKey(const ValueKey('tajweed-basics-table-1')), findsOne);
+      expect(tester.takeException(), isNull);
+    });
+  }
   testWidgets('home shows progress and continues the right lesson', (
     tester,
   ) async {
@@ -650,6 +699,7 @@ Future<_Harness> _pump(
   bool media = false,
   bool sources = false,
   bool beforeChapters = false,
+  bool basics = false,
   FakeVideoFactory? videos,
   CourseProgressStore? positions,
 }) async {
@@ -658,7 +708,9 @@ Future<_Harness> _pump(
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   final document = TajweedCourseDocument.fromJson(
-    media
+    basics
+        ? tajweedCourseDocumentWithBasicsJson()
+        : media
         ? tajweedCourseDocumentWithMediaJson()
         : sources
         ? tajweedCourseDocumentWithSourcesJson()

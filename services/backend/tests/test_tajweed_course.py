@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
@@ -19,6 +20,14 @@ from quran_backend.modules.tajweed.course import (
     load_course_snapshot,
     missing_texts,
     validate_course_snapshot,
+)
+from quran_backend.modules.tajweed.course_basics import LESSONS as BASICS_LESSONS
+from quran_backend.modules.tajweed.course_basics import LETTERS as BASICS_LETTERS
+from quran_backend.modules.tajweed.course_basics import (
+    basics_lesson,
+    basics_section,
+    letter_forms,
+    with_basics,
 )
 from quran_backend.modules.tajweed.course_markers import occurrences, parse_course_words
 from quran_backend.modules.tajweed.course_publication import (
@@ -784,3 +793,79 @@ def test_a_section_or_target_without_texts_is_served_as_it_is() -> None:
         "lessons": [{"slug": "new", "target": "unknown"}],
     }
     assert with_beginner_view(document) == document
+
+
+# --- «Alphabet and sounds» (course_basics.py) ---
+
+
+def test_the_alphabet_chapter_is_complete_in_every_language() -> None:
+    assert len(BASICS_LETTERS) == 28
+    assert {letter for letter, _name, joins in BASICS_LETTERS if not joins} == set("ادذرزو")
+    for language in TAJWEED_COURSE_LANGUAGES:
+        section = basics_section(language)
+        assert section["title"].strip()
+        assert section["summary"].strip()
+        for lesson in BASICS_LESSONS:
+            served = basics_lesson(lesson, language)
+            assert served["kind"] == "basics"
+            assert served["target"] == ""
+            for field in ("title", "summary", "explanation", "how"):
+                assert served[field].strip(), (lesson.slug, language, field)
+            assert served["explanation_blocks"]
+            assert served["sources"]
+            for table in served["tables"]:
+                width = len(table["columns"])
+                assert all(column["label"].strip() for column in table["columns"])
+                for group in table["groups"]:
+                    assert group["rows"]
+                    for row in group["rows"]:
+                        assert len(row) == width
+                        assert all(cell.strip() for cell in row)
+
+
+def test_letter_forms_use_a_tatweel_and_six_letters_do_not_join_the_next() -> None:
+    assert letter_forms("ب", joins=True) == ("ب", "بـ", "ـبـ", "ـب")
+    assert letter_forms("د", joins=False) == ("د", "د", "ـد", "ـد")
+
+
+def test_the_alphabet_chapter_is_served_first_only_when_asked_for(
+    api_client: APIClient, published: Any
+) -> None:
+    plain = api_client.get("/api/v1/tajweed/courses/tajweed?language=ru").json()
+    assert all(lesson.get("kind") is None for lesson in plain["lessons"])
+    assert plain["sections"][0]["slug"] == "noon-sakinah"
+
+    document = api_client.get("/api/v1/tajweed/courses/tajweed?language=ru&basics=1").json()
+    section = document["sections"][0]
+    assert section["slug"] == "alphabet"
+    assert section["title"] == "Алфавит и звуки"
+    assert section["lessons"] == [lesson.slug for lesson in BASICS_LESSONS]
+    assert [lesson["slug"] for lesson in document["lessons"][: len(BASICS_LESSONS)]] == (
+        section["lessons"]
+    )
+    # The rest of the course is untouched, chapters and plain texts included.
+    assert document["sections"][1:] == plain["sections"]
+    assert document["lessons"][len(BASICS_LESSONS) :] == plain["lessons"]
+    letters = document["lessons"][0]["tables"][0]
+    assert letters["groups"][0]["rows"][1] == ["Ба", "ب", "بـ", "ـبـ", "ـب"]
+    # A lesson without a target has no examples.
+    response = api_client.get("/api/v1/tajweed/courses/tajweed/lessons/letters/examples")
+    assert response.status_code == 404
+
+
+def test_a_version_with_its_own_alphabet_lessons_keeps_them() -> None:
+    document = {
+        "course": {"language": "ru"},
+        "sections": [{"slug": "alphabet", "title": "…", "lessons": ["letters"]}],
+        "lessons": [{"slug": "letters", "target": "izhar"}],
+    }
+    assert with_basics(document) == document
+
+
+def test_the_basics_contract_example_is_what_the_server_sends() -> None:
+    path = Path(__file__).resolve().parents[3] / "docs" / "tajweed" / "course-basics.example.json"
+    example = json.loads(path.read_text(encoding="utf-8"))
+    assert example == {
+        "section": basics_section("ru"),
+        "lessons": [basics_lesson(lesson, "ru") for lesson in BASICS_LESSONS],
+    }

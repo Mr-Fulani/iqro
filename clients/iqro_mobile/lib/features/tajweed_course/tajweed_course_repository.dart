@@ -64,7 +64,8 @@ class ApiTajweedCourseGateway implements TajweedCourseRemoteGateway {
   @override
   Future<Object?> course(String slug, String language) => _api.get(
     '/tajweed/courses/${Uri.encodeComponent(slug)}',
-    query: <String, Object?>{'language': language},
+    // `basics`: the chapter «Alphabet and sounds», which older apps do not get.
+    query: <String, Object?>{'language': language, 'basics': '1'},
     public: true,
   );
 
@@ -179,9 +180,9 @@ class TajweedCourseRepository {
     }
 
     final cached = await _cachedDocument(slug, language, version);
-    // The chapters come with the document but are not part of a version: a
-    // copy kept before the server had them is asked for again.
-    if (cached != null && cached.hasChapters) {
+    // The chapters and «Alphabet and sounds» come with the document but are
+    // not part of a version: a copy kept before them is asked for again.
+    if (cached != null && cached.hasChapters && cached.hasBasics) {
       await _rememberVersion(slug, language, version);
       // Pictures that did not arrive with the document are fetched now.
       _keepPictures(cached);
@@ -192,7 +193,7 @@ class TajweedCourseRepository {
     try {
       payload = await _remote.course(slug, language);
     } on Object {
-      // The copy without chapters still opens the course.
+      // The copy without chapters or the alphabet still opens the course.
       if (cached == null) rethrow;
       return cached;
     }

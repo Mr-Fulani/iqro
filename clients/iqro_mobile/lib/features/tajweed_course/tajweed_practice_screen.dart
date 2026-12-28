@@ -302,8 +302,10 @@ class _TajweedPracticeScreenState extends ConsumerState<TajweedPracticeScreen>
         context,
         document,
         [
+          // «Alphabet and sounds» has no rule to practise.
           for (final lesson in document.orderedLessons)
-            if (passed.statusOf(lesson.slug) == TajweedLessonStatus.completed)
+            if (!lesson.isBasics &&
+                passed.statusOf(lesson.slug) == TajweedLessonStatus.completed)
               lesson,
         ],
         practice.valueOrNull?.state ?? const TajweedPracticeState(),

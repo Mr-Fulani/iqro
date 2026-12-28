@@ -185,9 +185,19 @@ function tajweedPracticeState() {
 }
 
 // The izhar lesson's video and two slides come from this mock's /media, as a thematic course's.
-function tajweedCourse(language) {
+// «Alphabet and sounds» (docs/tajweed/course-basics.example.json), added on `basics=1` as the
+// backend does; its texts are Russian in every language, like the rest of the example.
+const tajweedBasicsExample = JSON.parse(
+  readFileSync(new URL("../../../docs/tajweed/course-basics.example.json", import.meta.url), "utf8"),
+);
+
+function tajweedCourse(language, basics = false) {
   const document = structuredClone(tajweedCourseExample);
   document.course.language = language;
+  if (basics) {
+    document.sections = [structuredClone(tajweedBasicsExample.section), ...document.sections];
+    document.lessons = [...structuredClone(tajweedBasicsExample.lessons), ...document.lessons];
+  }
   for (const lesson of document.lessons) lesson.media = lesson.media?.map(mockMediaBlock);
   return document;
 }
@@ -856,7 +866,7 @@ const server = createServer(async (request, response) => {
   if (path === "/api/v1/tajweed/courses/tajweed") {
     const requested = url.searchParams.get("language");
     if (!salahLanguages.has(requested)) return sendJson(response, 400, { detail: "Unsupported language." });
-    return sendJson(response, 200, tajweedCourse(requested));
+    return sendJson(response, 200, tajweedCourse(requested, url.searchParams.get("basics") === "1"));
   }
   const tajweedExamples = path.match(/^\/api\/v1\/tajweed\/courses\/tajweed\/lessons\/([a-z-]+)\/examples$/);
   if (tajweedExamples) {

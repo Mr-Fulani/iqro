@@ -5052,6 +5052,24 @@ abstract class AppLocalizations {
   /// **'The rule'**
   String get tajweedCourseRule;
 
+  /// No description provided for @tajweedCourseStepExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation'**
+  String get tajweedCourseStepExplanation;
+
+  /// No description provided for @tajweedCourseStepTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Table'**
+  String get tajweedCourseStepTable;
+
+  /// No description provided for @tajweedCourseStepPractise.
+  ///
+  /// In en, this message translates to:
+  /// **'How to practise'**
+  String get tajweedCourseStepPractise;
+
   /// No description provided for @tajweedCourseLetters.
   ///
   /// In en, this message translates to:

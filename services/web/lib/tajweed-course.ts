@@ -29,7 +29,9 @@ export const FIRST_EXAMPLES = 4;
 export const MORE_EXAMPLES = 3;
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const STEP_SLUG_PATTERN = /^(?:intro|how|find|example-[1-9][0-9]?)$/;
+const STEP_SLUG_PATTERN = /^(?:intro|how|find|table|example-[1-9][0-9]?)$/;
+/** The steps of an «Alphabet and sounds» lesson: the explanation, its tables, how to practise. */
+export const BASICS_STEPS = ["intro", "table", "how"] as const;
 
 export type TajweedCourseTarget = {
   name: string;
@@ -39,9 +41,22 @@ export type TajweedCourseTarget = {
   rule: string | null;
 };
 
+/**
+ * A table of an «Alphabet and sounds» lesson (docs/tajweed/course.md): rows under optional
+ * headings, a cell per column; an `arabic` column is drawn in the Arabic font, right to left.
+ */
+export type TajweedBasicsTable = {
+  title: string;
+  columns: { label: string; arabic: boolean }[];
+  groups: { title: string; rows: string[][] }[];
+};
+
 export type TajweedCourseLesson = {
   slug: string;
   section: string;
+  /** `basics` — a lesson of «Alphabet and sounds»: no target, no examples, its own tables. */
+  kind: "rule" | "basics";
+  /** `""` in a `basics` lesson. */
   target: string;
   minutes: number;
   title: string;
@@ -59,6 +74,8 @@ export type TajweedCourseLesson = {
   sources: string[];
   /** The lesson in plain words; null from a server before them. */
   simple: TajweedLessonSimple | null;
+  /** The tables of a `basics` lesson; `[]` in the others. */
+  tables: TajweedBasicsTable[];
 };
 
 /**
@@ -164,6 +181,33 @@ function media(value: unknown, where: string): CourseMediaBlock[] {
 
 const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
+function tables(value: unknown, where: string): TajweedBasicsTable[] {
+  if (!Array.isArray(value)) throw new TajweedCourseDocumentError(`${where} is not a list`);
+  return value.map((table, index) => {
+    const at = `${where}[${index}]`;
+    if (!isRecord(table) || !Array.isArray(table.columns) || !Array.isArray(table.groups)) {
+      throw new TajweedCourseDocumentError(`${at} is not a table`);
+    }
+    const columns = table.columns.map((column, columnIndex) => {
+      if (!isRecord(column)) throw new TajweedCourseDocumentError(`${at}.columns[${columnIndex}] is not an object`);
+      return { label: text(column.label, `${at}.columns[${columnIndex}].label`), arabic: column.arabic === true };
+    });
+    const groups = table.groups.map((group, groupIndex) => {
+      if (!isRecord(group) || !Array.isArray(group.rows)) {
+        throw new TajweedCourseDocumentError(`${at}.groups[${groupIndex}] is not a group`);
+      }
+      const rows = group.rows.map((row, rowIndex) => {
+        if (!Array.isArray(row) || row.length !== columns.length) {
+          throw new TajweedCourseDocumentError(`${at}.groups[${groupIndex}].rows[${rowIndex}] does not fit the columns`);
+        }
+        return row.map((cell, cellIndex) => text(cell, `${at}.groups[${groupIndex}].rows[${rowIndex}][${cellIndex}]`));
+      });
+      return { title: typeof group.title === "string" ? group.title : "", rows };
+    });
+    return { title: typeof table.title === "string" ? table.title : "", columns, groups };
+  });
+}
+
 /** Null unless every text is there: a half-written lesson is drawn the old way. */
 function simple(value: unknown): TajweedLessonSimple | null {
   if (!isRecord(value)) return null;
@@ -221,11 +265,13 @@ export function parseTajweedCourseDocument(value: unknown): TajweedCourseDocumen
     if (!isRecord(lesson)) throw new TajweedCourseDocumentError(`lessons[${index}] is not an object`);
     const slug = text(lesson.slug, `lessons[${index}].slug`);
     if (!isTajweedLessonSlug(slug)) throw new TajweedCourseDocumentError(`lessons[${index}].slug is not a slug`);
+    const kind = lesson.kind === "basics" ? "basics" : "rule";
     const target = text(lesson.target, `lessons[${index}].target`);
-    if (!targets[target]) throw new TajweedCourseDocumentError(`lessons[${index}].target is unknown`);
+    if (kind === "rule" && !targets[target]) throw new TajweedCourseDocumentError(`lessons[${index}].target is unknown`);
     return {
       slug,
       section: text(lesson.section, `lessons[${index}].section`),
+      kind,
       target,
       minutes: typeof lesson.minutes === "number" ? lesson.minutes : 0,
       title: text(lesson.title, `lessons[${index}].title`),
@@ -238,6 +284,7 @@ export function parseTajweedCourseDocument(value: unknown): TajweedCourseDocumen
       media: media(lesson.media, `lessons[${index}].media`),
       sources: optionalLessonSources(lesson.sources),
       simple: simple(lesson.simple),
+      tables: kind === "basics" ? tables(lesson.tables, `lessons[${index}].tables`) : [],
     };
   });
   const known = new Set(lessons.map((lesson) => lesson.slug));
@@ -330,8 +377,9 @@ export function splitFirstExamples(examples: readonly TajweedCourseExample[]): {
 }
 
 /** The steps progress knows before the examples arrive: three examples and «find». */
-export function lessonOutline(lesson: Pick<TajweedCourseLesson, "slug">): LessonOutline {
-  return { slug: lesson.slug, steps: lessonStepSlugs(FIRST_EXAMPLES - 1, true).map((slug) => ({ slug })) };
+export function lessonOutline(lesson: Pick<TajweedCourseLesson, "slug" | "kind">): LessonOutline {
+  const steps = lesson.kind === "basics" ? [...BASICS_STEPS] : lessonStepSlugs(FIRST_EXAMPLES - 1, true);
+  return { slug: lesson.slug, steps: steps.map((slug) => ({ slug })) };
 }
 
 /** Step slug from `#example-2`, `#step=example-2` or `?step=example-2`. */

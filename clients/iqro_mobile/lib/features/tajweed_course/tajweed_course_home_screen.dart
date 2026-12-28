@@ -131,7 +131,7 @@ class _CourseContentsState extends ConsumerState<_CourseContents> {
                 for (final lesson in lessons) ...<Widget>[
                   _LessonCard(
                     lesson: lesson,
-                    target: document.target(lesson),
+                    target: document.targetOrNull(lesson),
                     status: progress.statusOf(lesson.slug),
                     onTap: () => open(lesson),
                   ),
@@ -303,7 +303,9 @@ class _LessonCard extends StatelessWidget {
   });
 
   final TajweedCourseLesson lesson;
-  final TajweedCourseTarget target;
+
+  /// Null for an «Alphabet and sounds» lesson: it names no rule.
+  final TajweedCourseTarget? target;
   final TajweedLessonStatus status;
   final VoidCallback onTap;
 
@@ -359,19 +361,20 @@ class _LessonCard extends StatelessWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        TajweedRuleDot(target.color),
-                        const SizedBox(width: 6),
-                        Text(
-                          target.name,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
+                    if (target case final target?)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          TajweedRuleDot(target.color),
+                          const SizedBox(width: 6),
+                          Text(
+                            target.name,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                     if (lesson.minutes > 0)
                       Text(
                         context.l10n.salahMinutes(lesson.minutes),
