@@ -10,17 +10,11 @@ export type Salah3DStageProps = {
   /** The current step's place for the canvas; null when the step has no 3D. */
   slot: HTMLElement | null;
   view: SalahSceneView;
-  /** The pose whose movement plays once (the full view only). */
+  /** The pose shown and held (the full view only). */
   step: SalahSceneStepId | null;
-  playing: boolean;
-  /** Changes when the pose should play from its start: a new step or a replay. */
-  run: number;
-  speed: number;
   /** The last camera button pressed: `id` grows with each press; a zero `turn` resets the view. */
   camera: { id: number; turn: number };
   onReady: () => void;
-  /** The pose has played and holds its last frame. */
-  onEnded: () => void;
   onError: () => void;
 };
 
@@ -34,19 +28,14 @@ export default function Salah3DStage({
   slot,
   view,
   step,
-  playing,
-  run,
-  speed,
   camera,
   onReady,
-  onEnded,
   onError,
 }: Salah3DStageProps) {
   const [stage, setStage] = useState<Stage | null>(null);
   const ready = useEffectEvent(onReady);
-  const ended = useEffectEvent(onEnded);
   const failed = useEffectEvent(onError);
-  const initial = useEffectEvent(() => ({ view, step, speed }));
+  const initial = useEffectEvent(() => ({ view, step }));
 
   useEffect(() => {
     const canvas = document.createElement("canvas");
@@ -55,7 +44,8 @@ export default function Salah3DStage({
     canvas.setAttribute("aria-hidden", "true");
     let scene: SalahScene;
     try {
-      scene = mount(canvas, { pageScroll: true, ...initial(), onEnd: () => ended() });
+      // Each step opens in its pose and holds it: no movement but the visitor's turns.
+      scene = mount(canvas, { pageScroll: true, still: true, ...initial() });
     } catch {
       failed();
       return;
@@ -84,39 +74,16 @@ export default function Salah3DStage({
     };
   }, [slot, stage]);
 
-  // A new pose puts the camera in place at once; replaying the same pose lets it glide back.
+  // A new pose shows at once, from the step's own view.
   useEffect(() => {
     if (stage && step) stage.scene.setStep(step);
   }, [stage, step]);
-
-  // Every step, and a replay, plays the pose from its start.
-  useEffect(() => {
-    if (stage && step) stage.scene.replay();
-  }, [run, stage, step]);
-
-  useEffect(() => {
-    stage?.scene.setSpeed(speed);
-  }, [speed, stage]);
 
   useEffect(() => {
     if (!stage || camera.id === 0) return;
     if (camera.turn) stage.scene.turn(camera.turn);
     else stage.scene.resetCamera();
   }, [camera, stage]);
-
-  // Runs only while moving, shown in a step and the tab is visible.
-  useEffect(() => {
-    if (!stage) return;
-    const sync = () => {
-      const running = playing && slot !== null && !document.hidden;
-      if (running) stage.scene.play();
-      else stage.scene.pause();
-      stage.canvas.dataset.running = String(running);
-    };
-    sync();
-    document.addEventListener("visibilitychange", sync);
-    return () => document.removeEventListener("visibilitychange", sync);
-  }, [playing, slot, stage]);
 
   return null;
 }

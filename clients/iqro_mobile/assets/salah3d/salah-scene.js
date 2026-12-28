@@ -1221,12 +1221,12 @@
   // MAIN, plus the key shown when paused if it is not the last. Played once, with LEAD_IN
   // seconds of the previous pose before it, and held on its last frame.
   var SEGMENTS = {
-    qiyam: [63, 63], takbir: [1, 1], ruku: [3, 4], itidal: [5, 6], sujud: [7, 10],
+    qiyam: [63, 63], takbir: [1, 1], ruku: [3, 4], itidal: [5, 6, 5], sujud: [7, 10],
     jalsa: [11, 13], sujud2: [14, 16], tashahhud: [17, 23, 22], salam: [24, 27, 24],
     qunut: [33, 33], tawarruk: [35, 37], 'wudu-start': [39, 39], 'wudu-hands': [40, 44],
     'wudu-mouth-nose': [45, 46], 'wudu-face': [47, 49], 'wudu-arms': [50, 51], 'wudu-head': [52, 54],
     'wudu-ears': [55, 55], 'wudu-feet': [56, 59], 'wudu-finish': [60, 61],
-    rise: [65, 68], rise3: [70, 75]
+    rise: [65, 68], rise3: [70, 75, 74]
   };
   var LEAD_IN = 0.6;
 
@@ -1465,7 +1465,9 @@
 
     // ---- automatic camera choreography for the full cycle
     var track = null;
-    if ((view === 'full' || view === 'main') && opts.autoCamera !== false) track = buildTrack();
+    // still: each step shows its pose at once and holds it; only the viewer turns the figure
+    var still = !!opts.still;
+    if ((view === 'full' || view === 'main') && opts.autoCamera !== false && !still) track = buildTrack();
     function buildTrack() {
       var D0 = { az: CAM.az, el: CAM.el, dist: CAM.dist, tx: CAM.target.x, ty: CAM.target.y, tz: CAM.target.z };
       function nth(name, n) { var c = 0; for (var i = 0; i < tl.keys.length; i++) if (tl.keys[i].name === name && c++ === n) return tl.keys[i]; return null; }
@@ -1589,15 +1591,16 @@
     if (io) io.observe(canvas);
 
     var lightW = new V3(0.45, 0.85, 0.55).normalize(), light2W = new V3(-0.7, 0.25, -0.4).normalize();
-    var clock = { t: opts.startTime || 0, last: 0 }, lastStep = -1, raf = 0, disposed = false, frozen = opts.frozenTime != null;
-    if (frozen) clock.t = opts.frozenTime;
+    var clock = { t: opts.startTime || 0, last: 0 }, lastStep = -1, raf = 0, disposed = false, frozen = still || opts.frozenTime != null;
+    if (opts.frozenTime != null) clock.t = opts.frozenTime;
 
     // [start, end] seconds of the course step being shown, or null for the whole cycle
     var range = null, ended = false;
     function setStep(id) {
       var seg = id && tl.keys.length === MAIN.length ? SEGMENTS[id] : null;
       ended = false;
-      if (!seg) { range = null; kick(); return; }
+      if (still) { CAM.az = cur.az = home.az; CAM.el = cur.el = home.el; CAM.dist = cur.dist = home.dist; manualUntil = 0; }
+      if (!seg) { range = null; if (still) clock.t = tl.keys[Math.min(1, tl.keys.length - 1)].t1; kick(); return; }
       var first = tl.keys[seg[0]], prev = tl.keys[seg[0] - 1], last = tl.keys[seg[1]];
       range = [prev ? Math.max(prev.t1, first.t0 - LEAD_IN) : first.t0, last.t2];
       clock.t = frozen ? tl.keys[seg[2] != null ? seg[2] : seg[1]].t1 : range[0]; // paused: the pose itself
@@ -1653,9 +1656,9 @@
       duration: tl.cycle,
       setTime: function (t) { clock.t = t; frozen = true; applyTrack(true); renderOnce(); applyTrack(true); renderOnce(); },
       setStep: setStep,
-      play: function () { if (!ended) { frozen = false; kick(); } }, // an ended step waits for replay()
+      play: function () { if (!ended && !still) { frozen = false; kick(); } }, // an ended step waits for replay()
       // from the start; a turned camera glides back
-      replay: function () { clock.t = range ? range[0] : 0; frozen = ended = false; manualUntil = 0; kick(); },
+      replay: function () { if (still) { onDbl(); return; } clock.t = range ? range[0] : 0; frozen = ended = false; manualUntil = 0; kick(); },
       pause: function () { frozen = true; },
       setSpeed: function (v) { opts.speed = +v || 1; },
       resetCamera: function () { onDbl(); },

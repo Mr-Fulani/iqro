@@ -2502,20 +2502,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get salah3dSchematic => 'Схематичная 3D-иллюстрация';
 
   @override
-  String get salah3dPlay => 'Воспроизвести движение';
-
-  @override
-  String get salah3dPause => 'Остановить движение';
-
-  @override
-  String salah3dSpeed(String speed) {
-    return 'Скорость движения: $speed';
-  }
-
-  @override
-  String get salah3dReplay => 'Повторить';
-
-  @override
   String get salah3dTurnLeft => 'Повернуть влево';
 
   @override

@@ -137,18 +137,11 @@ void main() {
     },
   );
 
-  test('the controller cycles speeds and keeps the stills after a failure', () {
+  test('the controller keeps the stills after a failure', () {
     final three = Salah3DController();
-    expect(three.speed, 1);
-    three.cycleSpeed();
-    expect(three.speed, .75);
-    three.cycleSpeed();
-    expect(three.speed, .5);
-    three.cycleSpeed();
-    expect(three.speed, 1);
-
     three.markReady();
     expect(three.ready, isTrue);
+    // The next step shows its still until its own scene is drawn.
     three.stepChanged();
     expect(three.ready, isFalse);
     three.fail();
@@ -158,41 +151,13 @@ void main() {
     three.dispose();
   });
 
-  test('a step plays its pose once; replay and every new step play it from '
-      'the start', () {
-    // As in services/web/lib/salah-3d.test.ts.
-    final three = Salah3DController();
-    ({bool playing, bool ended, int run}) state() =>
-        (playing: three.playing, ended: three.ended, run: three.replayCount);
-    expect(state(), (playing: true, ended: false, run: 0));
-    expect(three.moving, isTrue);
-    three.markEnded();
-    expect(state(), (playing: true, ended: true, run: 0));
-    expect(three.moving, isFalse);
-    // play after the end is a replay
-    three.togglePlaying();
-    expect(state(), (playing: true, ended: false, run: 1));
-    three
-      ..markEnded()
-      ..replay();
-    expect(state(), (playing: true, ended: false, run: 2));
-    // a pause holds the movement where it is, play goes on from there
-    three.togglePlaying();
-    expect(state(), (playing: false, ended: false, run: 2));
-    expect(three.moving, isFalse);
-    three.togglePlaying();
-    expect(state(), (playing: true, ended: false, run: 2));
-    // the next step plays its own pose, paused or ended before; its own
-    // view starts it, so no replay is asked for
-    three
-      ..togglePlaying()
-      ..stepChanged();
-    expect(state(), (playing: true, ended: false, run: 2));
-    three
-      ..markEnded()
-      ..stepChanged();
-    expect(state(), (playing: true, ended: false, run: 2));
-    three.dispose();
+  test('the page shows each pose still: no play, pause or speed', () async {
+    // As services/web/components/Salah3DStage.tsx: the scene holds the pose.
+    final bridge = await rootBundle.loadString('assets/salah3d/salah-embed.js');
+    expect(bridge, contains('still: true'));
+    for (final gone in <String>['replay:', 'setSpeed:', 'play:', 'pause:']) {
+      expect(bridge, isNot(contains(gone)));
+    }
   });
 
   test('the offline page and its scripts are bundled', () async {
