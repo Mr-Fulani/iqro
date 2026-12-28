@@ -242,7 +242,8 @@ msgstr "Сообщение добавлено"
 msgid "Reopened"
 msgstr "Открыто повторно"
 
-# Django 6.1 strings the bundled Russian admin catalog does not translate yet.
+# Django 6.1 strings the bundled Russian admin catalog does not translate, or translates worse
+# (settings LOCALE_PATHS puts this catalog first).
 msgid "- Select an option -"
 msgstr "— выберите —"
 
