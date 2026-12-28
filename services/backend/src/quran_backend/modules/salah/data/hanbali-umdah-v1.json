@@ -2,7 +2,7 @@
   "schema_version": 1,
   "course": {
     "slug": "hanbali-umdah",
-    "version": "2026-11-20",
+    "version": "2026-12-12",
     "methodology": "hanbali",
     "source_title": {
       "ru": "Умдат аль-фикх (Ибн Кудама), по муътамаду мазхаба",
@@ -5113,10 +5113,10 @@
             "tr": "Orta teşehhüd"
           },
           "instruction": {
-            "ru": "Со словами «Аллаху акбар» сядьте, как между поклонами, и прочитайте ташаххуд. Затем со словами «Аллаху акбар» встаньте на третий ракаат.",
-            "en": "Saying “Allahu akbar”, sit as between the prostrations and recite the tashahhud. Then, saying “Allahu akbar”, stand up for the third rak'ah.",
-            "ar": "كبّر واجلس مفترشًا واقرأ التشهّد، ثم انهض مكبّرًا للركعة الثالثة.",
-            "tr": "“Allâhu ekber” diyerek iki secde arasındaki gibi oturun ve teşehhüdü okuyun. Sonra “Allâhu ekber” diyerek üçüncü rekâta kalkın."
+            "ru": "Со словами «Аллаху акбар» сядьте, как между поклонами, и прочитайте ташаххуд. Затем со словами «Аллаху акбар» встаньте на третий ракаат и, выпрямившись, поднимите руки до плеч.",
+            "en": "Saying “Allahu akbar”, sit as between the prostrations and recite the tashahhud. Then, saying “Allahu akbar”, stand up for the third rak'ah and, once upright, raise your hands to your shoulders.",
+            "ar": "كبّر واجلس مفترشًا واقرأ التشهّد، ثم انهض مكبّرًا للركعة الثالثة، فإذا استتممت قائمًا فارفع يديك حذو منكبيك.",
+            "tr": "“Allâhu ekber” diyerek iki secde arasındaki gibi oturun ve teşehhüdü okuyun. Sonra “Allâhu ekber” diyerek üçüncü rekâta kalkın ve doğrulunca ellerinizi omuz hizasına kaldırın."
           },
           "details": {
             "ru": "Средний ташаххуд и сидение для него — ваджиб. Указательным пальцем правой руки указывайте при упоминании Аллаха. Если вы забыли сесть и уже выпрямились, не возвращайтесь: в конце совершите земные поклоны забывчивости.",
@@ -6148,10 +6148,10 @@
             "tr": "Orta teşehhüd"
           },
           "instruction": {
-            "ru": "Со словами «Аллаху акбар» сядьте, как между поклонами, и прочитайте ташаххуд. Затем со словами «Аллаху акбар» встаньте на третий ракаат.",
-            "en": "Saying “Allahu akbar”, sit as between the prostrations and recite the tashahhud. Then, saying “Allahu akbar”, stand up for the third rak'ah.",
-            "ar": "كبّر واجلس مفترشًا واقرأ التشهّد، ثم انهض مكبّرًا للركعة الثالثة.",
-            "tr": "“Allâhu ekber” diyerek iki secde arasındaki gibi oturun ve teşehhüdü okuyun. Sonra “Allâhu ekber” diyerek üçüncü rekâta kalkın."
+            "ru": "Со словами «Аллаху акбар» сядьте, как между поклонами, и прочитайте ташаххуд. Затем со словами «Аллаху акбар» встаньте на третий ракаат и, выпрямившись, поднимите руки до плеч.",
+            "en": "Saying “Allahu akbar”, sit as between the prostrations and recite the tashahhud. Then, saying “Allahu akbar”, stand up for the third rak'ah and, once upright, raise your hands to your shoulders.",
+            "ar": "كبّر واجلس مفترشًا واقرأ التشهّد، ثم انهض مكبّرًا للركعة الثالثة، فإذا استتممت قائمًا فارفع يديك حذو منكبيك.",
+            "tr": "“Allâhu ekber” diyerek iki secde arasındaki gibi oturun ve teşehhüdü okuyun. Sonra “Allâhu ekber” diyerek üçüncü rekâta kalkın ve doğrulunca ellerinizi omuz hizasına kaldırın."
           },
           "details": {
             "ru": "Средний ташаххуд и сидение для него — ваджиб. Указательным пальцем правой руки указывайте при упоминании Аллаха. Если вы забыли сесть и уже выпрямились, не возвращайтесь: в конце совершите земные поклоны забывчивости.",
