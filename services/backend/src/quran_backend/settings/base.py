@@ -443,6 +443,9 @@ LANGUAGES = [
 ]
 TIME_ZONE = "UTC"
 USE_I18N = True
+# The project's own admin wording wins over Django's bundled catalog: since Django 6.1.4 the bundled
+# Russian catalog translates «Filter by …» as «Фильтр по …», which does not agree with a field name.
+LOCALE_PATHS = [Path(__file__).resolve().parents[1] / "modules" / "core" / "locale"]
 USE_TZ = True
 
 STATIC_URL = "/static/"
